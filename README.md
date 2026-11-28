@@ -88,3 +88,6 @@ Assistente IA flutuante global, sem duplicação no cabeçalho, hero ou rodapé.
 
 ## V0.4.10-2
 Cabeçalho completo em fluxo normal; somente navegação compacta fixa quando cabe na altura útil, com acesso rápido à busca, fonte, tema e preferências. Fundo discretamente translúcido na rolagem, sólido em alto contraste ou redução de transparência. Sem colapso dinâmico de altura, preservando reflow e foco. Leitor PDF completo permanece V0.6.
+
+## V0.4.10-3
+Correção do gate de publicação: V0.4.10-2 passou no build e fixture CSS, mas browser-smoke procurava os rótulos antigos Aparência e Alto contraste. Atualizados para Tema e Contraste alto, preservando ações e verificações de acessibilidade. Teste adicional do vidro fosco durante rolagem e da superfície opaca em alto contraste. Layout aprovado V0.4.10-2 preservado, sem mudanças no leitor PDF futuro.

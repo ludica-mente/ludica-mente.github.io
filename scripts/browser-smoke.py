@@ -49,7 +49,9 @@ with tempfile.TemporaryDirectory() as temp:
                 expect(page.locator('header.top details')).to_have_count(0)
                 expect(page.locator('#portal-theme')).to_be_visible();expect(page.locator('#portal-language')).to_be_visible();expect(page.locator('#portal-voice')).to_be_visible()
                 expect(page.get_by_role('button',name='Diminuir fonte',exact=True)).to_be_visible();expect(page.get_by_role('button',name='Aumentar fonte',exact=True)).to_be_visible()
-                theme=page.get_by_label('Aparência',exact=True)
+                # The approved compact header labels are Tema and Contraste alto.
+                theme=page.get_by_label('Tema',exact=True)
+                expect(theme).to_have_attribute('id','portal-theme')
                 theme.select_option('dark');expect(page.locator('html')).to_have_attribute('data-theme','dark')
                 page.reload();expect(theme).to_have_value('dark');expect(page.locator('html')).to_have_attribute('data-theme','dark')
                 for h in ['#paginas','#aprender','#crianca/prancha','#familia','#conteudo/artigo/crise']:
@@ -68,7 +70,7 @@ with tempfile.TemporaryDirectory() as temp:
                 expect(page.get_by_text('Traducción en curso.',exact=False)).to_be_visible()
                 expect(page.get_by_role('heading',name='¿Qué vamos a entender hoy?')).to_be_visible()
                 language.select_option('pt-BR');expect(page.locator('html')).to_have_attribute('lang','pt-BR')
-                page.get_by_label('Alto contraste',exact=True).check();expect(page.locator('html')).to_have_attribute('data-contrast','high')
+                page.get_by_label('Contraste alto',exact=True).check();expect(page.locator('html')).to_have_attribute('data-contrast','high')
                 page.get_by_label('Reduzir movimentos',exact=True).check();expect(page.locator('html')).to_have_attribute('data-reduce-motion','true')
                 go('#orientacoes/autismo');expect(page.locator('.breadcrumbs')).to_contain_text('Autismo')
                 go('#inicio');expect(page.locator('#portal-theme')).to_be_visible();expect(page.locator('#portal-language')).to_be_visible();expect(page.get_by_role('button',name='Aumentar fonte')).to_be_visible()

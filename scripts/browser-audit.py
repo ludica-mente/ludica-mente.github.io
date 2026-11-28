@@ -62,6 +62,13 @@ with tempfile.TemporaryDirectory() as temp:
                         if width==1280:
                             assert pinned['headerPinned']=='false' and pinned['headerTop'] < -100 and abs(pinned['navTop'])<=1,pinned
                             assert page.locator('nav.tabs').bounding_box()['height']<=90,pinned
+                            # Validate the approved glass effect and the opaque high-contrast fallback.
+                            expect(page.locator('html')).to_have_attribute('data-nav-scrolled','true')
+                            nav=page.locator('nav.tabs')
+                            assert nav.evaluate("el=>getComputedStyle(el).backdropFilter")!='none'
+                            page.evaluate("document.documentElement.dataset.contrast='high'")
+                            assert nav.evaluate("el=>getComputedStyle(el).backdropFilter")=='none'
+                            page.evaluate("document.documentElement.dataset.contrast='normal'")
                             quick=page.locator('.quick-controls button');expect(quick.first).to_be_visible();assert quick.count()==5
                             quick.last.click();expect(page.locator('#portal-theme')).to_be_focused();assert page.evaluate('scrollY')<=2
                             page.evaluate('window.scrollTo({top:900,behavior:"instant"})')
