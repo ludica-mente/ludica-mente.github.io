@@ -117,3 +117,6 @@ Refina cabeçalho e busca conforme referências de comparação: barra superior 
 
 ## V0.5.4
 Home: tema escuro próprio, fonte proporcional à preferência, leitura simplificada, redução de movimento sem alteração abrupta do vidro e barra única. Lud reinicia o convite ao entrar/recarregar a Home (inclusive restauração de página); quatro cartões de atalho para seções reais, sem duplicar o menu. Cartões fluidos, composição adaptada a telas baixas, botão IA com nome completo e tela cheia do portal disponível nas configurações quando suportada pelo navegador. Ir ao conteúdo continua visível ao receber foco por teclado. Vozes e funções educativas preservadas; IA continua em preparação. Testes locais isolados não equivalem a build React/CI nem auditoria WCAG integral.
+
+## V0.5.5
+Refina a Home conforme referência visual: transição cromática entre cena e cartões, gradientes, bordas claras, proporções dos ícones e busca, tipografia e distribuição do título. Quatro atalhos reais, Lud, idiomas, preferências e alto contraste preservados.

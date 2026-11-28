@@ -2486,3 +2486,61 @@ nav.tabs.lud-navigation .quick-controls button{font-weight:650;}
  .lud-home-main:not([data-large-text="true"]) .lud-path>span:last-child{font-size:1rem;}
  .lud-home-main:not([data-large-text="true"]) .lud-hero .lud-hello{right:max(4.3vw,calc((100vw - var(--lud-stage-width))/2));}
 }
+
+/* V0.5.5 — reference-matched Home; retain live text, four real shortcuts and preferences. */
+:root[data-theme="light"]:not([data-contrast="high"]) {
+  --lud-wave:#A2E69F;--hero-path:#C5F2C0;--lud-cream:#F5F8E8;
+  --lud-text-halo:#214C27;--lud-reference-white:#FFFDF6;
+}
+:root[data-theme="light"]:not([data-contrast="high"]) nav.tabs.lud-home-navigation {
+  --lud-nav-start:#6AC16D;--lud-nav-end:#6CC570;
+}
+.lud-home-page:not(.lud-reading-home) .lud-hero h1 {
+  font-family:'Baloo 2','Nunito',sans-serif;font-weight:800;line-height:1.02;letter-spacing:-.035em;
+}
+:root:not([data-contrast="high"]) .lud-home-page:not(.lud-reading-home) .lud-hero h1 {
+  -webkit-text-stroke:.65px var(--lud-text-halo);text-shadow:0 1px 2px #214C2750;
+}
+:root:not([data-contrast="high"]) .lud-home-page:not(.lud-reading-home) .lud-hero-copy>p {
+  font-weight:600;line-height:1.28;text-shadow:0 1px 2px #214C2750;
+}
+.lud-home-page:not(.lud-reading-home) .lud-search {
+  min-height:clamp(56px,4.55vw,77px);font-size:clamp(1rem,calc(1.38vw * var(--lud-font-scale)),1.5rem);
+  padding:6px 10px 6px 16px;gap:clamp(9px,1.1vw,19px);
+}
+:root:not([data-contrast="high"]) .lud-home-page:not(.lud-reading-home) .lud-search .lud-arrow {
+  width:clamp(44px,3.55vw,60px);height:clamp(44px,3.55vw,60px);background:#F17BA5;
+}
+:root[data-theme="light"]:not([data-contrast="high"]) .lud-home-page:not(.lud-reading-home) .lud-paths {
+  background-color:#A2E69F;
+  background-image:radial-gradient(ellipse at 45% 105%,#7DD185 0%,transparent 65%),linear-gradient(90deg,#A2E69F 0%,#BDF5B9 5%,#A1E89E 24%,#A1E89E 48%,#9CE69B 72%,#98E498 100%);
+}
+:root[data-theme="light"]:not([data-contrast="high"]) .lud-home-page:not(.lud-reading-home) .lud-path {
+  background-color:#C5F2C0;background-image:linear-gradient(145deg,#CEF5C9 0%,#BCECB8 100%);
+  border:1px solid #F3FFEB;box-shadow:0 9px 24px #347A3020;
+}
+.lud-home-page:not(.lud-reading-home) .lud-path{border-radius:clamp(22px,2.15vw,36px);gap:7px;}
+.lud-home-page:not(.lud-reading-home) .lud-path-icon{width:clamp(48px,4.3vw,72px);height:clamp(48px,4.3vw,72px);}
+.lud-home-page:not(.lud-reading-home) .lud-path strong{font-weight:800;line-height:1.16;}
+@media(min-width:1051px) and (max-aspect-ratio:19/10){
+ .lud-home-main:not([data-large-text="true"]) .lud-home-page:not(.lud-reading-home) .lud-hero.hero{grid-template-columns:minmax(0,50fr) minmax(0,50fr);}
+ .lud-home-main:not([data-large-text="true"]) .lud-home-page:not(.lud-reading-home) .lud-hero h1{font-size:clamp(2.15rem,calc(var(--lud-stage-width) * .045 * var(--lud-font-scale)),5.5rem);}
+ :root[lang="en"] .lud-home-main:not([data-large-text="true"]) .lud-home-page:not(.lud-reading-home) .lud-hero h1{font-size:clamp(2.15rem,calc(var(--lud-stage-width) * .053 * var(--lud-font-scale)),5.7rem);}
+ .lud-home-main:not([data-large-text="true"]) .lud-home-page:not(.lud-reading-home) .lud-search{width:33vw;max-width:33vw;}
+ .lud-home-page:not(.lud-reading-home) .lud-paths{padding-top:clamp(12px,1.2vw,20px);}
+ .lud-home-page:not(.lud-reading-home) .lud-path{padding:clamp(16px,1.65vw,30px);}
+}
+@media(min-width:1051px) and (min-aspect-ratio:19/10){
+ .lud-home-page:not(.lud-reading-home) .lud-path-icon{width:48px;height:48px;}
+ .lud-home-page:not(.lud-reading-home) .lud-search{min-height:56px;}
+}
+@media(min-width:1051px){
+ :root[data-theme="light"]:not([data-contrast="high"]) .lud-home-main:not([data-large-text="true"]) .lud-home-page:not(.lud-reading-home) .lud-mascot-button img {
+   mask-image:none;
+ }
+}
+@media(min-width:1051px) and (min-aspect-ratio:19/10){
+ :root[data-theme="light"]:not([data-contrast="high"]) .lud-home-main:not([data-large-text="true"]) .lud-home-page:not(.lud-reading-home) .lud-mascot-button img {
+   mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);
+ }
+}
