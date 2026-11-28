@@ -1,3 +1,4 @@
+import {VolumeControl} from './VolumeControl';
 import { PortalIcon, SectionIcon } from './PortalIcon';
 import {controlText} from "../utils/controlLocale";
 import React, { useEffect, useMemo, useRef, useState } from 'react';
@@ -54,20 +55,21 @@ const DEFAULT_ROTINA: RotinaStep[] = [
   { id: 'r6', e: '🌙', t: 'Dormir', done: false },
 ];
 
-function speakPt(text: string, locale: import("../utils/locale").Locale = "pt-BR") {
+function speakAtVolume(text: string, locale: import("../utils/locale").Locale = "pt-BR", volume=0.5) {
   try {
     if (!('speechSynthesis' in window)) return;
     window.speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
     u.lang = locale;
-    u.rate = 0.95;
-    window.speechSynthesis.speak(u);
+    u.rate = 0.95; u.volume=volume;
+    if(volume>0)window.speechSynthesis.speak(u);
   } catch {
     // ignore speech errors
   }
 }
 
-function playTone(freq: number, dur = 0.35, type: OscillatorType = 'sine', vol = 0.16) {
+function toneAtVolume(freq: number, dur = 0.35, type: OscillatorType = 'sine', vol = 0.16) {
+  if(vol<=0)return;
   try {
     const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
     if (!AudioCtx) return;
@@ -98,7 +100,10 @@ export const CriancaPage: React.FC<CriancaPageProps> = ({
   // Prancha AAC
   const [pranchaCat, setPranchaCat] = useState(PRANCHA[0].id);
   const [lastSpoken, setLastSpoken] = useState('');
-  const [expanded,setExpanded]=useState(false);const toolRef=useRef<HTMLElement>(null);const tx=useText();const {locale}=usePortal();
+  const [expanded,setExpanded]=useState(false);const toolRef=useRef<HTMLElement>(null);const tx=useText();const {locale,volume,setVolume}=usePortal();
+  const volumeRef=useRef(volume);volumeRef.current=volume;
+  const speakPt=(text:string,language:import("../utils/locale").Locale=locale)=>speakAtVolume(text,language,volumeRef.current/100);
+  const playTone=(freq:number,dur=.35,type:OscillatorType='sine',vol=.16)=>toneAtVolume(freq,dur,type,vol*volumeRef.current/100);
   const localeRef=useRef(locale);localeRef.current=locale;
   const closeExpanded=()=>{setExpanded(false);if(document.fullscreenElement===toolRef.current && document.exitFullscreen)void document.exitFullscreen().catch(()=>{});};
   const toggleExpanded=()=>{if(expanded){closeExpanded();return;}setExpanded(true);const el=toolRef.current;if(el?.requestFullscreen)void el.requestFullscreen().catch(()=>{/* in-page expanded mode */});};
@@ -114,6 +119,7 @@ export const CriancaPage: React.FC<CriancaPageProps> = ({
   const [boardStatus, setBoardStatus] = useState('');
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const speechRef = useRef<SpeechSynthesisUtterance | null>(null);
+  useEffect(()=>{if(audioRef.current)audioRef.current.volume=volume/100;},[volume]);
   const playbackId = useRef(0);
   const stopBoard = () => {
     playbackId.current++;
@@ -140,24 +146,26 @@ export const CriancaPage: React.FC<CriancaPageProps> = ({
   const playBoard = (phrase: string) => {
     stopBoard(); const ticket = playbackId.current;
     const spoken=boardText(phrase,locale).phrase;
-    setLastSpoken(spoken); setBoardStatus(tx(['Reproduzindo…','Playing…','Reproduciendo…']));
+    setLastSpoken(spoken);
+    if(volumeRef.current===0){setBoardStatus(tx(['Áudio silenciado.','Audio muted.','Audio silenciado.']));return;}
+    setBoardStatus(tx(['Reproduzindo…','Playing…','Reproduciendo…']));
     const status = (message: string) => { if (ticket === playbackId.current) setBoardStatus(message); };
     const selected = resolveBoardDeviceVoice(boardVoice, deviceVoices);
     if(locale!=='pt-BR'){
       const voice=deviceVoices.find(v=>v.voiceURI===foreignVoice)||deviceVoices[0];
       if(!voice||!('speechSynthesis' in window)){status(tx(['Voz indisponível.','No voice for this language is installed. The phrase is shown above.','No hay voz instalada para este idioma. La frase aparece arriba.']));return;}
-      const u=new SpeechSynthesisUtterance(spoken);u.voice=voice;u.lang=voice.lang;u.rate=.95;speechRef.current=u;u.onend=()=>status('');u.onerror=()=>status(tx(['Áudio indisponível.','Unable to play audio.','No se pudo reproducir el audio.']));
+      const u=new SpeechSynthesisUtterance(spoken);u.voice=voice;u.lang=voice.lang;u.rate=.95;u.volume=volumeRef.current/100;speechRef.current=u;u.onend=()=>status('');u.onerror=()=>status(tx(['Áudio indisponível.','Unable to play audio.','No se pudo reproducir el audio.']));
       try{window.speechSynthesis.speak(u);}catch{status(tx(['Áudio indisponível.','Unable to play audio.','No se pudo reproducir el audio.']));}return;
     }
     const playLocal = (voice: 'feminina' | 'masculina') => {
       const clip = boardClip(voice, phrase);
       if (!clip) { status('Áudio indisponível para esta frase.'); return; }
-      const audio = new Audio(clip); audioRef.current = audio;
+      const audio = new Audio(clip); audio.volume=volumeRef.current/100; audioRef.current = audio;
       audio.onended = () => status(''); audio.onerror = () => status('Não foi possível reproduzir o áudio.');
       audio.play().catch(() => status('Não foi possível reproduzir o áudio. Toque novamente.'));
     };
     if (selected && 'speechSynthesis' in window) {
-      const u = new SpeechSynthesisUtterance(phrase); u.voice = selected; u.lang = selected.lang; u.rate = 0.95;
+      const u = new SpeechSynthesisUtterance(phrase); u.voice = selected; u.lang = selected.lang; u.rate = 0.95; u.volume=volumeRef.current/100;
       speechRef.current = u; u.onend = () => status('');
       u.onerror = () => { if (ticket === playbackId.current) { status('Voz do dispositivo indisponível. Usando voz feminina local.'); playLocal('feminina'); } };
       try { window.speechSynthesis.speak(u); } catch { playLocal('feminina'); }
@@ -182,8 +190,7 @@ export const CriancaPage: React.FC<CriancaPageProps> = ({
   const [rotina, setRotina] = useState<RotinaStep[]>(() => {
     try {
       const raw = localStorage.getItem(ROTINA_KEY);
-      const parsed = parseStoredArray(raw, isRoutineStep, DEFAULT_ROTINA);
-      if (parsed.length > 0) return parsed;
+      return parseStoredArray(raw, isRoutineStep, DEFAULT_ROTINA);
     } catch {
       // ignore
     }
@@ -201,9 +208,9 @@ export const CriancaPage: React.FC<CriancaPageProps> = ({
 
   // Sons para acalmar
   const [activeSound, setActiveSound] = useState<string | null>(null);
-  const [soundVol, setSoundVol] = useState(0.45);
+  const soundVol=volume/100;
   const [soundTimerMin, setSoundTimerMin] = useState(0);
-  const audioNodeRef = useRef<{ ctx: AudioContext; stop: () => void } | null>(null);
+  const audioNodeRef = useRef<{ ctx: AudioContext; gain: GainNode; stop: () => void } | null>(null);
 
   // Mitos
   const [flippedMitos, setFlippedMitos] = useState<Record<number, boolean>>({});
@@ -212,6 +219,13 @@ export const CriancaPage: React.FC<CriancaPageProps> = ({
   const [ageFilter, setAgeFilter] = useState<'todas' | '2-5' | '6-9' | '10+'>('todas');
   const [roletaIdx, setRoletaIdx] = useState(0);
   const [spinning, setSpinning] = useState(false);
+  useEffect(()=>{
+    if(!spinning || activeTool!=='brincadeiras')return;
+    let count=0;
+    const id=window.setInterval(()=>{setRoletaIdx(Math.floor(Math.random()*BRINCADEIRAS.length));if(++count>=10){window.clearInterval(id);setSpinning(false);}},80);
+    return()=>window.clearInterval(id);
+  },[spinning,activeTool]);
+  useEffect(()=>{setSpinning(false);},[activeTool]);
 
   // Joguinhos state
   type MiniGameId =
@@ -253,6 +267,9 @@ export const CriancaPage: React.FC<CriancaPageProps> = ({
   const [seqTarget, setSeqTarget] = useState<number[]>([0, 2, 1]);
   const [seqInput, setSeqInput] = useState<number[]>([]);
   const [seqPlaying, setSeqPlaying] = useState<number | null>(null);
+  const sequenceTimers=useRef<number[]>([]);
+  const cancelSequence=()=>{sequenceTimers.current.forEach(id=>window.clearTimeout(id));sequenceTimers.current=[];};
+  useEffect(()=>{setSeqPlaying(null);return cancelSequence;},[activeTool,miniGame]);
   const canvasDrawRef = useRef<HTMLCanvasElement | null>(null);
   const [drawColor, setDrawColor] = useState('#FF5A5A');
   const isDrawingRef = useRef(false);
@@ -273,21 +290,19 @@ export const CriancaPage: React.FC<CriancaPageProps> = ({
   // Timer tick
   useEffect(() => {
     if (!timerRunning) return;
-    const id = window.setInterval(() => {
-      setTimerLeft((prev) => {
-        if (prev <= 1) {
-          setTimerRunning(false);
-          setTimerDone(true);
-          playTone(587, 0.25);
-          setTimeout(() => playTone(784, 0.45), 180);
-          speakPt(controlText(localeRef.current,'O tempo acabou! Muito bem!'),localeRef.current);
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
+    const id = window.setInterval(() => setTimerLeft(prev=>Math.max(0,prev-1)), 1000);
     return () => window.clearInterval(id);
   }, [timerRunning]);
+  // Keep the updater pure; audio and state changes happen after commit.
+  const timerSignal=useRef<number|null>(null);
+  useEffect(()=>{
+    if(activeTool!=='timer'||!timerRunning||timerLeft!==0)return;
+    setTimerRunning(false);setTimerDone(true);
+    playTone(587,.25);
+    timerSignal.current=window.setTimeout(()=>{timerSignal.current=null;playTone(784,.45);},180);
+    speakPt(controlText(localeRef.current,'O tempo acabou! Muito bem!'),localeRef.current);
+  },[activeTool,timerRunning,timerLeft]);
+  useEffect(()=>()=>{if(timerSignal.current!==null)window.clearTimeout(timerSignal.current);timerSignal.current=null;},[activeTool]);
 
   // Breathing loop
   useEffect(() => {
@@ -344,14 +359,17 @@ export const CriancaPage: React.FC<CriancaPageProps> = ({
       setActiveSound(null);
       return;
     }
+    setActiveSound(null);
+    let createdContext: AudioContext | undefined;
+    let intervalId: number | undefined;
     try {
       const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
       const ctx = new AudioCtx();
+      createdContext=ctx;
       const master = ctx.createGain();
       master.gain.value = soundVol;
       master.connect(ctx.destination);
 
-      let intervalId: number | undefined;
       if (soundId === 'coracao') {
         const beat = () => {
           const now = ctx.currentTime;
@@ -394,6 +412,7 @@ export const CriancaPage: React.FC<CriancaPageProps> = ({
 
       audioNodeRef.current = {
         ctx,
+        gain:master,
         stop: () => {
           if (intervalId) window.clearInterval(intervalId);
           ctx.close().catch(() => {});
@@ -401,13 +420,16 @@ export const CriancaPage: React.FC<CriancaPageProps> = ({
       };
       setActiveSound(soundId);
     } catch {
+      if(intervalId!==undefined)window.clearInterval(intervalId);
+      if(createdContext)void createdContext.close().catch(()=>{});
       onToast(controlText(locale,"Não foi possível iniciar o áudio neste aparelho."));
     }
   };
 
-  // Update live volume when slider moves
+  // Apply volume to the active gain node without restarting the sound.
   useEffect(() => {
-    // Recreating on next toggle keeps slider simple and avoids stale gain graph
+    const audio=audioNodeRef.current;
+    if(audio&&audio.ctx.state!=='closed')audio.gain.gain.setTargetAtTime(soundVol,audio.ctx.currentTime,.04);
   }, [soundVol]);
 
   // Helper: Download Rotina PNG
@@ -749,6 +771,8 @@ export const CriancaPage: React.FC<CriancaPageProps> = ({
           </span>
         ) : null}
       </div>
+
+      {['prancha','timer','historias','emocoes','sons','jogos'].includes(activeTool||'') && <VolumeControl/>}
 
       {/* 1. Prancha de Comunicação */}
       {activeTool === 'prancha' && (
@@ -1163,11 +1187,11 @@ export const CriancaPage: React.FC<CriancaPageProps> = ({
             <label style={{ fontWeight: 800, fontSize: '0.9rem', display: 'flex', gap: 8, alignItems: 'center' }}>
               <span lang={locale}>{tx(["🔉 Volume:","🔉 Volume:","🔉 Volumen:"])}</span><input
                 type="range"
-                min={0.1}
+                min={0}
                 max={1}
                 step={0.05}
                 value={soundVol}
-                onChange={(e) => setSoundVol(Number(e.target.value))}
+                onChange={(e) => setVolume(Math.round(Number(e.target.value)*100))}
               />
             </label>
             <div className="chips">
@@ -1396,13 +1420,13 @@ export const CriancaPage: React.FC<CriancaPageProps> = ({
                 type="button"
                 className="btn lav sm"
                 onClick={() => {
-                  setSeqInput([]);
+                  cancelSequence();setSeqInput([]);setSeqPlaying(null);
                   seqTarget.forEach((pad, idx) => {
-                    setTimeout(() => {
+                    sequenceTimers.current.push(window.setTimeout(() => {
                       setSeqPlaying(pad);
                       playTone(330 + pad * 110, 0.28);
-                      setTimeout(() => setSeqPlaying(null), 260);
-                    }, idx * 520);
+                    }, idx * 520));
+                    sequenceTimers.current.push(window.setTimeout(()=>setSeqPlaying(null),idx*520+260));
                   });
                 }}
               >
@@ -1605,18 +1629,7 @@ export const CriancaPage: React.FC<CriancaPageProps> = ({
               type="button"
               className="btn coral"
               disabled={spinning}
-              onClick={() => {
-                setSpinning(true);
-                let count = 0;
-                const id = window.setInterval(() => {
-                  setRoletaIdx(Math.floor(Math.random() * BRINCADEIRAS.length));
-                  count += 1;
-                  if (count >= 10) {
-                    window.clearInterval(id);
-                    setSpinning(false);
-                  }
-                }, 80);
-              }}
+              onClick={() => setSpinning(true)}
             >
               <span lang={locale}>{tx(["🎲 Sortear brincadeira","🎲 Pick an activity","🎲 Elegir un juego"])}</span></button>
           </div>

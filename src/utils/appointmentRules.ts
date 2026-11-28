@@ -50,10 +50,11 @@ export function validateAppointmentInput(input: AppointmentInput): { valid: bool
   if (servico.length < 3 || servico.length > 100) {
     return { valid: false, error: 'Selecione o tipo de atendimento.' };
   }
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(data)) {
+  const date = /^\d{4}-\d{2}-\d{2}$/.test(data) ? new Date(`${data}T00:00:00Z`) : null;
+  if (!date || !Number.isFinite(date.getTime()) || date.toISOString().slice(0,10)!==data) {
     return { valid: false, error: 'Data inválida. Use o formato AAAA-MM-DD.' };
   }
-  if (!/^\d{2}:\d{2}$/.test(hora)) {
+  if (!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(hora)) {
     return { valid: false, error: 'Horário inválido. Use o formato HH:MM.' };
   }
   return { valid: true };
@@ -74,7 +75,7 @@ export function getNextBusinessDays(fromDate: Date, count = 5): string[] {
     d.setDate(d.getDate() + 1);
     const dow = d.getDay();
     if (dow !== 0 && dow !== 6) {
-      days.push(d.toISOString().slice(0, 10));
+      days.push(`${String(d.getFullYear()).padStart(4,'0')}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`);
     }
   }
   return days;

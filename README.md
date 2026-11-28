@@ -162,3 +162,11 @@ Identidade de navegação própria: Descobrir, Brincar juntos, Vida em família 
 V0.5.15: vidro de rolagem também nas rotas internas e superfícies foscas ajustáveis nas seções; mantém cores RGB da V0.5.14, controle de transparência, fundos e alternativas de alto contraste/leitura/impressão.
 
 Ajuste final V0.5.15: vidro suave em conteúdos e cartões internos, com composição de transparência em camadas (painel + cartão), preservação do contraste de texto e alternativas opacas de acessibilidade.
+
+## V0.5.16 — auditoria e estabilidade
+- Uma camada de vidro por painel, cartões translúcidos sem segundo desfoque. A auditoria da aplicação e a fixture verificam o mesmo botão Conheça o projeto, os extremos do controle e os fallbacks opacos.
+- Corrige volume ao vivo dos sons, cancelamento de sequências e roleta ao sair, e efeitos colaterais do timer fora do atualizador de estado.
+- Valida datas/horas reais na rotina de agendamento ainda desativada; calcula dias úteis no calendário local. Preserva rotina visual vazia após recarregar.
+- Mantém paleta, rotas, favoritos, IA e administração desativadas. O build, browser-smoke e browser-audit completos continuam obrigatórios no CI/Pages.
+
+- Controle compartilhado de volume de 0 a 100%, botões −/+ nas seis ferramentas sonoras e no leitor; preferência local, ajuste imediato para gravações e áudio contínuo, próximas falas para síntese de voz. Vídeos externos usam seu próprio player.

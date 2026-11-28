@@ -1,3 +1,4 @@
+import {VolumeControl} from './VolumeControl';
 import { PortalIcon } from './PortalIcon';
 import {createBackdropDismiss} from '../utils/dialogDismiss';
 import {controlText} from "../utils/controlLocale";
@@ -50,7 +51,7 @@ export const ContentModal: React.FC<ContentModalProps> = ({
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [speaking, setSpeaking] = useState(false);
-  const {locale,readingMode,setReadingMode}=usePortal();const t=useText();
+  const {locale,readingMode,setReadingMode,volume}=usePortal();const t=useText();
   const dialogRef=useRef<HTMLDivElement>(null);const closeRef=useRef(onClose);closeRef.current=onClose;
   const backdrop=useMemo(()=>createBackdropDismiss(()=>closeRef.current(),()=>dialogRef.current),[]);
   const modalKey=target ? (target.kind==='busca'?'busca':`${target.kind}:${target.id}`) : '';
@@ -157,10 +158,11 @@ export const ContentModal: React.FC<ContentModalProps> = ({
     const u = new SpeechSynthesisUtterance(fullSpeakText);
     u.lang = 'pt-BR';
     u.rate = 0.95;
+    u.volume=volume/100;
     u.onend = () => setSpeaking(false);
     u.onerror = () => setSpeaking(false);
-    setSpeaking(true);
-    window.speechSynthesis.speak(u);
+    if(volume===0){onToast(t(['Áudio silenciado.','Audio muted.','Audio silenciado.']));return;}
+    try{setSpeaking(true);window.speechSynthesis.speak(u);}catch{setSpeaking(false);onToast(t(['Áudio indisponível.','Audio unavailable.','Audio no disponible.']));}
   };
 
 
@@ -201,6 +203,7 @@ export const ContentModal: React.FC<ContentModalProps> = ({
           <p className="sub" lang={locale}>{t(["Avaliações online em preparação.","Online ratings in preparation.","Valoraciones en línea en preparación."])}</p>
         </div>
 
+        <VolumeControl/>
         <div className="acoes" lang={locale}><button type="button" className="btn ghost sm" lang={locale} aria-pressed={readingMode} onClick={()=>setReadingMode(!readingMode)}>{t(['Modo leitura','Reading mode','Modo lectura'])}</button><FavoriteButton material={material}/>
           {markReadId ? (
             <button

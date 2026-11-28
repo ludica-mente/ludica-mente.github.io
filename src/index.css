@@ -2989,3 +2989,50 @@ main.wrap.lud-inner-main{max-width:1360px;padding-inline:clamp(12px,2.2vw,32px);
  :root:not([data-contrast="high"]) .lud-inner-main :is(.inner-hub>.banner,.page>.widget,.page>.secao>.widget,.preview-notice),
  :root:not([data-contrast="high"]) .lud-home-page:not(.lud-reading-home)>.home-panel :is(.card,.atalho,.dica-semana,.conhecer,.evento,.widget):not(.home-guidance){background:#fff!important;color:#111!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}
 }
+
+/* V0.5.16: one glass layer per panel; nested cards retain translucent
+   gradients, without creating a second backdrop root. */
+:root:not([data-contrast="high"]):not([data-reading-mode="true"]) .lud-home-page:not(.lud-reading-home)>.home-panel :is(.card,.atalho,.dica-semana,.conhecer,.evento,.widget),
+:root:not([data-contrast="high"]):not([data-reading-mode="true"]) .lud-inner-main :is(.inner-panel,.related-pages) :is(.card,.fcard,.widget){
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+}
+:root[data-contrast="high"] .lud-home-page>.home-panel,
+:root[data-reading-mode="true"] .lud-home-page>.home-panel,
+.lud-home-page.lud-reading-home>.home-panel,
+:root[data-contrast="high"] .lud-inner-main :is(.inner-panel,.related-pages,.family-about,.learning-sidebar,.preview-notice),
+:root[data-reading-mode="true"] .lud-inner-main :is(.inner-panel,.related-pages,.family-about,.learning-sidebar,.preview-notice){
+  background:var(--card)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+:root[data-contrast="high"] .lud-home-page>.home-panel :is(.card,.atalho,.dica-semana,.conhecer,.evento,.widget),
+:root[data-reading-mode="true"] .lud-home-page>.home-panel :is(.card,.atalho,.dica-semana,.conhecer,.evento,.widget),
+.lud-home-page.lud-reading-home>.home-panel :is(.card,.atalho,.dica-semana,.conhecer,.evento,.widget),
+:root[data-contrast="high"] .lud-inner-main :is(.inner-panel,.related-pages) :is(.card,.fcard,.widget),
+:root[data-reading-mode="true"] .lud-inner-main :is(.inner-panel,.related-pages) :is(.card,.fcard,.widget){
+  background:var(--card)!important;color:var(--ink);backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+@media(prefers-reduced-transparency:reduce){
+ :root:not([data-contrast="high"]) .lud-home-page>.home-panel,
+ :root:not([data-contrast="high"]) .lud-home-page>.home-panel :is(.card,.atalho,.dica-semana,.conhecer,.evento,.widget),
+ :root:not([data-contrast="high"]) .lud-inner-main :is(.inner-panel,.related-pages,.family-about,.learning-sidebar,.preview-notice){background:var(--card)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}
+}
+@media print{
+ :root .lud-home-page>.home-panel,:root .lud-home-page>.home-panel :is(.card,.atalho,.dica-semana,.conhecer,.evento,.widget),
+ :root .lud-inner-main :is(.inner-panel,.related-pages,.family-about,.learning-sidebar,.preview-notice){background:#fff!important;color:#111!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}
+ .lud-home-page>.home-panel :is(h2,h3,p,.sub,.meta-inline,.tag,.nota,.home-about-copy),.lud-inner-main :is(.inner-panel,.related-pages,.family-about,.learning-sidebar) :is(h1,h2,h3,p,dt,dd){color:#111!important;}
+}
+/* Match the normal-state selector specificity when media preferences override it. */
+@media(prefers-reduced-transparency:reduce){
+ :root:not([data-contrast="high"]):not([data-reading-mode="true"]) .lud-home-page:not(.lud-reading-home)>.home-panel :is(.card,.atalho,.dica-semana,.conhecer,.evento,.widget):not(.home-guidance),
+ :root:not([data-contrast="high"]):not([data-reading-mode="true"]) .lud-inner-main :is(.inner-panel,.related-pages) :is(.card,.fcard,.widget){background:var(--card)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}
+}
+@media print{
+ :root:not([data-contrast="high"]):not([data-reading-mode="true"]) .lud-home-page:not(.lud-reading-home)>.home-panel :is(.card,.atalho,.dica-semana,.conhecer,.evento,.widget):not(.home-guidance),
+ :root:not([data-contrast="high"]):not([data-reading-mode="true"]) .lud-inner-main :is(.inner-panel,.related-pages) :is(.card,.fcard,.widget){background:#fff!important;color:#111!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}
+}
+
+/* Local audio controls, including expanded tools and the reading dialog. */
+.volume-control{display:flex;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:8px;padding:10px 14px;margin:0 0 14px;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);font-size:1rem;font-weight:700;}
+.volume-control .btn{min-width:44px;min-height:44px;justify-content:center;font-size:1.25rem;box-shadow:none;}
+.volume-control output{min-width:3.5em;text-align:center;font-variant-numeric:tabular-nums;}
+.folha>.volume-control{margin:12px;}
+@media print{.volume-control{display:none!important;}}

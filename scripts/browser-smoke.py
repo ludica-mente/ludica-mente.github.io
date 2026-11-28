@@ -45,7 +45,24 @@ with tempfile.TemporaryDirectory() as temp:
                 for item in pages:
                     go('#paginas/'+item)
                     if item in blocked_pages: expect(page.get_by_role('heading',name='Em preparação',exact=True)).to_be_visible()
-                for item in tools: go('#crianca/'+item)
+                for item in tools:
+                    go('#crianca/'+item)
+                    if item in {'prancha','timer','historias','emocoes','sons','jogos'}:
+                        volume=page.locator('.volume-control');expect(volume).to_be_visible()
+                        expect(volume.locator('output')).to_have_text('50%')
+                        volume.get_by_role('button',name='Diminuir volume').click()
+                        expect(volume.locator('output')).to_have_text('40%')
+                        volume.get_by_role('button',name='Aumentar volume').click()
+                        expect(volume.locator('output')).to_have_text('50%')
+                go('#crianca/sons');volume=page.locator('.volume-control')
+                for _ in range(5): volume.get_by_role('button',name='Diminuir volume').click()
+                expect(volume.locator('output')).to_have_text('0%')
+                expect(volume.get_by_role('button',name='Diminuir volume')).to_be_disabled()
+                expect(page.locator('main input[type=range]')).to_have_value('0')
+                page.reload();expect(page.locator('.volume-control output')).to_have_text('0%')
+                go('#conteudo/artigo/crise');expect(page.locator('.volume-control output')).to_have_text('0%')
+                for _ in range(5): page.locator('.volume-control').get_by_role('button',name='Aumentar volume').click()
+                expect(page.locator('.volume-control output')).to_have_text('50%')
                 for item in family:
                     go('#familia/'+item)
                     if item in blocked_family: expect(page.get_by_role('heading',name='Recurso em preparação',exact=True)).to_be_visible()
@@ -230,6 +247,10 @@ with tempfile.TemporaryDirectory() as temp:
                 # Valid JSON of the wrong shape must not crash the application.
                 page.evaluate("localStorage.setItem('ludicamente.lidos','null');localStorage.setItem('ludicamente.metas','{}');localStorage.setItem('ludicamente.rotina','[null]')")
                 go('#familia/jornada');go('#crianca/rotina')
+                # Empty is a valid saved routine, not corrupt storage.
+                page.evaluate("localStorage.setItem('ludicamente.rotina','[]')");page.reload()
+                expect(page.locator('main .routine-toggle')).to_have_count(0)
+                expect(page.locator('main .widget').first).to_be_visible()
                 assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 2'), 'horizontal overflow'
                 assert not errors, errors
                 assert not bad_status, bad_status

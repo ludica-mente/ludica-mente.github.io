@@ -15,3 +15,7 @@ test('malformed routine restores the default rather than crashing',()=>{
   assert.deepEqual(parseStoredArray('[null]',isRoutineStep,fallback),fallback);
   assert.deepEqual(parseStoredArray(JSON.stringify(fallback),isRoutineStep,fallback),fallback);
 });
+
+test('an intentionally empty routine remains empty after reload',()=>{
+  assert.deepEqual(parseStoredArray('[]',isRoutineStep,[{id:'r1',e:'🌱',t:'Rotina'}]),[]);
+});

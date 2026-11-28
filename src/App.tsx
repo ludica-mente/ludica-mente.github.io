@@ -22,7 +22,7 @@ import { LOCALE_KEY, messages, parseLocale, type Locale } from './utils/locale';
 
 import { PortalPreferences, RelatedPages } from './components/PortalPreferences';
 import { pageOwner, pageNames, localize, type Localized } from './utils/guidance';
-import { FAVORITES_KEY, CONTRAST_KEY, MOTION_KEY, READING_KEY, TRANSPARENCY_KEY, DEFAULT_TRANSPARENCY, parseTransparency, readPreference, savePreference, parseFavorites, toggleFavorite } from './utils/preferences';
+import { FAVORITES_KEY, CONTRAST_KEY, MOTION_KEY, READING_KEY, TRANSPARENCY_KEY, DEFAULT_TRANSPARENCY, parseTransparency, VOLUME_KEY, parseVolume, readPreference, savePreference, parseFavorites, toggleFavorite } from './utils/preferences';
 import { BOARD_VOICE_KEY, parseBoardVoice, type BoardVoice } from './utils/voicePreference';
 import { toolText, familyText } from './utils/interfaceText';
 const CriancaPage = lazy(() => import('./components/CriancaPage').then(m=>({default:m.CriancaPage})));
@@ -67,6 +67,8 @@ export default function App() {
   const [readingMode,setReadingMode]=useState(()=>readPreference(READING_KEY)==='true');
   const [transparency,setTransparency]=useState(()=>parseTransparency(readPreference(TRANSPARENCY_KEY)));
   useEffect(()=>{document.documentElement.style.setProperty('--portal-transparency',String(transparency/100));savePreference(TRANSPARENCY_KEY,String(transparency));},[transparency]);
+  const [volume,setVolume]=useState(()=>parseVolume(readPreference(VOLUME_KEY)));
+  useEffect(()=>savePreference(VOLUME_KEY,String(volume)),[volume]);
   const [homeVisit,setHomeVisit]=useState(0);
   const [fullScreen,setFullScreen]=useState(()=>!!document.fullscreenElement);
   useEffect(()=>{const sync=()=>setFullScreen(!!document.fullscreenElement);document.addEventListener('fullscreenchange',sync);return()=>document.removeEventListener('fullscreenchange',sync);},[]);
@@ -258,7 +260,7 @@ export default function App() {
 
   return (
     <ErrorBoundary locale={locale}>
-      <PortalPreferences.Provider value={{locale,favorites,toggleFavorite:favoriteAction,readingMode,setReadingMode}}>
+      <PortalPreferences.Provider value={{locale,favorites,toggleFavorite:favoriteAction,readingMode,setReadingMode,volume,setVolume}}>
       <div ref={backgroundRef} className={activeTab==='inicio'?undefined:'lud-inner-shell'}>
       <button className="skip-link" type="button" onClick={()=>mainRef.current?.focus()}>{tx(['Ir ao conteúdo','Skip to content','Saltar al contenido'])}</button>
       <nav className={`tabs lud-navigation ${activeTab==='inicio'?'lud-home-navigation':''}`} ref={navRef} aria-label={t.nav}><div className="wrap">

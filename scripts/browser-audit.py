@@ -4,6 +4,7 @@ from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from pathlib import Path
 import json, threading, shutil, tempfile
 from playwright.sync_api import sync_playwright, expect
+from glass_checks import check_home_glass, check_home_solid
 
 ROUTES = ['inicio','paginas','aprender','aprender/favoritos','crianca','familia','sobre','admin'] + [
     'paginas/'+x for x in 'desenvolvimento-infantil autismo tdah saude-emocional parentalidade inclusao ambiente-escolar biblioteca-digital formacao-familiar atividades-praticas rede-de-apoio perguntas-frequentes area-das-familias area-administrativa indicadores'.split()
@@ -24,7 +25,7 @@ with tempfile.TemporaryDirectory() as temp:
             count=0
             for width,font,theme,locale in SCENARIOS:
                 context=browser.new_context(viewport={'width':width,'height':900})
-                context.add_init_script('''(() => { const prefs = %s; for(const [key,value] of Object.entries(prefs)) localStorage.setItem(key,value); })()''' % json.dumps({'ludicamente.fs':str(font),'ludicamente.theme':theme,'ludicamente.locale':locale}))
+                context.add_init_script('''(() => { const prefs = %s; for(const [key,value] of Object.entries(prefs)) localStorage.setItem(key,value); })()''' % json.dumps({'ludicamente.fs':str(font),'ludicamente.theme':theme,'ludicamente.locale':locale,'ludicamente.contrast':'false','ludicamente.readingMode':'false','ludicamente.reduceMotion':'false','ludicamente.transparency':'50'}))
                 context.route('**/*',lambda route: route.continue_() if route.request.url.startswith(base) and route.request.method in ('GET','HEAD') else route.abort())
                 page=context.new_page();errors=[];bad=[]
                 page.on('pageerror',lambda e:errors.append(str(e)));page.on('response',lambda r:bad.append((r.status,r.url)) if r.url.startswith(base) and r.status>=400 else None)
@@ -72,9 +73,18 @@ with tempfile.TemporaryDirectory() as temp:
                         wall=home.evaluate("el=>({position:getComputedStyle(el,'::before').position,pointer:getComputedStyle(el,'::before').pointerEvents,bg:getComputedStyle(el,'::before').backgroundImage})")
                         assert wall['position']=='fixed' and wall['pointer']=='none' and 'lud-home-background' in wall['bg'], 'Home wallpaper'
                         assert home.evaluate("el=>{const s=getComputedStyle(el,'::before');return s.width===innerWidth+'px' && s.height===innerHeight+'px' && s.backgroundSize===(innerWidth<=760?'contain':'cover');}"), 'full viewport family background'
-                        assert page.locator('.conhecer').evaluate("el=>getComputedStyle(el).backdropFilter==='blur(3px)'"), 'frosted Home cards'
+                        expect(page.locator('html')).to_have_attribute('data-reading-mode','false')
+                        check_home_glass(page)
+                        # Check the real style at both slider endpoints.
+                        page.evaluate("document.documentElement.style.setProperty('--portal-transparency','0')")
+                        check_home_glass(page,8)
+                        page.evaluate("document.documentElement.style.setProperty('--portal-transparency','1')")
+                        check_home_glass(page,4)
+                        page.evaluate("document.documentElement.style.setProperty('--portal-transparency','.5')")
+                        check_home_glass(page)
                         page.evaluate("document.documentElement.dataset.contrast='high'")
                         assert home.evaluate("el=>getComputedStyle(el,'::before').content")=='none', 'high contrast fallback'
+                        check_home_solid(page)
                         page.evaluate("document.documentElement.dataset.contrast='normal'")
                         assert page.locator('.lud-path').evaluate_all("els=>els.every(e=>e.scrollHeight<=e.clientHeight+2 && e.scrollWidth<=e.clientWidth+2)"), 'card clipping'
                         expect(page.locator('nav.tabs')).to_have_count(1)
@@ -188,6 +198,8 @@ with tempfile.TemporaryDirectory() as temp:
                             assert nav.evaluate("el=>getComputedStyle(el).backdropFilter")=='none'
                             assert float(nav.evaluate("el=>getComputedStyle(el,'::after').opacity"))>=.99
                             page.evaluate("document.documentElement.dataset.reduceMotion='false';window.scrollTo({top:0,behavior:'instant'})")
+                    assert not errors,(route,theme,locale,width,'page errors',errors)
+                    assert not bad,(route,theme,locale,width,'HTTP errors',bad)
                     count+=1
                 # Verify actual localized controls and language-dependent game answers.
                 cases={

@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import { parseFavorites,toggleFavorite,contrastRatio,parseTransparency,DEFAULT_TRANSPARENCY } from './preferences';
+import { parseFavorites,toggleFavorite,contrastRatio,parseTransparency,DEFAULT_TRANSPARENCY,parseVolume,DEFAULT_VOLUME } from './preferences';
 import { guidanceTopics,localize,ownedPages,pageOwner,pageNames } from './guidance';
 import { PLATFORM_PAGES } from '../data/pagesData';
 import { FERRAMENTAS,SECOES_FAM,TEMAS_AP,TIPOS_AP } from '../data/portalData';
@@ -15,3 +15,5 @@ test('favorites validate real local reading routes and toggle idempotently',()=>
 test('core palette tokens meet 7:1 for normal text, 3:1 for boundary and focus in light/dark',()=>{const css=readFileSync('src/index.css','utf8');const parse=(s:string)=>Object.fromEntries([...s.matchAll(/--([\w-]+):\s*(#[a-fA-F0-9]{6})\b/g)].map(m=>[m[1],m[2]]));const light=parse(css.split(':root {')[1].split('}')[0]);const dark={...light,...parse(css.split(':root[data-theme="dark"] {')[1].split('}')[0])};for(const theme of [light,dark]){for(const surface of ['bg','card','coral-l','sun-l','mint-l','sky-l','lav-l','pink-l']){for(const text of ['ink','muted','coral-text','mint-text'])assert.ok(contrastRatio(theme[text],theme[surface])>=7,`${text}/${surface}`);for(const text of ['line','focus'])assert.ok(contrastRatio(theme[text],theme[surface])>=3,`${text}/${surface}`);}for(const accent of ['coral','sun','mint','sky','lav','pink'])assert.ok(contrastRatio(theme['on-accent'],theme[accent])>=7,accent);assert.ok(contrastRatio(theme.ink,theme['on-ink'])>=7);}});
 
 test('transparency preference uses a safe bounded integer and sensible default',()=>{for(const raw of [null,'',' ','NaN','Infinity','invalid'])assert.equal(parseTransparency(raw),DEFAULT_TRANSPARENCY);for(const [raw,value] of [['-1',0],['101',100],['0',0],['75.7',76],['100',100]] as const)assert.equal(parseTransparency(raw),value);});
+
+test("volume preference accepts mute and clamps invalid levels",()=>{for(const raw of [null,"", "NaN","Infinity","invalid"])assert.equal(parseVolume(raw),DEFAULT_VOLUME);for(const [raw,n] of [["0",0],["-1",0],["45.2",45],["105",100]] as const)assert.equal(parseVolume(raw),n);});

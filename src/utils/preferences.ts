@@ -16,3 +16,11 @@ export function parseTransparency(raw:string|null):number {
   const value=Number(raw);
   return Number.isFinite(value)?Math.min(100,Math.max(0,Math.round(value))):DEFAULT_TRANSPARENCY;
 }
+
+export const VOLUME_KEY='ludicamente.volume';
+export const DEFAULT_VOLUME=50;
+export function parseVolume(raw:string|null):number {
+  if(raw===null || raw.trim()==='')return DEFAULT_VOLUME;
+  const value=Number(raw);
+  return Number.isFinite(value)?Math.min(100,Math.max(0,Math.round(value))):DEFAULT_VOLUME;
+}

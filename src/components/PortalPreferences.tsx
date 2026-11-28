@@ -3,7 +3,7 @@ import { PortalIcon, SectionIcon } from './PortalIcon';
 import { localize, type Localized, ownedPages, pageNames, type Owner } from '../utils/guidance';
 import type {Locale} from '../utils/locale';
 import type {ReadingMaterial} from '../utils/readingMaterial';
-export const PortalPreferences = createContext<{locale:Locale; favorites:string[]; toggleFavorite:(route:string)=>void; readingMode:boolean; setReadingMode:(on:boolean)=>void}>({locale:'pt-BR',favorites:[],toggleFavorite:()=>{},readingMode:false,setReadingMode:()=>{}});
+export const PortalPreferences = createContext<{locale:Locale; favorites:string[]; toggleFavorite:(route:string)=>void; readingMode:boolean; setReadingMode:(on:boolean)=>void;volume:number;setVolume:(value:number)=>void}>({locale:'pt-BR',favorites:[],toggleFavorite:()=>{},readingMode:false,setReadingMode:()=>{},volume:50,setVolume:()=>{}});
 export const usePortal = () => useContext(PortalPreferences);
 export const useText = () => {const {locale}=usePortal();return (text:Localized)=>localize(locale,text);};
 export function FavoriteButton({material}:{material:ReadingMaterial}) {
