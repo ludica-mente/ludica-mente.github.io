@@ -2544,3 +2544,37 @@ nav.tabs.lud-navigation .quick-controls button{font-weight:650;}
    mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);
  }
 }
+
+/* V0.5.6 candidate: match the approved wordmark and initial header surface.
+   The mark is inline SVG, not a raster screenshot or externally loaded font. */
+nav.tabs.lud-navigation .lud-brand{gap:0;max-width:100%;flex:0 0 auto;width:clamp(174px,calc(19.8vw * var(--lud-font-scale)),420px);}
+nav.tabs.lud-navigation .lud-brand .lud-wordmark-vector{display:block;width:100%;height:auto;flex:none;}
+:root:not([data-contrast="high"]) nav.tabs.lud-home-navigation .lud-brand{color:#F6FCF0;-webkit-text-stroke:0;text-shadow:none;}
+:root[data-theme="light"]:not([data-contrast="high"]) nav.tabs.lud-home-navigation::after{
+  /* Samples from the existing scene's upper edge, mixed toward the scrolled glass color. */
+  background:linear-gradient(90deg,
+    color-mix(in srgb,#6AC16D calc(100% - 100% * var(--nav-glass-progress)),var(--lud-nav-glass)) 0%,
+    color-mix(in srgb,#69BF6E calc(100% - 100% * var(--nav-glass-progress)),var(--lud-nav-glass)) 10%,
+    color-mix(in srgb,#69C171 calc(100% - 100% * var(--nav-glass-progress)),var(--lud-nav-glass)) 20%,
+    color-mix(in srgb,#6CC273 calc(100% - 100% * var(--nav-glass-progress)),var(--lud-nav-glass)) 30%,
+    color-mix(in srgb,#76CA79 calc(100% - 100% * var(--nav-glass-progress)),var(--lud-nav-glass)) 40%,
+    color-mix(in srgb,#7CCE7E calc(100% - 100% * var(--nav-glass-progress)),var(--lud-nav-glass)) 50%,
+    color-mix(in srgb,#79CA7A calc(100% - 100% * var(--nav-glass-progress)),var(--lud-nav-glass)) 60%,
+    color-mix(in srgb,#75C87A calc(100% - 100% * var(--nav-glass-progress)),var(--lud-nav-glass)) 70%,
+    color-mix(in srgb,#70C677 calc(100% - 100% * var(--nav-glass-progress)),var(--lud-nav-glass)) 80%,
+    color-mix(in srgb,#6AC26F calc(100% - 100% * var(--nav-glass-progress)),var(--lud-nav-glass)) 90%,
+    color-mix(in srgb,#6CC570 calc(100% - 100% * var(--nav-glass-progress)),var(--lud-nav-glass)) 100%);
+}
+/* Use rounded, readable navigation type without the heavy drop shadow on the wordmark. */
+nav.tabs.lud-navigation .tab,nav.tabs.lud-navigation .quick-controls button,nav.tabs.lud-navigation .header-font-value{font-family:'Nunito',system-ui,sans-serif;}
+@media(min-width:1051px) and (max-aspect-ratio:19/10){
+ nav.tabs.lud-home-navigation .wrap{min-height:clamp(66px,6.35vw,128px);padding-block:8px;gap:4px clamp(4px,.6vw,12px);}
+ nav.tabs.lud-home-navigation .tab{font-size:clamp(.9rem,1.1vw,1.25rem);padding-inline:clamp(6px,.65vw,13px);}
+ nav.tabs.lud-home-navigation .quick-controls button{font-size:clamp(.85rem,.95vw,1.1rem);}
+ nav.tabs.lud-home-navigation .quick-controls .quick-settings{width:clamp(44px,3.1vw,60px);min-height:clamp(44px,3.1vw,60px);}
+}
+@media(min-width:1051px) and (min-aspect-ratio:19/10){
+ /* Preserve the previously approved compact mode on wide, low screens. */
+ nav.tabs.lud-home-navigation .lud-brand{width:clamp(174px,calc(17vw * var(--lud-font-scale)),350px);}
+}
+@media(max-width:760px){nav.tabs.lud-navigation .lud-brand{width:min(100%,calc(195px * var(--lud-font-scale)));justify-self:center;}}

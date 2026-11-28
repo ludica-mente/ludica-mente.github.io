@@ -120,3 +120,6 @@ Home: tema escuro próprio, fonte proporcional à preferência, leitura simplifi
 
 ## V0.5.5
 Refina a Home conforme referência visual: transição cromática entre cena e cartões, gradientes, bordas claras, proporções dos ícones e busca, tipografia e distribuição do título. Quatro atalhos reais, Lud, idiomas, preferências e alto contraste preservados.
+
+## V0.5.6
+Refina o cabeçalho com marca vetorial baseada na referência, proporções e gradiente contínuo. Controles, temas e acessibilidade preservados. Comparação local não comprova igualdade pixel a pixel; build e deploy dependem do CI.
