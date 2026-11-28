@@ -276,7 +276,7 @@ export const FamiliaPage: React.FC<FamiliaPageProps> = ({
       {/* 1. Minha jornada */}
       {activeSec === 'jornada' && (
         <div className="widget">
-          <h3><span lang={locale}>{tx(["🌱 Minha jornada","🌱 My journey","🌱 Mi recorrido"])}</span></h3>
+          <h3><span className="icon-label" lang={locale}><PortalIcon name="spark"/>{tx(["Minha jornada", "My journey", "Mi recorrido"])}</span></h3>
           <p className="sub"><span lang={locale}>{tx(["Acompanhe leituras concluídas e metas práticas da sua família (salvas só no seu aparelho).","Track your family’s completed readings and practical goals (stored only on your device).","Sigue las lecturas completadas y metas prácticas de tu familia (guardadas solo en tu dispositivo)."])}</span></p>
 
           <div className="selos" style={{ marginBottom: 16 }}>
@@ -806,7 +806,7 @@ export const FamiliaPage: React.FC<FamiliaPageProps> = ({
                           className="btn ghost sm"
                           onClick={() => onOpenRoute(`artigo:${q.ref}`)}
                         >
-                          <span lang={locale}>{tx(["📖 Ler artigo:","📖 Read article:","📖 Leer artículo:"])}</span>{q.rt}
+                          <span className="icon-label" lang={locale}><PortalIcon name="book"/>{tx(["Ler artigo:", "Read article:", "Leer artículo:"])}</span>{q.rt}
                         </button>
                         <button
                           type="button"

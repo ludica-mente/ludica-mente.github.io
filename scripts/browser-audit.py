@@ -183,7 +183,11 @@ with tempfile.TemporaryDirectory() as temp:
                     if route in ('aprender','aprender/favoritos','paginas','paginas/autismo','paginas/biblioteca-digital'):
                         expect(page.locator('nav.tabs .tab[aria-current=page]')).to_have_attribute('href','#aprender')
                         expect(page.locator('.learning-sidebar')).to_be_visible()
-                        assert page.locator('.learning-sidebar').bounding_box()['width'] <= width
+                        sidebar=page.locator('.learning-sidebar');assert sidebar.bounding_box()['width'] <= width
+                        expect(sidebar.locator('a')).to_have_count(4)
+                        if width>=1280 and font==16:
+                            assert sidebar.bounding_box()['height']<=130, ('compact discovery menu',sidebar.bounding_box())
+                            assert sidebar.locator('a').evaluate_all('els=>els.every(e=>Math.abs(e.getBoundingClientRect().top-els[0].getBoundingClientRect().top)<1)'), 'discovery horizontal row'
                         assert page.locator('.learning-sidebar').evaluate("el=>getComputedStyle(el).backdropFilter==='blur(6px)'"), 'learning glass'
                         if route=='aprender/favoritos':
                             expect(page.locator('.favorites')).to_be_visible()

@@ -942,7 +942,7 @@ export const CriancaPage: React.FC<CriancaPageProps> = ({
       {/* 3. Histórias Sociais */}
       {activeTool === 'historias' && (
         <div className="widget">
-          <h3><span lang={locale}>{tx(["📖 Histórias sociais","📖 Social stories","📖 Historias sociales"])}</span></h3>
+          <h3><span className="icon-label" lang={locale}><PortalIcon name="book"/>{tx(["Histórias sociais", "Social stories", "Historias sociales"])}</span></h3>
           <p className="sub"><span lang={locale}>{tx(["Textos curtos com figuras para preparar a criança para situações novas.","Short texts with pictures to prepare children for new situations.","Textos breves con imágenes para preparar a los niños para situaciones nuevas."])}</span></p>
 
           <div className="chips" style={{ marginBottom: 16 }}>
@@ -1678,7 +1678,7 @@ export const CriancaPage: React.FC<CriancaPageProps> = ({
       {/* 11. Materiais para imprimir */}
       {activeTool === 'imprimir' && (
         <div className="widget">
-          <h3><span lang={locale}>{tx(["🖍️ Materiais para imprimir","🖍️ Printable materials","🖍️ Materiales para imprimir"])}</span></h3>
+          <h3><span className="icon-label" lang={locale}><PortalIcon name="printer"/>{tx(["Materiais para imprimir", "Printable materials", "Materiales para imprimir"])}</span></h3>
           <p className="sub"><span lang={locale}>{tx(["Toque em baixar para gerar a folha pronta para impressão A4.","Tap download to generate a sheet ready for A4 printing.","Toca descargar para generar una hoja lista para imprimir en A4."])}</span></p>
           <div className="grid">
             {IMPRIMIVEIS.map((item) => (

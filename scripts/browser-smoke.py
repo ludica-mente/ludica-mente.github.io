@@ -70,6 +70,10 @@ with tempfile.TemporaryDirectory() as temp:
                 expect(page.locator('header.top')).to_have_count(0)
                 expect(page.locator('.lud-brand')).to_be_visible()
                 expect(page.locator('.lud-brand svg')).to_be_visible()
+                expect(page.locator('.brand-ludi-face')).to_have_attribute('href',__import__('re').compile(r'ludi-face\.webp$'))
+                expect(page.locator('footer .footer-ludi-face')).to_have_count(1)
+                expect(page.locator('link[rel=icon]')).to_have_attribute('href',__import__('re').compile(r'ludi-face\.webp$'))
+                page.wait_for_function("()=>{const image=document.querySelector('footer .footer-ludi-face');return image.complete && image.naturalWidth>0}")
                 expect(page.locator('nav.tabs .tab')).to_have_count(5)
                 expect(page.locator('nav.tabs .tab .n-longo')).to_have_text(['Início','Descobrir','Brincar juntos','Vida em família','Nossa equipe'])
                 expect(page.locator('.quick-font output')).to_have_text('100%')
@@ -236,6 +240,7 @@ with tempfile.TemporaryDirectory() as temp:
                 for photo in page.locator('.team-photo').all():
                     photo.scroll_into_view_if_needed();expect(photo).to_be_visible()
                     page.wait_for_function('(el)=>el.complete && el.naturalWidth>0',arg=photo.element_handle())
+                expect(page.get_by_role('heading',name='Meu encontro com o Ludicamente')).to_be_visible()
                 expect(page.get_by_role('heading',name='Marcos Lucas Pereira')).to_be_visible()
                 expect(page.get_by_role('heading',name='Thaynara Paula do Amaral')).to_be_visible()
                 expect(page.locator('.contact-reserved')).to_be_visible()

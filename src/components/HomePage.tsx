@@ -279,7 +279,7 @@ export const HomePage: React.FC<HomePageProps> = ({
         <div className="dica-semana">
           <span className="ic"><SectionIcon symbol={artigoSemana.e}/></span>
           <div style={{ flex: 1 }}>
-            <span className="tag" style={{ background: 'var(--card)' }}><span lang={locale}>{tx(["💡 Leitura da semana","💡 Reading of the week","💡 Lectura de la semana"])}</span></span>
+            <span className="tag" style={{ background: 'var(--card)' }}><span className="icon-label" lang={locale}><PortalIcon name="bulb"/>{tx(["Leitura da semana", "Reading of the week", "Lectura de la semana"])}</span></span>
             <h3 style={{ fontSize: '1.3rem', marginTop: 8 }}>{artigoSemana.titulo}</h3>
             <p style={{ margin: '4px 0 0', color: 'var(--muted)' }}>{artigoSemana.resumo}</p>
             <div className="btns" style={{ marginTop: 10 }}>
@@ -334,10 +334,10 @@ export const HomePage: React.FC<HomePageProps> = ({
               );
             })}
           </div>
-          {remoteVideos.length === 0 && <p className="sub"><span lang={locale}>{tx(["🎬 Vídeos: ainda não há vídeos cadastrados nesta prévia.","🎬 Videos: no videos have been added to this preview yet.","🎬 Vídeos: aún no hay vídeos registrados en esta versión preliminar."])}</span></p>}
+          {remoteVideos.length === 0 && <p className="sub"><span className="icon-label" lang={locale}><PortalIcon name="video"/>{tx(["Vídeos: ainda não há vídeos cadastrados nesta prévia.", "Videos: no videos have been added to this preview yet.", "Vídeos: aún no hay vídeos registrados en esta versión preliminar."])}</span></p>}
           <div className="btns">
             <button type="button" className="btn lav sm" onClick={() => onNavigateTab('aprender')}>
-              <span lang={locale}>{tx(["📚 Ver tudo em Aprender","📚 See everything in Learn","📚 Ver todo en Aprender"])}</span></button>
+              <span className="icon-label" lang={locale}><PortalIcon name="book"/>{tx(["Ver tudo em Descobrir", "See everything in Discover", "Ver todo en Descubrir"])}</span></button>
           </div>
         </section>
       )}

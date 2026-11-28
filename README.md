@@ -189,3 +189,6 @@ Nome Ludi, transparência relativa de seções +20% mantendo alfas dos cards, me
 
 ### V0.5.18 — hotfix da homologação
 O CI de 28/11/2026 avançou até browser-smoke.py e falhou na linha 200: os botões de voz receberam SVG decorativo, mas o teste ainda exigia emojis nos nomes acessíveis. Seletores atualizados para o grupo Voz da prancha e os três nomes atuais. Mantidos os testes de seleção, recarga, sincronização com preferências e adicionada verificação da seleção feminina e do SVG aria-hidden. Sem alteração da interface ou do áudio. Build e auditoria real devem passar no CI antes do deploy.
+
+### V0.5.19
+Paleta escura sálvia, seções mais translúcidas sem alterar alpha dos cartões, menu Descobrir em grade compacta, marca com retrato Ludi e wallpaper recomprimido a partir da arte original. Relato pessoal da origem da parceria; sem promessa clínica. Administração e IA externa permanecem desativadas.

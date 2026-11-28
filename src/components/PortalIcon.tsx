@@ -1,6 +1,7 @@
 import React from 'react';
-export type PortalIconName = 'search'|'top'|'settings'|'sun'|'moon'|'close'|'language'|'contrast'|'motion'|'book'|'voice'|'reset'|'home'|'play'|'heart'|'compass'|'document'|'clock'|'spark'|'chat'|'people'|'shield'|'puzzle'|'bolt'|'eye'|'printer'|'download'|'notebook'|'star'|'dino'|'personFemale'|'personMale'|'device'|'hand'|'smile'|'check'|'infinity'|'lock'|'pin'|'calendar'|'school'|'video'|'list';
+export type PortalIconName = 'search'|'top'|'settings'|'sun'|'moon'|'close'|'language'|'contrast'|'motion'|'book'|'voice'|'reset'|'home'|'play'|'heart'|'compass'|'document'|'clock'|'spark'|'chat'|'people'|'shield'|'puzzle'|'bolt'|'eye'|'printer'|'download'|'notebook'|'star'|'dino'|'personFemale'|'personMale'|'device'|'hand'|'smile'|'check'|'infinity'|'lock'|'pin'|'calendar'|'school'|'video'|'list'|'bulb';
 const paths: Record<PortalIconName, React.ReactNode> = {
+ bulb:<><path d="M8 16c0-3-4-4-4-8a8 8 0 0 1 16 0c0 4-4 5-4 8M9 19h6m-5 3h4"/><path d="M10 13l2 2 2-2"/></>,
  dino:<><path d="M4 18c-2-1-2-5-1-7l3 3 2-3V8a5 5 0 0 1 5-5h3a5 5 0 0 1 5 5v2c0 2-2 3-5 3h-2v6h2v2h-5v-3H8l-1 3H3l1-3Z" fill="currentColor" stroke="none"/><circle cx="16" cy="7" r="1.1" fill="var(--dino-eye,#F1F8EA)" stroke="none"/><path d="M15 10h4" stroke="var(--dino-eye,#F1F8EA)" strokeWidth="1.2"/></>,
  personFemale:<><circle cx="12" cy="8" r="3"/><path d="M6 20v-3a6 6 0 0 1 12 0v3M7 8V6a5 5 0 0 1 10 0v5M7 11l-2 2m12-2 2 2"/></>,
  personMale:<><circle cx="12" cy="8" r="4"/><path d="M5 21v-3a7 7 0 0 1 14 0v3M9 5l4-2 3 3"/></>,
@@ -49,6 +50,6 @@ export function PortalIcon({name}:{name:PortalIconName}) {return <svg className=
 
 /** Decorative navigation illustrations only. Learning pictograms retain their original meaning. */
 export function SectionIcon({symbol}:{symbol:string}) {
- const match: [RegExp,PortalIconName][] = [[/📚|📖|📘|📙|📗|📕/u,'book'],[/🕒|⏱|⏰|⌛|📅|🗓/u,'clock'],[/💬|🗣|❓|💭/u,'chat'],[/💛|❤️|💚|🤍|💗|🫶/u,'heart'],[/🧭|🗺/u,'compass'],[/♾/u,'infinity'],[/🧩/u,'puzzle'],[/🧸|🎲|🎮|🎨/u,'play'],[/👪|👨|👩|👶|🤝/u,'people'],[/⚖|🛡|✅/u,'shield'],[/💡|✨|⭐|🌱|🌋/u,'spark'],[/📄|📝|📥|📋/u,'document'],[/🎬|🎥/u,'video'],[/📍/u,'pin'],[/🔒/u,'lock'],[/🏫/u,'school']];
+ const match: [RegExp,PortalIconName][] = [[/📚|📖|📘|📙|📗|📕/u,'book'],[/🕒|⏱|⏰|⌛|📅|🗓/u,'clock'],[/💬|🗣|❓|💭/u,'chat'],[/💛|❤️|💚|🤍|💗|🫶/u,'heart'],[/🧭|🗺/u,'compass'],[/♾/u,'infinity'],[/🧩/u,'puzzle'],[/🧸|🎲|🎮|🎨/u,'play'],[/👪|👨|👩|👶|🤝/u,'people'],[/⚖|🛡|✅/u,'shield'],[/💡/u,'bulb'],[/✨|⭐|🌱|🌋/u,'spark'],[/📄|📝|📥|📋/u,'document'],[/🎬|🎥/u,'video'],[/📍/u,'pin'],[/🔒/u,'lock'],[/🏫/u,'school']];
  return <PortalIcon name={match.find(([pattern])=>pattern.test(symbol))?.[1]||'book'}/>;
 }

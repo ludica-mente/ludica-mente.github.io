@@ -216,7 +216,7 @@ export const AprenderPage: React.FC<AprenderPageProps> = ({
 
       {mostraMarcos ? (
         <div className="secao" id="marcos">
-          <h2><span lang={locale}>{tx(["👶 Desenvolvimento por idade","👶 Development by age","👶 Desarrollo por edad"])}</span></h2>
+          <h2><span className="icon-label" lang={locale}><PortalIcon name="people"/>{tx(["Desenvolvimento por idade", "Development by age", "Desarrollo por edad"])}</span></h2>
           <p className="sub">
             <span lang={locale}>{tx(["O que a maioria das crianças já faz em cada fase — e quando vale conversar com a equipe.","What most children can do at each stage and when it is worth talking to the team.","Lo que suele hacer la mayoría de los niños en cada etapa y cuándo conviene hablar con el equipo."])}</span></p>
           <div className="chips" style={{ margin: '6px 0 16px' }}>
@@ -254,7 +254,7 @@ export const AprenderPage: React.FC<AprenderPageProps> = ({
 
             <div style={{ display: 'grid', gap: 16, alignContent: 'start' }}>
               <div className="idade-card alerta" style={{ background: 'var(--coral-l)' }}>
-                <h2 style={{ fontSize: '1.4rem' }}><span lang={locale}>{tx(["🔎 Converse com a equipe se","🔎 Talk to the team if","🔎 Habla con el equipo si"])}</span></h2>
+                <h2 style={{ fontSize: '1.4rem' }}><span className="icon-label" lang={locale}><PortalIcon name="search"/>{tx(["Converse com a equipe se", "Talk to the team if", "Habla con el equipo si"])}</span></h2>
                 <ul>
                   {marcoAtual.alerta.map((al) => (
                     <li key={al}>{al}</li>
@@ -265,7 +265,7 @@ export const AprenderPage: React.FC<AprenderPageProps> = ({
                 </ul>
               </div>
               <div className="widget">
-                <h3><span lang={locale}>{tx(["🌱 Cada criança tem o seu ritmo","🌱 Every child has their own pace","🌱 Cada niño tiene su ritmo"])}</span></h3>
+                <h3><span className="icon-label" lang={locale}><PortalIcon name="spark"/>{tx(["Cada criança tem o seu ritmo", "Every child has their own pace", "Cada niño tiene su ritmo"])}</span></h3>
                 <p style={{ margin: 0, color: 'var(--muted)' }}>
                   <span lang={locale}>{tx(["Esta lista não é uma prova nem um diagnóstico. Ela mostra o que a maioria das crianças já faz até essa idade. Se o seu filho ainda não faz algumas coisas, converse com a equipe: quanto antes o apoio começa, melhor.","This list is neither a test nor a diagnosis. It shows what most children can do by this age. If your child is not doing some of these things, talk to the team: the sooner support begins, the better.","Esta lista no es una prueba ni un diagnóstico. Muestra lo que la mayoría de los niños ya hace a esta edad. Si tu hijo aún no hace algunas cosas, habla con el equipo: cuanto antes empiece el apoyo, mejor."])}</span></p>
               </div>

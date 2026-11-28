@@ -34,15 +34,15 @@ export const SobrePage: React.FC<SobrePageProps> = ({ config }) => {
           <BrotinhoMascot width={130} />
         </div>
         <div style={{ position: 'relative' }}>
-          <span className="tag" style={{ background: 'var(--card)' }}><span lang={locale}>{tx(["👋 Conheça o projeto","👋 Get to know the project","👋 Conoce el proyecto"])}</span></span>
+          <span className="tag" style={{ background: 'var(--card)' }}><span className="icon-label" lang={locale}><PortalIcon name="hand"/>{tx(["Conheça o projeto", "Get to know the project", "Conoce el proyecto"])}</span></span>
           <h1 style={{ marginTop: 8 }} lang={locale}>{tx(["Quem está por trás do Ludicamente","Meet the Ludicamente team","Quién está detrás de Ludicamente"])}</h1>
           <div style={{ fontWeight: 800, color: 'var(--muted)', margin: '4px 0 10px' }}>
             <span lang={locale}>{tx(["Orientação parental · Conteúdo educativo","Parenting guidance · Educational content","Orientación parental · Contenido educativo"])}</span></div>
           <p style={{ margin: 0, whiteSpace: 'pre-line' }}>{getField('sobre')}</p>
           <div className="selos">
-            <span><span lang={locale}>{tx(["🌱 Desenvolvimento infantil","🌱 Child development","🌱 Desarrollo infantil"])}</span></span>
-            <span><span lang={locale}>{tx(["🧩 Inclusão","🧩 Inclusion","🧩 Inclusión"])}</span></span>
-            <span><span lang={locale}>{tx(["👧 Crianças e adolescentes","👧 Children and adolescents","👧 Niños y adolescentes"])}</span></span>
+            <span><span className="icon-label" lang={locale}><PortalIcon name="spark"/>{tx(["Desenvolvimento infantil", "Child development", "Desarrollo infantil"])}</span></span>
+            <span><span className="icon-label" lang={locale}><PortalIcon name="puzzle"/>{tx(["Inclusão", "Inclusion", "Inclusión"])}</span></span>
+            <span><span className="icon-label" lang={locale}><PortalIcon name="people"/>{tx(["Crianças e adolescentes", "Children and adolescents", "Niños y adolescentes"])}</span></span>
           </div>
         </div>
       </div>
@@ -74,6 +74,16 @@ export const SobrePage: React.FC<SobrePageProps> = ({ config }) => {
         <p lang="pt-BR">O Ludicamente ganhou forma a partir do convite de Thaynara para que Marcos desenvolvesse a plataforma. A colaboração reúne psicologia, educação e tecnologia, aproximando a experiência profissional da vivência com a neurodiversidade.</p>
         <p lang="pt-BR">Para o desenvolvedor, o projeto é uma oportunidade de unir sua formação, seus interesses e seu desejo de construir recursos digitais inclusivos para crianças e famílias.</p>
       </section>
+      <section className="inner-panel team-testimonial" aria-labelledby="testimonial-title">
+        <h2 id="testimonial-title"><PortalIcon name="chat"/> {tx(["Meu encontro com o Ludicamente","My journey with Ludicamente","Mi encuentro con Ludicamente"])}</h2>
+        <blockquote className="card" lang="pt-BR">
+          <p>Conheci Thaynara em um momento desafiador da minha vida. Desde o primeiro encontro, encontrei um espaço de escuta, acolhimento e respeito à minha forma de pensar e sentir.</p>
+          <p>Como adulto autista, com TDAH e altas habilidades, essa experiência também abriu espaço para uma parceria que reúne minha formação em Ciência da Computação, meu interesse por tecnologia e minha vivência com a neurodiversidade.</p>
+          <p>Foi no nosso primeiro encontro que aceitei o convite para desenvolver o Ludicamente. Para mim, este projeto é muito mais do que escrever códigos: é uma oportunidade de transformar conhecimento e tecnologia em recursos acessíveis para crianças e famílias. Sou grato pela parceria e pela possibilidade de construir este trabalho ao lado de Thaynara.</p>
+          <cite>Marcos Lucas Pereira · Desenvolvedor do Ludicamente</cite>
+        </blockquote>
+        <p lang="pt-BR" className="sub">Relato pessoal sobre a origem da parceria, não uma recomendação clínica nem promessa de resultados terapêuticos.</p>
+      </section>
       <section className="inner-panel team-mission" aria-labelledby="mission-title">
         <h2 id="mission-title"><PortalIcon name="spark"/> {tx(["Nossa proposta educativa","Our educational approach","Nuestra propuesta educativa"])}</h2>
         <p lang="pt-BR"><strong>Cada criança tem seu universo. Nosso propósito é ajudar você a descobri-lo.</strong></p>
@@ -85,7 +95,7 @@ export const SobrePage: React.FC<SobrePageProps> = ({ config }) => {
       </section>
       <div className="secao two">
         <div className="widget">
-          <h3><span lang={locale}>{tx(["💼 Como o portal pode ajudar","💼 How the portal can help","💼 Cómo puede ayudar el portal"])}</span></h3>
+          <h3><span className="icon-label" lang={locale}><PortalIcon name="shield"/>{tx(["Como o portal pode ajudar", "How the portal can help", "Cómo puede ayudar el portal"])}</span></h3>
           <ul className="lista-ic">
             {toLines('atuacao').map((line, idx) => (
               <li key={line}>
@@ -99,7 +109,7 @@ export const SobrePage: React.FC<SobrePageProps> = ({ config }) => {
 
       <div className="secao two">
         <div className="widget">
-          <h3><span lang={locale}>{tx(["📍 Informações de atendimento","📍 Service information","📍 Información de atención"])}</span></h3>
+          <h3><span className="icon-label" lang={locale}><PortalIcon name="pin"/>{tx(["Informações de atendimento", "Service information", "Información de atención"])}</span></h3>
           <ul className="lista-ic">
             {toLines('locais').map((line, idx) => (
               <li key={line}>

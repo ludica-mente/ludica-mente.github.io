@@ -18,10 +18,10 @@
         try { preference = localStorage.getItem('ludicamente.theme'); } catch {}
         const dark = preference === 'dark' || (preference !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
         document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-        document.querySelector('meta[name="theme-color"]').content = dark ? '#142218' : '#F1F8EA';
+        document.querySelector('meta[name="theme-color"]').content = dark ? '#3D4B42' : '#F1F8EA';
       })();
     </script>
-    <link rel="icon" type="image/svg+xml" href="./dino.svg" />
+    <link rel="icon" type="image/webp" href="./ludi-face.webp" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
