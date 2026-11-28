@@ -1,3 +1,4 @@
+import {controlText} from "../utils/controlLocale";
 import { familyText } from '../utils/interfaceText';
 import { useText,usePortal } from './PortalPreferences';
 import React, { useMemo, useState } from 'react';
@@ -215,7 +216,7 @@ export const FamiliaPage: React.FC<FamiliaPageProps> = ({
   };
 
   if (activeSec && ['agenda', 'mensagem', 'checklist', 'contato'].includes(activeSec)) {
-    return <section className="page"><button type="button" className="btn sm" onClick={() => onSelectSec(null)}><span lang={locale}>{tx(["← Para a família","← For families","← Para la familia"])}</span></button><div className="widget"><h3><span lang={locale}>{tx(["Recurso em preparação","Resource in preparation","Recurso en preparación"])}</span></h3><p>{PREVIEW_MESSAGE}</p><p><span lang={locale}>{tx(["Não informe dados pessoais ou informações de saúde nesta prévia.","Do not enter personal or health information in this preview.","No introduzcas datos personales ni información de salud en esta versión preliminar."])}</span></p></div></section>;
+    return <section className="page"><button type="button" className="btn sm" onClick={() => onSelectSec(null)}><span lang={locale}>{tx(["← Para a família","← For families","← Para la familia"])}</span></button><div className="widget"><h3><span lang={locale}>{tx(["Recurso em preparação","Resource in preparation","Recurso en preparación"])}</span></h3><p lang={locale}>{controlText(locale,PREVIEW_MESSAGE)}</p><p><span lang={locale}>{tx(["Não informe dados pessoais ou informações de saúde nesta prévia.","Do not enter personal or health information in this preview.","No introduzcas datos personales ni información de salud en esta versión preliminar."])}</span></p></div></section>;
   }
 
   if (!activeSec) {
@@ -251,13 +252,13 @@ export const FamiliaPage: React.FC<FamiliaPageProps> = ({
   const currentMeta = SECOES_FAM.find((s) => s.id === activeSec);
 
   return (
-    <section className="page" aria-label={currentMeta?.t || 'Para a família'}>
+    <section className="page" aria-label={currentMeta?tx(familyText[currentMeta.id].title):tx(['Para a família','For families','Para la familia'])}>
       <div className="voltar-bar">
         <button type="button" className="btn sm" onClick={() => onSelectSec(null)}>
           <span lang={locale}>{tx(["← Tudo de Para a família","← All family resources","← Todos los recursos familiares"])}</span></button>
         {currentMeta ? (
           <span className="tag" style={{ background: `var(--${currentMeta.cor}-l)`, color: 'var(--ink)' }}>
-            {currentMeta.e} {currentMeta.t}
+            {currentMeta.e} <span lang={locale}>{tx(familyText[currentMeta.id].title)}</span>
           </span>
         ) : null}
       </div>
@@ -322,7 +323,7 @@ export const FamiliaPage: React.FC<FamiliaPageProps> = ({
                   <button
                     type="button"
                     className="btn ghost sm"
-                    aria-label={`Remover meta: ${m.text}`} onClick={() => saveMetas(metas.filter((x) => x.id !== m.id))}
+                    aria-label={`${controlText(locale,"Remover meta")}: ${m.text}`} onClick={() => saveMetas(metas.filter((x) => x.id !== m.id))}
                   >
                     ✕
                   </button>
@@ -809,7 +810,7 @@ export const FamiliaPage: React.FC<FamiliaPageProps> = ({
                             }
                           }}
                         >
-                          {quizIdx + 1 >= QUIZ.length ? 'Ver resultado' : 'Próxima pergunta →'}
+                          <span lang={locale}>{controlText(locale,quizIdx + 1 >= QUIZ.length ? 'Ver resultado' : 'Próxima pergunta →')}</span>
                         </button>
                       </div>
                     </div>

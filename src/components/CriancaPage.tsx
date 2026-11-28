@@ -1,3 +1,4 @@
+import {controlText} from "../utils/controlLocale";
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { boardClip, BoardVoice, BOARD_VOICE_KEY, parseBoardVoice } from '../utils/pranchaVoices';
 import { isRoutineStep, parseStoredArray } from '../utils/localStorage';
@@ -51,12 +52,12 @@ const DEFAULT_ROTINA: RotinaStep[] = [
   { id: 'r6', e: '🌙', t: 'Dormir', done: false },
 ];
 
-function speakPt(text: string) {
+function speakPt(text: string, locale: import("../utils/locale").Locale = "pt-BR") {
   try {
     if (!('speechSynthesis' in window)) return;
     window.speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
-    u.lang = 'pt-BR';
+    u.lang = locale;
     u.rate = 0.95;
     window.speechSynthesis.speak(u);
   } catch {
@@ -96,6 +97,7 @@ export const CriancaPage: React.FC<CriancaPageProps> = ({
   const [pranchaCat, setPranchaCat] = useState(PRANCHA[0].id);
   const [lastSpoken, setLastSpoken] = useState('');
   const [expanded,setExpanded]=useState(false);const toolRef=useRef<HTMLElement>(null);const tx=useText();const {locale}=usePortal();
+  const localeRef=useRef(locale);localeRef.current=locale;
   const closeExpanded=()=>{setExpanded(false);if(document.fullscreenElement===toolRef.current && document.exitFullscreen)void document.exitFullscreen().catch(()=>{});};
   const toggleExpanded=()=>{if(expanded){closeExpanded();return;}setExpanded(true);const el=toolRef.current;if(el?.requestFullscreen)void el.requestFullscreen().catch(()=>{/* in-page expanded mode */});};
   useEffect(()=>{setExpanded(false);const el=toolRef.current;return()=>{if(document.fullscreenElement===el && document.exitFullscreen)void document.exitFullscreen().catch(()=>{});};},[activeTool]);
@@ -229,6 +231,7 @@ export const CriancaPage: React.FC<CriancaPageProps> = ({
   const [miniGame, setMiniGame] = useState<MiniGameId>('cores');
   const [quizRound, setQuizRound] = useState(0);
   const [quizFeedback, setQuizFeedback] = useState<string | null>(null);
+  useEffect(()=>setQuizFeedback(null),[locale]);
   const [bolhas, setBolhas] = useState<Array<{ id: number; popped: boolean; cor: string; num: number }>>(() =>
     Array.from({ length: 12 }, (_, i) => ({
       id: i,
@@ -274,7 +277,7 @@ export const CriancaPage: React.FC<CriancaPageProps> = ({
           setTimerDone(true);
           playTone(587, 0.25);
           setTimeout(() => playTone(784, 0.45), 180);
-          speakPt('O tempo acabou! Muito bem!');
+          speakPt(controlText(localeRef.current,'O tempo acabou! Muito bem!'),localeRef.current);
           return 0;
         }
         return prev - 1;
@@ -294,7 +297,7 @@ export const CriancaPage: React.FC<CriancaPageProps> = ({
       if (step >= 10) {
         setRespRunning(false);
         setRespCycle(0);
-        onToast('🌸 Respiração concluída! Corpo mais calminho.');
+        onToast(controlText(localeRef.current,"🌸 Respiração concluída! Corpo mais calminho."));
         return;
       }
       const isIn = step % 2 === 0;
@@ -324,7 +327,7 @@ export const CriancaPage: React.FC<CriancaPageProps> = ({
       }
       setActiveSound(null);
       setSoundTimerMin(0);
-      onToast('🌙 Som desligado automaticamente.');
+      onToast(controlText(localeRef.current,"🌙 Som desligado automaticamente."));
     }, soundTimerMin * 60000);
     return () => window.clearTimeout(id);
   }, [activeSound, soundTimerMin, onToast]);
@@ -395,7 +398,7 @@ export const CriancaPage: React.FC<CriancaPageProps> = ({
       };
       setActiveSound(soundId);
     } catch {
-      onToast('Não foi possível iniciar o áudio neste aparelho.');
+      onToast(controlText(locale,"Não foi possível iniciar o áudio neste aparelho."));
     }
   };
 
@@ -436,7 +439,7 @@ export const CriancaPage: React.FC<CriancaPageProps> = ({
     a.href = c.toDataURL('image/png');
     a.download = 'rotina-visual-ludicamente.png';
     a.click();
-    onToast('📥 Imagem da rotina salva!');
+    onToast(controlText(locale,"📥 Imagem da rotina salva!"));
   };
 
   // Helper: Download A4 Printable PNG
@@ -548,47 +551,50 @@ export const CriancaPage: React.FC<CriancaPageProps> = ({
   // Quiz round choices derived deterministically from round + miniGame
   const activeQuizData = useMemo(() => {
     const r = quizRound;
+    const word=(text:string)=>controlText(locale,text);
     if (miniGame === 'cores') {
       const target = CORES_JOGO[r % CORES_JOGO.length];
       const ops = [target, ...CORES_JOGO.filter((x) => x[0] !== target[0]).slice(0, 3)].sort(
         (a, b) => a[0].localeCompare(b[0])
       );
       return {
-        prompt: `Toque na cor ${target[0]}!`,
-        voice: `Toque na cor ${target[0]}`,
+        prompt: tx([`Toque na cor ${target[0]}!`,`Tap the color ${word(target[0])}!`,`¡Toca el color ${word(target[0])}!`]),
+        voice: tx([`Toque na cor ${target[0]}`,`Tap the color ${word(target[0])}`,`Toca el color ${word(target[0])}`]),
         answer: target[0],
-        options: ops.map(([nome, hex]) => ({ key: nome, label: nome, swatch: hex })),
+        options: ops.map(([nome, hex]) => ({ key: nome, label: word(nome), swatch: hex })),
       };
     }
     if (miniGame === 'bichos') {
       const target = BICHOS_JOGO[r % BICHOS_JOGO.length];
       const ops = [target, ...BICHOS_JOGO.filter((x) => x[1] !== target[1]).slice(0, 3)];
       return {
-        prompt: `Qual é o(a) ${target[1]}?`,
-        voice: `Encontre ${target[1]}`,
+        prompt: tx([`Qual é o(a) ${target[1]}?`,`Which one is the ${word(target[1])}?`,`¿Cuál es ${word(target[1])}?`]),
+        voice: tx([`Encontre ${target[1]}`,`Find ${word(target[1])}`,`Encuentra ${word(target[1])}`]),
         answer: target[1],
-        options: ops.map(([e, nome]) => ({ key: nome, emoji: e, label: nome })),
+        options: ops.map(([e, nome]) => ({ key: nome, emoji: e, label: word(nome) })),
       };
     }
     if (miniGame === 'sombras') {
       const target = SOMBRAS_JOGO[r % SOMBRAS_JOGO.length];
       const ops = [target, ...SOMBRAS_JOGO.filter((x) => x !== target).slice(0, 3)];
       return {
-        prompt: `Encontre a figura igual à sombra:`,
+        prompt: tx(["Encontre a figura igual à sombra:","Find the matching shadow:","Encuentra la figura que coincide con la sombra:"]),
         targetShadow: target,
-        voice: 'Encontre a figura igual à sombra',
+        voice: tx(["Encontre a figura igual à sombra","Find the matching shadow","Encuentra la figura que coincide con la sombra"]),
         answer: target,
         options: ops.map((e) => ({ key: e, emoji: e, label: '' })),
       };
     }
     if (miniGame === 'letras') {
       const target = LETRAS_JOGO[r % LETRAS_JOGO.length];
-      const firstLetter = target[1][0].toUpperCase();
-      const extra = ALFABETO.filter((l) => l !== firstLetter).slice(0, 3);
+      const translated=word(target[1]);
+      const firstLetter = translated[0].toUpperCase();
+      const alphabet=locale==="es"?"ABCDEFGHIJKLMNÑOPQRSTUVWXYZ":locale==="en"?"ABCDEFGHIJKLMNOPQRSTUVWXYZ":ALFABETO;
+      const extra = Array.from(alphabet).filter((l) => l !== firstLetter).slice(0, 3);
       const ops = [firstLetter, ...extra].sort();
       return {
-        prompt: `${target[0]} ${target[1]} começa com qual letra?`,
-        voice: `${target[1]} começa com qual letra?`,
+        prompt: tx([`${target[0]} ${translated} começa com qual letra?`,`${target[0]} ${translated} starts with which letter?`,`¿Con qué letra empieza ${target[0]} ${translated}?`]),
+        voice: tx([`${translated} começa com qual letra?`,`${translated} starts with which letter?`,`¿Con qué letra empieza ${translated}?`]),
         answer: firstLetter,
         options: ops.map((l) => ({ key: l, label: l, big: true })),
       };
@@ -597,40 +603,40 @@ export const CriancaPage: React.FC<CriancaPageProps> = ({
       const target = FRUTAS_JOGO[r % FRUTAS_JOGO.length];
       const ops = [target, ...FRUTAS_JOGO.filter((x) => x[1] !== target[1]).slice(0, 3)];
       return {
-        prompt: `Onde está: ${target[1]}?`,
-        voice: `Toque em ${target[1]}`,
+        prompt: tx([`Onde está: ${target[1]}?`,`Where is the ${word(target[1])}?`,`¿Dónde está ${word(target[1])}?`]),
+        voice: tx([`Toque em ${target[1]}`,`Tap ${word(target[1])}`,`Toca ${word(target[1])}`]),
         answer: target[1],
-        options: ops.map(([e, nome]) => ({ key: nome, emoji: e, label: nome })),
+        options: ops.map(([e, nome]) => ({ key: nome, emoji: e, label: word(nome) })),
       };
     }
     if (miniGame === 'transporte') {
       const target = TRANSP_JOGO[r % TRANSP_JOGO.length];
       const ops = [target, ...TRANSP_JOGO.filter((x) => x[1] !== target[1]).slice(0, 3)];
       return {
-        prompt: `Qual transporte é o ${target[1]}?`,
-        voice: `Qual transporte é o ${target[1]}?`,
+        prompt: tx([`Qual transporte é o ${target[1]}?`,`Which vehicle is the ${word(target[1])}?`,`¿Cuál es ${word(target[1])}?`]),
+        voice: tx([`Qual transporte é o ${target[1]}?`,`Which vehicle is the ${word(target[1])}?`,`¿Cuál es ${word(target[1])}?`]),
         answer: target[1],
-        options: ops.map(([e, nome]) => ({ key: nome, emoji: e, label: nome })),
+        options: ops.map(([e, nome]) => ({ key: nome, emoji: e, label: word(nome) })),
       };
     }
     if (miniGame === 'corpo') {
       const target = CORPO_JOGO[r % CORPO_JOGO.length];
       const ops = [target, ...CORPO_JOGO.filter((x) => x[1] !== target[1]).slice(0, 3)];
       return {
-        prompt: `Toque na parte do corpo: ${target[1]}`,
-        voice: `Toque em ${target[1]}`,
+        prompt: tx([`Toque na parte do corpo: ${target[1]}`,`Tap the body part: ${word(target[1])}`,`Toca la parte del cuerpo: ${word(target[1])}`]),
+        voice: tx([`Toque em ${target[1]}`,`Tap ${word(target[1])}`,`Toca ${word(target[1])}`]),
         answer: target[1],
-        options: ops.map(([e, nome]) => ({ key: nome, emoji: e, label: nome })),
+        options: ops.map(([e, nome]) => ({ key: nome, emoji: e, label: word(nome) })),
       };
     }
     if (miniGame === 'profissoes') {
       const target = PROFS_JOGO[r % PROFS_JOGO.length];
       const ops = [target, ...PROFS_JOGO.filter((x) => x[1] !== target[1]).slice(0, 3)];
       return {
-        prompt: `Quem ${target[2]}?`,
-        voice: `Quem ${target[2]}?`,
+        prompt: tx([`Quem ${target[2]}?`,`Who ${word(target[2])}?`,`¿Quién ${word(target[2])}?`]),
+        voice: tx([`Quem ${target[2]}?`,`Who ${word(target[2])}?`,`¿Quién ${word(target[2])}?`]),
         answer: target[1],
-        options: ops.map(([e, nome]) => ({ key: nome, emoji: e, label: nome })),
+        options: ops.map(([e, nome]) => ({ key: nome, emoji: e, label: word(nome) })),
       };
     }
     if (miniGame === 'opostos') {
@@ -638,10 +644,10 @@ export const CriancaPage: React.FC<CriancaPageProps> = ({
       const other = OPOSTOS_JOGO[(r + 1) % OPOSTOS_JOGO.length];
       const ops = [pair[1], pair[0], other[0], other[1]];
       return {
-        prompt: `Qual é o oposto de ${pair[0][0]} ${pair[0][1]}?`,
-        voice: `Qual é o oposto de ${pair[0][1]}?`,
+        prompt: tx([`Qual é o oposto de ${pair[0][0]} ${pair[0][1]}?`,`What is the opposite of ${pair[0][0]} ${word(pair[0][1])}?`,`¿Cuál es lo contrario de ${pair[0][0]} ${word(pair[0][1])}?`]),
+        voice: tx([`Qual é o oposto de ${pair[0][1]}?`,`What is the opposite of ${word(pair[0][1])}?`,`¿Cuál es lo contrario de ${word(pair[0][1])}?`]),
         answer: pair[1][1],
-        options: ops.map(([e, nome]) => ({ key: nome, emoji: e, label: nome })),
+        options: ops.map(([e, nome]) => ({ key: nome, emoji: e, label: word(nome) })),
       };
     }
     if (miniGame === 'padroes') {
@@ -649,8 +655,8 @@ export const CriancaPage: React.FC<CriancaPageProps> = ({
       const b = PADROES_EMO[(r + 1) % PADROES_EMO.length];
       const c = PADROES_EMO[(r + 2) % PADROES_EMO.length];
       return {
-        prompt: `Complete a sequência: ${a} ${b} ${a} ${b} ${a} ...?`,
-        voice: 'O que vem depois na sequência?',
+        prompt: tx([`Complete a sequência: ${a} ${b} ${a} ${b} ${a} ...?`,`Complete the pattern: ${a} ${b} ${a} ${b} ${a} ...?`,`Completa la secuencia: ${a} ${b} ${a} ${b} ${a} ...?`]),
+        voice: tx(["O que vem depois na sequência?","What comes next in the pattern?","¿Qué sigue en la secuencia?"]),
         answer: b,
         options: [
           { key: b, emoji: b, label: '' },
@@ -663,20 +669,20 @@ export const CriancaPage: React.FC<CriancaPageProps> = ({
       const count = (r % 5) + 1;
       const emoji = PADROES_EMO[r % PADROES_EMO.length];
       return {
-        prompt: `Quantas figuras tem aqui? ${Array(count).fill(emoji).join(' ')}`,
-        voice: 'Vamos contar juntos!',
+        prompt: tx([`Quantas figuras tem aqui? ${Array(count).fill(emoji).join(" ")}`,`How many pictures are here? ${Array(count).fill(emoji).join(" ")}`,`¿Cuántas figuras hay? ${Array(count).fill(emoji).join(" ")}`]),
+        voice: tx(["Vamos contar juntos!","Let’s count together!","¡Vamos a contar juntos!"]),
         answer: String(count),
         options: [1, 2, 3, 4, 5].map((n) => ({ key: String(n), label: String(n), big: true })),
       };
     }
     return null;
-  }, [miniGame, quizRound]);
+  }, [miniGame, quizRound, locale]);
 
   const handleQuizOption = (key: string) => {
     if (!activeQuizData || quizFeedback?.startsWith('🌟')) return;
     if (key === activeQuizData.answer) {
       playTone(660, 0.25);
-      speakPt('Muito bem! Você acertou!');
+      speakPt(controlText(locale,'Muito bem! Você acertou!'),locale);
       setQuizFeedback(tx(['🌟 Muito bem! Você acertou!','🌟 Well done! Correct!','🌟 ¡Muy bien! ¡Acertaste!']));
 
     } else {
@@ -985,7 +991,7 @@ export const CriancaPage: React.FC<CriancaPageProps> = ({
                 }
               >
                 <span>{em}</span>
-                <span>{label}</span>
+                <span lang={locale}>{controlText(locale,label)}</span>
               </button>
             ))}
           </div>
@@ -1016,12 +1022,12 @@ export const CriancaPage: React.FC<CriancaPageProps> = ({
             {rotina.map((item, idx) => (
               <div key={item.id} className={`rot-item ${item.done ? 'ok' : ''}`}>
                 <button type="button" className="routine-toggle" aria-pressed={!!item.done} onClick={()=>setRotina(prev=>prev.map(x=>x.id===item.id?{...x,done:!x.done}:x))}>
-                  <span className="n">{idx+1}</span><span className="em" aria-hidden="true">{item.e}</span><span className="lb">{item.t}</span><span><span lang={locale}>{item.done?tx(['Concluído','Done','Completado']):tx(['Marcar como concluído','Mark done','Marcar como completado'])}</span></span>
+                  <span className="n">{idx+1}</span><span className="em" aria-hidden="true">{item.e}</span><span className="lb" lang={item.id.startsWith("rc-")?undefined:locale}>{item.id.startsWith("rc-")?item.t:controlText(locale,item.t)}</span><span><span lang={locale}>{item.done?tx(['Concluído','Done','Completado']):tx(['Marcar como concluído','Mark done','Marcar como completado'])}</span></span>
                 </button>
                 <div className="ctr">
-                  <button type="button" disabled={idx===0} aria-label={`Mover para esquerda: ${item.t}`} onClick={()=>{if(idx===0)return;const copy=[...rotina];[copy[idx-1],copy[idx]]=[copy[idx],copy[idx-1]];setRotina(copy);}}>←</button>
-                  <button type="button" disabled={idx===rotina.length-1} aria-label={`Mover para direita: ${item.t}`} onClick={()=>{if(idx>=rotina.length-1)return;const copy=[...rotina];[copy[idx+1],copy[idx]]=[copy[idx],copy[idx+1]];setRotina(copy);}}>→</button>
-                  <button type="button" aria-label={`Remover: ${item.t}`} onClick={()=>setRotina(prev=>prev.filter(x=>x.id!==item.id))}>✕</button>
+                  <button type="button" disabled={idx===0} aria-label={`${controlText(locale,"Mover para esquerda")}: ${item.t}`} onClick={()=>{if(idx===0)return;const copy=[...rotina];[copy[idx-1],copy[idx]]=[copy[idx],copy[idx-1]];setRotina(copy);}}>←</button>
+                  <button type="button" disabled={idx===rotina.length-1} aria-label={`${controlText(locale,"Mover para direita")}: ${item.t}`} onClick={()=>{if(idx>=rotina.length-1)return;const copy=[...rotina];[copy[idx+1],copy[idx]]=[copy[idx],copy[idx+1]];setRotina(copy);}}>→</button>
+                  <button type="button" aria-label={`${controlText(locale,"Remover")}: ${item.t}`} onClick={()=>setRotina(prev=>prev.filter(x=>x.id!==item.id))}>✕</button>
                 </div>
               </div>
             ))}
@@ -1054,11 +1060,11 @@ export const CriancaPage: React.FC<CriancaPageProps> = ({
                 aria-pressed={selectedEmoIdx === idx}
                 onClick={() => {
                   setSelectedEmoIdx(idx);
-                  speakPt(em.nome);
+                  speakPt(controlText(locale,em.nome),locale);
                 }}
               >
                 <span className="f">{em.e}</span>
-                <span>{em.nome}</span>
+                <span lang={locale}>{controlText(locale,em.nome)}</span>
               </button>
             ))}
           </div>
@@ -1068,7 +1074,7 @@ export const CriancaPage: React.FC<CriancaPageProps> = ({
             return (
               <div className="emo-res" style={{ background: em.cor }}>
                 <h4>
-                  {em.e} {em.nome}
+                  {em.e} {controlText(locale,em.nome)}
                 </h4>
                 <p style={{ margin: '4px 0' }}>
                   <b><span lang={locale}>{tx(["No corpo:","In the body:","En el cuerpo:"])}</span></b> {em.corpo}
@@ -1131,7 +1137,7 @@ export const CriancaPage: React.FC<CriancaPageProps> = ({
                 onClick={() => toggleSound(s.id)}
               >
                 <span style={{ fontSize: '2.2rem' }}>{s.e}</span>
-                <span>{s.nome}</span>
+                <span lang={locale}>{controlText(locale,s.nome)}</span>
                 <small style={{ color: 'var(--muted)' }}>
                   <span lang={locale}>{activeSound===s.id?tx(['🔊 Tocando','🔊 Playing','🔊 Reproduciendo']):tx(['Tocar','Play','Reproducir'])}</span>
                 </small>
@@ -1204,14 +1210,14 @@ export const CriancaPage: React.FC<CriancaPageProps> = ({
                   setQuizFeedback(null);
                 }}
               >
-                {label}
+                <span lang={locale}>{controlText(locale,label)}</span>
               </button>
             ))}
           </div>
 
           {activeQuizData ? (
             <div style={{ textAlign: 'center', background: 'var(--bg)', borderRadius: 22, padding: 20 }}>
-              <h4 style={{ fontSize: '1.35rem' }}>{activeQuizData.prompt}</h4>
+              <h4 lang={locale} style={{ fontSize: '1.35rem' }}>{activeQuizData.prompt}</h4>
               {'targetShadow' in activeQuizData && activeQuizData.targetShadow ? (
                 <div
                   style={{
@@ -1227,7 +1233,7 @@ export const CriancaPage: React.FC<CriancaPageProps> = ({
                 type="button"
                 className="btn ghost sm"
                 style={{ marginTop: 8 }}
-                onClick={() => speakPt(activeQuizData.voice)}
+                onClick={() => speakPt(activeQuizData.voice,locale)}
               >
                 <span lang={locale}>{tx(["🔊 Ouvir pergunta","🔊 Listen to question","🔊 Escuchar pregunta"])}</span></button>
 
@@ -1256,7 +1262,7 @@ export const CriancaPage: React.FC<CriancaPageProps> = ({
                     {'big' in op && op.big ? (
                       <span style={{ fontSize: '2.4rem', fontWeight: 900 }}>{op.label}</span>
                     ) : op.label ? (
-                      <span className={'swatch' in op && op.swatch ? "pt game-label" : "pt"}>{op.label}</span>
+                      <span lang={locale} className={'swatch' in op && op.swatch ? "pt game-label" : "pt"}>{op.label}</span>
                     ) : null}
                   </button>
                 ))}
@@ -1277,7 +1283,7 @@ export const CriancaPage: React.FC<CriancaPageProps> = ({
                   <button
                     key={card.id}
                     type="button"
-                    aria-label={`Carta ${idx+1}: ${card.flipped||card.matched?(EMOCOES.find(e=>e.e===card.e)?.nome||card.e):'virada para baixo'}${card.matched?', par encontrado':''}`}
+                    aria-label={`${controlText(locale,'Carta')} ${idx+1}: ${card.flipped||card.matched?(controlText(locale,EMOCOES.find(e=>e.e===card.e)?.nome||card.e)):controlText(locale,'virada para baixo')}${card.matched?controlText(locale,', par encontrado'):''}`}
                     className="pcard"
                     style={{
                       minHeight: 84,
@@ -1387,7 +1393,7 @@ export const CriancaPage: React.FC<CriancaPageProps> = ({
                 }}
               >
                 <span lang={locale}>{tx(["▶ Ouvir sequência (","▶ Listen to sequence (","▶ Escuchar secuencia ("])}</span>{seqTarget.length} <span lang={locale}>{tx(["notas)","notes)","notas)"])}</span></button>
-              <details lang={locale}><summary>{tx(['Ver sequência sem limite de tempo','View sequence without a time limit','Ver secuencia sin límite de tiempo'])}</summary><p lang="pt-BR">{seqTarget.map(pad=>CORES_JOGO[pad][0]).join(' · ')}</p></details>
+              <details lang={locale}><summary>{tx(['Ver sequência sem limite de tempo','View sequence without a time limit','Ver secuencia sin límite de tiempo'])}</summary><p lang={locale}>{seqTarget.map(pad=>controlText(locale,CORES_JOGO[pad][0])).join(' · ')}</p></details>
               <div className="game-grid" style={{marginTop:14}}>
                 {[0, 1, 2, 3].map((pad) => (
                   <button
@@ -1405,11 +1411,11 @@ export const CriancaPage: React.FC<CriancaPageProps> = ({
                       const next = [...seqInput, pad];
                       if (seqTarget[next.length - 1] !== pad) {
                         setSeqInput([]);
-                        onToast('Quase! Ouça a sequência novamente.');
+                        onToast(controlText(locale,"Quase! Ouça a sequência novamente."));
                         return;
                       }
                       if (next.length === seqTarget.length) {
-                        onToast('🌟 Acertou toda a sequência! Mais uma nota adicionada!');
+                        onToast(controlText(locale,"🌟 Acertou toda a sequência! Mais uma nota adicionada!"));
                         setSeqInput([]);
                         setSeqTarget([...seqTarget, Math.floor(Math.random() * 4)]);
                       } else {
@@ -1417,7 +1423,7 @@ export const CriancaPage: React.FC<CriancaPageProps> = ({
                       }
                     }}
                   >
-                    <span className="pt game-label">{CORES_JOGO[pad][0]}</span>
+                    <span lang={locale} className="pt game-label">{controlText(locale,CORES_JOGO[pad][0])}</span>
                   </button>
                 ))}
               </div>
@@ -1436,7 +1442,7 @@ export const CriancaPage: React.FC<CriancaPageProps> = ({
                     onClick={() => setDrawColor(hex)}
                     style={{ background: hex, color: 'var(--ink)', borderColor: drawColor === hex ? '#2D2A4A' : 'transparent' }}
                   >
-                    <span className="game-label">{nome}</span>
+                    <span lang={locale} className="game-label">{controlText(locale,nome)}</span>
                   </button>
                 ))}
                 <button
@@ -1546,7 +1552,7 @@ export const CriancaPage: React.FC<CriancaPageProps> = ({
                 <button
                   key={idx}
                   type="button"
-                  className={`flip ${flipped ? 'virado' : ''}`} aria-pressed={flipped} aria-label={flipped?`${m.v?'Verdade':'Mito'}: ${m.x}`:m.t}
+                  className={`flip ${flipped ? 'virado' : ''}`} aria-pressed={flipped} aria-label={flipped?`${controlText(locale,m.v?'Verdade':'Mito')}: ${m.x}`:m.t}
                   onClick={() => setFlippedMitos((prev) => ({ ...prev, [idx]: !prev[idx] }))}
                 >
                   <div className="in">
@@ -1619,7 +1625,7 @@ export const CriancaPage: React.FC<CriancaPageProps> = ({
                   aria-pressed={ageFilter === id}
                   onClick={() => setAgeFilter(id)}
                 >
-                  {label}
+                  <span lang={locale}>{controlText(locale,label)}</span>
                 </button>
               ))}
             </div>

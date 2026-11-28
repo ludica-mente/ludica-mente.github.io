@@ -1,3 +1,4 @@
+import {controlText} from "../utils/controlLocale";
 import React, { useEffect, useState, useRef } from 'react';
 import { resolveReading, downloadReading, printReading } from '../utils/readingMaterial';
 import {
@@ -123,8 +124,7 @@ export const ContentModal: React.FC<ContentModalProps> = ({
                       onOpenAiWithQuestion(searchQuery);
                     }}
                   >
-                    🤖 IA em preparação
-                  </button>
+                    <span lang={locale}>{t(["🤖 IA em preparação","🤖 AI in preparation","🤖 IA en preparación"])}</span></button>
                 </div>
               </div>
             ) : null}
@@ -218,7 +218,7 @@ export const ContentModal: React.FC<ContentModalProps> = ({
           <button type="button" className="btn sky sm" onClick={() => downloadReading(material)}>
             ⬇ {t(["Baixar texto","Download text","Descargar texto"])}
           </button>
-          <button type="button" className="btn ghost sm" onClick={() => { if (!printReading(material)) onToast('Permita abrir a prévia de impressão no navegador.'); }} lang={locale}>🖨️ {t(["Imprimir","Print","Imprimir"])}</button>
+          <button type="button" className="btn ghost sm" onClick={() => { if (!printReading(material)) onToast(controlText(locale,"Permita abrir a prévia de impressão no navegador.")); }} lang={locale}>🖨️ {t(["Imprimir","Print","Imprimir"])}</button>
           <button
             type="button"
             className="btn coral sm"
@@ -227,8 +227,7 @@ export const ContentModal: React.FC<ContentModalProps> = ({
               onOpenAiWithQuestion(`Li "${title}". Pode me dar um exemplo prático para aplicar em casa?`);
             }}
           >
-            🤖 IA em preparação
-          </button>
+            <span lang={locale}>{t(["🤖 IA em preparação","🤖 AI in preparation","🤖 IA en preparación"])}</span></button>
           <button type="button" className="btn ghost sm" lang={locale} onClick={onClose}>
             {t(["Fechar","Close","Cerrar"])}
           </button>

@@ -1,3 +1,4 @@
+import {controlText} from "../utils/controlLocale";
 import React from 'react';
 import { guidanceTopics, pageNames, pageOwner, ownedPages } from '../utils/guidance';
 import { useText, usePortal } from './PortalPreferences';
@@ -79,13 +80,13 @@ export const PortalPagesHub: React.FC<PortalPagesHubProps> = ({
   const isLibrarySupport = currentPage.grupo === 'acervo';
 
   return (
-    <section className="page" aria-label={currentPage.titulo}>
+    <section className="page" aria-label={t(pageNames[currentPage.id])}>
       <div className="voltar-bar">
         <button type="button" className="btn sm" onClick={() => pageOwner(currentPage.id) === 'paginas' ? onSelectPage(null) : onOpenRoute(`tab:${pageOwner(currentPage.id)}`)}>
           {t(["← Voltar à seção","← Back to section","← Volver a la sección"])}
         </button>
         <div className="meta-inline" style={{ marginTop: 0, paddingTop: 0 }}>
-          <span>{currentPage.e} {currentPage.titulo}</span>
+          <span>{currentPage.e} <span lang={locale}>{t(pageNames[currentPage.id])}</span></span>
           <span aria-hidden="true">·</span>
           <span>{currentPage.subtitulo}</span>
         </div>
@@ -145,7 +146,7 @@ export const PortalPagesHub: React.FC<PortalPagesHubProps> = ({
           onRecordInteraction={onRecordInteraction}
         />
       ) : (
-        <div className="widget" role="status"><h3>Em preparação</h3><p>{PREVIEW_MESSAGE}</p></div>
+        <div className="widget" role="status"><h3><span lang={locale}>{t(["Em preparação","In preparation","En preparación"])}</span></h3><p lang={locale}>{controlText(locale,PREVIEW_MESSAGE)}</p></div>
       )}
     </section>
   );

@@ -53,6 +53,28 @@ with tempfile.TemporaryDirectory() as temp:
                             expect(header.locator(selector)).to_be_visible()
                         if font==16:assert header.locator('.fsbtns button').evaluate_all('(els)=>els.filter(e=>e.getClientRects().length).every(e=>e.getBoundingClientRect().height>=44)')
                     count+=1
+                # Verify actual localized controls and language-dependent game answers.
+                cases={
+                    'pt-BR':('🔤 Letras','Banana','B','Gato','G','Próxima pergunta','Muito bem!','Tipo de material','Todas as áreas','Todas as categorias'),
+                    'en':('🔤 Letters','Banana','B','Cat','C','Next question','Well done!','Material type','All areas','All categories'),
+                    'es':('🔤 Letras','Plátano','P','Gato','G','Siguiente pregunta','¡Muy bien!','Tipo de material','Todas las áreas','Todas las categorías'),
+                }
+                game,first,letter,second,second_letter,next_btn,feedback,library,area,faq=cases[locale]
+                page.goto(base+'#crianca/jogos');page.reload()
+                page.get_by_role('button',name=game,exact=True).click()
+                expect(page.locator('main h4')).to_contain_text(first)
+                page.get_by_role('button',name=letter,exact=True).click()
+                expect(page.locator('main [role=status]').filter(has_text=feedback)).to_be_visible()
+                page.get_by_role('button',name=next_btn,exact=True).click()
+                expect(page.locator('main h4')).to_contain_text(second)
+                page.get_by_role('button',name=second_letter,exact=True).click()
+                expect(page.locator('main [role=status]').filter(has_text=feedback)).to_be_visible()
+                page.goto(base+'#paginas/biblioteca-digital')
+                expect(page.get_by_text(library,exact=True)).to_be_visible()
+                expect(page.get_by_role('button',name=area,exact=True)).to_be_visible()
+                page.goto(base+'#paginas/perguntas-frequentes')
+                expect(page.get_by_role('button',name=faq,exact=True)).to_be_visible()
+                print('Localized controls and letter-game answers OK:',locale)
                 assert not errors,errors;assert not bad,bad
                 print('Route/AX/reflow matrix OK:',width,font,theme,locale,len(ROUTES));context.close()
             browser.close();print('Total checks:',count)

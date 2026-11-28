@@ -1,3 +1,4 @@
+import {controlText} from "./utils/controlLocale";
 import React, { useCallback, useEffect, useMemo, useState, useRef, lazy, Suspense } from 'react';
 import { PREVIEW_MESSAGE } from './services/preview';
 import type { AgendamentoRecord, IndicadorAlcanceRecord, MaterialFamiliaRecord, RedeApoioRecord, RemoteArtigo, RemoteCartilha, RemoteEstudo, RemoteEvento, RemoteVideo, SiteConfigData, SugestaoRecord } from './services/preview';
@@ -187,9 +188,9 @@ export default function App() {
     if (/^tab:(inicio|paginas|aprender|crianca|familia|sobre|admin)$/.test(target)) {navigate(`#${target.slice(4)}`);return;}
     const hash = catalogRouteToHash(target);
     if (hash) navigate(overlayHash(hash, window.location.hash));
-    else showToast('Conteúdo não disponível na prévia local.');
-  }, [navigate, showToast]);
-  const openAiWithPrompt = useCallback((_prompt?: string) => showToast(PREVIEW_MESSAGE), [showToast]);
+    else showToast(controlText(locale,"Conteúdo não disponível na prévia local."));
+  }, [navigate, showToast, locale]);
+  const openAiWithPrompt = useCallback((_prompt?: string) => showToast(controlText(locale,PREVIEW_MESSAGE)), [showToast,locale]);
   const openModalItem = (kind: string, id: string) => handleOpenRoute(`${kind}:${id}`);
   const closeModal = () => {
     if (window.history.state?.ludiOverlay === true) window.history.back();
@@ -197,7 +198,7 @@ export default function App() {
   };
 
   return (
-    <ErrorBoundary>
+    <ErrorBoundary locale={locale}>
       <PortalPreferences.Provider value={{locale,favorites,toggleFavorite:favoriteAction,readingMode,setReadingMode}}>
       <div ref={backgroundRef}>
       <button className="skip-link" type="button" onClick={()=>mainRef.current?.focus()}>{tx(['Ir ao conteúdo','Skip to content','Saltar al contenido'])}</button>
@@ -354,7 +355,7 @@ export default function App() {
         </Suspense>
         {((activeTab==='aprender' && apTipo==='todos') || (activeTab==='familia' && !activeFamSec) || (activeTab==='crianca' && !activeTool) || activeTab==='sobre') && <div lang={locale}><RelatedPages owner={activeTab as 'aprender'|'familia'|'crianca'|'sobre'} onOpen={handleOpenRoute}/>{activeTab==='familia'&&<RelatedPages owner="crianca" onOpen={handleOpenRoute}/>}</div>}
 
-        {activeTab === 'admin' && <div className="widget" role="status"><h2>Área administrativa em preparação</h2><p>{PREVIEW_MESSAGE}</p></div>}
+        {activeTab === 'admin' && <div className="widget" role="status"><h2><span lang={locale}>{tx(["Área administrativa em preparação","Administration in preparation","Administración en preparación"])}</span></h2><p lang={locale}>{controlText(locale,PREVIEW_MESSAGE)}</p></div>}
         </div>
       </main>
 
@@ -416,7 +417,7 @@ export default function App() {
       </div>
 
       {toastMsg ? (
-        <div className="toast" lang="pt-BR" role="status" aria-live="polite">
+        <div className="toast" lang={locale} role="status" aria-live="polite">
           {toastMsg}
         </div>
       ) : null}

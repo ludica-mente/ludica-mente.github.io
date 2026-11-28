@@ -1,3 +1,5 @@
+import {controlText,ageText} from "../../utils/controlLocale";
+import {useText,usePortal} from '../PortalPreferences';
 import React, { useState } from 'react';
 import {
   AMBIENTE_ESCOLAR_GUIA,
@@ -22,6 +24,7 @@ export const ThematicPages: React.FC<ThematicPagesProps> = ({
   onToast,
   onRecordInteraction,
 }) => {
+  const tx=useText();const {locale}=usePortal();
   const [selectedMarcoId, setSelectedMarcoId] = useState(MARCOS[2]?.id || '2a');
   const [criseFase, setCriseFase] = useState<'antes' | 'durante' | 'depois'>('durante');
   const [tdahChecks, setTdahChecks] = useState<Record<number, boolean>>({});
@@ -32,7 +35,7 @@ export const ThematicPages: React.FC<ThematicPagesProps> = ({
     return (
       <div style={{ display: 'grid', gap: 16 }}>
         <div className="widget">
-          <h3>Selecione a idade da criança (Revisão CDC)</h3>
+          <h3><span lang={locale}>{tx(["Selecione a idade da criança (Revisão CDC)","Select the child's age (CDC revision)","Selecciona la edad del niño (revisión de los CDC)"])}</span></h3>
           <p className="sub">
             Critérios baseados no que 75% ou mais das crianças já realizam em cada etapa, facilitando a observação precoce sem esperar para ver.
           </p>
@@ -48,7 +51,7 @@ export const ThematicPages: React.FC<ThematicPagesProps> = ({
                   onRecordInteraction('desenvolvimento-infantil');
                 }}
               >
-                {m.e} {m.nome}
+                {m.e} <span lang={locale}>{ageText(locale,m.nome)}</span>
               </button>
             ))}
           </div>
@@ -58,11 +61,11 @@ export const ThematicPages: React.FC<ThematicPagesProps> = ({
           <div className="idade-card">
             <h3>
               <span>{activeMarco.e}</span>
-              <span>O que costuma aparecer em {activeMarco.nome}</span>
+              <span><span lang={locale}>{tx(["O que costuma aparecer em","What typically emerges by","Lo que suele aparecer a los"])}</span><span lang={locale}>{ageText(locale,activeMarco.nome)}</span></span>
             </h3>
             {(Object.entries(activeMarco.itens) as Array<[string, string[]]>).map(([grupo, lista]) => (
-              <div key={grupo}>
-                <h3>{grupo}</h3>
+              <div key=<span lang={locale}>{controlText(locale,grupo)}</span>>
+                <h3><span lang={locale}>{controlText(locale,grupo)}</span></h3>
                 <ul>
                   {lista.map((item: string, idx: number) => (
                     <li key={idx}>{item}</li>
@@ -74,7 +77,7 @@ export const ThematicPages: React.FC<ThematicPagesProps> = ({
 
           <div style={{ display: 'grid', gap: 14, alignContent: 'start' }}>
             <div className="idade-card alerta">
-              <h3>⚠️ Sinais que merecem conversa com a equipe</h3>
+              <h3><span lang={locale}>{tx(["⚠️ Sinais que merecem conversa com a equipe","⚠️ Signs to discuss with the team","⚠️ Señales que conviene comentar con el equipo"])}</span></h3>
               <ul>
                 {activeMarco.alerta.map((al, idx) => (
                   <li key={idx}>{al}</li>
@@ -86,7 +89,7 @@ export const ThematicPages: React.FC<ThematicPagesProps> = ({
             </div>
 
             <div className="widget" style={{ background: 'var(--mint-l)' }}>
-              <h3>📄 Aprofundar e agir</h3>
+              <h3><span lang={locale}>{tx(["📄 Aprofundar e agir","📄 Learn more and take action","📄 Profundizar y actuar"])}</span></h3>
               <p className="sub" style={{ color: 'var(--ink)' }}>
                 Consulte o estudo completo sobre marcos do desenvolvimento ou use as brincadeiras para estimular em casa.
               </p>
@@ -96,26 +99,23 @@ export const ThematicPages: React.FC<ThematicPagesProps> = ({
                   className="btn mint sm"
                   onClick={() => onOpenRoute('estudo:est-cdc-marcos')}
                 >
-                  📄 Estudo CDC completo
-                </button>
+                  <span lang={locale}>{tx(["📄 Estudo CDC completo","📄 Full CDC study","📄 Estudio completo de los CDC"])}</span></button>
                 <button
                   type="button"
                   className="btn light sm"
                   onClick={() => onOpenRoute('artigo:aprender')}
                 >
-                  🍎 Aprender brincando
-                </button>
+                  <span lang={locale}>{tx(["🍎 Aprender brincando","🍎 Learn through play","🍎 Aprender jugando"])}</span></button>
                 <button
                   type="button"
                   className="btn ghost sm"
                   disabled onClick={() =>
                     onOpenAiChat(
-                      `Quais estímulos diários ajudam uma criança de ${activeMarco.nome} no desenvolvimento?`
+                      `Quais estímulos diários ajudam uma criança de $<span lang={locale}>{ageText(locale,activeMarco.nome)}</span> no desenvolvimento?`
                     )
                   }
                 >
-                  🤖 IA em preparação
-                </button>
+                  <span lang={locale}>{tx(["🤖 IA em preparação","🤖 AI in preparation","🤖 IA en preparación"])}</span></button>
               </div>
             </div>
           </div>
@@ -129,33 +129,30 @@ export const ThematicPages: React.FC<ThematicPagesProps> = ({
       <div style={{ display: 'grid', gap: 16 }}>
         <div className="two">
           <div className="widget">
-            <h3>🧩 Compreendendo o Espectro (TEA)</h3>
+            <h3><span lang={locale}>{tx(["🧩 Compreendendo o Espectro (TEA)","🧩 Understanding the spectrum (ASD)","🧩 Comprender el espectro (TEA)"])}</span></h3>
             <p className="sub">
               Cada pessoa autista possui um perfil único de comunicação, interesses e processamento sensorial. O foco do apoio é autonomia, respeito e redução de sobrecargas.
             </p>
             <div className="btns">
               <button type="button" className="btn lav sm" onClick={() => onOpenRoute('artigo:tea')}>
-                📖 Ler: Autismo e espectro
-              </button>
+                <span lang={locale}>{tx(["📖 Ler: Autismo e espectro","📖 Read: Autism and the spectrum","📖 Leer: Autismo y espectro"])}</span></button>
               <button
                 type="button"
                 className="btn sky sm"
                 onClick={() => onOpenRoute('artigo:diagnostico')}
               >
-                🧭 Recebi o diagnóstico
-              </button>
+                <span lang={locale}>{tx(["🧭 Recebi o diagnóstico","🧭 I received the diagnosis","🧭 Recibí el diagnóstico"])}</span></button>
               <button
                 type="button"
                 className="btn mint sm"
                 onClick={() => onOpenRoute('artigo:sensorial')}
               >
-                🎧 Mundo intenso (sensorial)
-              </button>
+                <span lang={locale}>{tx(["🎧 Mundo intenso (sensorial)","🎧 An intense sensory world","🎧 Un mundo sensorial intenso"])}</span></button>
             </div>
           </div>
 
           <div className="widget" style={{ background: 'var(--lav-l)' }}>
-            <h3>🗣️ Comunicação Alternativa (CAA) não atrasa a fala</h3>
+            <h3><span lang={locale}>{tx(["🗣️ Comunicação Alternativa (CAA) não atrasa a fala","🗣️ AAC does not delay speech","🗣️ La CAA no retrasa el habla"])}</span></h3>
             <p className="sub" style={{ color: 'var(--ink)' }}>
               Revisões científicas (ASHA) confirmam: usar pranchas com figuras diminui a frustração e estimula novas vocalizações quando acompanhado da fala do adulto.
             </p>
@@ -165,42 +162,39 @@ export const ThematicPages: React.FC<ThematicPagesProps> = ({
                 className="btn lav sm"
                 onClick={() => onOpenRoute('crianca:prancha')}
               >
-                🗣️ Abrir Prancha que fala
-              </button>
+                <span lang={locale}>{tx(["🗣️ Abrir Prancha que fala","🗣️ Open the speaking board","🗣️ Abrir el tablero que habla"])}</span></button>
               <button
                 type="button"
                 className="btn light sm"
                 onClick={() => onOpenRoute('estudo:est-caa-fala')}
               >
-                📄 Ver estudo técnico (CAA)
-              </button>
+                <span lang={locale}>{tx(["📄 Ver estudo técnico (CAA)","📄 View technical study (AAC)","📄 Ver estudio técnico (CAA)"])}</span></button>
               <button
                 type="button"
                 className="btn light sm"
                 onClick={() => onOpenRoute('estudo:est-aba-naturalistica')}
               >
-                📄 ABA Naturalística
-              </button>
+                <span lang={locale}>{tx(["📄 ABA Naturalística","📄 Naturalistic ABA","📄 ABA naturalista"])}</span></button>
             </div>
           </div>
         </div>
 
         <div className="widget">
-          <h3>🧰 Recursos práticos para usar hoje em casa</h3>
+          <h3><span lang={locale}>{tx(["🧰 Recursos práticos para usar hoje em casa","🧰 Practical resources to use at home today","🧰 Recursos prácticos para usar hoy en casa"])}</span></h3>
           <div className="grid" style={{ marginTop: 12 }}>
             <button type="button" className="card" onClick={() => onOpenRoute('crianca:rotina')}>
               <span className="ico" style={{ background: 'var(--sun-l)' }}>🗓️</span>
-              <h3>Rotina visual</h3>
+              <h3><span lang={locale}>{tx(["Rotina visual","Visual routine","Rutina visual"])}</span></h3>
               <p>Antecipe as etapas do dia com figuras e diminua a ansiedade nas transições.</p>
             </button>
             <button type="button" className="card" onClick={() => onOpenRoute('crianca:historias')}>
               <span className="ico" style={{ background: 'var(--coral-l)' }}>📖</span>
-              <h3>Histórias sociais</h3>
+              <h3><span lang={locale}>{tx(["Histórias sociais","Social stories","Historias sociales"])}</span></h3>
               <p>Prepare a criança antes de médico, dentista, corte de cabelo ou escola.</p>
             </button>
             <button type="button" className="card" onClick={() => onOpenRoute('pagina:inclusao')}>
               <span className="ico" style={{ background: 'var(--sky-l)' }}>🪪</span>
-              <h3>CIPTEA e Lei 12.764/12</h3>
+              <h3><span lang={locale}>{tx(["CIPTEA e Lei 12.764/12","CIPTEA and Brazilian Law 12.764/12","CIPTEA y Ley brasileña 12.764/12"])}</span></h3>
               <p>Conheça os documentos, atendimento prioritário e direitos escolares.</p>
             </button>
           </div>
@@ -234,12 +228,12 @@ export const ThematicPages: React.FC<ThematicPagesProps> = ({
         <div className="two">
           <div className="widget">
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-              <h3>✅ Checklist diário de apoio executivo</h3>
+              <h3><span lang={locale}>{tx(["✅ Checklist diário de apoio executivo","✅ Daily executive-function support checklist","✅ Lista diaria de apoyo a las funciones ejecutivas"])}</span></h3>
               <span className="meta-inline tabular-nums" style={{ marginTop: 0 }}>
-                <span>{doneCount}/{itensChecklist.length} ativos hoje</span>
+                <span>{doneCount}/{itensChecklist.length} <span lang={locale}>{tx(["ativos hoje","active today","activos hoy"])}</span></span>
               </span>
             </div>
-            <p className="sub">Marque as estratégias que você aplicou na rotina de hoje.</p>
+            <p className="sub"><span lang={locale}>{tx(["Marque as estratégias que você aplicou na rotina de hoje.","Mark the strategies you used in today's routine.","Marca las estrategias que aplicaste en la rutina de hoy."])}</span></p>
             <div style={{ display: 'grid', gap: 8 }}>
               {itensChecklist.map((item, idx) => (
                 <label
@@ -268,35 +262,31 @@ export const ThematicPages: React.FC<ThematicPagesProps> = ({
           </div>
 
           <div className="widget" style={{ background: 'var(--sun-l)' }}>
-            <h3>⚡ Guias e ferramentas para foco</h3>
+            <h3><span lang={locale}>{tx(["⚡ Guias e ferramentas para foco","⚡ Focus guides and tools","⚡ Guías y herramientas de concentración"])}</span></h3>
             <p className="sub" style={{ color: 'var(--ink)' }}>
               TDAH não é preguiça nem falta de limites: a regulação da atenção depende de previsibilidade externa, pausas ativas e vínculo.
             </p>
             <div className="btns">
               <button type="button" className="btn sun sm" onClick={() => onOpenRoute('artigo:tdah')}>
-                ⚡ Artigo: TDAH além da agitação
-              </button>
+                <span lang={locale}>{tx(["⚡ Artigo: TDAH além da agitação","⚡ Article: ADHD beyond restlessness","⚡ Artículo: TDAH más allá de la inquietud"])}</span></button>
               <button
                 type="button"
                 className="btn light sm"
                 onClick={() => onOpenRoute('artigo:atencao')}
               >
-                🎯 Atenção e concentração
-              </button>
+                <span lang={locale}>{tx(["🎯 Atenção e concentração","🎯 Attention and concentration","🎯 Atención y concentración"])}</span></button>
               <button
                 type="button"
                 className="btn light sm"
                 onClick={() => onOpenRoute('cartilha:c-estudos')}
               >
-                📥 Cartilha: Rotina de estudos
-              </button>
+                <span lang={locale}>{tx(["📥 Cartilha: Rotina de estudos","📥 Guide: Study routine","📥 Guía: Rutina de estudio"])}</span></button>
               <button
                 type="button"
                 className="btn mint sm"
                 onClick={() => onOpenRoute('crianca:timer')}
               >
-                ⏳ Abrir Timer Visual
-              </button>
+                <span lang={locale}>{tx(["⏳ Abrir Timer Visual","⏳ Open visual timer","⏳ Abrir temporizador visual"])}</span></button>
             </div>
           </div>
         </div>
@@ -339,8 +329,8 @@ export const ThematicPages: React.FC<ThematicPagesProps> = ({
     return (
       <div style={{ display: 'grid', gap: 16 }}>
         <div className="widget">
-          <h3>🌋 Manejo de crises, ansiedade e autorregulação</h3>
-          <p className="sub">Alterne entre os três momentos para ver o roteiro prático de acolhimento.</p>
+          <h3><span lang={locale}>{tx(["🌋 Manejo de crises, ansiedade e autorregulação","🌋 Managing crises, anxiety and self-regulation","🌋 Manejo de crisis, ansiedad y autorregulación"])}</span></h3>
+          <p className="sub"><span lang={locale}>{tx(["Alterne entre os três momentos para ver o roteiro prático de acolhimento.","Switch between the three stages to view the practical support guide.","Alterna entre las tres etapas para ver la guía práctica de apoyo."])}</span></p>
           <div className="chips" style={{ marginBottom: 14 }}>
             {(
               [
@@ -359,7 +349,7 @@ export const ThematicPages: React.FC<ThematicPagesProps> = ({
                   onRecordInteraction('saude-emocional');
                 }}
               >
-                {label}
+                <span lang={locale}>{controlText(locale,label)}</span>
               </button>
             ))}
           </div>
@@ -375,38 +365,31 @@ export const ThematicPages: React.FC<ThematicPagesProps> = ({
 
         <div className="two">
           <div className="widget">
-            <h3>📖 Leituras essenciais de saúde emocional</h3>
+            <h3><span lang={locale}>{tx(["📖 Leituras essenciais de saúde emocional","📖 Essential emotional-health readings","📖 Lecturas esenciales de salud emocional"])}</span></h3>
             <div className="btns">
               <button type="button" className="btn coral sm" onClick={() => onOpenRoute('artigo:crise')}>
-                🌋 Birra ou crise?
-              </button>
+                <span lang={locale}>{tx(["🌋 Birra ou crise?","🌋 Tantrum or meltdown?","🌋 ¿Rabieta o crisis?"])}</span></button>
               <button type="button" className="btn sky sm" onClick={() => onOpenRoute('artigo:ansiedade')}>
-                🌧️ Ansiedade na infância
-              </button>
+                <span lang={locale}>{tx(["🌧️ Ansiedade na infância","🌧️ Childhood anxiety","🌧️ Ansiedad infantil"])}</span></button>
               <button type="button" className="btn sun sm" onClick={() => onOpenRoute('artigo:nomear')}>
-                🏷️ Dar nome ao que se sente
-              </button>
+                <span lang={locale}>{tx(["🏷️ Dar nome ao que se sente","🏷️ Naming feelings","🏷️ Poner nombre a lo que se siente"])}</span></button>
               <button type="button" className="btn pink sm" onClick={() => onOpenRoute('artigo:cuidador')}>
-                🫶 Cuidado com o cuidador
-              </button>
+                <span lang={locale}>{tx(["🫶 Cuidado com o cuidador","🫶 Caring for the caregiver","🫶 Cuidar a quien cuida"])}</span></button>
             </div>
           </div>
 
           <div className="widget" style={{ background: 'var(--sky-l)' }}>
-            <h3>🌬️ Ferramentas imediatas de calma</h3>
+            <h3><span lang={locale}>{tx(["🌬️ Ferramentas imediatas de calma","🌬️ Tools for calming down","🌬️ Herramientas para calmarse"])}</span></h3>
             <p className="sub" style={{ color: 'var(--ink)' }}>
               Pratique nos momentos tranquilos para que a criança reconheça os recursos quando precisar se regular.
             </p>
             <div className="btns">
               <button type="button" className="btn sky sm" onClick={() => onOpenRoute('crianca:respirar')}>
-                🌬️ Respire com o Brotinho
-              </button>
+                <span lang={locale}>{tx(["🌬️ Respire com o Brotinho","🌬️ Breathe with Brotinho","🌬️ Respira con Brotinho"])}</span></button>
               <button type="button" className="btn light sm" onClick={() => onOpenRoute('crianca:emocoes')}>
-                🌡️ Termômetro das emoções
-              </button>
+                <span lang={locale}>{tx(["🌡️ Termômetro das emoções","🌡️ Emotion thermometer","🌡️ Termómetro de las emociones"])}</span></button>
               <button type="button" className="btn light sm" onClick={() => onOpenRoute('crianca:sons')}>
-                🌙 Sons para acalmar
-              </button>
+                <span lang={locale}>{tx(["🌙 Sons para acalmar","🌙 Calming sounds","🌙 Sonidos para calmar"])}</span></button>
             </div>
           </div>
         </div>
@@ -418,7 +401,7 @@ export const ThematicPages: React.FC<ThematicPagesProps> = ({
     return (
       <div style={{ display: 'grid', gap: 16 }}>
         <div className="widget">
-          <h3>📱 Controle parental saudável e tempo de tela por idade (SBP / OMS)</h3>
+          <h3><span lang={locale}>{tx(["📱 Controle parental saudável e tempo de tela por idade (SBP / OMS)","📱 Healthy parental controls and screen time by age (SBP / WHO)","📱 Control parental saludable y tiempo de pantalla por edad (SBP / OMS)"])}</span></h3>
           <p className="sub">
             Limites funcionam melhor quando vêm acompanhados de diálogo, combinados visuais e alternativas lúdicas concretas.
           </p>
@@ -437,50 +420,45 @@ export const ThematicPages: React.FC<ThematicPagesProps> = ({
               className="btn coral sm"
               onClick={() => onOpenRoute('estudo:est-telas-sbp')}
             >
-              📄 Ler Guia SBP de Telas
-            </button>
+              <span lang={locale}>{tx(["📄 Ler Guia SBP de Telas","📄 Read the SBP screen guide","📄 Leer la guía de pantallas de la SBP"])}</span></button>
             <button
               type="button"
               className="btn pink sm"
               onClick={() => onOpenRoute('artigo:limites')}
             >
-              🤝 Limites com afeto
-            </button>
+              <span lang={locale}>{tx(["🤝 Limites com afeto","🤝 Caring boundaries","🤝 Límites con afecto"])}</span></button>
             <button
               type="button"
               className="btn mint sm"
               onClick={() => onOpenRoute('pagina:atividades-praticas')}
             >
-              🧩 Ver Ritual dos 5 Minutos
-            </button>
+              <span lang={locale}>{tx(["🧩 Ver Ritual dos 5 Minutos","🧩 View the five-minute ritual","🧩 Ver el ritual de cinco minutos"])}</span></button>
           </div>
         </div>
 
         <div className="two">
           <div className="widget">
-            <h3>💬 Como falar para ser ouvido</h3>
+            <h3><span lang={locale}>{tx(["💬 Como falar para ser ouvido","💬 How to speak so children listen","💬 Cómo hablar para que te escuchen"])}</span></h3>
             <ul style={{ margin: '8px 0 0', paddingLeft: 20, display: 'grid', gap: 8 }}>
               <li>
-                <b>Troque a negação pela ação positiva:</b> em vez de &quot;Não corre!&quot;, diga &quot;Ande devagar pela sala&quot;.
+                <b><span lang={locale}>{tx(["Troque a negação pela ação positiva:","Replace prohibitions with positive actions:","Cambia la prohibición por una acción positiva:"])}</span></b> em vez de &quot;Não corre!&quot;, diga &quot;Ande devagar pela sala&quot;.
               </li>
               <li>
-                <b>Ofereça escolha dentro do limite:</b> &quot;Quer vestir o pijama antes ou depois de escovar os dentes?&quot;
+                <b><span lang={locale}>{tx(["Ofereça escolha dentro do limite:","Offer a choice within the boundary:","Ofrece una elección dentro del límite:"])}</span></b> &quot;Quer vestir o pijama antes ou depois de escovar os dentes?&quot;
               </li>
               <li>
-                <b>Repare quando errar:</b> se perdeu a paciência, peça desculpas — isso ensina autorregulação na prática.
+                <b><span lang={locale}>{tx(["Repare quando errar:","Make amends when you make a mistake:","Repara cuando te equivoques:"])}</span></b> se perdeu a paciência, peça desculpas — isso ensina autorregulação na prática.
               </li>
             </ul>
           </div>
 
           <div className="widget" style={{ background: 'var(--pink-l)' }}>
-            <h3>🧠 Teste situações reais do dia a dia</h3>
+            <h3><span lang={locale}>{tx(["🧠 Teste situações reais do dia a dia","🧠 Practice real everyday situations","🧠 Practica situaciones reales del día a día"])}</span></h3>
             <p className="sub" style={{ color: 'var(--ink)' }}>
-              Pratique combinados e respostas acolhedoras no Quiz para os Pais.
-            </p>
+              <span lang={locale}>{tx(["Pratique combinados e respostas acolhedoras no Quiz para os Pais.","Practice agreements and supportive responses in the parent quiz.","Practica acuerdos y respuestas comprensivas en el cuestionario para padres."])}</span></p>
             <div className="btns">
               <button type="button" className="btn pink sm" onClick={() => onOpenRoute('familia:quiz')}>
-                🧠 Fazer Quiz para os pais
-              </button>
+                <span lang={locale}>{tx(["🧠 Fazer Quiz para os pais","🧠 Take the parent quiz","🧠 Hacer el cuestionario para padres"])}</span></button>
               <button
                 type="button"
                 className="btn light sm"
@@ -488,8 +466,7 @@ export const ThematicPages: React.FC<ThematicPagesProps> = ({
                   onOpenAiChat('Como criar um combinado diário de celular e TV sem brigas?')
                 }
               >
-                🤖 IA em preparação
-              </button>
+                <span lang={locale}>{tx(["🤖 IA em preparação","🤖 AI in preparation","🤖 IA en preparación"])}</span></button>
             </div>
           </div>
         </div>
@@ -501,7 +478,7 @@ export const ThematicPages: React.FC<ThematicPagesProps> = ({
     return (
       <div style={{ display: 'grid', gap: 16 }}>
         <div className="widget">
-          <h3>⚖️ Direitos, legislação brasileira e acessibilidade</h3>
+          <h3><span lang={locale}>{tx(["⚖️ Direitos, legislação brasileira e acessibilidade","⚖️ Rights, Brazilian law and accessibility","⚖️ Derechos, legislación brasileña y accesibilidad"])}</span></h3>
           <p className="sub">
             Resumo em linguagem direta das principais garantias legais para crianças com TEA, deficiência ou necessidades específicas de apoio.
           </p>
@@ -513,8 +490,8 @@ export const ThematicPages: React.FC<ThematicPagesProps> = ({
                 <div className="meta-inline" style={{ marginTop: 0, paddingTop: 0 }}>
                   <span>{d.lei}</span>
                 </div>
-                <p><b>O que garante:</b> {d.oque}</p>
-                <p><b>Onde solicitar:</b> {d.onde}</p>
+                <p><b><span lang={locale}>{tx(["O que garante:","What it guarantees:","Qué garantiza:"])}</span></b> {d.oque}</p>
+                <p><b><span lang={locale}>{tx(["Onde solicitar:","Where to apply:","Dónde solicitar:"])}</span></b> {d.onde}</p>
                 <div className="btns" style={{ marginTop: 8 }}>
                   {d.links.map(([label, url]) => (
                     <a
@@ -524,7 +501,7 @@ export const ThematicPages: React.FC<ThematicPagesProps> = ({
                       rel="noopener noreferrer"
                       className="btn sky sm"
                     >
-                      {label} ↗
+                      <span lang={locale}>{controlText(locale,label)}</span> ↗
                     </a>
                   ))}
                 </div>
@@ -554,10 +531,10 @@ export const ThematicPages: React.FC<ThematicPagesProps> = ({
     ].join('\n');
     try {
       await navigator.clipboard.writeText(text);
-      onToast('📋 Roteiro copiado para levar à reunião escolar!');
+      onToast(controlText(locale,"📋 Roteiro copiado para levar à reunião escolar!"));
       onRecordInteraction('ambiente-escolar');
     } catch {
-      onToast('Não foi possível copiar automaticamente; use os itens na tela.');
+      onToast(controlText(locale,"Não foi possível copiar automaticamente; use os itens na tela."));
     }
   };
 
@@ -581,8 +558,8 @@ export const ThematicPages: React.FC<ThematicPagesProps> = ({
 
       <div className="two">
         <div className="widget">
-          <h3>📋 Pauta pronta para reunião com a escola</h3>
-          <p className="sub">Marque o que já organizou antes de conversar com a coordenação ou professora.</p>
+          <h3><span lang={locale}>{tx(["📋 Pauta pronta para reunião com a escola","📋 School meeting agenda","📋 Guion para la reunión escolar"])}</span></h3>
+          <p className="sub"><span lang={locale}>{tx(["Marque o que já organizou antes de conversar com a coordenação ou professora.","Mark what you have prepared before speaking to the school coordinator or teacher.","Marca lo que ya preparaste antes de hablar con la coordinación o el docente."])}</span></p>
           <div style={{ display: 'grid', gap: 8 }}>
             {checklistEscola.map((item, idx) => (
               <label
@@ -610,16 +587,14 @@ export const ThematicPages: React.FC<ThematicPagesProps> = ({
           </div>
           <div className="btns" style={{ marginTop: 12 }}>
             <button type="button" className="btn sun sm" onClick={copyResumoEscola}>
-              📋 Copiar roteiro da reunião
-            </button>
+              <span lang={locale}>{tx(["📋 Copiar roteiro da reunião","📋 Copy meeting agenda","📋 Copiar guion de la reunión"])}</span></button>
             <button type="button" className="btn light sm" onClick={() => onOpenRoute('artigo:escola')}>
-              🏫 Artigo: Família e escola
-            </button>
+              <span lang={locale}>{tx(["🏫 Artigo: Família e escola","🏫 Article: Family and school","🏫 Artículo: Familia y escuela"])}</span></button>
           </div>
         </div>
 
         <div className="widget" style={{ background: 'var(--sun-l)' }}>
-          <h3>⚖️ Garantias escolares importantes</h3>
+          <h3><span lang={locale}>{tx(["⚖️ Garantias escolares importantes","⚖️ Important school rights","⚖️ Garantías escolares importantes"])}</span></h3>
           <ul style={{ margin: '8px 0 0', paddingLeft: 20, display: 'grid', gap: 8 }}>
             {AMBIENTE_ESCOLAR_GUIA.direitosChave.map((d, idx) => (
               <li key={idx}>{d}</li>
@@ -627,11 +602,9 @@ export const ThematicPages: React.FC<ThematicPagesProps> = ({
           </ul>
           <div className="btns" style={{ marginTop: 14 }}>
             <button type="button" className="btn sky sm" onClick={() => onOpenRoute('pagina:inclusao')}>
-              ⚖️ Ver leis e links oficiais
-            </button>
+              <span lang={locale}>{tx(["⚖️ Ver leis e links oficiais","⚖️ View laws and official links","⚖️ Ver leyes y enlaces oficiales"])}</span></button>
             <button type="button" className="btn light sm" onClick={() => onOpenRoute('crianca:historias')}>
-              📖 História: Primeiro dia na escola
-            </button>
+              <span lang={locale}>{tx(["📖 História: Primeiro dia na escola","📖 Story: First day at school","📖 Historia: Primer día de escuela"])}</span></button>
           </div>
         </div>
       </div>

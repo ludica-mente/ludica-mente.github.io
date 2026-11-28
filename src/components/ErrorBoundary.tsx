@@ -1,4 +1,6 @@
+import {controlText} from "../utils/controlLocale";
 import React from 'react';
+import type {Locale} from "../utils/locale";
 
 interface ErrorBoundaryState {
   hasError: boolean;
@@ -6,10 +8,10 @@ interface ErrorBoundaryState {
 }
 
 export class ErrorBoundary extends React.Component<
-  { children: React.ReactNode },
+  { children: React.ReactNode; locale?:Locale },
   ErrorBoundaryState
 > {
-  constructor(props: { children: React.ReactNode }) {
+  constructor(props: { children: React.ReactNode; locale?:Locale }) {
     super(props);
     this.state = { hasError: false, message: '' };
   }
@@ -24,11 +26,11 @@ export class ErrorBoundary extends React.Component<
   override render() {
     if (this.state.hasError) {
       return (
-        <div className="wrap" style={{ padding: '40px 18px' }}>
+        <div lang={this.props.locale||"pt-BR"} className="wrap" style={{ padding: '40px 18px' }}>
           <div className="widget" style={{ background: 'var(--coral-l)' }}>
-            <h2>Ops! Algo saiu do previsto</h2>
+            <h2>{controlText(this.props.locale||"pt-BR","Ops! Algo saiu do previsto")}</h2>
             <p style={{ marginTop: 8 }}>
-              Não foi possível concluir esta operação. Tente recarregar a página ou voltar ao início.
+              {controlText(this.props.locale||"pt-BR","Não foi possível concluir esta operação. Tente recarregar a página ou voltar ao início.")}
             </p>
             <div className="btns">
               <button
@@ -36,7 +38,7 @@ export class ErrorBoundary extends React.Component<
                 className="btn coral sm"
                 onClick={() => this.setState({ hasError: false, message: '' })}
               >
-                Tentar novamente
+                {controlText(this.props.locale||"pt-BR","Tentar novamente")}
               </button>
             </div>
           </div>

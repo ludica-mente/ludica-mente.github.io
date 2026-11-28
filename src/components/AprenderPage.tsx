@@ -1,3 +1,4 @@
+import {controlText,ageText} from "../utils/controlLocale";
 import { filterText } from '../utils/interfaceText';
 import { useText,usePortal } from './PortalPreferences';
 import React, { useState } from 'react';
@@ -225,7 +226,7 @@ export const AprenderPage: React.FC<AprenderPageProps> = ({
                 aria-pressed={m.id === marcoAtual.id}
                 onClick={() => setIdadeSel(m.id)}
               >
-                {m.e} {m.nome}
+                {m.e} <span lang={locale}>{ageText(locale,m.nome)}</span>
               </button>
             ))}
           </div>
@@ -233,12 +234,12 @@ export const AprenderPage: React.FC<AprenderPageProps> = ({
           <div className="two">
             <div className="idade-card">
               <h2 style={{ fontSize: '1.7rem' }}>
-                {marcoAtual.e} <span lang={locale}>{tx(["Até","By","Hasta"])}</span>{marcoAtual.nome}
+                {marcoAtual.e} <span lang={locale}>{tx(["Até","By","Hasta"])}</span> <span lang={locale}>{ageText(locale,marcoAtual.nome)}</span>
               </h2>
               {(Object.entries(marcoAtual.itens) as Array<[string, string[]]>).map(([grupo, lista]) => (
                 <div key={grupo}>
                   <h3>
-                    {ICONES_MARCOS[grupo] || '⭐'} {grupo}
+                    {ICONES_MARCOS[grupo] || '⭐'} <span lang={locale}>{controlText(locale,grupo)}</span>
                   </h3>
                   <ul>
                     {lista.map((item: string) => (
@@ -287,7 +288,7 @@ export const AprenderPage: React.FC<AprenderPageProps> = ({
       ) : (
         <>
           <p className="contagem-ap">
-            {filtered.length === 1 ? '1 conteúdo' : `${filtered.length} conteúdos`}
+            <span lang={locale}>{filtered.length===1?controlText(locale,'1 conteúdo'):tx([`${filtered.length} conteúdos`,`${filtered.length} items`,`${filtered.length} contenidos`])}</span>
           </p>
           <div className="grid">
             {mostraCardMarcos ? (

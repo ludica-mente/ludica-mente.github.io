@@ -1,3 +1,6 @@
+import {filterText} from "../../utils/interfaceText";
+import {controlText} from "../../utils/controlLocale";
+import {useText,usePortal} from '../PortalPreferences';
 import React, { useMemo, useState } from 'react';
 import { readingTargetFromRoute, resolveReading } from '../../utils/readingMaterial';
 import { ReadingActions } from '../ReadingActions';
@@ -58,6 +61,7 @@ export const LibrarySupportPages: React.FC<LibrarySupportPagesProps> = ({
   onToast,
   onRecordInteraction,
 }) => {
+  const tx=useText();const {locale}=usePortal();
   // Biblioteca digital state
   const [libKind, setLibKind] = useState<LibraryDisplayItem['kind'] | 'todos'>('todos');
   const [libArea, setLibArea] = useState<AreaId | 'todos'>('todos');
@@ -148,9 +152,9 @@ export const LibrarySupportPages: React.FC<LibrarySupportPagesProps> = ({
             type="search"
             value={libQuery}
             onChange={(e) => setLibQuery(e.target.value)}
-            placeholder="Buscar artigo, livro, estudo ou cartilha (ex.: autismo, telas, leitura, Siegel)..."
+            lang={locale} aria-label={controlText(locale,"Buscar artigo, livro, estudo ou cartilha (ex.: autismo, telas, leitura, Siegel)...")} placeholder={controlText(locale,"Buscar artigo, livro, estudo ou cartilha (ex.: autismo, telas, leitura, Siegel)...")}
           />
-          <p className="rot">Tipo de material</p>
+          <p className="rot"><span lang={locale}>{tx(["Tipo de material","Material type","Tipo de material"])}</span></p>
           <div className="chips">
             {kindLabels.map(([id, label]) => (
               <button
@@ -163,11 +167,11 @@ export const LibrarySupportPages: React.FC<LibrarySupportPagesProps> = ({
                   onRecordInteraction('biblioteca-digital');
                 }}
               >
-                {label}
+                <span lang={locale}>{controlText(locale,label)}</span>
               </button>
             ))}
           </div>
-          <p className="rot">Área temática</p>
+          <p className="rot"><span lang={locale}>{tx(["Área temática","Topic area","Área temática"])}</span></p>
           <div className="chips">
             <button
               type="button"
@@ -175,8 +179,7 @@ export const LibrarySupportPages: React.FC<LibrarySupportPagesProps> = ({
               aria-pressed={libArea === 'todos'}
               onClick={() => setLibArea('todos')}
             >
-              Todas as áreas
-            </button>
+              <span lang={locale}>{tx(["Todas as áreas","All areas","Todas las áreas"])}</span></button>
             {(Object.entries(AREAS) as Array<[AreaId, (typeof AREAS)[AreaId]]>).map(([k, v]) => (
               <button
                 key={k}
@@ -185,19 +188,18 @@ export const LibrarySupportPages: React.FC<LibrarySupportPagesProps> = ({
                 aria-pressed={libArea === k}
                 onClick={() => setLibArea(k)}
               >
-                {v.e} {v.nome}
+                {v.e} <span lang={locale}>{tx(filterText[k] || filterText.todos)}</span>
               </button>
             ))}
           </div>
         </div>
 
         <p className="contagem-ap tabular-nums">
-          Mostrando {filteredLibrary.length} de {allLibraryItems.length} itens na biblioteca
-        </p>
+          <span lang={locale}>{tx(["Mostrando","Showing","Mostrando"])}</span> {filteredLibrary.length} <span lang={locale}>{tx(["de","of","de"])}</span> {allLibraryItems.length} <span lang={locale}>{tx(["itens na biblioteca","items in the library","elementos en la biblioteca"])}</span></p>
 
         <div className="grid">
           {filteredLibrary.length === 0 ? (
-            <div className="vazio">Nenhum item encontrado com esses filtros.</div>
+            <div className="vazio"><span lang={locale}>{tx(["Nenhum item encontrado com esses filtros.","No items match these filters.","No se encontraron elementos con estos filtros."])}</span></div>
           ) : (
             filteredLibrary.map((item) => {
               const ar = AREAS[item.area] || AREAS.psicologia;
@@ -223,8 +225,7 @@ export const LibrarySupportPages: React.FC<LibrarySupportPagesProps> = ({
                         className="btn sky sm"
                         onClick={() => onOpenRoute(item.route!)}
                       >
-                        Abrir leitura
-                      </button>
+                        <span lang={locale}>{tx(["Abrir leitura","Open reading","Abrir lectura"])}</span></button>
                     ) : item.link ? (
                       <a
                         href={item.link}
@@ -232,8 +233,7 @@ export const LibrarySupportPages: React.FC<LibrarySupportPagesProps> = ({
                         rel="noopener noreferrer"
                         className="btn coral sm"
                       >
-                        Assistir vídeo ↗
-                      </a>
+                        <span lang={locale}>{tx(["Assistir vídeo ↗","Watch video ↗","Ver vídeo ↗"])}</span></a>
                     ) : (
                       <button
                         type="button"
@@ -244,8 +244,7 @@ export const LibrarySupportPages: React.FC<LibrarySupportPagesProps> = ({
                           )
                         }
                       >
-                        🤖 IA em preparação
-                      </button>
+                        <span lang={locale}>{tx(["🤖 IA em preparação","🤖 AI in preparation","🤖 IA en preparación"])}</span></button>
                     )}
                   </div>
                 </div>
@@ -267,7 +266,7 @@ export const LibrarySupportPages: React.FC<LibrarySupportPagesProps> = ({
         } catch {
           // ignore
         }
-        onToast(exists ? 'Inscrição removida da sua lista.' : '🎓 Oficina adicionada ao seu plano!');
+        onToast(controlText(locale,exists ? 'Inscrição removida da sua lista.' : '🎓 Oficina adicionada ao seu plano!'));
         onRecordInteraction('formacao-familiar');
         return next;
       });
@@ -291,7 +290,7 @@ export const LibrarySupportPages: React.FC<LibrarySupportPagesProps> = ({
                 <h3>{of.titulo}</h3>
                 <p style={{ margin: 0, color: 'var(--muted)' }}>{of.resumo}</p>
                 <p style={{ margin: '4px 0', fontSize: '0.9rem' }}>
-                  <b>Público:</b> {of.publico}
+                  <b><span lang={locale}>{tx(["Público:","Audience:","Público:"])}</span></b> {of.publico}
                 </p>
                 <ul style={{ margin: '4px 0', paddingLeft: 18, fontSize: '0.92rem' }}>
                   {of.modulos.map((m, i) => (
@@ -304,15 +303,14 @@ export const LibrarySupportPages: React.FC<LibrarySupportPagesProps> = ({
                     className={`btn sm ${isEnrolled ? 'mint' : 'lav'}`}
                     onClick={() => toggleEnroll(of.id)}
                   >
-                    {isEnrolled ? '✔ Salva no meu plano' : '🎓 Participar deste roteiro'}
+                    <span lang={locale}>{controlText(locale,isEnrolled ? '✔ Salva no meu plano' : '🎓 Participar deste roteiro')}</span>
                   </button>
                   <button
                     type="button"
                     className="btn ghost sm"
                     onClick={() => onOpenRoute(of.rotaRelacionada)}
                   >
-                    Abrir material base
-                  </button>
+                    <span lang={locale}>{tx(["Abrir material base","Open reference material","Abrir material de referencia"])}</span></button>
                 </div>
               </div>
             );
@@ -320,11 +318,10 @@ export const LibrarySupportPages: React.FC<LibrarySupportPagesProps> = ({
         </div>
 
         <div className="widget">
-          <h3>📅 Encontros ao vivo e agenda de oficinas</h3>
+          <h3><span lang={locale}>{tx(["📅 Encontros ao vivo e agenda de oficinas","📅 Live meetings and workshop schedule","📅 Encuentros en directo y agenda de talleres"])}</span></h3>
           {eventos.length === 0 ? (
             <p className="sub">
-              Os próximos encontros presenciais ou online aparecerão aqui assim que publicados pela equipe. Você também pode solicitar vaga na agenda individual.
-            </p>
+              <span lang={locale}>{tx(["Os próximos encontros presenciais ou online aparecerão aqui assim que publicados pela equipe. Você também pode solicitar vaga na agenda individual.","Upcoming in-person and online meetings will appear here when published by the team. Individual appointment requests are also planned.","Los próximos encuentros presenciales o virtuales aparecerán aquí cuando el equipo los publique. También se prevén solicitudes de citas individuales."])}</span></p>
           ) : (
             <div style={{ display: 'grid', gap: 10, marginTop: 10 }}>
               {eventos.map((ev) => (
@@ -340,8 +337,7 @@ export const LibrarySupportPages: React.FC<LibrarySupportPagesProps> = ({
           )}
           <div className="btns" style={{ marginTop: 12 }}>
             <button type="button" className="btn coral sm" onClick={() => onOpenRoute('familia:agenda')}>
-              📅 Agendar orientação ou grupo
-            </button>
+              <span lang={locale}>{tx(["📅 Agendar orientação ou grupo","📅 Schedule guidance or group session","📅 Reservar orientación o sesión grupal"])}</span></button>
           </div>
         </div>
       </div>
@@ -359,7 +355,7 @@ export const LibrarySupportPages: React.FC<LibrarySupportPagesProps> = ({
           // ignore
         }
         if (!exists) {
-          onToast('⭐ Exercício marcado como praticado em casa!');
+          onToast(controlText(locale,"⭐ Exercício marcado como praticado em casa!"));
           onRecordInteraction('atividades-praticas');
         }
         return next;
@@ -370,9 +366,9 @@ export const LibrarySupportPages: React.FC<LibrarySupportPagesProps> = ({
       <div style={{ display: 'grid', gap: 16 }}>
         <div className="filtros">
           <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
-            <p className="rot">Filtrar por faixa etária da criança</p>
+            <p className="rot"><span lang={locale}>{tx(["Filtrar por faixa etária da criança","Filter by child age group","Filtrar por edad del niño"])}</span></p>
             <span className="meta-inline tabular-nums" style={{ marginTop: 0, paddingTop: 0 }}>
-              <span>{donePraticas.length} de {ATIVIDADES_PRATICAS.length} praticados pela família</span>
+              <span>{donePraticas.length} <span lang={locale}>{tx(["de","of","de"])}</span> {ATIVIDADES_PRATICAS.length} <span lang={locale}>{tx(["praticados pela família","completed by the family","realizados por la familia"])}</span></span>
             </span>
           </div>
           <div className="chips">
@@ -391,7 +387,7 @@ export const LibrarySupportPages: React.FC<LibrarySupportPagesProps> = ({
                 aria-pressed={pratIdade === val}
                 onClick={() => setPratIdade(val)}
               >
-                {label}
+                <span lang={locale}>{controlText(locale,label)}</span>
               </button>
             ))}
           </div>
@@ -414,7 +410,7 @@ export const LibrarySupportPages: React.FC<LibrarySupportPagesProps> = ({
                 <div className="meta-inline" style={{ marginTop: 0, paddingTop: 0 }}>
                   <span className="tabular-nums">{at.duracao}</span>
                   <span aria-hidden="true">·</span>
-                  <span>{at.idade === 'todas' ? 'Todas as idades' : `${at.idade} anos`}</span>
+                  <span><span lang={locale}>{at.idade==='todas'?controlText(locale,'Todas as idades'):tx([`${at.idade} anos`,`Ages ${at.idade}`,`${at.idade} años`])}</span></span>
                 </div>
                 <h3>{at.titulo}</h3>
                 <p style={{ margin: 0, color: 'var(--muted)' }}>{at.objetivo}</p>
@@ -424,7 +420,7 @@ export const LibrarySupportPages: React.FC<LibrarySupportPagesProps> = ({
                   ))}
                 </ol>
                 <p className="nota" style={{ marginTop: 4 }}>
-                  <b>Dica-chave:</b> {at.dicaControle}
+                  <b><span lang={locale}>{tx(["Dica-chave:","Key tip:","Consejo clave:"])}</span></b> {at.dicaControle}
                 </p>
                 <div className="btns" style={{ marginTop: 'auto', paddingTop: 6 }}>
                   <button
@@ -432,7 +428,7 @@ export const LibrarySupportPages: React.FC<LibrarySupportPagesProps> = ({
                     className={`btn sm ${done ? 'mint' : 'coral'}`}
                     onClick={() => togglePractice(at.id)}
                   >
-                    {done ? '✔ Praticado em casa' : 'Marcar como praticado'}
+                    <span lang={locale}>{controlText(locale,done ? '✔ Praticado em casa' : 'Marcar como praticado')}</span>
                   </button>
                 </div>
               </div>
@@ -465,7 +461,7 @@ export const LibrarySupportPages: React.FC<LibrarySupportPagesProps> = ({
             type="search"
             value={redeQuery}
             onChange={(e) => setRedeQuery(e.target.value)}
-            placeholder="Buscar instituição, cidade, especialidade ou serviço (ex.: CER, CAPS, CRAS, 188)..."
+            lang={locale} aria-label={controlText(locale,"Buscar instituição, cidade, especialidade ou serviço (ex.: CER, CAPS, CRAS, 188)...")} placeholder={controlText(locale,"Buscar instituição, cidade, especialidade ou serviço (ex.: CER, CAPS, CRAS, 188)...")}
           />
           <div className="chips">
             {catLabels.map(([id, label]) => (
@@ -479,7 +475,7 @@ export const LibrarySupportPages: React.FC<LibrarySupportPagesProps> = ({
                   onRecordInteraction('rede-de-apoio');
                 }}
               >
-                {label}
+                <span lang={locale}>{controlText(locale,label)}</span>
               </button>
             ))}
           </div>
@@ -487,12 +483,12 @@ export const LibrarySupportPages: React.FC<LibrarySupportPagesProps> = ({
 
         <div className="grid">
           {filteredRede.length === 0 ? (
-            <div className="vazio">Nenhum serviço encontrado na rede de apoio com esse filtro.</div>
+            <div className="vazio"><span lang={locale}>{tx(["Nenhum serviço encontrado na rede de apoio com esse filtro.","No support services match this filter.","No se encontraron servicios de apoyo con este filtro."])}</span></div>
           ) : (
             filteredRede.map((item) => (
               <div key={item.id} className="widget" style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                 <div className="meta-inline" style={{ marginTop: 0, paddingTop: 0 }}>
-                  <span>{catNames[item.categoria]}</span>
+                  <span><span lang={locale}>{controlText(locale,catNames[item.categoria])}</span></span>
                   <span aria-hidden="true">·</span>
                   <span>{item.cidade}</span>
                 </div>
@@ -500,7 +496,7 @@ export const LibrarySupportPages: React.FC<LibrarySupportPagesProps> = ({
                 <p style={{ margin: 0, fontWeight: 700, color: 'var(--coral-text)' }}>{item.especialidade}</p>
                 <p style={{ margin: 0, color: 'var(--muted)' }}>{item.descricao}</p>
                 <p className="nota" style={{ marginTop: 'auto' }}>
-                  <b>Como acessar:</b> {item.contato}
+                  <b><span lang={locale}>{tx(["Como acessar:","How to access:","Cómo acceder:"])}</span></b> {item.contato}
                 </p>
               </div>
             ))
@@ -535,7 +531,7 @@ export const LibrarySupportPages: React.FC<LibrarySupportPagesProps> = ({
           type="search"
           value={faqQuery}
           onChange={(e) => setFaqQuery(e.target.value)}
-          placeholder="Buscar dúvida (ex.: laudo, PEI, telas, agendamento, CAA)..."
+          lang={locale} aria-label={controlText(locale,"Buscar dúvida (ex.: laudo, PEI, telas, agendamento, CAA)...")} placeholder={controlText(locale,"Buscar dúvida (ex.: laudo, PEI, telas, agendamento, CAA)...")}
         />
         <div className="chips">
           {catsFaq.map((c) => (
@@ -546,7 +542,7 @@ export const LibrarySupportPages: React.FC<LibrarySupportPagesProps> = ({
               aria-pressed={faqCat === c}
               onClick={() => setFaqCat(c)}
             >
-              {c === 'todas' ? 'Todas as categorias' : c}
+              <span lang={locale}>{controlText(locale,c === 'todas' ? 'Todas as categorias' : c)}</span>
             </button>
           ))}
         </div>
@@ -554,7 +550,7 @@ export const LibrarySupportPages: React.FC<LibrarySupportPagesProps> = ({
 
       <div>
         {filteredFaq.length === 0 ? (
-          <div className="vazio">Nenhuma dúvida encontrada para essa busca.</div>
+          <div className="vazio"><span lang={locale}>{tx(["Nenhuma dúvida encontrada para essa busca.","No questions match this search.","No se encontraron preguntas para esta búsqueda."])}</span></div>
         ) : (
           filteredFaq.map((f, idx) => (
             <details key={idx} className="faq">
@@ -563,7 +559,7 @@ export const LibrarySupportPages: React.FC<LibrarySupportPagesProps> = ({
               </summary>
               <div className="r">
                 <div className="meta-inline" style={{ marginBottom: 6, paddingTop: 0 }}>
-                  <span>{f.categoria}</span>
+                  <span><span lang={locale}>{controlText(locale,f.categoria)}</span></span>
                 </div>
                 <p style={{ margin: 0 }}>{f.resposta}</p>
               </div>
@@ -573,21 +569,18 @@ export const LibrarySupportPages: React.FC<LibrarySupportPagesProps> = ({
       </div>
 
       <div className="widget" style={{ background: 'var(--pink-l)' }}>
-        <h3>💌 Não encontrou sua resposta?</h3>
+        <h3><span lang={locale}>{tx(["💌 Não encontrou sua resposta?","💌 Didn't find an answer?","💌 ¿No encontraste la respuesta?"])}</span></h3>
         <p className="sub" style={{ color: 'var(--ink)' }}>
-          O assistente e o envio de mensagens estão em preparação. Consulte os materiais educativos disponíveis.
-        </p>
+          <span lang={locale}>{tx(["O assistente e o envio de mensagens estão em preparação. Consulte os materiais educativos disponíveis.","The assistant and messaging are in preparation. Browse the available educational materials.","El asistente y el envío de mensajes están en preparación. Consulta los materiales educativos disponibles."])}</span></p>
         <div className="btns">
           <button type="button" className="btn coral sm" disabled onClick={() => onOpenAiChat()}>
-            🤖 IA em preparação
-          </button>
+            <span lang={locale}>{tx(["🤖 IA em preparação","🤖 AI in preparation","🤖 IA en preparación"])}</span></button>
           <button
             type="button"
             className="btn light sm"
             disabled onClick={() => onOpenRoute('familia:mensagem')}
           >
-            💌 Mensagens em preparação
-          </button>
+            <span lang={locale}>{tx(["💌 Mensagens em preparação","💌 Messaging in preparation","💌 Mensajes en preparación"])}</span></button>
         </div>
       </div>
     </div>
