@@ -3169,3 +3169,5 @@ footer h3:has(.footer-ludi-face){display:flex;align-items:center;gap:10px;}
 .chat-quota-status{padding:8px 0;border-bottom:1px solid var(--line);}
 @media(max-width:760px){.admin-preview-layout{grid-template-columns:minmax(0,1fr);}.admin-preview-menu{grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));}}
 @media print{.admin-provider-dialog,.admin-preview-menu{display:none!important;}}
+
+.lud-inner-main .contact-reserved a{overflow-wrap:anywhere;}

@@ -205,3 +205,6 @@ Ajuste fino dos verdes dos cartões nos dois temas, com alpha preservado. Prévi
 
 ### V0.5.23
 Atualização editorial da página Nossa equipe: mensagem autoral de Thaynara Paula do Amaral, telefone e e-mail profissionais informados para publicação. Mantém foto, CRP, perfil do desenvolvedor e contatos institucionais separados. Sem alterações no backend ou na paleta.
+
+### V0.5.23 — hotfix de homologação
+O teste browser-smoke falhava em strict mode ao encontrar dois blocos .contact-reserved após a atualização editorial. Verifica agora os dois blocos separadamente, seus links tel/mailto e a mensagem autoral. Permite quebra de linha de contatos longos em telas estreitas. Seis cenários isolados Chromium (320px com fonte 32, 390px e 1280px, nos dois temas) aprovados; homologação real permanece obrigatória no CI.
