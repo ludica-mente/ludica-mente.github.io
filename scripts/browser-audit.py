@@ -55,6 +55,7 @@ with tempfile.TemporaryDirectory() as temp:
                         home=page.locator('.lud-home-page')
                         wall=home.evaluate("el=>({position:getComputedStyle(el,'::before').position,pointer:getComputedStyle(el,'::before').pointerEvents,bg:getComputedStyle(el,'::before').backgroundImage})")
                         assert wall['position']=='fixed' and wall['pointer']=='none' and 'lud-home-background' in wall['bg'], 'Home wallpaper'
+                        assert home.evaluate("el=>{const s=getComputedStyle(el,'::before');return s.width===innerWidth+'px' && s.height===innerHeight+'px' && s.backgroundSize===(innerWidth<=760?'contain':'cover');}"), 'full viewport family background'
                         assert page.locator('.conhecer').evaluate("el=>getComputedStyle(el).backdropFilter==='blur(5px)'"), 'frosted Home cards'
                         page.evaluate("document.documentElement.dataset.contrast='high'")
                         assert home.evaluate("el=>getComputedStyle(el,'::before').content")=='none', 'high contrast fallback'

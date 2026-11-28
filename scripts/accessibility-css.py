@@ -43,6 +43,7 @@ with sync_playwright() as p:
                 wall=home.evaluate("el=>({content:getComputedStyle(el,'::before').content,position:getComputedStyle(el,'::before').position,opacity:Number(getComputedStyle(el,'::before').opacity),pointer:getComputedStyle(el,'::before').pointerEvents,background:getComputedStyle(el,'::before').backgroundImage})")
                 if contrast=='normal':
                     assert wall['position']=='fixed' and wall['pointer']=='none' and 'data:image/webp' in wall['background'] and 0<wall['opacity']<=.30, 'fixed decorative backdrop'
+                    assert home.evaluate("el=>{const s=getComputedStyle(el,'::before');return s.width===innerWidth+'px' && s.height===innerHeight+'px' && s.backgroundSize===(innerWidth<=760?'contain':'cover');}"), 'full viewport family background'
                     assert page.locator('.secao .card').first.evaluate("el=>getComputedStyle(el).backdropFilter==='blur(5px)' && getComputedStyle(el).backgroundColor==='rgba(0, 0, 0, 0)'"), 'frosted card'
                     home.evaluate("el=>el.classList.add('lud-reading-home')")
                     assert home.evaluate("el=>getComputedStyle(el,'::before').content")=='none', 'reading mode hides wallpaper'

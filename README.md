@@ -132,3 +132,6 @@ Home: navegação branca com fonte maior e divisória, gradiente suave sem escur
 
 ## V0.5.8
 Home: fundo fixo decorativo da Lud (imagem fornecida pelo responsável, WebP local), superfícies foscas translúcidas e paleta dos temas preservada. A abertura aprovada permanece opaca; alto contraste, modo leitura, transparência reduzida e impressão não exibem o fundo.
+
+## V0.5.9
+Substitui o fundo decorativo da Home por uma família de dinossauros segurando um coração multicolorido em tons pastéis, arte aprovada pelo responsável. Fundo fixo em largura integral, composição sem recorte em celular, transparência suave nos dois temas. Mantém a abertura da Lud, cartões foscos, modo leitura, alto contraste e impressão.
