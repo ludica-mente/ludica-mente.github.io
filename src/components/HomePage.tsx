@@ -26,7 +26,7 @@ import { LUD_HERO, LUD_SCENE } from '../data/ludArt';
 import { PortalIcon, SectionIcon } from './PortalIcon';
 
 const FALAS_MASCOTE = [
-  ['Oi! Eu sou Lud. Vamos explorar?','Hi! I am Lud. Shall we explore?','¡Hola! Soy Lud. ¿Exploramos?'],
+  ['Toque em mim para descobrir novas dicas!','Tap me to discover new tips!','¡Tócame para descubrir nuevos consejos!'],
   ['Vamos conhecer os materiais educativos?','Shall we discover the learning materials?','¿Conocemos los materiales educativos?'],
   ['Cada criança tem seu tempo de crescer.','Every child grows at their own pace.','Cada niño crece a su propio ritmo.'],
   ['Brincar juntos também é aprender.','Playing together is learning, too.','Jugar juntos también es aprender.'],
@@ -164,30 +164,27 @@ export const HomePage: React.FC<HomePageProps> = ({
       <div className="lud-welcome" lang={locale}>
         <div className="hero lud-hero">
           <div className="lud-hero-copy">
-
-            <p className="lud-kicker">{tx(["Orientação parental · Portal das famílias","Parenting guidance · Family portal","Orientación parental · Portal de las familias"])}</p>
             <h1><span>{tx(["Grande ajuda,","Big help,","Gran ayuda,"])}</span><span>{tx(["pequenas garras.","tiny claws.","pequeñas garras."])}</span></h1>
             <p>{tx(["Conhecimento, cuidado e aprendizagem para crescer em família.","Knowledge, care and learning to grow together as a family.","Conocimiento, cuidado y aprendizaje para crecer en familia."])}</p>
-            <p className="home-specialty">{tx(["Psicologia, psicopedagogia e estudos","Psychology, educational psychology and studies","Psicología, psicopedagogía y estudios"])}</p>
-            <button type="button" className="lud-search" onClick={onOpenSearch}><PortalIcon name="search"/><span>{tx(["O que você quer descobrir?","What would you like to discover?","¿Qué quieres descubrir?"])}</span><span className="lud-arrow" aria-hidden="true">→</span></button>
+            <button type="button" className="lud-search" onClick={onOpenSearch}><PortalIcon name="spark"/><span>{tx(["O que você quer descobrir?","What would you like to discover?","¿Qué quieres descubrir?"])}</span><span className="lud-arrow" aria-hidden="true">→</span></button>
           </div>
           <div className="lud-hero-visual">
-            <button type="button" className="lud-mascot-button" onClick={()=>setFalaIdx(i=>(i+1)%FALAS_MASCOTE.length)} aria-label={tx(["Interagir com Lud","Interact with Lud","Interactuar con Lud"])}>
-              <picture><source media="(max-width: 760px)" srcSet={LUD_HERO}/><img src={LUD_SCENE} alt="" width={1536} height={704} fetchPriority="high" /></picture>
+            <button type="button" className="lud-mascot-button" aria-describedby="lud-tip" onClick={()=>setFalaIdx(i=>(i+1)%FALAS_MASCOTE.length)} aria-label={tx(["Interagir com Lud","Interact with Lud","Interactuar con Lud"])}>
+              <picture><source media="(max-width: 760px)" srcSet={LUD_HERO}/><img src={LUD_SCENE} alt="" width={1672} height={595} fetchPriority="high" /></picture>
             </button>
-            <p className="lud-hello" aria-live="polite" data-interacted={falaIdx!==0}>{tx(FALAS_MASCOTE[falaIdx])}</p>
+            <p className="lud-hello" id="lud-tip" role="status" aria-live="polite" aria-atomic="true">{tx(FALAS_MASCOTE[falaIdx])}</p>
           </div>
         </div>
         <div className="lud-paths">
           {([
-            ['aprender','book',["Aprender","Learn","Aprender"],["Biblioteca, estudos e orientações.","Library, studies and guidance.","Biblioteca, estudios y orientaciones."]],
-            ['crianca','play',["Com a criança","With your child","Con los niños"],["Brincadeiras e ferramentas educativas.","Play and learning tools.","Juegos y herramientas educativas."]],
+            ['aprender','bolt',["Aprender","Learn","Aprender"],["Biblioteca, estudos e orientações.","Library, studies and guidance.","Biblioteca, estudios y orientaciones."]],
+            ['crianca','spark',["Com a criança","With your child","Con los niños"],["Brincadeiras e ferramentas educativas.","Play and learning tools.","Juegos y herramientas educativas."]],
             ['familia','heart',["Para a família","For families","Para la familia"],["Apoio, cuidado e descobertas em família.","Support, care and family discoveries.","Apoyo, cuidado y descubrimientos en familia."]],
           ] as const).map(([tab,icon,title,description])=><button type="button" className="lud-path" key={tab} onClick={()=>onNavigateTab(tab)}><span className="lud-path-icon"><PortalIcon name={icon}/></span><strong>{tx(title)}</strong><span>{tx(description)}</span></button>)}
         </div>
       </div>
 
-      <div className="lud-preview" lang={locale}>{previewNotice}{translationNotice&&<p>{translationNotice}</p>}</div>
+      <div className="lud-preview" lang={locale}><p>{tx(["Orientação parental · Portal das famílias · Psicologia, psicopedagogia e estudos","Parenting guidance · Family portal · Psychology, educational psychology and studies","Orientación parental · Portal de las familias · Psicología, psicopedagogía y estudios"])}</p>{previewNotice}{translationNotice&&<p>{translationNotice}</p>}</div>
       <button type="button" className="conhecer" onClick={() => onNavigateTab('sobre')}>
         <span className="mini">
           <BrotinhoMascot width={44} />

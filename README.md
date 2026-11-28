@@ -106,3 +106,8 @@ Reconstrói a Home em largura integral com cenário decorativo sem textos, onda 
 
 ### V0.5.1 — hotfix de homologação
 A publicação foi bloqueada na rota de busca porque a auditoria aplicava o limite de 1100 px a uma sobreposição sobre a Home de largura integral. Corrige a expectativa por rota de fundo, testa busca e artigo sobre Home e Aprender e mantém os limites de largura, reflow e demais gates. Nenhuma alteração de aparência ou de comportamento do portal neste hotfix.
+
+## V0.5.2
+Refina a composição segundo o último mockup aprovado 1672 × 941, preservando o enquadramento sem recorte. Cabeçalho branco, título branco com contorno de contraste, busca creme e rosa, cartões proporcionais à largura; textos localizados, quatro abas reais e controles de acessibilidade preservados. Alto contraste mantém superfícies sólidas. Não constitui conformidade AAA integral ou reprodução pixel a pixel.
+
+A Lud exibe um balão de convite desde a abertura da Home; cada ativação por toque, clique ou teclado alterna as dicas localizadas. A mensagem é uma região de status anunciada de forma não intrusiva. Testes de regressão verificam convite, ciclo, teclado e visibilidade.

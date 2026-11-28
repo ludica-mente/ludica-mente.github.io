@@ -51,6 +51,10 @@ with tempfile.TemporaryDirectory() as temp:
                             expect(page.get_by_role('searchbox')).to_be_visible()
                     if route=='inicio':
                         expect(page.locator('.lud-brand svg')).to_be_visible()
+                        tip=page.locator('#lud-tip');expect(tip).to_be_visible()
+                        invite={'pt-BR':'Toque em mim para descobrir novas dicas!','en':'Tap me to discover new tips!','es':'¡Tócame para descubrir nuevos consejos!'}[locale]
+                        expect(tip).to_have_text(invite)
+                        assert tip.bounding_box()['width']<=width, (route,locale,'tip overflow')
                         assert page.locator('.lud-welcome').evaluate('el=>Math.abs(el.getBoundingClientRect().width-innerWidth)<=2 && getComputedStyle(el).borderTopWidth==="0px"'), 'full-width hero'
                         if width==1280 and font==16:
                             assert page.locator('.lud-mascot-button img').evaluate('el=>el.getBoundingClientRect().width>=innerWidth-2'), 'continuous scene'
