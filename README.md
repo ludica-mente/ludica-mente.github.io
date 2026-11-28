@@ -114,3 +114,6 @@ A Lud exibe um balão de convite desde a abertura da Home; cada ativação por t
 
 ## V0.5.3
 Refina cabeçalho e busca conforme referências de comparação: barra superior de altura constante mais baixa, gradiente alinhado à arte, vidro com opacidade progressiva em 360 px de rolagem, sem saltos de layout; redução de movimentos e transparência preservadas. Busca com peso tipográfico 500, proporções reduzidas, texto verde e seta SVG arredondada. Mantém mascote, balão, rotas e preferências.
+
+## V0.5.4
+Home: tema escuro próprio, fonte proporcional à preferência, leitura simplificada, redução de movimento sem alteração abrupta do vidro e barra única. Lud reinicia o convite ao entrar/recarregar a Home (inclusive restauração de página); quatro cartões de atalho para seções reais, sem duplicar o menu. Cartões fluidos, composição adaptada a telas baixas, botão IA com nome completo e tela cheia do portal disponível nas configurações quando suportada pelo navegador. Ir ao conteúdo continua visível ao receber foco por teclado. Vozes e funções educativas preservadas; IA continua em preparação. Testes locais isolados não equivalem a build React/CI nem auditoria WCAG integral.

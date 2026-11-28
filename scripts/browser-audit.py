@@ -51,8 +51,11 @@ with tempfile.TemporaryDirectory() as temp:
                             expect(page.get_by_role('searchbox')).to_be_visible()
                     if route=='inicio':
                         expect(page.locator('.lud-brand svg')).to_be_visible()
+                        expect(page.locator('.lud-path')).to_have_count(4)
+                        assert page.locator('.lud-path').evaluate_all("els=>els.every(e=>e.scrollHeight<=e.clientHeight+2 && e.scrollWidth<=e.clientWidth+2)"), 'card clipping'
+                        expect(page.locator('nav.tabs')).to_have_count(1)
                         tip=page.locator('#lud-tip');expect(tip).to_be_visible()
-                        invite={'pt-BR':'Toque em mim para descobrir novas dicas!','en':'Tap me to discover new tips!','es':'¡Tócame para descubrir nuevos consejos!'}[locale]
+                        invite={'pt-BR':'Toque em mim para descobrir novas dicas.','en':'Tap me to discover new tips!','es':'¡Tócame para descubrir nuevos consejos!'}[locale]
                         expect(tip).to_have_text(invite)
                         assert tip.bounding_box()['width']<=width, (route,locale,'tip overflow')
                         assert page.locator('.lud-welcome').evaluate('el=>Math.abs(el.getBoundingClientRect().width-innerWidth)<=2 && getComputedStyle(el).borderTopWidth==="0px"'), 'full-width hero'
@@ -90,6 +93,7 @@ with tempfile.TemporaryDirectory() as temp:
                         assert fab.bounding_box()['height']>=44
                         if width==1280 and font==16:
                             initial_height=nav.bounding_box()['height']
+                            assert nav.evaluate("el=>getComputedStyle(el,'::before').content")=='none', 'single nav paint layer'
                             assert initial_height<=90, ('compact header',initial_height)
                             assert page.locator('.lud-search').evaluate('el=>Number(getComputedStyle(el).fontWeight)===500')
                             expect(page.locator('.lud-arrow svg')).to_be_visible()
@@ -99,11 +103,12 @@ with tempfile.TemporaryDirectory() as temp:
                                 page.wait_for_function('(p)=>Math.abs(Number(document.documentElement.style.getPropertyValue("--nav-scroll-progress"))-p)<.02',arg=progress)
                                 page.wait_for_timeout(220)
                                 opacity=float(nav.evaluate("el=>getComputedStyle(el,'::after').opacity"))
-                                assert abs(opacity-progress*.94)<.03,(y,opacity)
+                                assert abs(opacity-(.98-progress*.24))<.03,(y,opacity)
                                 assert abs(nav.bounding_box()['height']-initial_height)<1, 'header layout jump'
                             page.evaluate("document.documentElement.dataset.reduceMotion='true';window.scrollTo({top:90,behavior:'instant'})")
                             page.wait_for_function('document.documentElement.dataset.navScrolled==="true"')
-                            assert float(nav.evaluate("el=>getComputedStyle(el,'::after').opacity"))>=.9, 'reduced-motion fallback'
+                            assert float(nav.evaluate("el=>getComputedStyle(el,'::after').opacity"))>=.99, 'reduced-motion fallback'
+                            assert nav.evaluate("el=>getComputedStyle(el).backdropFilter")=='none'
                             page.evaluate("document.documentElement.dataset.reduceMotion='false'")
                         page.evaluate('window.scrollTo({top:900,behavior:"instant"})');page.wait_for_timeout(200)
                         pinned=page.evaluate("""()=>({scrollY,headerPinned:document.documentElement.dataset.headerPinned,navPinned:document.documentElement.dataset.navPinned,navTop:document.querySelector('nav.tabs').getBoundingClientRect().top})""")

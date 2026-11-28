@@ -64,11 +64,14 @@ export default function App() {
   const [contrast,setContrast]=useState(()=>readPreference(CONTRAST_KEY)==='true');
   const [reduceMotion,setReduceMotion]=useState(()=>readPreference(MOTION_KEY)==='true');
   const [readingMode,setReadingMode]=useState(()=>readPreference(READING_KEY)==='true');
+  const [homeVisit,setHomeVisit]=useState(0);
+  const [fullScreen,setFullScreen]=useState(()=>!!document.fullscreenElement);
+  useEffect(()=>{const sync=()=>setFullScreen(!!document.fullscreenElement);document.addEventListener('fullscreenchange',sync);return()=>document.removeEventListener('fullscreenchange',sync);},[]);
   const [favorites,setFavorites]=useState(()=>parseFavorites(readPreference(FAVORITES_KEY)));
   const [preferredVoice,setPreferredVoice]=useState<BoardVoice>(()=>parseBoardVoice(readPreference(BOARD_VOICE_KEY)));
   useEffect(()=>{document.documentElement.dataset.contrast=contrast?'high':'normal'; savePreference(CONTRAST_KEY,String(contrast));},[contrast]);
   useEffect(()=>{document.documentElement.dataset.reduceMotion=String(reduceMotion); savePreference(MOTION_KEY,String(reduceMotion));},[reduceMotion]);
-  useEffect(()=>savePreference(READING_KEY,String(readingMode)),[readingMode]);
+  useEffect(()=>{document.documentElement.dataset.readingMode=String(readingMode);savePreference(READING_KEY,String(readingMode));},[readingMode]);
   useEffect(()=>savePreference(FAVORITES_KEY,JSON.stringify(favorites)),[favorites]);
   const favoriteAction=useCallback((r:string)=>setFavorites(old=>toggleFavorite(old,r)),[]);
   useEffect(()=>{const sync=()=>setPreferredVoice(parseBoardVoice(readPreference(BOARD_VOICE_KEY)));window.addEventListener('ludicamente-voice',sync);return()=>window.removeEventListener('ludicamente-voice',sync);},[]);
@@ -202,6 +205,7 @@ export default function App() {
 
   useEffect(() => {
     document.documentElement.style.setProperty('--fs', `${fontSize}px`);
+    document.documentElement.style.setProperty('--lud-font-scale',String(fontSize/16));
     try {
       localStorage.setItem(FONT_KEY, String(fontSize));
     } catch {
@@ -233,7 +237,7 @@ export default function App() {
   }, []);
 
   const openPage = useCallback((pageId: PortalPageId | null) => navigate(pageId ? `#paginas/${pageId}` : '#paginas'), [navigate]);
-  const navigateTab = useCallback((tab: MainTab) => navigate(`#${tab}`), [navigate]);
+  const navigateTab = useCallback((tab: MainTab) => {if(tab==='inicio'){setHomeVisit(v=>v+1);window.scrollTo({top:0,behavior:'instant'});}navigate(`#${tab}`);}, [navigate]);
   const handleOpenRoute = useCallback((target: string) => {
     if (/^tab:(inicio|paginas|aprender|crianca|familia|sobre|admin)$/.test(target)) {navigate(`#${target.slice(4)}`);return;}
     const hash = catalogRouteToHash(target);
@@ -267,7 +271,7 @@ export default function App() {
           <button type="button" className="quick-settings" aria-haspopup="dialog" aria-controls="portal-settings" aria-label={tx(['Configurações','Settings','Configuración'])} title={tx(['Configurações','Settings','Configuración'])} onClick={e=>openSettings(e.currentTarget)}><PortalIcon name="settings"/></button>
         </div>
       </div></nav>
-      <main className={`wrap ${activeTab==='inicio'?'lud-home-main':'lud-inner-main'}`} data-large-text={fontSize>=24} id="portal-main" tabIndex={-1} ref={mainRef}>
+      <main className={`wrap ${activeTab==='inicio'?'lud-home-main':'lud-inner-main'}`} data-large-text={activeTab==='inicio'?fontSize>=20:fontSize>=24} id="portal-main" tabIndex={-1} ref={mainRef}>
         {activeTab!=='inicio' && <div className="widget preview-notice" style={{marginTop:12,padding:12}}>{t.preview}</div>}
         {activeTab!=='inicio' && t.translationNotice && <p className="widget">{t.translationNotice}</p>}
         {activeTab!=='inicio' && <nav className="breadcrumbs" aria-label={tx(['Caminho de navegação','Breadcrumb','Ruta de navegación'])}><ol><li><a href="#inicio" onClick={e=>{e.preventDefault();navigateTab('inicio');}}>{t.home}</a></li><li>{activePageId||activeTool||activeFamSec||activeTab==='sobre'||activeTab==='paginas' ? <a href={`#${visibleTab}`} onClick={e=>{e.preventDefault();navigateTab(visibleTab);}}>{tabLabels[visibleTab]}</a> : <span aria-current="page">{tabLabels[visibleTab]}</span>}</li>{activeTab==='sobre'&&<li aria-current="page">{t.about}</li>}{activeTab==='paginas'&&!activePageId&&<li aria-current="page">{t.pages}</li>}{activePageId&&<li aria-current="page">{tx(pageNames[activePageId])}</li>}{activeTool&&<li aria-current="page">{toolText[activeTool]?tx(toolText[activeTool].title):activeTool}</li>}{activeFamSec&&<li aria-current="page">{familyText[activeFamSec]?tx(familyText[activeFamSec].title):activeFamSec}</li>}</ol></nav>}
@@ -283,6 +287,7 @@ export default function App() {
         <Suspense fallback={<p data-loading="page" role="status" lang={locale}>{tx(["Carregando…","Loading…","Cargando…"])}</p>}>
         {activeTab === 'inicio' && (
           <HomePage
+            key={homeVisit}
             config={config}
             remoteArtigos={remoteArtigos}
             remoteEstudos={remoteEstudos}
@@ -414,7 +419,7 @@ export default function App() {
       </footer>
       <button className="back-to-top btn ghost" type="button" onClick={()=>{window.scrollTo({top:0,behavior:'auto'});(navRef.current?.querySelector<HTMLElement>('.tab[aria-current=page]')||navRef.current?.querySelector<HTMLElement>('.tab'))?.focus({preventScroll:true});}}>{tx(['↑ Voltar ao topo','↑ Back to top','↑ Volver arriba'])}</button>
       <button type="button" className="ia-fab" aria-haspopup="dialog" title={tx(['Assistente de IA (em preparação)','AI assistant (coming soon)','Asistente de IA (en preparación)'])} onClick={()=>aiDialogRef.current?.showModal()} aria-label={tx(['Assistente de IA (em preparação)','AI assistant (coming soon)','Asistente de IA (en preparación)'])}>
-        <span aria-hidden="true">🤖</span><span aria-hidden="true">{tx(['IA','AI','IA'])}</span>
+        <span aria-hidden="true"><PortalIcon name="spark"/></span><span aria-hidden="true">{tx(['Inteligência artificial','Artificial intelligence','Inteligencia artificial'])}</span>
       </button>
       <dialog id="portal-settings" ref={settingsRef} className="preferences-dialog" aria-labelledby="settings-title" onClose={()=>{const opener=settingsOpener.current;settingsOpener.current=null;if(opener?.isConnected&&!opener.closest('[inert]'))opener.focus({preventScroll:true});}}>
         <div className="preferences-heading"><h2 id="settings-title"><PortalIcon name="settings"/>{tx(['Configurações','Settings','Configuración'])}</h2><button type="button" autoFocus className="settings-close" aria-label={tx(['Fechar configurações','Close settings','Cerrar configuración'])} title={tx(['Fechar configurações','Close settings','Cerrar configuración'])} onClick={()=>settingsRef.current?.close()}><PortalIcon name="close"/></button></div>
@@ -424,10 +429,11 @@ export default function App() {
           <div><label htmlFor="portal-language"><PortalIcon name="language"/>{t.language}</label><select id="portal-language" value={locale} onChange={event=>setLocale(parseLocale(event.target.value))}><option value="pt-BR" lang="pt-BR">Português (Brasil)</option><option value="en" lang="en">English</option><option value="es" lang="es">Español</option></select></div>
           <div className="settings-toggles">
             <label><PortalIcon name="contrast"/><span>{tx(['Contraste alto','High contrast','Alto contraste'])}</span><input type="checkbox" checked={contrast} onChange={e=>setContrast(e.target.checked)}/></label>
-            <label><PortalIcon name="motion"/><span>{tx(['Reduzir movimentos','Reduce motion','Reducir movimiento'])}</span><input type="checkbox" checked={reduceMotion} onChange={e=>setReduceMotion(e.target.checked)}/></label>
-            <label><PortalIcon name="book"/><span>{tx(['Modo leitura','Reading mode','Modo lectura'])}</span><input type="checkbox" checked={readingMode} onChange={e=>setReadingMode(e.target.checked)}/></label>
+            <label><PortalIcon name="motion"/><span>{tx(['Reduzir movimentos','Reduce motion','Reducir movimiento'])}</span><input type="checkbox" checked={reduceMotion} onChange={e=>setReduceMotion(e.target.checked)}/></label><p className="preferences-note">{tx(['Desativa animações, transições e rolagem animada.','Disables animations, transitions and animated scrolling.','Desactiva animaciones, transiciones y desplazamiento animado.'])}</p>
+            <label><PortalIcon name="book"/><span>{tx(['Modo leitura','Reading mode','Modo lectura'])}</span><input type="checkbox" checked={readingMode} onChange={e=>setReadingMode(e.target.checked)}/></label><p className="preferences-note">{tx(['Simplifica a página inicial e os materiais de leitura, sem remover conteúdos.','Simplifies the home and reading materials without removing content.','Simplifica el inicio y los materiales de lectura sin quitar contenido.'])}</p>
           </div>
           <div><label htmlFor="portal-voice"><PortalIcon name="voice"/>{tx(['Voz da prancha (PT)','Board voice (PT)','Voz del tablero (PT)'])}</label><select id="portal-voice" value={preferredVoice.startsWith('device:')?'device':preferredVoice} onChange={e=>{const v=parseBoardVoice(e.target.value);savePreference(BOARD_VOICE_KEY,v);setPreferredVoice(v);window.dispatchEvent(new Event('ludicamente-voice'));}}><option value="feminina">{tx(['Feminina','Female','Femenina'])}</option><option value="masculina">{tx(['Masculina','Male','Masculina'])}</option><option value="device">{tx(['Voz do dispositivo','Device voice','Voz del dispositivo'])}</option></select><p className="preferences-note">{tx(['As vozes do dispositivo dependem do navegador e do idioma.','Device voices depend on the browser and language.','Las voces del dispositivo dependen del navegador y del idioma.'])}</p><button type="button" className="btn ghost sm" onClick={()=>{settingsOpener.current=null;settingsRef.current?.close();navigate('#crianca/prancha');requestAnimationFrame(()=>mainRef.current?.focus({preventScroll:true}));}}>{tx(['Mais vozes na prancha','More voices on the board','Más voces en el tablero'])}</button></div>
+          <div><button type="button" className="btn ghost" aria-pressed={fullScreen} disabled={!fullScreen&&!document.fullscreenEnabled} onClick={()=>{const action=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();action.then(()=>settingsRef.current?.close()).catch(()=>showToast(tx(['Tela cheia indisponível neste navegador.','Full screen unavailable in this browser.','Pantalla completa no disponible en este navegador.'])));}}>{fullScreen?tx(['Sair da tela cheia','Exit full screen','Salir de pantalla completa']):tx(['Tela cheia do portal','Full screen portal','Portal a pantalla completa'])}</button><p className="preferences-note">{tx(['Pressione Esc para sair. Disponibilidade depende do navegador.','Press Esc to exit. Availability depends on the browser.','Pulsa Esc para salir. Depende del navegador.'])}</p></div>
           <div><button type="button" className="btn ghost" onClick={()=>{setFontSize(16);setTheme('system');setContrast(false);setReduceMotion(false);setReadingMode(false);}}><PortalIcon name="reset"/>{tx(['Restaurar aparência padrão','Reset appearance','Restablecer apariencia'])}</button></div>
         </div>
       </dialog>
