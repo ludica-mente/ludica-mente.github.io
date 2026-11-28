@@ -196,3 +196,6 @@ Paleta escura sálvia, seções mais translúcidas sem alterar alpha dos cartõe
 
 ### V0.5.20
 Tema escuro em verde-folha natural, cartões mais claros que o fundo, transparência ampliada exclusivamente nas seções; alpha dos cartões V0.5.19 preservado. Tema claro preservado, exceto avatar circular compartilhado. Autorização de publicação recebida; CI e deploy sujeitos à homologação. Ajuste mínimo de 45 px no botão fechar busca, para evitar arredondamento abaixo de 44 px.
+
+### V0.5.21
+Corrige contraste de opções selecionadas (CI V0.5.20: 6,986:1; mínimo 7:1). Reforça a hierarquia do tema escuro com cartões verde-folha mais claros e seções translúcidas, mantendo os alphas e o tema claro. Testes adicionais verificam as opções de voz e a separação luminosa entre cartão e seção.

@@ -3115,10 +3115,10 @@ footer .footer-ludi-face{width:44px;height:44px;object-fit:contain;border-radius
 :root[data-theme="dark"]:not([data-contrast="high"]){
  --bg:#28462C;--card:#28462C;--ink:#F5FFF0;--muted:#E6F2DC;--nav:#28462C;--line:#A0BF94;
  --coral-l:#28462C;--sun-l:#424D2B;--mint-l:#2B4B31;--sky-l:#28483D;--lav-l:#354A32;--pink-l:#493A40;
- --selected-bg:#3B603D;--selected-fg:#F5FFF0;--hero-bg:#28462C;--hero-path:#3B603D;--lud-wave:#28462C;--lud-text-halo:#203A25;
- --pastel-panel:rgba(35,63,40,calc(.74 - .20 * var(--portal-transparency)));
- --pastel-card:rgba(57,94,53,calc(1 - .055 * var(--portal-transparency)));--pastel-card-end:rgba(47,82,46,calc(1 - .055 * var(--portal-transparency)));
- --pastel-nested:rgba(57,94,53,calc(.78 - .28 * var(--portal-transparency)));--pastel-nested-end:rgba(47,82,46,calc(.78 - .28 * var(--portal-transparency)));
+ --selected-bg:#34572F;--selected-fg:#F5FFF0;--hero-bg:#28462C;--hero-path:#3B603D;--lud-wave:#28462C;--lud-text-halo:#203A25;
+ --pastel-panel:rgba(28,54,32,calc(.74 - .20 * var(--portal-transparency)));
+ --pastel-card:rgba(64,99,57,calc(1 - .055 * var(--portal-transparency)));--pastel-card-end:rgba(54,89,50,calc(1 - .055 * var(--portal-transparency)));
+ --pastel-nested:rgba(64,99,57,calc(.78 - .28 * var(--portal-transparency)));--pastel-nested-end:rgba(54,89,50,calc(.78 - .28 * var(--portal-transparency)));
 }
 :root[data-theme="dark"]:not([data-contrast="high"]) .lud-home-page:not(.lud-reading-home){--home-page-bg:#28462C;--home-card-bg:#395E35;--home-card-fill:linear-gradient(145deg,#3E6538,#355731);}
 :root[data-theme="dark"]:not([data-contrast="high"]) .lud-home-page:not(.lud-reading-home) .lud-hero.hero{background:radial-gradient(ellipse at 72% 44%,#547D46 0%,#365E37 46%,#28462C 88%);background-color:#28462C;}
@@ -3133,4 +3133,4 @@ footer .footer-ludi-face{width:44px;height:44px;object-fit:contain;border-radius
 @media print{.preferences-dialog{display:none!important;}}
 footer h3:has(.footer-ludi-face){display:flex;align-items:center;gap:10px;}
 
-/* V0.5.20: natural leaf-green night palette; section alpha independent of card alpha. */
+/* V0.5.21: lighter leaf-green cards, unchanged card alpha; selected options retain 7:1 contrast. */

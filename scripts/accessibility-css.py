@@ -51,6 +51,15 @@ with sync_playwright() as p:
                     assert endpoints[0]['text']==endpoints[1]['text'] and min(x[k] for x in endpoints for k in ('panel','card'))>=7,(theme,endpoints)
 
 
+                if theme=='dark':
+                    # Match the full audit, including selected options.
+                    checks=page.locator('#voice').evaluate(r"""el=>{const lum=s=>s.match(/\d+(?:\.\d+)?/g).slice(0,3).map(Number).map(x=>x/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4).reduce((a,x,i)=>a+x*[.2126,.7152,.0722][i],0);return [el,...el.options].map(e=>{const c=getComputedStyle(e),a=lum(c.color),b=lum(c.backgroundColor);return {text:e.textContent,contrast:(Math.max(a,b)+.05)/(Math.min(a,b)+.05),background:b};});}""")
+                    assert all(c['contrast']>=7 and c['background']<.15 for c in checks), checks
+                if theme=='dark' and contrast=='normal':
+                    # Compare composited surfaces over the opaque page base.
+                    hierarchy=panel.evaluate(r"""el=>{const rgb=s=>s.match(/[\d.]+/g).map(Number);const lum=c=>c.slice(0,3).map(v=>v/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0);const blend=(c,b)=>c.slice(0,3).map((v,i)=>v*(c[3]??1)+b[i]*(1-(c[3]??1)));const section=blend(rgb(getComputedStyle(el).backgroundColor),rgb(getComputedStyle(el.closest('.lud-home-page')).backgroundColor));const card=getComputedStyle(el.querySelector('.card'));const stops=card.backgroundImage.match(/rgba?\([^)]*\)/g).map(rgb);return {section:lum(section),card:Math.min(...stops.map(c=>lum(blend(c,section))))};}""")
+                    assert hierarchy['card']>hierarchy['section'],hierarchy
+
                 for selector in ('#theme','#lang','#voice','#portal-transparency'):
                     control=page.locator(selector)
                     assert control.is_visible(),(selector,theme,contrast,width,font)
