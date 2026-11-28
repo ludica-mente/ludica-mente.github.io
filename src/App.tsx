@@ -243,7 +243,8 @@ export default function App() {
       <PortalPreferences.Provider value={{locale,favorites,toggleFavorite:favoriteAction,readingMode,setReadingMode}}>
       <div ref={backgroundRef}>
       <button className="skip-link" type="button" onClick={()=>mainRef.current?.focus()}>{tx(['Ir ao conteúdo','Skip to content','Saltar al contenido'])}</button>
-      <nav className="tabs" ref={navRef} aria-label={t.nav}><div className="wrap">
+      <nav className={`tabs lud-navigation ${activeTab==='inicio'?'lud-home-navigation':''}`} ref={navRef} aria-label={t.nav}><div className="wrap">
+        <a className="lud-brand" href="#inicio" aria-label={t.backHome} onClick={e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();navigateTab('inicio');}}><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path fill="currentColor" d="M20 6C24-1 37 2 34 11L27 23l10-3c10-3 14 11 4 15L16 43C4 46 0 36 5 26Z"/></svg><span>Ludicamente</span></a>
         {([['inicio','home',t.home,t.home],['aprender','book',t.learn,t.learn],['crianca','play',t.child,t.child],['familia','heart',t.family,t.family]] as const).map(([tab,icon,label,short])=><a key={tab} href={`#${tab}`} className="tab" aria-current={visibleTab===tab?'page':undefined} aria-label={label} onClick={e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();navigateTab(tab);}}><span className="e" aria-hidden="true"><PortalIcon name={icon}/></span><span className="n-longo">{label}</span><span className="n-curto">{short}</span></a>)}
         <div className="quick-controls" role="group" aria-label={tx(['Acessibilidade rápida','Quick accessibility','Accesibilidad rápida'])}>
           <button className="quick-search" type="button" aria-label={t.search} title={t.search} onClick={()=>navigate(overlayHash('#busca',window.location.hash))}><PortalIcon name="search"/><span>{tx(['Buscar','Search','Buscar'])}</span></button>
@@ -257,9 +258,9 @@ export default function App() {
           <button type="button" className="quick-settings" aria-haspopup="dialog" aria-controls="portal-settings" aria-label={tx(['Configurações','Settings','Configuración'])} title={tx(['Configurações','Settings','Configuración'])} onClick={e=>openSettings(e.currentTarget)}><PortalIcon name="settings"/></button>
         </div>
       </div></nav>
-      <main className="wrap" id="portal-main" tabIndex={-1} ref={mainRef}>
-        <div className="widget preview-notice" style={{marginTop:12,padding:12}}>{t.preview}</div>
-        {t.translationNotice && <p className="widget">{t.translationNotice}</p>}
+      <main className={`wrap ${activeTab==='inicio'?'lud-home-main':'lud-inner-main'}`} data-large-text={fontSize>=24} id="portal-main" tabIndex={-1} ref={mainRef}>
+        {activeTab!=='inicio' && <div className="widget preview-notice" style={{marginTop:12,padding:12}}>{t.preview}</div>}
+        {activeTab!=='inicio' && t.translationNotice && <p className="widget">{t.translationNotice}</p>}
         {activeTab!=='inicio' && <nav className="breadcrumbs" aria-label={tx(['Caminho de navegação','Breadcrumb','Ruta de navegación'])}><ol><li><a href="#inicio" onClick={e=>{e.preventDefault();navigateTab('inicio');}}>{t.home}</a></li><li>{activePageId||activeTool||activeFamSec||activeTab==='sobre'||activeTab==='paginas' ? <a href={`#${visibleTab}`} onClick={e=>{e.preventDefault();navigateTab(visibleTab);}}>{tabLabels[visibleTab]}</a> : <span aria-current="page">{tabLabels[visibleTab]}</span>}</li>{activeTab==='sobre'&&<li aria-current="page">{t.about}</li>}{activeTab==='paginas'&&!activePageId&&<li aria-current="page">{t.pages}</li>}{activePageId&&<li aria-current="page">{tx(pageNames[activePageId])}</li>}{activeTool&&<li aria-current="page">{toolText[activeTool]?tx(toolText[activeTool].title):activeTool}</li>}{activeFamSec&&<li aria-current="page">{familyText[activeFamSec]?tx(familyText[activeFamSec].title):activeFamSec}</li>}</ol></nav>}
         <div className={visibleTab==='aprender'?'learning-layout':undefined}>
         {visibleTab==='aprender' && <nav className="learning-sidebar" lang={locale} aria-label={tx(['Menu de aprendizagem','Learning menu','Menú de aprendizaje'])}>
@@ -287,6 +288,8 @@ export default function App() {
             onOpenModalItem={openModalItem}
             onOpenAiChat={openAiWithPrompt}
             onOpenSearch={()=>navigate(overlayHash('#busca',window.location.hash))}
+            previewNotice={t.preview}
+            translationNotice={t.translationNotice}
           />
         )}
 

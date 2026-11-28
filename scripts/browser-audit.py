@@ -35,7 +35,12 @@ with tempfile.TemporaryDirectory() as temp:
                     expect(page.locator('html')).to_have_attribute('data-theme',theme)
                     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 2'), (width,font,theme,locale,route,'horizontal overflow')
                     # Keep the original desktop width and theme-aware surface/foreground pairs.
-                    assert page.locator('main').bounding_box()['width'] <= 1100.5, (route, 'desktop width')
+                    assert page.locator('main').bounding_box()['width'] <= (width+1 if route=='inicio' else 1100.5), (route, 'desktop width')
+                    if route=='inicio':
+                        expect(page.locator('.lud-brand svg')).to_be_visible()
+                        assert page.locator('.lud-welcome').evaluate('el=>Math.abs(el.getBoundingClientRect().width-innerWidth)<=2 && getComputedStyle(el).borderTopWidth==="0px"'), 'full-width hero'
+                        if width==1280 and font==16:
+                            assert page.locator('.lud-mascot-button img').evaluate('el=>el.getBoundingClientRect().width>=innerWidth-2'), 'continuous scene'
                     if theme=='dark' and route in ('inicio','crianca/prancha'):
                         checks=page.evaluate(r"""(route)=>{
                           const rgb=s=>s.match(/\d+(?:\.\d+)?/g).slice(0,3).map(Number);

@@ -1,3 +1,4 @@
+import { PortalIcon, SectionIcon } from './PortalIcon';
 import {controlText} from "../utils/controlLocale";
 import { familyText } from '../utils/interfaceText';
 import { useText,usePortal } from './PortalPreferences';
@@ -223,7 +224,7 @@ export const FamiliaPage: React.FC<FamiliaPageProps> = ({
     return (
       <section className="page" lang={locale} aria-label={tx(["Para a família","For families","Para la familia"])}>
         <div className="banner" style={{ background: 'linear-gradient(135deg, var(--pink-l), var(--sun-l))' }}>
-          <div className="big">💛</div>
+          <div className="big"><PortalIcon name="heart"/></div>
           <div>
             <h1>{tx(["Para a família","For families","Para la familia"])}</h1>
             <p>{tx(["Apoio, direitos, agenda de atendimentos, trilhas e dúvidas respondidas com carinho.","Support, rights, appointments, learning paths and thoughtful answers.","Apoyo, derechos, citas, rutas de aprendizaje y respuestas cercanas."])}</p>
@@ -239,7 +240,7 @@ export const FamiliaPage: React.FC<FamiliaPageProps> = ({
               style={{ background: `var(--${s.cor}-l)` }}
               onClick={() => onSelectSec(s.id)}
             >
-              <span className="ico">{s.e}</span>
+              <span className="ico"><SectionIcon symbol={s.e}/></span>
               <h3>{tx(familyText[s.id].title)}</h3>
               <p>{tx(familyText[s.id].description)}</p>
             </button>

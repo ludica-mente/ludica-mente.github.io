@@ -1,3 +1,4 @@
+import { PortalIcon, SectionIcon } from './PortalIcon';
 import {controlText} from "../utils/controlLocale";
 import React from 'react';
 import { guidanceTopics, pageNames, pageOwner, ownedPages } from '../utils/guidance';
@@ -71,8 +72,8 @@ export const PortalPagesHub: React.FC<PortalPagesHubProps> = ({
 }) => {
   const t=useText(); const {locale}=usePortal(); const shell=messages[locale];
   if (!activePageId) return <section className="page guidance" lang={locale} aria-label={shell.pages}>
-    <div className="banner" style={{background:'var(--lav-l)'}}><span className="big" aria-hidden="true">🧭</span><div><h1>{t(['O que vamos entender hoje?','What shall we understand today?','¿Qué vamos a entender hoy?'])}</h1><p>{t(['Encontre orientações para cada etapa do desenvolvimento.','Find guidance for every stage of development.','Encuentra orientaciones para cada etapa del desarrollo.'])}</p></div></div>
-    <div className="guidance-grid">{guidanceTopics.map(topic=><article className="card guidance-card" key={topic.id} style={{background:`var(--${topic.color}-l)`}}><span className="ico" aria-hidden="true">{topic.icon}</span><h2>{t(topic.title)}</h2><p>{t(topic.desc)}</p><div className="btns">{topic.links.map(link=><button type="button" className="btn ghost sm" key={link.route} onClick={()=>onOpenRoute(link.route)} aria-label={`${t(topic.title)}: ${t(link.label)}`}>{t(link.label)} →</button>)}</div></article>)}</div>
+    <div className="banner" style={{background:'var(--lav-l)'}}><span className="big" aria-hidden="true"><PortalIcon name="compass"/></span><div><h1>{t(['O que vamos entender hoje?','What shall we understand today?','¿Qué vamos a entender hoy?'])}</h1><p>{t(['Encontre orientações para cada etapa do desenvolvimento.','Find guidance for every stage of development.','Encuentra orientaciones para cada etapa del desarrollo.'])}</p></div></div>
+    <div className="guidance-grid">{guidanceTopics.map(topic=><article className="card guidance-card" key={topic.id} style={{background:`var(--${topic.color}-l)`}}><span className="ico" aria-hidden="true"><SectionIcon symbol={topic.icon}/></span><h2>{t(topic.title)}</h2><p>{t(topic.desc)}</p><div className="btns">{topic.links.map(link=><button type="button" className="btn ghost sm" key={link.route} onClick={()=>onOpenRoute(link.route)} aria-label={`${t(topic.title)}: ${t(link.label)}`}>{t(link.label)} →</button>)}</div></article>)}</div>
   </section>;
 
   const currentPage = PLATFORM_PAGES.find((p) => p.id === activePageId) || PLATFORM_PAGES[0];
@@ -115,7 +116,7 @@ export const PortalPagesHub: React.FC<PortalPagesHubProps> = ({
             marginBottom: 18,
           }}
         >
-          <div className="big">{currentPage.e}</div>
+          <div className="big"><SectionIcon symbol={currentPage.e}/></div>
           <div>
             <h1 lang={locale}>{t(pageNames[currentPage.id])}</h1>
             <p>{currentPage.subtitulo} — {currentPage.resumo}</p>

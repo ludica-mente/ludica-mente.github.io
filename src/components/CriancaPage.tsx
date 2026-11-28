@@ -1,3 +1,4 @@
+import { PortalIcon, SectionIcon } from './PortalIcon';
 import {controlText} from "../utils/controlLocale";
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { boardClip, BoardVoice, BOARD_VOICE_KEY, parseBoardVoice } from '../utils/pranchaVoices';
@@ -698,7 +699,7 @@ export const CriancaPage: React.FC<CriancaPageProps> = ({
     return (
       <section className="page" lang={locale} aria-label={tx(["Com a criança","With your child","Con los niños"])}>
         <div className="banner" style={{ background: 'linear-gradient(135deg, var(--mint-l), var(--sky-l))' }}>
-          <div className="big">🧸</div>
+          <div className="big"><PortalIcon name="play"/></div>
           <div>
             <h1>{tx(["Com a criança","With your child","Con los niños"])}</h1>
             <p>{tx(["Ferramentas visuais e brincadeiras para usar juntos.","Visual tools and games to enjoy together.","Herramientas visuales y juegos para disfrutar juntos."])}</p>
@@ -714,7 +715,7 @@ export const CriancaPage: React.FC<CriancaPageProps> = ({
               style={{ background: `var(--${f.cor}-l)` }}
               onClick={() => onSelectTool(f.id)}
             >
-              <span className="ico">{f.e}</span>
+              <span className="ico"><SectionIcon symbol={f.e}/></span>
               <h3>{tx(toolText[f.id].title)}</h3>
               <p>{tx(toolText[f.id].description)}</p>
             </button>

@@ -1,3 +1,4 @@
+import { PortalIcon, SectionIcon } from './PortalIcon';
 import {controlText,ageText} from "../utils/controlLocale";
 import { filterText } from '../utils/interfaceText';
 import { useText,usePortal } from './PortalPreferences';
@@ -169,7 +170,7 @@ export const AprenderPage: React.FC<AprenderPageProps> = ({
               : 'linear-gradient(135deg, var(--sky-l), var(--lav-l))',
         }}
       >
-        <span className="big">📚</span>
+        <span className="big"><PortalIcon name="book"/></span>
         <div>
           <h1 lang={locale}>{tx(["Biblioteca digital","Digital library","Biblioteca digital"])}</h1>
           <p>
@@ -322,7 +323,7 @@ export const AprenderPage: React.FC<AprenderPageProps> = ({
                     style={{ textDecoration: 'none' }}
                   >
                     <span className="ico" style={{ background: `var(--${ar.cor}-l)` }}>
-                      {item.e}
+                      <SectionIcon symbol={item.e}/>
                     </span>
                     <h3>{item.titulo}</h3>
                     <p>{item.resumo}</p>
@@ -341,7 +342,7 @@ export const AprenderPage: React.FC<AprenderPageProps> = ({
               return (
                 <div key={item.key} className="card">
                   <span className="ico" style={{ background: `var(--${ar.cor}-l)` }}>
-                    {item.e}
+                    <SectionIcon symbol={item.e}/>
                   </span>
                   <h3>{item.titulo}</h3>
                   <p>{item.resumo}</p>

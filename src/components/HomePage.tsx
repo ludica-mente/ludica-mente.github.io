@@ -22,8 +22,8 @@ import { resolveReading } from '../utils/readingMaterial';
 import { useText,usePortal } from './PortalPreferences';
 import { toolText } from '../utils/interfaceText';
 import { ReadingActions } from './ReadingActions';
-import { LUD_HERO } from '../data/ludArt';
-import { PortalIcon } from './PortalIcon';
+import { LUD_HERO, LUD_SCENE } from '../data/ludArt';
+import { PortalIcon, SectionIcon } from './PortalIcon';
 
 const FALAS_MASCOTE = [
   ['Oi! Eu sou Lud. Vamos explorar?','Hi! I am Lud. Shall we explore?','¡Hola! Soy Lud. ¿Exploramos?'],
@@ -50,6 +50,8 @@ interface HomePageProps {
   onOpenModalItem: (kind: 'artigo' | 'estudo' | 'cartilha' | 'artigo-remoto' | 'estudo-remoto' | 'cartilha-remota', id: string) => void;
   onOpenAiChat: (initialPrompt?: string) => void;
   onOpenSearch: () => void;
+  previewNotice: string;
+  translationNotice: string;
 }
 
 export const HomePage: React.FC<HomePageProps> = ({
@@ -67,6 +69,8 @@ export const HomePage: React.FC<HomePageProps> = ({
   onOpenModalItem,
   onOpenAiChat,
   onOpenSearch,
+  previewNotice,
+  translationNotice,
 }) => {
   const tx=useText();const {locale}=usePortal();
   const [falaIdx, setFalaIdx] = useState(0);
@@ -149,7 +153,7 @@ export const HomePage: React.FC<HomePageProps> = ({
   const trilhasItem = SECOES_FAM.find((s) => s.id === 'trilhas');
 
   return (
-    <section className="page" aria-label={tx(["Início","Home","Inicio"])}>
+    <section className="page lud-home-page" aria-label={tx(["Início","Home","Inicio"])}>
       {config?.aviso ? (
         <div className="aviso" role="status">
           <span>📣</span>
@@ -160,18 +164,18 @@ export const HomePage: React.FC<HomePageProps> = ({
       <div className="lud-welcome" lang={locale}>
         <div className="hero lud-hero">
           <div className="lud-hero-copy">
-            <span className="lud-wordmark">Ludicamente</span>
+
             <p className="lud-kicker">{tx(["Orientação parental · Portal das famílias","Parenting guidance · Family portal","Orientación parental · Portal de las familias"])}</p>
-            <h1>{tx(["Pequenas descobertas. Grandes jornadas.","Little discoveries. Big journeys.","Pequeños descubrimientos. Grandes viajes."])}</h1>
+            <h1><span>{tx(["Grande ajuda,","Big help,","Gran ayuda,"])}</span><span>{tx(["pequenas garras.","tiny claws.","pequeñas garras."])}</span></h1>
             <p>{tx(["Conhecimento, cuidado e aprendizagem para crescer em família.","Knowledge, care and learning to grow together as a family.","Conocimiento, cuidado y aprendizaje para crecer en familia."])}</p>
             <p className="home-specialty">{tx(["Psicologia, psicopedagogia e estudos","Psychology, educational psychology and studies","Psicología, psicopedagogía y estudios"])}</p>
             <button type="button" className="lud-search" onClick={onOpenSearch}><PortalIcon name="search"/><span>{tx(["O que você quer descobrir?","What would you like to discover?","¿Qué quieres descubrir?"])}</span><span className="lud-arrow" aria-hidden="true">→</span></button>
           </div>
           <div className="lud-hero-visual">
             <button type="button" className="lud-mascot-button" onClick={()=>setFalaIdx(i=>(i+1)%FALAS_MASCOTE.length)} aria-label={tx(["Interagir com Lud","Interact with Lud","Interactuar con Lud"])}>
-              <img src={LUD_HERO} alt="" width={856} height={697} fetchPriority="high" />
+              <picture><source media="(max-width: 760px)" srcSet={LUD_HERO}/><img src={LUD_SCENE} alt="" width={1536} height={704} fetchPriority="high" /></picture>
             </button>
-            <p className="lud-hello" aria-live="polite">{tx(FALAS_MASCOTE[falaIdx])}</p>
+            <p className="lud-hello" aria-live="polite" data-interacted={falaIdx!==0}>{tx(FALAS_MASCOTE[falaIdx])}</p>
           </div>
         </div>
         <div className="lud-paths">
@@ -183,6 +187,7 @@ export const HomePage: React.FC<HomePageProps> = ({
         </div>
       </div>
 
+      <div className="lud-preview" lang={locale}>{previewNotice}{translationNotice&&<p>{translationNotice}</p>}</div>
       <button type="button" className="conhecer" onClick={() => onNavigateTab('sobre')}>
         <span className="mini">
           <BrotinhoMascot width={44} />
@@ -236,7 +241,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               f && (
                 <button key={f.id} type="button" className="atalho" onClick={() => onOpenTool(f.id)}>
                   <span className="ico" style={{ background: `var(--${f.cor}-l)` }}>
-                    {f.e}
+                    <SectionIcon symbol={f.e}/>
                   </span>
                   <span lang={locale}>{tx(toolText[f.id].title)}</span>
                 </button>
@@ -249,7 +254,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               onClick={() => onOpenFamSec('trilhas')}
             >
               <span className="ico" style={{ background: `var(--${trilhasItem.cor}-l)` }}>
-                {trilhasItem.e}
+                <SectionIcon symbol={trilhasItem.e}/>
               </span>
               <span><span lang={locale}>{tx(["Trilhas para os pais","Learning paths for parents","Rutas para las familias"])}</span></span>
             </button>
@@ -271,7 +276,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               return (
                 <article key={`${item.kind}-${item.id}`} className="card">
                   <span className="ico" style={{ background: `var(--${ar.cor}-l)` }}>
-                    {item.emoji}
+                    <SectionIcon symbol={item.emoji}/>
                   </span>
                   <h3>{item.titulo}</h3>
                   <p>{item.resumo}</p>
@@ -386,7 +391,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 className="card"
                 onClick={() => onOpenModalItem('estudo', est.id)}
               >
-                <span className="ico" style={{ background: `var(--${ar.cor}-l)` }}>📄</span>
+                <span className="ico" style={{ background: `var(--${ar.cor}-l)` }}><PortalIcon name="document"/></span>
                 <h3>{est.titulo}</h3>
                 <p>{est.resumo}</p>
                 <div className="meta-inline">

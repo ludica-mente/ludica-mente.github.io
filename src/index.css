@@ -2226,3 +2226,93 @@ nav.tabs .tab .e{display:inline-flex;align-items:center;}
 :root:not([data-contrast="high"]) footer .peq{color:var(--muted);opacity:1;border-color:var(--line);}
 @media(max-width:760px){.lud-hero.hero{grid-template-columns:minmax(0,1fr)!important;}.lud-hero-copy{padding:22px 18px 8px;}.lud-hero-visual{width:min(100%,480px);margin:auto;}.lud-mascot-button img{mask-image:none;}.lud-paths{grid-template-columns:minmax(0,1fr);padding:12px;}.lud-path{padding:14px;}}
 @media print{.lud-welcome{box-shadow:none;}.lud-mascot-button img{mask-image:none;}}
+
+
+/* V0.5.1 — rebuild the composition, not a boxed recoloring of the previous portal. */
+:root {--lud-header:#76B96F;--lud-scene:#8BCD7E;--lud-wave:#ABE49E;--lud-hero-text:#091D0C;--lud-cream:#F7FBEF;--lud-pink:#A72F5D;--hero-bg:#8BCD7E;--hero-ink:#091D0C;--hero-copy:#091D0C;--hero-path:#C6EDB8;--hero-cta:#285522;--hero-cta-text:#FFFFFF;--shadow:0 8px 28px rgba(25,68,27,.09);}
+:root[data-theme="dark"] {--lud-header:#294830;--lud-scene:#8BCD7E;--lud-wave:#ABE49E;--lud-hero-text:#091D0C;--hero-bg:#8BCD7E;--hero-ink:#091D0C;--hero-copy:#091D0C;--hero-path:#C6EDB8;--hero-cta:#285522;--hero-cta-text:#fff;}
+nav.tabs.lud-navigation {background:var(--nav);border-bottom:0;box-shadow:none;}
+nav.tabs.lud-navigation .wrap{max-width:1536px;padding:8px clamp(12px,4.8vw,76px);gap:6px 10px;justify-content:flex-start;}
+.lud-brand {display:inline-flex;align-items:center;gap:9px;min-height:44px;min-width:0;margin-inline-end:auto;flex:0 1 auto;color:var(--ink);text-decoration:none;font-family:'Baloo 2','Nunito',system-ui,sans-serif;font-size:1.7rem;font-weight:800;letter-spacing:-.045em;line-height:1.05;overflow-wrap:anywhere;}
+.lud-brand svg{width:35px;height:35px;flex:none;}
+nav.tabs.lud-navigation .tab {font-weight:750;font-size:.86rem;box-shadow:none;background:transparent;border:1px solid transparent;padding-inline:8px;color:var(--ink);text-decoration:none;}
+nav.tabs.lud-navigation .tab .e {display:none;}
+:root:not([data-contrast="high"]) nav.tabs.lud-navigation .tab[aria-current="page"]{background:var(--hero-path);color:#091D0C;border-color:transparent;}
+nav.tabs.lud-navigation .quick-controls {margin-inline-start:0;}
+nav.tabs.lud-navigation .quick-controls button {background:transparent;border-color:transparent;border-radius:999px;}
+nav.tabs.lud-navigation .quick-font {border-inline:0;gap:1px;padding:0;}
+nav.tabs.lud-navigation .quick-controls button.quick-settings {background:var(--hero-path);color:#091D0C;border-color:transparent;}
+nav.tabs.lud-navigation .quick-controls button:hover,nav.tabs.lud-navigation .tab:hover{border-color:var(--line);transform:none;}
+:root:not([data-contrast="high"]) nav.tabs.lud-home-navigation {background:#84C47B;color:#091D0C;}
+:root:not([data-contrast="high"]) nav.tabs.lud-home-navigation :is(.lud-brand,.tab,.quick-controls button,.header-font-value){color:#091D0C;}
+:root:not([data-contrast="high"])[data-nav-scrolled="true"] nav.tabs.lud-home-navigation {background:color-mix(in srgb,#A4D99A 96%,transparent);}
+:root[data-contrast="high"] nav.tabs.lud-navigation .quick-controls button{border-color:var(--line);background:var(--card);color:var(--ink);}
+:root[data-contrast="high"] nav.tabs.lud-navigation .tab[aria-current="page"]{background:var(--ink);color:var(--on-ink);}
+main.wrap.lud-home-main{width:100%;max-width:none;padding:0 0 42px;margin:0;}
+.lud-home-page{width:100%;max-width:none;animation:none!important;}
+.lud-home-page > :not(.lud-welcome){width:min(calc(100% - 36px),1240px);margin-inline:auto;}
+.lud-home-main .lud-welcome{width:100%;max-width:none;margin:0 0 24px;overflow:visible;border:0;border-radius:0;box-shadow:none;background:var(--lud-wave);}
+.lud-hero.hero{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,46fr) minmax(0,54fr);min-height:clamp(450px,45.83vw,780px);align-items:center;background:var(--hero-bg);overflow:hidden;padding:0;gap:0;}
+.lud-hero-copy{z-index:2;position:relative;padding:clamp(32px,5.2vw,84px) 0 clamp(70px,8.2vw,132px) clamp(24px,10vw,158px);min-width:0;}
+.lud-hero .lud-kicker{color:var(--hero-copy);font-size:.9rem;letter-spacing:.005em;margin:0 0 14px;}
+.lud-hero h1{font-size:clamp(2.3rem,4.5vw,4.75rem);font-weight:800;letter-spacing:-.045em;line-height:1.03;color:var(--hero-ink);max-width:12em;text-wrap:balance;}
+.lud-hero p{font-size:clamp(1rem,1.65vw,1.35rem);line-height:1.42;color:var(--hero-copy);max-width:24em;}
+.lud-hero .home-specialty{font-size:.9rem!important;}
+.lud-hero-visual{position:static;align-self:stretch;min-width:0;width:auto;margin:0;display:flex;}
+.lud-mascot-button{position:static;display:block;width:100%;height:100%;padding:0;border:0;background:transparent;}
+.lud-mascot-button picture{display:contents;}
+.lud-mascot-button img{position:absolute;inset:0;z-index:-1;width:100%;height:100%;object-fit:cover;object-position:right center;mask-image:none;pointer-events:none;}
+.lud-hello{position:absolute;right:clamp(14px,9vw,145px);bottom:14px;z-index:2;color:#091D0C!important;background:#D7F1CA;border-radius:999px;padding:8px 15px;max-width:min(90%,34em);margin:0!important;visibility:hidden;pointer-events:none;}
+.lud-hello[data-interacted="true"],.lud-mascot-button:focus-visible+.lud-hello{visibility:visible;}
+.lud-search{width:100%;max-width:34em;background:var(--lud-cream);color:#18391C;border:0;box-shadow:0 4px 12px rgba(32,59,32,.07);min-height:56px;padding:8px 10px 8px 18px;font-weight:750;margin-top:24px;}
+.lud-search .lud-arrow{background:#A72F5D;color:white;width:42px;height:42px;}
+.lud-paths{background:var(--lud-wave);grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,1.5vw,22px);padding:0 clamp(18px,8.3vw,128px) clamp(24px,3vw,48px);max-width:1536px;margin:0 auto;}
+.lud-path{background:var(--hero-path);color:var(--hero-ink);border:1px solid rgba(255,255,255,.6);box-shadow:0 10px 26px rgba(61,126,43,.08);padding:clamp(18px,2.6vw,40px);border-radius:30px;gap:8px;min-height:160px;}
+.lud-path strong{font-size:clamp(1.25rem,2vw,1.8rem);font-weight:800;}
+.lud-path>span:last-child{font-size:1rem;color:var(--hero-copy);}
+.lud-path-icon{width:52px;height:52px;background:var(--lud-cream);color:#285522;border-radius:50%;}
+.lud-path:nth-child(3) .lud-path-icon{color:#A72F5D;}
+.lud-path:hover{box-shadow:0 10px 28px rgba(30,74,27,.18);border-color:#4A7943;}
+.lud-preview{font-size:.85rem;color:var(--muted);padding:12px 0;margin-bottom:16px;}
+.lud-preview p{margin:.5rem 0;}
+/* Global product visual language; content semantics and game-specific colors remain intact. */
+.card,.fcard,.atalho,.widget,.learning-sidebar,.preferences-dialog,.conhecer,.banner{border-radius:24px;box-shadow:var(--shadow);}
+.card,.widget,.fcard,.atalho,.learning-sidebar,.conhecer{border-color:color-mix(in srgb,var(--line) 35%,transparent);}
+.btn,.chip,.settings-close{border-radius:999px;}
+.lud-inner-main .banner{background:var(--mint-l)!important;padding:clamp(20px,3vw,36px);}
+.lud-inner-main .learning-sidebar{background:var(--mint-l);}
+.lud-inner-main .learning-sidebar a{border-radius:999px;}
+:root[data-theme="dark"] .lud-inner-main .banner{background:var(--card)!important;}
+:root[data-contrast="high"]{--hero-bg:var(--card);--hero-ink:var(--ink);--hero-copy:var(--ink);--hero-path:var(--card);--hero-cta:var(--ink);--hero-cta-text:var(--on-ink);--lud-wave:var(--card);--lud-cream:var(--card);}
+:root[data-contrast="high"] .lud-hero.hero{background:var(--card);}
+:root[data-contrast="high"] .lud-mascot-button img{position:static;object-fit:contain;max-height:450px;}
+:root[data-contrast="high"] .lud-hero-copy{padding:24px;}
+:root[data-contrast="high"] .lud-path,:root[data-contrast="high"] .lud-search,:root[data-contrast="high"] .card,:root[data-contrast="high"] .widget{border:1px solid var(--line);color:var(--ink);}
+:root[data-contrast="high"] .lud-path-icon,:root[data-contrast="high"] .lud-path:nth-child(3) .lud-path-icon,:root[data-contrast="high"] .lud-search .lud-arrow{background:var(--ink);color:var(--on-ink);}
+@media(min-width:761px){.lud-hero-copy{max-width:100%;} .lud-hero-visual{min-height:440px;}}
+/* At enlarged text, do not crop or overlap the illustration. */
+@media(max-width:1000px){nav.tabs.lud-navigation .wrap{gap:4px;}.lud-brand{margin-inline-end:0;}nav.tabs.lud-navigation .quick-controls{margin-inline-start:auto;}.lud-hero-copy{padding-inline-start:clamp(18px,5vw,52px);}}
+@media(max-width:760px){nav.tabs.lud-navigation .wrap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:8px 12px;} .lud-brand{grid-column:1/-1;font-size:1.5rem;justify-content:center;}nav.tabs.lud-navigation .quick-controls{grid-column:1/-1;justify-content:center;margin:0;}.lud-hero.hero{grid-template-columns:minmax(0,1fr)!important;min-height:0;overflow:visible;}.lud-hero-copy{padding:28px 20px 14px;}.lud-hero h1{font-size:clamp(2rem,7vw,3.2rem);text-wrap:initial;}.lud-hero-visual{position:relative;min-width:0;width:100%;}.lud-mascot-button{min-height:44px;}.lud-mascot-button img{position:static;display:block;width:100%;height:auto;object-fit:contain;}.lud-hello{bottom:8px;right:12px;}.lud-paths{grid-template-columns:minmax(0,1fr);padding:14px 18px 24px;}.lud-path{min-height:0;padding:18px;}.lud-search{margin-top:14px;}.lud-home-page > :not(.lud-welcome){width:calc(100% - 28px);}}
+/* The old technical header never returns; the logo, navigation and settings stay in one bar. */
+@media print{.lud-mascot-button img{position:static;}.lud-home-main .lud-welcome{background:white;}.lud-hero.hero{display:block;}.lud-hero-copy{padding:12px;}.lud-paths{padding:0;}}
+/* Keep contrast on functional controls, including the pink accent. */
+.lud-search .lud-arrow{background:#98254F;}
+:root[data-contrast="high"] .lud-search{color:var(--ink);}
+:root[data-contrast="high"] .lud-search .lud-arrow{background:var(--ink);color:var(--on-ink);}
+@media(min-width:761px){.lud-home-main[data-large-text="true"] .lud-hero.hero{grid-template-columns:minmax(0,1fr);min-height:0;}.lud-home-main[data-large-text="true"] .lud-hero-copy{padding:28px 5vw;}.lud-home-main[data-large-text="true"] .lud-hero-visual{position:relative;min-height:0;}.lud-home-main[data-large-text="true"] .lud-mascot-button img{position:static;max-height:640px;object-fit:contain;}.lud-home-main[data-large-text="true"] .lud-paths{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));}}
+/* Two lines and the reference's clear left/right reading rhythm. */
+.lud-hero-copy{padding-inline-end:clamp(14px,2vw,32px);}
+.lud-hero h1{font-size:clamp(2.15rem,4.05vw,4.35rem);letter-spacing:-.045em;max-width:none;text-wrap:initial;}
+.lud-hero h1 span{display:block;color:inherit;}
+.lud-hero.hero{background:linear-gradient(180deg,var(--hero-bg) 85%,var(--lud-wave));background-color:var(--hero-bg);}
+@media(min-width:761px){.lud-mascot-button img{mask-image:linear-gradient(#000 96%,transparent 100%);}}
+:root[data-contrast="high"] .lud-hero.hero{background:var(--card);}
+:root[data-contrast="high"] .lud-mascot-button img{mask-image:none;}
+@media(max-width:760px){.lud-hero h1{font-size:clamp(2rem,7vw,3.2rem);}.lud-hero-copy{padding-inline:20px;}}
+/* A single rounded icon and organic banner vocabulary on all portal tabs. */
+:is(.ico,.big) .portal-icon{width:1.6em;height:1.6em;max-width:100%;max-height:100%;}
+.lud-inner-main .banner{background:linear-gradient(135deg,var(--mint-l),var(--card))!important;position:relative;isolation:isolate;overflow:hidden;border:0;}
+.lud-inner-main .banner::after{content:"";position:absolute;inset:auto -5% -75% 55%;height:150%;border-radius:50%;background:var(--mint);opacity:.2;z-index:-1;pointer-events:none;}
+.lud-inner-main .banner .big{background:var(--card);color:var(--ink);border-radius:50%;display:grid;place-items:center;min-width:64px;min-height:64px;padding:12px;}
+:root[data-contrast="high"] .lud-inner-main .banner::after{display:none;}
+:root[data-contrast="high"] .lud-inner-main .banner{background:var(--card)!important;border:1px solid var(--line);}

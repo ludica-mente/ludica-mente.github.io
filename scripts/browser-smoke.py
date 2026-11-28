@@ -51,6 +51,8 @@ with tempfile.TemporaryDirectory() as temp:
                     if item in blocked_family: expect(page.get_by_role('heading',name='Recurso em preparação',exact=True)).to_be_visible()
                 go('#inicio')
                 expect(page.locator('header.top')).to_have_count(0)
+                expect(page.locator('.lud-brand')).to_be_visible()
+                expect(page.locator('.lud-brand svg')).to_be_visible()
                 expect(page.locator('nav.tabs .tab')).to_have_count(4)
                 expect(page.locator('nav.tabs .tab .n-longo')).to_have_text(['Início','Aprender','Com a criança','Para a família'])
                 expect(page.locator('.quick-font output')).to_have_text('100%')

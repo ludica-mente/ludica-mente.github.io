@@ -100,3 +100,6 @@ Barra única com quatro abas e rótulos completos; Aprender reúne Biblioteca di
 
 ## V0.5.0
 Identidade visual verde aprovada, arte de Lud em pelúcia derivada da referência aprovada e sem textos rasterizados, Home com busca real e três caminhos, tokens verdes globais nos temas claro/escuro e ícones de navegação SVG. Configurações, rotas, IA em preparação, controles de acessibilidade e acervo preservados. Material educativo permanece em revisão, auditoria AAA integral pendente.
+
+## V0.5.1
+Reconstrói a Home em largura integral com cenário decorativo sem textos, onda contínua, Lud integrada, marca L em SVG, navegação leve, busca e três caminhos funcionais. Mantém preferências, rotas, conteúdo e configuração de tema; o cenário de marca verde permanece nos dois temas, com superfícies escuras nas demais áreas quando selecionado. Ajusta contraste por texto verde escuro e mantém alto contraste e reflow. Os avisos de prévia continuam disponíveis abaixo da apresentação. Não declara equivalência pixel a pixel nem conformidade AAA integral.
