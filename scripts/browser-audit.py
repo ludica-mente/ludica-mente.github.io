@@ -90,6 +90,13 @@ with tempfile.TemporaryDirectory() as temp:
                             assert page.locator('.lud-mascot-button img').evaluate("el=>!getComputedStyle(el).filter.includes('brightness')"), 'Lud must retain brightness'
                         assert page.locator('.home-section-icon svg').count()>=4, 'unified section icons'
 
+                        panels=page.locator('.lud-home-page > .home-panel')
+                        ids=panels.evaluate_all("els=>els.map(el=>el.getAttribute('aria-labelledby'))")
+                        assert [i for i in ids if i!='encontros-titulo']==['comecar-titulo','hoje-titulo','semana-titulo','novidades-titulo','estudos-titulo','orientacoes-titulo','atividade-titulo','projeto-titulo'],ids
+                        assert panels.evaluate_all("els=>els.every(el=>!!el.querySelector('h2#'+el.getAttribute('aria-labelledby')))"), 'labelled home sections'
+                        assert page.locator('.home-panel .sub').first.evaluate('el=>parseFloat(getComputedStyle(el).fontSize)>=parseFloat(getComputedStyle(document.documentElement).fontSize)*1.125-.1'), 'lower home readable text'
+
+
                         settings=page.locator('#portal-settings');gear=page.locator('.quick-settings')
                         expect(settings).not_to_be_visible();gear.click();expect(settings).to_be_visible()
                         expect(settings.locator('.settings-close')).to_be_focused()

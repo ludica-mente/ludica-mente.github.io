@@ -188,21 +188,76 @@ export const HomePage: React.FC<HomePageProps> = ({
       </div>
 
       <div className="lud-preview" lang={locale}><p>{tx(["Orientação parental · Portal das famílias · Psicologia, psicopedagogia e estudos","Parenting guidance · Family portal · Psychology, educational psychology and studies","Orientación parental · Portal de las familias · Psicología, psicopedagogía y estudios"])}</p>{previewNotice}{translationNotice&&<p>{translationNotice}</p>}</div>
-      <button type="button" className="conhecer" onClick={() => onNavigateTab('sobre')}>
-        <span className="mini">
-          <BrotinhoMascot width={44} />
-        </span>
-        <span style={{ flex: 1 }}>
-          <b style={{ fontSize: '1.05rem' }}><span lang={locale}>{tx(["Conheça o projeto","Get to know the project","Conoce el proyecto"])}</span></b>
-          <br />
-          <span style={{ color: 'var(--muted)', fontSize: '0.93rem' }}>
-            <span lang={locale}>{tx(["Saiba mais sobre o Ludicamente, Orientação Parental.","Learn more about Ludicamente, Parenting guidance.","Conoce más sobre Ludicamente, Orientación parental."])}</span></span>
-        </span>
-        <span style={{ fontSize: '1.4rem' }}>→</span>
-      </button>
+      {/* Por onde começar? */}
+      <section className="secao home-panel" aria-labelledby="comecar-titulo">
+        <h2 id="comecar-titulo" tabIndex={-1}><span className="home-section-icon"><PortalIcon name="compass"/></span><span lang={locale}>{tx(["Por onde começar?","Where to start?","¿Por dónde empezar?"])}</span></h2>
+        <p className="sub"><span lang={locale}>{tx(["Escolha o que mais combina com o momento da sua família.","Choose what best fits your family right now.","Elige lo que mejor se adapte al momento de tu familia."])}</span></p>
+        <div className="grid caminhos">
+          <button type="button" className="card" onClick={() => onOpenModalItem('artigo', 'crise')}>
+            <span className="ico" style={{ background: 'var(--coral-l)' }}><PortalIcon name="chat"/></span>
+            <span>
+              <h3><span lang={locale}>{tx(["Meu filho tem crises","My child has meltdowns","Mi hijo tiene crisis"])}</span></h3>
+              <p><span lang={locale}>{tx(["Choro intenso, se joga, não escuta.","Intense crying, falling to the floor, not listening.","Llanto intenso, se tira al suelo, no escucha."])}</span></p>
+            </span>
+          </button>
+          <button type="button" className="card" onClick={() => onOpenModalItem('artigo', 'aprender')}>
+            <span className="ico" style={{ background: 'var(--sun-l)' }}><PortalIcon name="book"/></span>
+            <span>
+              <h3><span lang={locale}>{tx(["Dificuldade para aprender","Learning difficulties","Dificultad para aprender"])}</span></h3>
+              <p><span lang={locale}>{tx(["Leitura, tarefa de casa, atenção.","Reading, homework, attention.","Lectura, tareas escolares, atención."])}</span></p>
+            </span>
+          </button>
+          <button type="button" className="card" onClick={() => onOpenModalItem('artigo', 'diagnostico')}>
+            <span className="ico" style={{ background: 'var(--lav-l)' }}><PortalIcon name="compass"/></span>
+            <span>
+              <h3><span lang={locale}>{tx(["Recebi um diagnóstico","We received a diagnosis","Recibimos un diagnóstico"])}</span></h3>
+              <p><span lang={locale}>{tx(["Autismo, TDAH... e agora?","Autism, ADHD... what now?","Autismo, TDAH... ¿y ahora?"])}</span></p>
+            </span>
+          </button>
+          <button type="button" className="card" onClick={() => onOpenTool('brincadeiras')}>
+            <span className="ico" style={{ background: 'var(--mint-l)' }}><PortalIcon name="play"/></span>
+            <span>
+              <h3><span lang={locale}>{tx(["Quero brincar com ele","I want to play with my child","Quiero jugar con mi hijo"])}</span></h3>
+              <p><span lang={locale}>{tx(["Ideias simples para hoje.","Simple ideas for today.","Ideas sencillas para hoy."])}</span></p>
+            </span>
+          </button>
+        </div>
+      </section>
+
+      {/* Para usar hoje */}
+      <section className="secao home-panel" aria-labelledby="hoje-titulo">
+        <h2 id="hoje-titulo" tabIndex={-1}><span className="home-section-icon"><PortalIcon name="bolt"/></span><span lang={locale}>{tx(["Para usar hoje","Use today","Para usar hoy"])}</span></h2>
+        <p className="sub"><span lang={locale}>{tx(["As ferramentas mais usadas e as trilhas para os pais. Toque para abrir.","Popular tools and learning paths for parents. Tap to open.","Herramientas populares y rutas para las familias. Toca para abrir."])}</span></p>
+        <div className="atalhos">
+          {atalhosFerramentas.map(
+            (f) =>
+              f && (
+                <button key={f.id} type="button" className="atalho" onClick={() => onOpenTool(f.id)}>
+                  <span className="ico" style={{ background: `var(--${f.cor}-l)` }}>
+                    <PortalIcon name={f.id==='timer'?'clock':f.id==='rotina'?'document':f.id==='historias'?'book':'chat'}/>
+                  </span>
+                  <span lang={locale}>{tx(toolText[f.id].title)}</span>
+                </button>
+              )
+          )}
+          {trilhasItem ? (
+            <button
+              type="button"
+              className="atalho"
+              onClick={() => onOpenFamSec('trilhas')}
+            >
+              <span className="ico" style={{ background: `var(--${trilhasItem.cor}-l)` }}>
+                <SectionIcon symbol={trilhasItem.e}/>
+              </span>
+              <span><span lang={locale}>{tx(["Trilhas para os pais","Learning paths for parents","Rutas para las familias"])}</span></span>
+            </button>
+          ) : null}
+        </div>
+      </section>
 
       {/* Recado ou leitura da semana */}
-      <div className="secao">
+      <section className="secao home-panel" aria-labelledby="semana-titulo">
+        <h2 id="semana-titulo"><span className="home-section-icon"><PortalIcon name="book"/></span><span lang={locale}>{tx(["Leitura e recados da semana","Weekly reading and messages","Lectura y mensajes de la semana"])}</span></h2>
         {config?.dica ? (
           <div className="dica-semana" style={{ marginBottom: 14 }}>
             <span className="ic"><PortalIcon name="spark"/></span>
@@ -229,42 +284,11 @@ export const HomePage: React.FC<HomePageProps> = ({
             </div>
           </div>
         </div>
-      </div>
-
-      {/* Para usar hoje */}
-      <div className="secao">
-        <h2 id="hoje-titulo" tabIndex={-1}><span className="home-section-icon"><PortalIcon name="bolt"/></span><span lang={locale}>{tx(["Para usar hoje","Use today","Para usar hoy"])}</span></h2>
-        <p className="sub"><span lang={locale}>{tx(["As ferramentas mais usadas e as trilhas para os pais. Toque para abrir.","Popular tools and learning paths for parents. Tap to open.","Herramientas populares y rutas para las familias. Toca para abrir."])}</span></p>
-        <div className="atalhos">
-          {atalhosFerramentas.map(
-            (f) =>
-              f && (
-                <button key={f.id} type="button" className="atalho" onClick={() => onOpenTool(f.id)}>
-                  <span className="ico" style={{ background: `var(--${f.cor}-l)` }}>
-                    <SectionIcon symbol={f.e}/>
-                  </span>
-                  <span lang={locale}>{tx(toolText[f.id].title)}</span>
-                </button>
-              )
-          )}
-          {trilhasItem ? (
-            <button
-              type="button"
-              className="atalho"
-              onClick={() => onOpenFamSec('trilhas')}
-            >
-              <span className="ico" style={{ background: `var(--${trilhasItem.cor}-l)` }}>
-                <SectionIcon symbol={trilhasItem.e}/>
-              </span>
-              <span><span lang={locale}>{tx(["Trilhas para os pais","Learning paths for parents","Rutas para las familias"])}</span></span>
-            </button>
-          ) : null}
-        </div>
-      </div>
+      </section>
 
       {/* Novidades do acervo local e publicações futuras */}
       {(
-        <section className="secao" aria-labelledby="novidades-titulo">
+        <section className="secao home-panel" aria-labelledby="novidades-titulo">
           <h2 id="novidades-titulo" tabIndex={-1}><span className="home-section-icon"><PortalIcon name="spark"/></span><span lang={locale}>{tx(["Novidades","What's new","Novedades"])}</span></h2>
           <p className="sub"><span lang={locale}>{tx(["Textos, estudos, vídeos e cartilhas acrescentados recentemente.","Recently added texts, studies, videos and guides.","Textos, estudios, vídeos y guías añadidos recientemente."])}</span></p>
           <p className="sub" lang={locale}>{novidades.some(item => item.criadoEm > 0) ? tx(["Publicações recentes e destaques do acervo inicial.","Recent publications and highlights from the initial collection.","Publicaciones recientes y destacados del acervo inicial."]) : tx(["Conheça os destaques do acervo inicial do Ludicamente.","Discover highlights from Ludicamente’s initial collection.","Conoce los destacados del acervo inicial de Ludicamente."])}</p>
@@ -310,75 +334,8 @@ export const HomePage: React.FC<HomePageProps> = ({
         </section>
       )}
 
-      {/* Próximos encontros */}
-      {proximosEventos.length > 0 ? (
-        <div className="secao">
-          <h2><span className="home-section-icon"><PortalIcon name="clock"/></span><span lang={locale}>{tx(["Próximos encontros","Upcoming meetings","Próximos encuentros"])}</span></h2>
-          <p className="sub"><span lang={locale}>{tx(["Grupos, palestras e eventos para as famílias.","Groups, talks and events for families.","Grupos, charlas y eventos para las familias."])}</span></p>
-          <div style={{ display: 'grid', gap: 12 }}>
-            {proximosEventos.map((ev) => {
-              const [, m, d] = ev.data.split('-');
-              return (
-                <div key={ev.id} className="evento">
-                  <div className="dt">
-                    <b>{Number(d)}</b>
-                    <small>{MESES[Number(m) - 1] || ''}</small>
-                  </div>
-                  <div style={{ flex: 1 }}>
-                    <h3>{ev.titulo}</h3>
-                    {ev.hora ? <p>🕘 {ev.hora}</p> : null}
-                    {ev.local ? <p>📍 {ev.local}</p> : null}
-                    {ev.descricao ? <p style={{ color: 'var(--ink)' }}>{ev.descricao}</p> : null}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-          <div className="btns">
-            <button type="button" className="btn coral sm" onClick={() => onOpenFamSec('agenda')}>
-              <span lang={locale}>{tx(["Ver agenda e agendamentos","View calendar and appointments","Ver agenda y citas"])}</span></button>
-          </div>
-        </div>
-      ) : null}
-
-      {/* Por onde começar? */}
-      <div className="secao">
-        <h2 id="comecar-titulo" tabIndex={-1}><span className="home-section-icon"><PortalIcon name="compass"/></span><span lang={locale}>{tx(["Por onde começar?","Where to start?","¿Por dónde empezar?"])}</span></h2>
-        <p className="sub"><span lang={locale}>{tx(["Escolha o que mais combina com o momento da sua família.","Choose what best fits your family right now.","Elige lo que mejor se adapte al momento de tu familia."])}</span></p>
-        <div className="grid caminhos">
-          <button type="button" className="card" onClick={() => onOpenModalItem('artigo', 'crise')}>
-            <span className="ico" style={{ background: 'var(--coral-l)' }}><PortalIcon name="chat"/></span>
-            <span>
-              <h3><span lang={locale}>{tx(["Meu filho tem crises","My child has meltdowns","Mi hijo tiene crisis"])}</span></h3>
-              <p><span lang={locale}>{tx(["Choro intenso, se joga, não escuta.","Intense crying, falling to the floor, not listening.","Llanto intenso, se tira al suelo, no escucha."])}</span></p>
-            </span>
-          </button>
-          <button type="button" className="card" onClick={() => onOpenModalItem('artigo', 'aprender')}>
-            <span className="ico" style={{ background: 'var(--sun-l)' }}><PortalIcon name="book"/></span>
-            <span>
-              <h3><span lang={locale}>{tx(["Dificuldade para aprender","Learning difficulties","Dificultad para aprender"])}</span></h3>
-              <p><span lang={locale}>{tx(["Leitura, tarefa de casa, atenção.","Reading, homework, attention.","Lectura, tareas escolares, atención."])}</span></p>
-            </span>
-          </button>
-          <button type="button" className="card" onClick={() => onOpenModalItem('artigo', 'diagnostico')}>
-            <span className="ico" style={{ background: 'var(--lav-l)' }}><PortalIcon name="compass"/></span>
-            <span>
-              <h3><span lang={locale}>{tx(["Recebi um diagnóstico","We received a diagnosis","Recibimos un diagnóstico"])}</span></h3>
-              <p><span lang={locale}>{tx(["Autismo, TDAH... e agora?","Autism, ADHD... what now?","Autismo, TDAH... ¿y ahora?"])}</span></p>
-            </span>
-          </button>
-          <button type="button" className="card" onClick={() => onOpenTool('brincadeiras')}>
-            <span className="ico" style={{ background: 'var(--mint-l)' }}><PortalIcon name="play"/></span>
-            <span>
-              <h3><span lang={locale}>{tx(["Quero brincar com ele","I want to play with my child","Quiero jugar con mi hijo"])}</span></h3>
-              <p><span lang={locale}>{tx(["Ideias simples para hoje.","Simple ideas for today.","Ideas sencillas para hoy."])}</span></p>
-            </span>
-          </button>
-        </div>
-      </div>
-
       {/* Estudos em destaque */}
-      <div className="secao">
+      <section className="secao home-panel" aria-labelledby="estudos-titulo">
         <h2 id="estudos-titulo" tabIndex={-1}><span className="home-section-icon"><PortalIcon name="book"/></span><span lang={locale}>{tx(["Estudos e guias de referência","Studies and reference guides","Estudios y guías de referencia"])}</span></h2>
         <p className="sub"><span lang={locale}>{tx(["Documentos técnicos de referência para as famílias. A IA ainda está em preparação.","Technical reference documents for families. The AI feature is not yet available.","Documentos técnicos de referencia para las familias. La función de IA aún no está disponible."])}</span></p>
         <div className="grid">
@@ -403,14 +360,14 @@ export const HomePage: React.FC<HomePageProps> = ({
             );
           })}
         </div>
-      </div>
+      </section>
 
-      <div className="secao"><div className="home-guidance" lang={locale}><h2><span className="home-section-icon"><PortalIcon name="compass"/></span>{tx(["Orientações","Guidance","Orientaciones"])}</h2><p className="sub">{tx(["Encontre orientações para cada etapa do desenvolvimento.","Find guidance for every stage of development.","Encuentra orientaciones para cada etapa del desarrollo."])}</p><button type="button" className="btn lav" onClick={()=>onNavigateTab('paginas')}>{tx(["Explorar orientações","Explore guidance","Explorar orientaciones"])} →</button></div></div>
+      <section className="secao home-panel" aria-labelledby="orientacoes-titulo"><div className="home-guidance" lang={locale}><h2 id="orientacoes-titulo"><span className="home-section-icon"><PortalIcon name="compass"/></span>{tx(["Orientações","Guidance","Orientaciones"])}</h2><p className="sub">{tx(["Encontre orientações para cada etapa do desenvolvimento.","Find guidance for every stage of development.","Encuentra orientaciones para cada etapa del desarrollo."])}</p><button type="button" className="btn lav" onClick={()=>onNavigateTab('paginas')}>{tx(["Explorar orientações","Explore guidance","Explorar orientaciones"])} →</button></div></section>
 
       {/* Um convite para hoje */}
-      <div className="secao">
+      <section className="secao home-panel" aria-labelledby="atividade-titulo">
         <div className="widget" style={{ background: 'linear-gradient(135deg, var(--mint-l), var(--card))' }}>
-          <h3 className="home-activity-title"><span className="home-section-icon"><PortalIcon name="play"/></span><span lang={locale}>{tx(["Um convite para hoje","An invitation for today","Una invitación para hoy"])}</span></h3>
+          <h2 id="atividade-titulo" className="home-activity-title"><span className="home-section-icon"><PortalIcon name="play"/></span><span lang={locale}>{tx(["Um convite para hoje","An invitation for today","Una invitación para hoy"])}</span></h2>
           <div style={{ display: 'flex', gap: 14, alignItems: 'flex-start', marginTop: 10 }}>
             <span className="home-activity-icon"><SectionIcon symbol={convite.e}/></span>
             <div>
@@ -444,7 +401,54 @@ export const HomePage: React.FC<HomePageProps> = ({
               <span lang={locale}>{tx(["Ver todas as brincadeiras","See all activities","Ver todos los juegos"])}</span></button>
           </div>
         </div>
-      </div>
+      </section>
+      {/* Próximos encontros */}
+      {proximosEventos.length > 0 ? (
+        <section className="secao home-panel" aria-labelledby="encontros-titulo">
+          <h2 id="encontros-titulo"><span className="home-section-icon"><PortalIcon name="clock"/></span><span lang={locale}>{tx(["Próximos encontros","Upcoming meetings","Próximos encuentros"])}</span></h2>
+          <p className="sub"><span lang={locale}>{tx(["Grupos, palestras e eventos para as famílias.","Groups, talks and events for families.","Grupos, charlas y eventos para las familias."])}</span></p>
+          <div style={{ display: 'grid', gap: 12 }}>
+            {proximosEventos.map((ev) => {
+              const [, m, d] = ev.data.split('-');
+              return (
+                <div key={ev.id} className="evento">
+                  <div className="dt">
+                    <b>{Number(d)}</b>
+                    <small>{MESES[Number(m) - 1] || ''}</small>
+                  </div>
+                  <div style={{ flex: 1 }}>
+                    <h3>{ev.titulo}</h3>
+                    {ev.hora ? <p>🕘 {ev.hora}</p> : null}
+                    {ev.local ? <p>📍 {ev.local}</p> : null}
+                    {ev.descricao ? <p style={{ color: 'var(--ink)' }}>{ev.descricao}</p> : null}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+          <div className="btns">
+            <button type="button" className="btn coral sm" onClick={() => onOpenFamSec('agenda')}>
+              <span lang={locale}>{tx(["Ver agenda e agendamentos","View calendar and appointments","Ver agenda y citas"])}</span></button>
+          </div>
+        </section>
+      ) : null}
+
+      <section className="secao home-panel home-about-panel" aria-labelledby="projeto-titulo">
+        <h2 id="projeto-titulo"><span className="home-section-icon"><PortalIcon name="heart"/></span><span lang={locale}>{tx(["Sobre o Ludicamente","About Ludicamente","Acerca de Ludicamente"])}</span></h2>
+      <button type="button" className="conhecer" onClick={() => onNavigateTab('sobre')}>
+        <span className="mini">
+          <BrotinhoMascot width={44} />
+        </span>
+        <span style={{ flex: 1 }}>
+          <b className="home-about-title"><span lang={locale}>{tx(["Conheça o projeto","Get to know the project","Conoce el proyecto"])}</span></b>
+          <br />
+          <span className="home-about-copy">
+            <span lang={locale}>{tx(["Saiba mais sobre o Ludicamente, Orientação Parental.","Learn more about Ludicamente, Parenting guidance.","Conoce más sobre Ludicamente, Orientación parental."])}</span></span>
+        </span>
+        <span style={{ fontSize: '1.4rem' }}>→</span>
+      </button>
+
+      </section>
     </section>
   );
 };

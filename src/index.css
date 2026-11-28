@@ -2663,3 +2663,36 @@ body{padding-bottom:0;}
  :root:not([data-contrast="high"]) .lud-home-page:not(.lud-reading-home)::before{display:none;}
  :root:not([data-contrast="high"]) .lud-home-page:not(.lud-reading-home) :is(.secao .card,.secao .atalho,.secao .widget,.dica-semana,.conhecer,.evento,.home-guidance){background-color:var(--home-card-bg)!important;background-image:var(--home-card-fill)!important;backdrop-filter:none;-webkit-backdrop-filter:none;}
 }
+
+/* V0.5.10 — family-first sections: preserve the hero and wallpaper, make the
+   lower Home easier to scan, read and navigate. All sizes use the portal's rem scale. */
+.lud-home-page>.home-panel{width:min(calc(100% - 40px),1360px);margin:clamp(18px,2.1vw,34px) auto;padding:clamp(16px,2.4vw,36px);border-radius:28px;border:1px solid var(--line);min-width:0;overflow-wrap:anywhere;}
+.lud-home-page>.lud-preview{width:min(calc(100% - 40px),1360px);font-size:1rem;line-height:1.55;padding:14px 0;margin-bottom:0;}
+.lud-home-page .home-panel h2{font-size:1.85rem;font-weight:800;line-height:1.2;letter-spacing:-.01em;margin:0 0 12px;}
+.lud-home-page .home-panel h3,.lud-home-page .home-panel .home-about-title{font-size:1.4rem;font-weight:800;line-height:1.3;}
+.lud-home-page .home-panel :is(p,.sub,.home-about-copy){font-size:1.125rem;line-height:1.6;font-weight:500;}
+.lud-home-page .home-panel .sub{margin:0 0 18px;max-width:76ch;}
+.lud-home-page .home-panel :is(.meta-inline,.tag,.nota){font-size:1rem;line-height:1.45;}
+.lud-home-page .home-panel .atalho{font-size:1.125rem;line-height:1.35;min-height:82px;min-width:0;}
+.lud-home-page .home-panel .btn{font-size:1rem;font-weight:750;min-height:44px;white-space:normal;overflow-wrap:anywhere;}
+.lud-home-page .home-panel :is(.grid,.atalhos){grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px;}
+.lud-home-page .home-panel .caminhos{grid-template-columns:repeat(2,minmax(0,1fr));}
+.lud-home-page .home-panel .card{min-width:0;gap:10px;}
+.lud-home-page .home-panel .conhecer{width:100%;margin:0;min-width:0;}
+.lud-home-page .home-panel .home-guidance{padding:0;border:0!important;box-shadow:none!important;background:none!important;backdrop-filter:none!important;}
+:root[data-theme="light"]:not([data-contrast="high"]) .lud-home-page{--home-section-surface:rgba(246,253,242,.82);--home-section-line:#92B88A;--home-section-card:linear-gradient(145deg,rgba(245,253,240,.96),rgba(219,244,211,.94));--home-section-ink:#142C1B;--home-section-action:#28552E;--home-section-action-ink:#FFFFFF;}
+:root[data-theme="dark"]:not([data-contrast="high"]) .lud-home-page{--home-section-surface:rgba(22,43,30,.90);--home-section-line:#71936D;--home-section-card:linear-gradient(145deg,rgba(42,70,49,.97),rgba(30,53,38,.96));--home-section-ink:#F5FFF0;--home-section-action:#D8F8C9;--home-section-action-ink:#142C1B;}
+:root:not([data-contrast="high"]) .lud-home-page:not(.lud-reading-home)>.home-panel{background:var(--home-section-surface);border-color:var(--home-section-line);color:var(--home-section-ink);box-shadow:0 12px 28px #173D1C12;}
+:root:not([data-contrast="high"]) .lud-home-page:not(.lud-reading-home)>.home-panel :is(.card,.atalho,.dica-semana,.conhecer,.evento,.widget){background-image:var(--home-section-card)!important;border-color:var(--home-section-line);color:var(--home-section-ink);}
+:root:not([data-contrast="high"]) .lud-home-page:not(.lud-reading-home)>.home-panel :is(h2,h3,p,.sub,.meta-inline,.tag,.nota,.home-about-copy){color:var(--home-section-ink)!important;text-shadow:none;}
+:root:not([data-contrast="high"]) .lud-home-page:not(.lud-reading-home)>.home-panel .btn:not(.ghost){background:var(--home-section-action);color:var(--home-section-action-ink);box-shadow:none;}
+:root:not([data-contrast="high"]) .lud-home-page:not(.lud-reading-home)>.home-panel .btn.ghost{color:var(--home-section-ink);border-color:var(--home-section-line);box-shadow:none;}
+.lud-home-page .home-panel [tabindex="-1"]{scroll-margin-top:12px;}
+.lud-reading-home>.home-panel{max-width:76ch;}
+.lud-reading-home .home-panel :is(.grid,.atalhos,.caminhos){grid-template-columns:minmax(0,1fr);}
+.lud-home-main[data-large-text="true"] .home-panel :is(.grid,.atalhos,.caminhos){grid-template-columns:repeat(auto-fit,minmax(min(100%,26rem),1fr));}
+@media(max-width:760px){.lud-home-page>.home-panel,.lud-home-page>.lud-preview{width:calc(100% - 24px);}.lud-home-page>.home-panel{padding:14px;border-radius:20px;}.lud-home-page .home-panel :is(.grid,.atalhos,.caminhos){grid-template-columns:minmax(0,1fr);}.lud-home-page .home-panel h2{font-size:1.65rem;}}
+@media(prefers-reduced-transparency:reduce){:root:not([data-contrast="high"]) .lud-home-page:not(.lud-reading-home)>.home-panel{background:var(--card);}:root:not([data-contrast="high"]) .lud-home-page:not(.lud-reading-home)>.home-panel :is(.card,.atalho,.dica-semana,.conhecer,.evento,.widget){background-image:none!important;background-color:var(--card)!important;}}
+@media print{.lud-home-page>.home-panel{box-shadow:none;background:var(--card)!important;break-inside:auto;}}
+
+:root:not([data-contrast="high"]) .lud-home-page:not(.lud-reading-home) .home-panel .home-guidance{background:transparent!important;border:0!important;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;}

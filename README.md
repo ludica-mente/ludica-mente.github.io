@@ -135,3 +135,6 @@ Home: fundo fixo decorativo da Lud (imagem fornecida pelo responsável, WebP loc
 
 ## V0.5.9
 Substitui o fundo decorativo da Home por uma família de dinossauros segurando um coração multicolorido em tons pastéis, arte aprovada pelo responsável. Fundo fixo em largura integral, composição sem recorte em celular, transparência suave nos dois temas. Mantém a abertura da Lud, cartões foscos, modo leitura, alto contraste e impressão.
+
+## V0.5.10
+Reorganiza apenas a parte inferior da Home em seções semânticas orientadas às famílias; prioriza caminhos e ferramentas, amplia tipografia e contraste, usa painéis foscos mais legíveis, preserva família Dino no fundo, atalhos, idiomas e preferências.
