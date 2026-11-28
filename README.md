@@ -202,3 +202,6 @@ Corrige contraste de opções selecionadas (CI V0.5.20: 6,986:1; mínimo 7:1). R
 
 ### V0.5.22
 Ajuste fino dos verdes dos cartões nos dois temas, com alpha preservado. Prévia navegável do painel administrativo e cadastro de provedor, sem operações reais. Chat indica cota indisponível. Núcleo servidor isolado de roteamento, cotas e contingência com testes; sem transporte, persistência ou credenciais. Instruções de implantação em `docs/SUPABASE-LUDI.md`. PGE consultada apenas para referência. Não ativar IA externa antes de homologar o Supabase exclusivo e a segurança.
+
+### V0.5.23
+Atualização editorial da página Nossa equipe: mensagem autoral de Thaynara Paula do Amaral, telefone e e-mail profissionais informados para publicação. Mantém foto, CRP, perfil do desenvolvedor e contatos institucionais separados. Sem alterações no backend ou na paleta.

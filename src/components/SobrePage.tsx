@@ -56,6 +56,7 @@ export const SobrePage: React.FC<SobrePageProps> = ({ config }) => {
             <h3 id="psychologist-heading">Thaynara Paula do Amaral</h3>
             <p lang="pt-BR"><strong>Psicóloga · CRP 18/8538</strong></p>
             <p lang="pt-BR">Psicóloga Clínica e Escolar, Neuropsicóloga, Neurocientista e Aplicadora ABA.</p>
+            <dl lang="pt-BR" className="contact-reserved"><dt>Telefone</dt><dd><a href="tel:+5593991419095">(093) 99141-9095</a></dd><dt>E-mail</dt><dd><a href="mailto:psic.thaynara@outlook.com">psic.thaynara@outlook.com</a></dd></dl>
             <dl lang="pt-BR"><dt>Local de atendimento</dt><dd>Sala Multissensorial, Centro de Convivência Infantil, Nova Bandeirantes/MT</dd><dt>Horário informado</dt><dd>Segunda a sexta, 07:00 às 17:00. Confirme a disponibilidade.</dd></dl>
           </article>
           <article className="card responsible-profile" aria-labelledby="developer-heading">
@@ -68,6 +69,16 @@ export const SobrePage: React.FC<SobrePageProps> = ({ config }) => {
             <a className="btn ghost" href="https://www.linkedin.com/in/marcos-lucas-pereira/" target="_blank" rel="noopener noreferrer">LinkedIn <span aria-hidden="true">↗</span></a>
           </article>
         </div>
+        <article className="card team-mission" lang="pt-BR" aria-labelledby="thaynara-message-title" style={{marginTop:20}}>
+          <h3 id="thaynara-message-title"><span className="icon-label"><PortalIcon name="heart"/> Uma mensagem da Thaynara</span></h3>
+          <p><strong>Olá! Que bom ter você aqui! 💛</strong></p>
+          <p>Meu nome é Thaynara, sou psicóloga clínica e escolar, neuropsicóloga, neurocientista e aplicadora ABA. Atuo no município de Nova Bandeirantes - MT através da Secretaria Municipal de Educação e Secretaria Municipal de Saúde. Minha trajetória profissional é marcada pelo compromisso com o desenvolvimento infantil, pela compreensão das diferentes formas de aprender, sentir, comunicar e perceber o mundo, e, sobretudo, pelo respeito à singularidade de cada pessoa.</p>
+          <p>Ao longo da minha caminhada, acompanhando pessoas atípicas e suas famílias, percebi que, muitas vezes, os pais também precisam de acolhimento, informação e orientação. Afinal, ninguém nasce sabendo como lidar com todos os desafios da neurodiversidade, e cada família constrói sua própria história, com suas descobertas, dúvidas, conquistas e dificuldades.</p>
+          <p>Foi desse olhar que nasceu este projeto: o desejo de aproximar o conhecimento científico da realidade das famílias, oferecendo orientações acessíveis, práticas e respeitosas, que possam fazer sentido no cotidiano.</p>
+          <p>Idealizei a proposta e todo o conceito da plataforma, mas sua criação e desenvolvimento tecnológico foram realizados em parceria com Marcos, uma pessoa autista, cuja participação representa algo muito importante para mim: iniciativas voltadas à neurodiversidade precisam ser construídas com respeito, escuta e participação das próprias pessoas neurodivergentes. <strong>“Nada sobre eles sem eles”</strong> é o que eu acredito.</p>
+          <p>Queremos que este seja um espaço de aprendizado, troca e acolhimento. Um lugar onde as famílias não se sintam sozinhas, culpadas ou julgadas, mas compreendidas e fortalecidas.</p>
+          <p><strong>Thaynara Paula do Amaral · CRP 18/8538</strong></p>
+        </article>
       </section>
       <section className="inner-panel team-story" aria-labelledby="team-story-title">
         <h2 id="team-story-title"><PortalIcon name="heart"/> {tx(["Como nasceu nossa parceria","How our partnership began","Cómo nació nuestra colaboración"])}</h2>
@@ -118,7 +129,7 @@ export const SobrePage: React.FC<SobrePageProps> = ({ config }) => {
               </li>
             ))}
           </ul>
-          <dl lang={locale} className="contact-reserved"><dt>{tx(["Endereço","Address","Dirección"])}</dt><dd>{config?.local || "Sala Multissensorial · Centro de Convivência Infantil · Nova Bandeirantes/MT"}</dd><dt>{tx(["Telefone / WhatsApp","Phone / WhatsApp","Teléfono / WhatsApp"])}</dt><dd>{config?.whatsapp || tx(["A informar","To be provided","Por informar"])}</dd><dt>{tx(["E-mail","Email","Correo electrónico"])}</dt><dd>{tx(["A informar","To be provided","Por informar"])}</dd><dt>{tx(["Horário","Hours","Horario"])}</dt><dd>{config?.horario || "Segunda a sexta, 07:00 às 17:00"}</dd></dl>
+          <dl lang={locale} className="contact-reserved"><dt>{tx(["Endereço","Address","Dirección"])}</dt><dd>{config?.local || "Sala Multissensorial · Centro de Convivência Infantil · Nova Bandeirantes/MT"}</dd><dt>{tx(["Telefone","Phone","Teléfono"])}</dt><dd><a href="tel:+5593991419095">(093) 99141-9095</a></dd><dt>{tx(["E-mail","Email","Correo electrónico"])}</dt><dd><a href="mailto:psic.thaynara@outlook.com">psic.thaynara@outlook.com</a></dd><dt>{tx(["Horário","Hours","Horario"])}</dt><dd>{config?.horario || "Segunda a sexta, 07:00 às 17:00"}</dd></dl>
           <div className="card" lang="pt-BR"><h3 className="icon-label"><PortalIcon name="pin"/> Rede de apoio: CRAS</h3><p>Rua Mato Grosso do Sul, 1160, Centro, Nova Bandeirantes/MT, CEP 78565-000 (endereço informado; confirme antes de ir).</p><p>Telefone institucional informado: <a href="tel:+556635721704">(66) 3572-1704</a>. Não é contato pessoal da psicóloga.</p><a href="https://www.novabandeirantes.mt.gov.br/Secretarias/Assistencia-social/" target="_blank" rel="noopener noreferrer">Consultar canais oficiais da assistência social</a></div>
           {config?.instagram ? (
             <div className="nota" style={{ marginTop: 14 }}>
