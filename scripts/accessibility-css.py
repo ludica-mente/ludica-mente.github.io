@@ -124,5 +124,24 @@ with sync_playwright() as p:
                 print('CSS fixture OK'   ,theme,contrast,width,font,result)
                 if os.environ.get('LUD_CAPTURE') and contrast=='normal' and font==16 and width in (1280,390):
                     page.screenshot(path=f'/mnt/data/Ludicamente-V0.5.7-{theme}-{width}-previa.png',animations='disabled')
+                # Internal routes and footer: real CSS, isolated fixture, no React build.
+                page.evaluate("""()=>{document.querySelector('main').className='wrap lud-inner-main';document.querySelector('main').innerHTML='<h1>Aprender</h1><article class="card"><h2>Orientações</h2><p>Conteúdo de apoio.</p></article>';const shell=document.createElement('div');shell.className='lud-inner-shell';document.body.append(shell);shell.append(document.querySelector('main'));shell.insertAdjacentHTML('beforeend','<footer><div class="wrap"><div><h3>Ludicamente, Orientação Parental</h3><p>Conteúdos de Psicologia e Orientação Parental.</p><button class="btn light sm">Quem sou</button></div><div><h3>Atendimento e apoio</h3><p>Horários a confirmar</p></div><p class="peq">Este portal tem caráter educativo.</p><button class="btn ghost back-to-top">Voltar ao topo</button></div></footer>');}""")
+                shell=page.locator('.lud-inner-shell');foot=page.locator('footer')
+                assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+2'), 'inner page and footer reflow'
+                assert foot.locator('p').first.evaluate("el=>parseFloat(getComputedStyle(el).fontSize)>=parseFloat(getComputedStyle(document.documentElement).fontSize)*1.125-.1"), 'footer type size'
+                assert foot.evaluate("el=>getComputedStyle(el).opacity==='1' && Number(getComputedStyle(el).zIndex)>0"), 'footer layering'
+                assert foot.locator('button').evaluate_all('els=>els.every(el=>el.getBoundingClientRect().height>=44)'), 'footer targets'
+                ratio=foot.evaluate(r"""el=>{const rgb=s=>s.match(/[\d.]+/g).map(Number);const lum=c=>c.slice(0,3).map(x=>x/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4).reduce((a,x,i)=>a+x*[.2126,.7152,.0722][i],0);const bg=rgb(getComputedStyle(el).backgroundColor);if((bg[3]??1)!==1)return 0;return Math.min(...[el,...el.querySelectorAll('h3,p,.btn.ghost')].map(x=>{const f=lum(rgb(getComputedStyle(x).color)),b=lum(bg);return (Math.max(f,b)+.05)/(Math.min(f,b)+.05);}));}""")
+                assert ratio>=7,(theme,contrast,width,font,'footer contrast',ratio)
+                if contrast=='normal':
+                    assert shell.evaluate("el=>{const s=getComputedStyle(el,'::before');return s.position==='fixed'&&s.pointerEvents==='none'&&s.backgroundImage.includes('data:image/webp')&&s.backgroundSize===(innerWidth<=760?'contain':'cover');}"), 'internal wallpaper'
+                    page.evaluate("document.documentElement.dataset.readingMode='true'")
+                    assert shell.evaluate("el=>getComputedStyle(el,'::before').content")=='none'
+                    page.evaluate("document.documentElement.dataset.readingMode='false'")
+                    page.emulate_media(media='print')
+                    assert shell.evaluate("el=>getComputedStyle(el,'::before').display")=='none'
+                    page.emulate_media(media='screen')
+                else:assert shell.evaluate("el=>getComputedStyle(el,'::before').content")=='none'
+                print('Internal wallpaper and footer OK',theme,contrast,width,font,round(ratio,2))
                 page.close()
     browser.close()

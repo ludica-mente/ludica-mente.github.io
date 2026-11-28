@@ -45,6 +45,22 @@ with tempfile.TemporaryDirectory() as temp:
                         assert abs(actual_width-width)<=2, (route, 'full-width Home background', actual_width, width)
                     else:
                         assert actual_width<=min(width+1,1100.5), (route, 'inner page width', actual_width, width)
+                        shell=page.locator('.lud-inner-shell')
+                        assert shell.evaluate("el=>{const s=getComputedStyle(el,'::before');return s.position==='fixed' && s.pointerEvents==='none' && s.backgroundImage.includes('lud-home-background');}"), (route,'internal wallpaper')
+                        if route=='admin':
+                            expect(page.locator('main [role=status]')).to_be_visible()
+                            expect(page.locator('main input, main textarea, main form')).to_have_count(0)
+                            page.evaluate("document.documentElement.dataset.readingMode='true'")
+                            assert shell.evaluate("el=>getComputedStyle(el,'::before').content")=='none'
+                            page.evaluate("document.documentElement.dataset.readingMode='false'")
+                            page.evaluate("document.documentElement.dataset.contrast='high'")
+                            assert shell.evaluate("el=>getComputedStyle(el,'::before').content")=='none'
+                            page.evaluate("document.documentElement.dataset.contrast='normal'")
+                    if route=='inicio':
+                        foot=page.locator('footer')
+                        assert foot.evaluate("el=>getComputedStyle(el).position==='relative' && Number(getComputedStyle(el).zIndex)>0 && getComputedStyle(el).opacity==='1'"), 'opaque footer above wallpaper'
+                        assert foot.locator('p').first.evaluate("el=>parseFloat(getComputedStyle(el).fontSize)>=parseFloat(getComputedStyle(document.documentElement).fontSize)*1.125-.1"), 'footer type size'
+
                     if route.startswith(('busca', 'conteudo/')):
                         expect(page.get_by_role('dialog')).to_be_visible()
                         if route.startswith('busca'):

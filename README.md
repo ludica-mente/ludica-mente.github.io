@@ -138,3 +138,6 @@ Substitui o fundo decorativo da Home por uma família de dinossauros segurando u
 
 ## V0.5.10
 Reorganiza apenas a parte inferior da Home em seções semânticas orientadas às famílias; prioriza caminhos e ferramentas, amplia tipografia e contraste, usa painéis foscos mais legíveis, preserva família Dino no fundo, atalhos, idiomas e preferências.
+
+## V0.5.11
+Rodapé opaco em verde escuro, tipografia maior e contraste reforçado; a família Dino existente passa a decorar as rotas internas, sem alterar a Home aprovada. Fundo omitido no modo leitura, alto contraste, transparência reduzida e impressão. Administração permanece em preparação, sem ativação; implementação administrativa adiada a pedido do responsável.
