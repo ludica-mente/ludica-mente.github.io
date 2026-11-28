@@ -205,7 +205,7 @@ export const HomePage: React.FC<HomePageProps> = ({
       <div className="secao">
         {config?.dica ? (
           <div className="dica-semana" style={{ marginBottom: 14 }}>
-            <span className="ic">💡</span>
+            <span className="ic"><PortalIcon name="spark"/></span>
             <div>
               <span className="tag" style={{ background: 'var(--card)' }}><span lang={locale}>{tx(["Recado da semana","Message of the week","Mensaje de la semana"])}</span></span>
               <p style={{ margin: '8px 0 0', fontSize: '1.05rem', fontWeight: 700 }}>{config.dica}</p>
@@ -214,7 +214,7 @@ export const HomePage: React.FC<HomePageProps> = ({
         ) : null}
 
         <div className="dica-semana">
-          <span className="ic">{artigoSemana.e}</span>
+          <span className="ic"><SectionIcon symbol={artigoSemana.e}/></span>
           <div style={{ flex: 1 }}>
             <span className="tag" style={{ background: 'var(--card)' }}><span lang={locale}>{tx(["💡 Leitura da semana","💡 Reading of the week","💡 Lectura de la semana"])}</span></span>
             <h3 style={{ fontSize: '1.3rem', marginTop: 8 }}>{artigoSemana.titulo}</h3>
@@ -233,7 +233,7 @@ export const HomePage: React.FC<HomePageProps> = ({
 
       {/* Para usar hoje */}
       <div className="secao">
-        <h2 id="hoje-titulo" tabIndex={-1}><span lang={locale}>{tx(["🧰 Para usar hoje","🧰 Use today","🧰 Para usar hoy"])}</span></h2>
+        <h2 id="hoje-titulo" tabIndex={-1}><span className="home-section-icon"><PortalIcon name="bolt"/></span><span lang={locale}>{tx(["Para usar hoje","Use today","Para usar hoy"])}</span></h2>
         <p className="sub"><span lang={locale}>{tx(["As ferramentas mais usadas e as trilhas para os pais. Toque para abrir.","Popular tools and learning paths for parents. Tap to open.","Herramientas populares y rutas para las familias. Toca para abrir."])}</span></p>
         <div className="atalhos">
           {atalhosFerramentas.map(
@@ -265,7 +265,7 @@ export const HomePage: React.FC<HomePageProps> = ({
       {/* Novidades do acervo local e publicações futuras */}
       {(
         <section className="secao" aria-labelledby="novidades-titulo">
-          <h2 id="novidades-titulo" tabIndex={-1}><span lang={locale}>{tx(["✨ Novidades","✨ What's new","✨ Novedades"])}</span></h2>
+          <h2 id="novidades-titulo" tabIndex={-1}><span className="home-section-icon"><PortalIcon name="spark"/></span><span lang={locale}>{tx(["Novidades","What's new","Novedades"])}</span></h2>
           <p className="sub"><span lang={locale}>{tx(["Textos, estudos, vídeos e cartilhas acrescentados recentemente.","Recently added texts, studies, videos and guides.","Textos, estudios, vídeos y guías añadidos recientemente."])}</span></p>
           <p className="sub" lang={locale}>{novidades.some(item => item.criadoEm > 0) ? tx(["Publicações recentes e destaques do acervo inicial.","Recent publications and highlights from the initial collection.","Publicaciones recientes y destacados del acervo inicial."]) : tx(["Conheça os destaques do acervo inicial do Ludicamente.","Discover highlights from Ludicamente’s initial collection.","Conoce los destacados del acervo inicial de Ludicamente."])}</p>
           <div className="grid">
@@ -313,7 +313,7 @@ export const HomePage: React.FC<HomePageProps> = ({
       {/* Próximos encontros */}
       {proximosEventos.length > 0 ? (
         <div className="secao">
-          <h2><span lang={locale}>{tx(["📅 Próximos encontros","📅 Upcoming meetings","📅 Próximos encuentros"])}</span></h2>
+          <h2><span className="home-section-icon"><PortalIcon name="clock"/></span><span lang={locale}>{tx(["Próximos encontros","Upcoming meetings","Próximos encuentros"])}</span></h2>
           <p className="sub"><span lang={locale}>{tx(["Grupos, palestras e eventos para as famílias.","Groups, talks and events for families.","Grupos, charlas y eventos para las familias."])}</span></p>
           <div style={{ display: 'grid', gap: 12 }}>
             {proximosEventos.map((ev) => {
@@ -343,7 +343,7 @@ export const HomePage: React.FC<HomePageProps> = ({
 
       {/* Por onde começar? */}
       <div className="secao">
-        <h2 id="comecar-titulo" tabIndex={-1}><span lang={locale}>{tx(["Por onde começar?","Where to start?","¿Por dónde empezar?"])}</span></h2>
+        <h2 id="comecar-titulo" tabIndex={-1}><span className="home-section-icon"><PortalIcon name="compass"/></span><span lang={locale}>{tx(["Por onde começar?","Where to start?","¿Por dónde empezar?"])}</span></h2>
         <p className="sub"><span lang={locale}>{tx(["Escolha o que mais combina com o momento da sua família.","Choose what best fits your family right now.","Elige lo que mejor se adapte al momento de tu familia."])}</span></p>
         <div className="grid caminhos">
           <button type="button" className="card" onClick={() => onOpenModalItem('artigo', 'crise')}>
@@ -379,7 +379,7 @@ export const HomePage: React.FC<HomePageProps> = ({
 
       {/* Estudos em destaque */}
       <div className="secao">
-        <h2 id="estudos-titulo" tabIndex={-1}><span lang={locale}>{tx(["📄 Estudos e guias de referência","📄 Studies and reference guides","📄 Estudios y guías de referencia"])}</span></h2>
+        <h2 id="estudos-titulo" tabIndex={-1}><span className="home-section-icon"><PortalIcon name="book"/></span><span lang={locale}>{tx(["Estudos e guias de referência","Studies and reference guides","Estudios y guías de referencia"])}</span></h2>
         <p className="sub"><span lang={locale}>{tx(["Documentos técnicos de referência para as famílias. A IA ainda está em preparação.","Technical reference documents for families. The AI feature is not yet available.","Documentos técnicos de referencia para las familias. La función de IA aún no está disponible."])}</span></p>
         <div className="grid">
           {ESTUDOS_BASE.slice(0, 3).map((est) => {
@@ -405,14 +405,14 @@ export const HomePage: React.FC<HomePageProps> = ({
         </div>
       </div>
 
-      <div className="secao"><div lang={locale}><h2>🧭 {tx(["Orientações","Guidance","Orientaciones"])}</h2><p className="sub">{tx(["Encontre orientações para cada etapa do desenvolvimento.","Find guidance for every stage of development.","Encuentra orientaciones para cada etapa del desarrollo."])}</p><button type="button" className="btn lav" onClick={()=>onNavigateTab('paginas')}>{tx(["Explorar orientações","Explore guidance","Explorar orientaciones"])} →</button></div></div>
+      <div className="secao"><div className="home-guidance" lang={locale}><h2><span className="home-section-icon"><PortalIcon name="compass"/></span>{tx(["Orientações","Guidance","Orientaciones"])}</h2><p className="sub">{tx(["Encontre orientações para cada etapa do desenvolvimento.","Find guidance for every stage of development.","Encuentra orientaciones para cada etapa del desarrollo."])}</p><button type="button" className="btn lav" onClick={()=>onNavigateTab('paginas')}>{tx(["Explorar orientações","Explore guidance","Explorar orientaciones"])} →</button></div></div>
 
       {/* Um convite para hoje */}
       <div className="secao">
         <div className="widget" style={{ background: 'linear-gradient(135deg, var(--mint-l), var(--card))' }}>
-          <h3><span lang={locale}>{tx(["🎈 Um convite para hoje","🎈 An invitation for today","🎈 Una invitación para hoy"])}</span></h3>
+          <h3 className="home-activity-title"><span className="home-section-icon"><PortalIcon name="play"/></span><span lang={locale}>{tx(["Um convite para hoje","An invitation for today","Una invitación para hoy"])}</span></h3>
           <div style={{ display: 'flex', gap: 14, alignItems: 'flex-start', marginTop: 10 }}>
-            <span style={{ fontSize: '2.4rem', lineHeight: 1 }}>{convite.e}</span>
+            <span className="home-activity-icon"><SectionIcon symbol={convite.e}/></span>
             <div>
               <b style={{ fontSize: '1.1rem' }}>{convite.nome}</b>
               <p style={{ margin: '4px 0', color: 'var(--muted)' }}>{convite.como}</p>

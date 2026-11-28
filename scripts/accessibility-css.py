@@ -43,6 +43,17 @@ with sync_playwright() as p:
                 hero_check=page.evaluate("""()=>{const lum=s=>s.match(/\\d+(?:\\.\\d+)?/g).slice(0,3).map(Number).map(x=>x/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4).reduce((a,x,i)=>a+x*[.2126,.7152,.0722][i],0);const cr=(a,b)=>(Math.max(a,b)+.05)/(Math.min(a,b)+.05);return [['.lud-hero h1','.lud-welcome'],['.lud-hero-copy p','.lud-welcome'],['.lud-path strong','.lud-path'],['.lud-arrow','.lud-arrow']].map(([a,b])=>{const c=getComputedStyle(document.querySelector(a));const outline=parseFloat(c.webkitTextStrokeWidth)>0?c.webkitTextStrokeColor:null;return cr(lum(c.color),lum(outline||getComputedStyle(document.querySelector(b)).backgroundColor));});}""")
                 assert min(hero_check)>=7,(theme,contrast,width,font,hero_check)
                 assert page.locator('.lud-brand svg').is_visible()
+                if contrast=='normal':
+                    quick=page.locator('.quick-controls')
+                    assert quick.evaluate("el=>parseFloat(getComputedStyle(el).borderInlineStartWidth)>0 || parseFloat(getComputedStyle(el).borderTopWidth)>0"), 'navigation separator'
+                    assert page.locator('.tab').first.evaluate("el=>getComputedStyle(el).color")=='rgb(255, 255, 255)', 'white menu labels'
+                    if theme=='dark':
+                        assert page.locator('.lud-mascot-button img').evaluate("el=>!getComputedStyle(el).filter.includes('brightness')"), 'Lud must retain brightness'
+                    if theme=='light' and width>=761:
+                        assert page.locator('.lud-mascot-button img').evaluate("el=>getComputedStyle(el).maskImage.includes('39%')"), 'light scene seam fade'
+                    if theme=='dark' and width>=761:
+                        assert page.locator('.lud-mascot-button img').evaluate("el=>getComputedStyle(el).maskImage.includes('radial-gradient')"), 'organic artwork mask'
+
                 assert page.locator('.lud-welcome').evaluate('el=>Math.abs(el.getBoundingClientRect().width-innerWidth)<=2 && getComputedStyle(el).borderTopWidth==="0px"'), 'full-width borderless hero'
                 if width==1280 and font==16 and contrast=='normal':
                     assert page.locator('.lud-mascot-button img').evaluate('el=>el.getBoundingClientRect().width>=innerWidth-2'), 'continuous scene'
@@ -86,6 +97,6 @@ with sync_playwright() as p:
                     page.locator('.lud-home-page').evaluate("el=>el.classList.remove('lud-reading-home')")
                 print('CSS fixture OK'   ,theme,contrast,width,font,result)
                 if os.environ.get('LUD_CAPTURE') and contrast=='normal' and font==16 and width in (1280,390):
-                    page.screenshot(path=f'/mnt/data/Ludicamente-V0.5.4-{theme}-{width}-previa.png',animations='disabled')
+                    page.screenshot(path=f'/mnt/data/Ludicamente-V0.5.7-{theme}-{width}-previa.png',animations='disabled')
                 page.close()
     browser.close()

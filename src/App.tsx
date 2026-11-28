@@ -415,9 +415,10 @@ export default function App() {
           <p className="peq">
             {t.disclaimer}
           </p>
+          <button className="back-to-top btn ghost" type="button" onClick={()=>{window.scrollTo({top:0,behavior:'auto'});(navRef.current?.querySelector<HTMLElement>('.tab[aria-current=page]')||navRef.current?.querySelector<HTMLElement>('.tab'))?.focus({preventScroll:true});}}>{tx(['↑ Voltar ao topo','↑ Back to top','↑ Volver arriba'])}</button>
         </div>
       </footer>
-      <button className="back-to-top btn ghost" type="button" onClick={()=>{window.scrollTo({top:0,behavior:'auto'});(navRef.current?.querySelector<HTMLElement>('.tab[aria-current=page]')||navRef.current?.querySelector<HTMLElement>('.tab'))?.focus({preventScroll:true});}}>{tx(['↑ Voltar ao topo','↑ Back to top','↑ Volver arriba'])}</button>
+
       <button type="button" className="ia-fab" aria-haspopup="dialog" title={tx(['Assistente de IA (em preparação)','AI assistant (coming soon)','Asistente de IA (en preparación)'])} onClick={()=>aiDialogRef.current?.showModal()} aria-label={tx(['Assistente de IA (em preparação)','AI assistant (coming soon)','Asistente de IA (en preparación)'])}>
         <span aria-hidden="true"><PortalIcon name="spark"/></span><span aria-hidden="true">{tx(['Inteligência artificial','Artificial intelligence','Inteligencia artificial'])}</span>
       </button>

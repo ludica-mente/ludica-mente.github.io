@@ -2585,3 +2585,53 @@ nav.tabs.lud-navigation .tab,nav.tabs.lud-navigation .quick-controls button,nav.
 nav.tabs,nav.tabs::before,nav.tabs::after{transition-property:none!important;}
 :root[data-reduce-motion="true"] nav.tabs{backdrop-filter:none!important;}
 @media(prefers-reduced-motion:reduce){nav.tabs{backdrop-filter:none!important;}}
+
+/* V0.5.7: legible navigation, seamless artwork and a coherent Home. */
+nav.tabs.lud-navigation .tab{font-size:clamp(.95rem,calc(1.02vw * var(--lud-font-scale)),1.2rem);font-weight:750;padding-inline:8px;}
+nav.tabs.lud-navigation .quick-controls button{font-size:clamp(.9rem,calc(.94vw * var(--lud-font-scale)),1.08rem);font-weight:750;}
+nav.tabs.lud-navigation .header-font-value{font-size:.94rem;font-weight:800;}
+nav.tabs.lud-navigation .quick-controls .portal-icon{width:21px;height:21px;stroke-width:2.1;}
+nav.tabs.lud-navigation .quick-controls{border-inline-start:1px solid currentColor;padding-inline-start:10px;}
+:root:not([data-contrast="high"]) nav.tabs.lud-home-navigation :is(.tab,.quick-controls button,.header-font-value){color:#fff;text-shadow:none;-webkit-text-stroke:0;}
+:root:not([data-contrast="high"]) nav.tabs.lud-home-navigation :is(.tab[aria-current="page"],.quick-settings){color:#173a21;background:#D8F8C9;}
+:root:not([data-contrast="high"]) nav.tabs.lud-home-navigation .quick-controls{color:#D8F8C9;}
+:root[data-theme="light"]:not([data-contrast="high"]) nav.tabs.lud-home-navigation::after{background:linear-gradient(100deg,color-mix(in srgb,#5AAE62 calc(100% - 100% * var(--nav-glass-progress)),var(--lud-nav-glass)),color-mix(in srgb,#285D35 calc(100% - 100% * var(--nav-glass-progress)),var(--lud-nav-glass)) 33%,color-mix(in srgb,#285D35 calc(100% - 100% * var(--nav-glass-progress)),var(--lud-nav-glass)));}
+@media(min-width:761px) and (max-width:1450px){nav.tabs.lud-navigation .wrap{gap:4px 5px;}nav.tabs.lud-navigation .tab{padding-inline:6px;}nav.tabs.lud-navigation .quick-controls{padding-inline-start:6px;gap:2px;}}
+@media(max-width:760px){nav.tabs.lud-navigation .tab{font-size:.9rem;}nav.tabs.lud-navigation .quick-controls{border-inline-start:0;border-top:1px solid currentColor;padding:6px 0 0;}}
+@media(max-width:1050px){:root[data-theme="light"]:not([data-contrast="high"]) nav.tabs.lud-home-navigation::after{background:color-mix(in srgb,#285D35 calc(100% - 100% * var(--nav-glass-progress)),var(--lud-nav-glass));}}
+/* The left-hand painted rectangle is in the existing scene itself. Fade that area
+   into a continuous CSS background instead of dimming the entire character. */
+:root[data-theme="light"]:not([data-contrast="high"]) .lud-home-page:not(.lud-reading-home) .lud-hero.hero{background:radial-gradient(ellipse at 23% 45%,#36763C 0%,#519F57 33%,transparent 76%),linear-gradient(180deg,#6BC16E 0%,#80CB7B 60%,var(--lud-wave) 100%);background-color:#76C470;}
+:root[data-theme="dark"]:not([data-contrast="high"]){--hero-bg:#203C29;--lud-wave:#203C29;--hero-path:#294733;--lud-reference-white:#FFFDF7;--hero-ink:#F5FAF1;--hero-copy:#E7F5E3;--lud-text-halo:#142218;}
+:root[data-theme="dark"]:not([data-contrast="high"]) nav.tabs.lud-home-navigation{--lud-nav-start:#203C29;--lud-nav-end:#203C29;--lud-nav-glass:#142218;}
+:root[data-theme="dark"]:not([data-contrast="high"]) .lud-home-page:not(.lud-reading-home) .lud-hero.hero{background:radial-gradient(ellipse at 70% 45%,#356040 0%,#203C29 70%);background-color:#203C29;}
+:root[data-theme="dark"]:not([data-contrast="high"]) .lud-home-page:not(.lud-reading-home) .lud-mascot-button img{filter:saturate(1.12);mask-image:linear-gradient(180deg,transparent,#000 6%,#000 91%,transparent);}
+@media(min-width:761px){
+ :root[data-theme="light"]:not([data-contrast="high"]) .lud-home-main:not([data-large-text="true"]) .lud-home-page:not(.lud-reading-home) .lud-mascot-button img{mask-image:linear-gradient(90deg,transparent 39%,#000 54%,#000 87%,transparent 100%),linear-gradient(180deg,#000 0%,#000 91%,transparent 100%);mask-composite:intersect;}
+ :root[data-theme="dark"]:not([data-contrast="high"]) .lud-home-main:not([data-large-text="true"]) .lud-home-page:not(.lud-reading-home) .lud-mascot-button img{mask-image:radial-gradient(ellipse 46% 76% at 65% 49%,#000 0%,#000 48%,rgba(0,0,0,.85) 60%,rgba(0,0,0,.35) 79%,transparent 100%),linear-gradient(180deg,transparent 0%,#000 10%,#000 88%,transparent 100%);mask-composite:intersect;}
+}
+/* Every Home section shares the same cards, circular SVG icons and green surfaces. */
+:root[data-theme="light"]:not([data-contrast="high"]) .lud-home-page{--home-card-bg:#C5F2C0;--home-card-fill:linear-gradient(145deg,#CEF5C9,#BCECB8);--home-card-line:#F3FFEB;--home-card-ink:#173A21;--home-card-muted:#28552E;--home-icon-bg:#F7FAEB;--home-icon-ink:#39752C;--home-page-bg:#E3F4DE;}
+:root[data-theme="dark"]:not([data-contrast="high"]) .lud-home-page{--home-card-bg:#294733;--home-card-fill:linear-gradient(145deg,#2D4C36,#243D2C);--home-card-line:#9CBF91;--home-card-ink:#F5FAF1;--home-card-muted:#E7F5E3;--home-icon-bg:#F7FAEB;--home-icon-ink:#39752C;--home-page-bg:#203C29;}
+:root:not([data-contrast="high"]) .lud-home-page:not(.lud-reading-home){background:var(--home-page-bg);padding-bottom:24px;}
+:root:not([data-contrast="high"]) .lud-home-page:not(.lud-reading-home) :is(.secao .card,.secao .atalho,.secao .widget,.dica-semana,.conhecer,.evento,.lud-path,.home-guidance){background-color:var(--home-card-bg)!important;background-image:var(--home-card-fill)!important;border:1px solid var(--home-card-line);border-radius:28px;color:var(--home-card-ink);box-shadow:0 8px 24px #173D1C16;}
+:root:not([data-contrast="high"]) .lud-home-page:not(.lud-reading-home) :is(.secao .card p,.secao .sub,.secao .meta-inline,.lud-path>span:last-child,.lud-preview){color:var(--home-card-muted);}
+:root:not([data-contrast="high"]) .lud-home-page:not(.lud-reading-home) :is(.secao .card .ico,.secao .atalho .ico,.dica-semana .ic,.home-section-icon,.home-activity-icon){background:var(--home-icon-bg)!important;color:var(--home-icon-ink);border-radius:50%;width:48px;height:48px;display:inline-grid;place-items:center;flex:none;}
+.lud-home-page :is(.home-section-icon,.home-activity-icon,.dica-semana .ic) .portal-icon{width:25px;height:25px;}
+.lud-home-page :is(.secao h2,.home-guidance h2,.home-activity-title){display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.lud-home-page .home-guidance{padding:20px;}
+.lud-home-page .secao{margin-top:30px;}
+.lud-home-page .secao .grid{gap:16px;}
+.lud-home-page .secao .card{padding:20px;}
+.lud-home-page .secao .atalho{padding:14px;}
+.lud-home-page .secao .btns .btn{border-radius:999px;}
+/* Keep a compact footer with the return action inside its own surface. */
+:root:not([data-contrast="high"]) footer{background:#D5E9D0;}
+:root[data-theme="dark"]:not([data-contrast="high"]) footer{background:#14291B;}
+footer{padding:24px 0 14px;margin-top:12px;}
+footer .wrap{gap:14px 24px;}
+footer .peq{padding-top:10px;margin:0;}
+footer .back-to-top{grid-column:1/-1;justify-self:center;margin:0;min-height:44px;}
+body{padding-bottom:0;}
+@media(max-width:760px){footer{padding-bottom:76px;}footer .wrap{gap:12px;}}
+@media print{footer{padding-bottom:12px;}}

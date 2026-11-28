@@ -76,6 +76,12 @@ with tempfile.TemporaryDirectory() as temp:
                         nav=page.locator('nav.tabs');expect(page.locator('header.top')).to_have_count(0)
                         expect(nav.locator('.tab')).to_have_count(4)
                         expect(nav.locator('.quick-font output')).to_be_visible()
+                        assert nav.locator('.quick-controls').evaluate("el=>parseFloat(getComputedStyle(el).borderInlineStartWidth)>0 || parseFloat(getComputedStyle(el).borderTopWidth)>0"), 'navigation separator'
+                        expect(page.locator('footer .back-to-top')).to_have_count(1)
+                        if theme=='dark':
+                            assert page.locator('.lud-mascot-button img').evaluate("el=>!getComputedStyle(el).filter.includes('brightness')"), 'Lud must retain brightness'
+                        assert page.locator('.home-section-icon svg').count()>=4, 'unified section icons'
+
                         settings=page.locator('#portal-settings');gear=page.locator('.quick-settings')
                         expect(settings).not_to_be_visible();gear.click();expect(settings).to_be_visible()
                         expect(settings.locator('.settings-close')).to_be_focused()

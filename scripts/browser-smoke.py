@@ -118,7 +118,7 @@ with tempfile.TemporaryDirectory() as temp:
                 for idx,target in enumerate(['hoje-titulo','novidades-titulo','comecar-titulo','estudos-titulo']):
                     page.locator('.lud-path').nth(idx).click();expect(page.locator('#'+target)).to_be_focused();expect(page).to_have_url(base+'#inicio')
                 page.locator('nav.tabs .tab').first.click();expect(tip).to_have_text('Toque em mim para descobrir novas dicas.');go('#inicio')
-                expect(page.get_by_role('heading',name='✨ Novidades')).to_be_visible()
+                expect(page.get_by_role('heading',name='Novidades')).to_be_visible()
                 news=page.locator('section[aria-labelledby="novidades-titulo"]')
                 cards=news.locator('article.card')
                 expect(cards).to_have_count(6)
