@@ -144,3 +144,6 @@ Rodapé opaco em verde escuro, tipografia maior e contraste reforçado; a famíl
 
 ## V0.5.12
 Reorganiza Aprender (filtros e materiais), Com a criança (11 ferramentas em três grupos) e Para a família (10 recursos em três grupos). Nova aba Responsáveis reutiliza a rota institucional #sobre e aceita #responsaveis; perfis do desenvolvedor e da psicóloga e contatos aguardam dados confirmados. Home e rodapé preservados, com nova aba na navegação; estilos internos seguem a paleta e tipografia aprovadas. Administração e serviços dinâmicos continuam desativados. Nenhum dado profissional novo publicado.
+
+### V0.5.12 hotfix — cabeçalho compacto
+O CI identificou quebra do cabeçalho após a inclusão da quinta aba. Ajustados espaços horizontais e largura da marca em desktops intermediários, sem reduzir a fonte ou os alvos de interação. Fixture inclui o ícone de busca e verifica fontes alternativas e rótulos PT/EN/ES a 1280 px. O limite de 90 px foi preservado. Homologação remota depende do CI.

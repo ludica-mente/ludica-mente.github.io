@@ -2765,3 +2765,13 @@ footer .btn{min-height:44px;font-size:1rem;font-weight:750;line-height:1.4;box-s
 @media(prefers-reduced-transparency:reduce){.lud-inner-main :is(.inner-panel,.related-pages,.family-about,.learning-sidebar){background:var(--card)!important;}}
 @media(max-width:760px){.lud-inner-main .inner-hub{gap:14px;}.lud-inner-main :is(.inner-panel,.related-pages) :is(.grid,.fgrade,.responsible-grid){grid-template-columns:minmax(0,1fr);}.lud-inner-main :is(.inner-panel,.related-pages,.family-about) h2{font-size:1.65rem;}nav.tabs.lud-navigation .tab[href="#sobre"]{grid-column:1/-1;}}
 @media print{.lud-inner-main :is(.inner-panel,.related-pages,.family-about){background:#fff!important;box-shadow:none;}.lud-inner-main :is(.inner-hub,.related-pages,.family-about) :is(h1,h2,h3,p,dd,dt){color:#111!important;}.lud-inner-main :is(.inner-hub .card,.inner-hub .fcard,.inner-hub .widget,.inner-hub .perfil,.related-pages .card){background:#fff!important;color:#111!important;}}
+
+/* V0.5.12 hotfix — reserve enough inline space for all five tabs and controls.
+   Keep the compact desktop header independent of the installed fallback font;
+   allow natural wrapping at increased text sizes and on smaller screens. */
+@media(min-width:1051px) and (max-width:1450px){
+ nav.tabs.lud-navigation .wrap{padding-inline:2vw;gap:4px;}
+ nav.tabs.lud-navigation .lud-brand{width:clamp(174px,calc(15vw * var(--lud-font-scale)),350px);}
+ nav.tabs.lud-navigation .tab{padding-inline:5px;}
+ nav.tabs.lud-navigation .quick-controls{padding-inline-start:6px;gap:2px;}
+}
