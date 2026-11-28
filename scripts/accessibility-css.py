@@ -58,6 +58,17 @@ with sync_playwright() as p:
                     page.evaluate("document.documentElement.style.setProperty('--nav-scroll-progress','1')")
                     page.wait_for_timeout(220)
                     assert abs(float(nav.evaluate("el=>getComputedStyle(el,'::after').opacity"))-.74)<.03
+                    # Regression: turning on reduced motion must remove blur synchronously.
+                    assert nav.evaluate("el=>getComputedStyle(el).backdropFilter")!='none', 'normal glass'
+                    page.evaluate("document.documentElement.dataset.reduceMotion='true'")
+                    assert nav.evaluate("el=>getComputedStyle(el).backdropFilter")=='none', 'immediate reduced-motion filter'
+                    assert float(nav.evaluate("el=>getComputedStyle(el,'::after').opacity"))>=.99, 'opaque reduced-motion fallback'
+                    page.evaluate("document.documentElement.dataset.reduceMotion='false'")
+                    assert nav.evaluate("el=>getComputedStyle(el).backdropFilter")!='none', 'glass restored'
+                    page.emulate_media(reduced_motion='reduce')
+                    assert nav.evaluate("el=>getComputedStyle(el).backdropFilter")=='none', 'system reduced-motion filter'
+                    page.emulate_media(reduced_motion='no-preference')
+                    assert nav.evaluate("el=>getComputedStyle(el).backdropFilter")!='none', 'system glass restored'
                     page.evaluate("document.documentElement.style.setProperty('--nav-scroll-progress','0');delete document.documentElement.dataset.navScrolled")
                     page.wait_for_timeout(220)
                 assert page.locator('.lud-path').evaluate_all("els=>els.every(e=>e.scrollHeight<=e.clientHeight+2 && e.scrollWidth<=e.clientWidth+2)"), (width,font,'card clipping')

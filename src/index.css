@@ -2578,3 +2578,10 @@ nav.tabs.lud-navigation .tab,nav.tabs.lud-navigation .quick-controls button,nav.
  nav.tabs.lud-home-navigation .lud-brand{width:clamp(174px,calc(17vw * var(--lud-font-scale)),350px);}
 }
 @media(max-width:760px){nav.tabs.lud-navigation .lud-brand{width:min(100%,calc(195px * var(--lud-font-scale)));justify-self:center;}}
+
+/* V0.5.6 hotfix: the header's glass state is driven by scroll, never CSS transitions.
+   The global reduced-motion duration (0.01ms) otherwise starts a transition from
+   blur() to none and briefly exposes the previous filter to users and audits. */
+nav.tabs,nav.tabs::before,nav.tabs::after{transition-property:none!important;}
+:root[data-reduce-motion="true"] nav.tabs{backdrop-filter:none!important;}
+@media(prefers-reduced-motion:reduce){nav.tabs{backdrop-filter:none!important;}}

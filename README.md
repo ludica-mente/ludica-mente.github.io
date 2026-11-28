@@ -123,3 +123,6 @@ Refina a Home conforme referência visual: transição cromática entre cena e c
 
 ## V0.5.6
 Refina o cabeçalho com marca vetorial baseada na referência, proporções e gradiente contínuo. Controles, temas e acessibilidade preservados. Comparação local não comprova igualdade pixel a pixel; build e deploy dependem do CI.
+
+### V0.5.6 hotfix
+Corrige a transição de 0,01 ms introduzida pela regra global de movimento reduzido, que mantinha temporariamente o filtro anterior no cabeçalho. Verifica a remoção imediata e o retorno do vidro nas preferências do portal e do sistema; auditoria real preservada.
