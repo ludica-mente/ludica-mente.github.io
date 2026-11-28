@@ -569,12 +569,12 @@ export const FAQ_CATEGORIZADO: FaqCategorizadoItem[] = [
   },
   {
     categoria: 'Portal e atendimento',
-    pergunta: 'Como funciona o agendamento pelo site ou pelo Lud IA?',
-    resposta: 'Você escolhe o tipo de atendimento, data e horário livre (em Família → Agenda ou diretamente no chat do Lud IA) e recebe um código LUD-XXXXXX para consultar, remarcar ou cancelar.',
+    pergunta: 'Como funciona o agendamento pelo site ou pelo Ludi IA?',
+    resposta: 'Você escolhe o tipo de atendimento, data e horário livre (em Família → Agenda ou diretamente no chat do Ludi IA) e recebe um código LUD-XXXXXX para consultar, remarcar ou cancelar.',
   },
   {
     categoria: 'Portal e atendimento',
-    pergunta: 'Como o Lud IA responde às dúvidas das famílias?',
+    pergunta: 'Como o Ludi IA responde às dúvidas das famílias?',
     resposta: 'Ele consulta os artigos, estudos científicos (SBP, CDC, ASHA, NDBI) e cartilhas publicados aqui no portal para responder de forma acolhedora e citar as páginas recomendadas.',
   },
   {

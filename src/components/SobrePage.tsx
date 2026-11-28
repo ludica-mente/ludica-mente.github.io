@@ -3,7 +3,7 @@ import {useText,usePortal} from './PortalPreferences';
 import { SOBRE_PADRAO } from '../data/portalData';
 import { SiteConfigData } from '../services/preview';
 import { BrotinhoMascot } from './BrotinhoMascot';
-import { PortalIcon } from './PortalIcon';
+import { PortalIcon, SectionIcon } from './PortalIcon';
 
 interface SobrePageProps {
   config: SiteConfigData | null;
@@ -27,7 +27,7 @@ export const SobrePage: React.FC<SobrePageProps> = ({ config }) => {
 
   return (
     <section className="page inner-hub responsible-hub" aria-label={tx(["Nossa equipe","Our team","Nuestro equipo"])}>
-      <p className="sub"><span lang={locale}>{tx(["Prévia educativa. Identificação profissional e atendimento serão divulgados após confirmação.","Educational preview. Professional identification and services will be published after confirmation.","Versión educativa preliminar. La identificación profesional y los servicios se publicarán tras su confirmación."])}</span></p>
+      <p className="sub"><span lang={locale}>{tx(["Prévia educativa. Confirme a disponibilidade antes de se deslocar.","Educational preview. Confirm availability before visiting.","Versión educativa preliminar. Confirma la disponibilidad antes de acudir."])}</span></p>
       <div className="perfil">
         <span className="blob" style={{ width: 200, height: 200, background: '#FFB938', right: -70, top: -80 }} />
         <div className="foto">
@@ -49,21 +49,39 @@ export const SobrePage: React.FC<SobrePageProps> = ({ config }) => {
 
       <section className="inner-panel" lang={locale} aria-labelledby="team-heading">
         <h2 id="team-heading">{tx(["Pessoas que fazem o Ludicamente","People behind Ludicamente","Personas detrás de Ludicamente"])}</h2>
-        <p>{tx(["Os perfis e contatos serão publicados após confirmação dos responsáveis.","Profiles and contact information will be published after confirmation.","Los perfiles y contactos se publicarán tras su confirmación."])}</p>
+        <p>{tx(["Duas trajetórias que se encontram na construção de uma plataforma mais acessível e acolhedora.","Two paths come together to build a more accessible and welcoming platform.","Dos trayectorias se encuentran para construir una plataforma más accesible y acogedora."])}</p>
         <div className="responsible-grid">
-          <article className="card responsible-profile" aria-labelledby="developer-heading">
-            <span className="profile-placeholder" aria-hidden="true"><PortalIcon name="settings"/></span>
-            <h3 id="developer-heading">{tx(["Desenvolvedor","Developer","Desarrollador"])}</h3>
-            <p>{tx(["Desenvolvimento e manutenção da plataforma digital.","Development and maintenance of the digital platform.","Desarrollo y mantenimiento de la plataforma digital."])}</p>
-            <dl><dt>{tx(["Nome","Name","Nombre"])}</dt><dd>{tx(["A informar","To be provided","Por informar"])}</dd><dt>{tx(["Apresentação e experiência","Profile and experience","Presentación y experiencia"])}</dt><dd>{tx(["A informar","To be provided","Por informar"])}</dd><dt>{tx(["Contato profissional","Professional contact","Contacto profesional"])}</dt><dd>{tx(["A informar","To be provided","Por informar"])}</dd></dl>
-          </article>
           <article className="card responsible-profile" aria-labelledby="psychologist-heading">
-            <span className="profile-placeholder" aria-hidden="true"><PortalIcon name="heart"/></span>
-            <h3 id="psychologist-heading">{tx(["Psicóloga","Psychologist","Psicóloga"])}</h3>
-            <p>{tx(["Espaço reservado à apresentação profissional e à orientação parental.","Space reserved for the professional profile and parenting guidance.","Espacio reservado para la presentación profesional y orientación parental."])}</p>
-            <dl><dt>{tx(["Nome","Name","Nombre"])}</dt><dd>{tx(["A informar","To be provided","Por informar"])}</dd><dt>{tx(["Formação e registro profissional (CRP)","Qualifications and professional registration","Formación y registro profesional"])}</dt><dd>{tx(["A informar","To be provided","Por informar"])}</dd><dt>{tx(["Áreas de atuação e contato","Areas of practice and contact","Áreas de actuación y contacto"])}</dt><dd>{tx(["A informar","To be provided","Por informar"])}</dd></dl>
+            <img className="team-photo" src={`${import.meta.env.BASE_URL}equipe-thaynara.webp`} alt={tx(["Foto profissional com a mascote Ludi","Professional photo with Ludi","Foto profesional con Ludi"])} width={600} height={700} loading="lazy" decoding="async"/>
+            <h3 id="psychologist-heading">Thaynara Paula do Amaral</h3>
+            <p lang="pt-BR"><strong>Psicóloga · CRP 18/8538</strong></p>
+            <p lang="pt-BR">Psicóloga Clínica e Escolar, Neuropsicóloga, Neurocientista e Aplicadora ABA.</p>
+            <dl lang="pt-BR"><dt>Local de atendimento</dt><dd>Sala Multissensorial, Centro de Convivência Infantil, Nova Bandeirantes/MT</dd><dt>Horário informado</dt><dd>Segunda a sexta, 07:00 às 17:00. Confirme a disponibilidade.</dd></dl>
+          </article>
+          <article className="card responsible-profile" aria-labelledby="developer-heading">
+            <img className="team-photo" src={`${import.meta.env.BASE_URL}equipe-marcos.webp`} alt={tx(["Fotografia do desenvolvedor","Developer portrait","Fotografía del desarrollador"])} width={600} height={630} loading="lazy" decoding="async"/>
+            <h3 id="developer-heading">Marcos Lucas Pereira</h3>
+            <p lang="pt-BR"><strong>Cientista da Computação · Desenvolvedor · Educador em Tecnologia</strong></p>
+            <p lang="pt-BR">Bacharel em Ciência da Computação, atua com inteligência artificial, redes de computadores, desenvolvimento de sistemas, automação e ensino de informática e tecnologia.</p>
+            <p lang="pt-BR">Autista, com nível 1 de suporte, TDAH de apresentação combinada e identificação de altas habilidades/superdotação, une sua vivência com a neurodivergência ao desenvolvimento de soluções digitais acessíveis.</p>
+            <p lang="pt-BR">No Ludicamente, contribui para transformar conhecimento e tecnologia em ferramentas que respeitem as diferentes formas de aprender, comunicar e compreender o mundo.</p>
+            <a className="btn ghost" href="https://www.linkedin.com/in/marcos-lucas-pereira/" target="_blank" rel="noopener noreferrer">LinkedIn <span aria-hidden="true">↗</span></a>
           </article>
         </div>
+      </section>
+      <section className="inner-panel team-story" aria-labelledby="team-story-title">
+        <h2 id="team-story-title"><PortalIcon name="heart"/> {tx(["Como nasceu nossa parceria","How our partnership began","Cómo nació nuestra colaboración"])}</h2>
+        <p lang="pt-BR">O Ludicamente ganhou forma a partir do convite de Thaynara para que Marcos desenvolvesse a plataforma. A colaboração reúne psicologia, educação e tecnologia, aproximando a experiência profissional da vivência com a neurodiversidade.</p>
+        <p lang="pt-BR">Para o desenvolvedor, o projeto é uma oportunidade de unir sua formação, seus interesses e seu desejo de construir recursos digitais inclusivos para crianças e famílias.</p>
+      </section>
+      <section className="inner-panel team-mission" aria-labelledby="mission-title">
+        <h2 id="mission-title"><PortalIcon name="spark"/> {tx(["Nossa proposta educativa","Our educational approach","Nuestra propuesta educativa"])}</h2>
+        <p lang="pt-BR"><strong>Cada criança tem seu universo. Nosso propósito é ajudar você a descobri-lo.</strong></p>
+        <p lang="pt-BR">No Ludicamente, acreditamos que existem muitas formas de aprender, comunicar, sentir e explorar o mundo. Cada criança possui habilidades, interesses, desafios e um ritmo próprio de desenvolvimento.</p>
+        <p lang="pt-BR">Unimos psicologia, psicopedagogia, neurodiversidade, tecnologia e ludicidade para oferecer experiências educativas acessíveis, significativas e acolhedoras. Por meio de brincadeiras e pequenas experiências do cotidiano, buscamos favorecer a comunicação, a autonomia e o bem-estar, respeitando a individualidade de cada criança.</p>
+        <p lang="pt-BR">A parceria entre família, escola e profissionais ajuda a construir ambientes seguros, inclusivos e preparados para acolher as diferenças. Mais do que disponibilizar informações, queremos caminhar ao lado das famílias, compartilhando conhecimento e construindo possibilidades.</p>
+        <div className="grid" lang="pt-BR"><article className="card"><span className="ico"><PortalIcon name="heart"/></span><h3>Acolher</h3><p>Respeitar as diferenças e compreender necessidades.</p></article><article className="card"><span className="ico"><PortalIcon name="book"/></span><h3>Desenvolver</h3><p>Aprender, brincar e construir autonomia.</p></article><article className="card"><span className="ico"><PortalIcon name="spark"/></span><h3>Transformar</h3><p>Unir ciência, afeto, educação e tecnologia.</p></article></div>
+        <p lang="pt-BR"><strong>Porque aprender pode ser divertido, cuidar pode transformar e cada pequena conquista merece ser celebrada.</strong></p>
       </section>
       <div className="secao two">
         <div className="widget">
@@ -71,7 +89,7 @@ export const SobrePage: React.FC<SobrePageProps> = ({ config }) => {
           <ul className="lista-ic">
             {toLines('atuacao').map((line, idx) => (
               <li key={line}>
-                <span className="i" style={{ background: 'var(--coral-l)' }}>{icA[idx % icA.length]}</span>
+                <span className="i" style={{ background: 'var(--coral-l)' }}><SectionIcon symbol={icA[idx % icA.length]}/></span>
                 <span style={{ paddingTop: 6 }}>{line}</span>
               </li>
             ))}
@@ -81,24 +99,17 @@ export const SobrePage: React.FC<SobrePageProps> = ({ config }) => {
 
       <div className="secao two">
         <div className="widget">
-          <h3><span lang={locale}>{tx(["🌱 Nossa proposta educativa","🌱 Our educational approach","🌱 Nuestra propuesta educativa"])}</span></h3>
-          <p style={{ margin: '0 0 10px', color: 'var(--muted)' }}>
-            <span lang={locale}>{tx(["A criança pode aprender brincando, dentro da rotina e a partir de seus interesses. O conteúdo incentiva comunicação, autonomia e bem-estar, respeitando o tempo de cada criança.","Children can learn through play, within routines and through their interests. The content encourages communication, independence and well-being, respecting each child's pace.","El niño puede aprender jugando, dentro de la rutina y a partir de sus intereses. El contenido fomenta la comunicación, la autonomía y el bienestar, respetando el ritmo de cada niño."])}</span></p>
-          <p style={{ margin: 0, color: 'var(--muted)' }}>
-            <span lang={locale}>{tx(["A família e a escola fazem parte do processo: orientação aos pais e parceria com os professores ajudam a criança a levar o que aprende para a vida.","Families and schools are part of the process: guidance for parents and partnership with teachers help children apply what they learn in daily life.","La familia y la escuela forman parte del proceso: la orientación a los padres y la colaboración con los docentes ayudan al niño a aplicar lo que aprende en su vida."])}</span></p>
-        </div>
-
-        <div className="widget">
           <h3><span lang={locale}>{tx(["📍 Informações de atendimento","📍 Service information","📍 Información de atención"])}</span></h3>
           <ul className="lista-ic">
             {toLines('locais').map((line, idx) => (
               <li key={line}>
-                <span className="i" style={{ background: 'var(--mint-l)' }}>{icL[idx % icL.length]}</span>
+                <span className="i" style={{ background: 'var(--mint-l)' }}><SectionIcon symbol={icL[idx % icL.length]}/></span>
                 <span style={{ paddingTop: 6 }}>{line}</span>
               </li>
             ))}
           </ul>
-          <dl lang={locale} className="contact-reserved"><dt>{tx(["Endereço","Address","Dirección"])}</dt><dd>{config?.local || tx(["A informar","To be provided","Por informar"])}</dd><dt>{tx(["Telefone / WhatsApp","Phone / WhatsApp","Teléfono / WhatsApp"])}</dt><dd>{config?.whatsapp || tx(["A informar","To be provided","Por informar"])}</dd><dt>{tx(["E-mail","Email","Correo electrónico"])}</dt><dd>{tx(["A informar","To be provided","Por informar"])}</dd><dt>{tx(["Horário","Hours","Horario"])}</dt><dd>{config?.horario || tx(["A informar","To be provided","Por informar"])}</dd></dl>
+          <dl lang={locale} className="contact-reserved"><dt>{tx(["Endereço","Address","Dirección"])}</dt><dd>{config?.local || "Sala Multissensorial · Centro de Convivência Infantil · Nova Bandeirantes/MT"}</dd><dt>{tx(["Telefone / WhatsApp","Phone / WhatsApp","Teléfono / WhatsApp"])}</dt><dd>{config?.whatsapp || tx(["A informar","To be provided","Por informar"])}</dd><dt>{tx(["E-mail","Email","Correo electrónico"])}</dt><dd>{tx(["A informar","To be provided","Por informar"])}</dd><dt>{tx(["Horário","Hours","Horario"])}</dt><dd>{config?.horario || "Segunda a sexta, 07:00 às 17:00"}</dd></dl>
+          <div className="card" lang="pt-BR"><h3 className="icon-label"><PortalIcon name="pin"/> Rede de apoio: CRAS</h3><p>Rua Mato Grosso do Sul, 1160, Centro, Nova Bandeirantes/MT, CEP 78565-000 (endereço informado; confirme antes de ir).</p><p>Telefone institucional informado: <a href="tel:+556635721704">(66) 3572-1704</a>. Não é contato pessoal da psicóloga.</p><a href="https://www.novabandeirantes.mt.gov.br/Secretarias/Assistencia-social/" target="_blank" rel="noopener noreferrer">Consultar canais oficiais da assistência social</a></div>
           {config?.instagram ? (
             <div className="nota" style={{ marginTop: 14 }}>
               {config.local ? <div>📍 {config.local}</div> : null}

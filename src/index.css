@@ -2956,12 +2956,12 @@ main.wrap.lud-inner-main{max-width:1360px;padding-inline:clamp(12px,2.2vw,32px);
    Keep the palette and fully opaque foreground. Nested cards blend into the
    already contrast-safe panel, while standalone widgets keep a stronger base. */
 :root[data-theme="light"]:not([data-contrast="high"]){
- --pastel-panel:rgba(218,241,211,calc(.92 - .14 * var(--portal-transparency)));
+ --pastel-panel:rgba(218,241,211,calc(.904 - .14 * var(--portal-transparency)));
  --pastel-nested:rgba(197,235,187,calc(.76 - .28 * var(--portal-transparency)));
  --pastel-nested-end:rgba(183,225,173,calc(.76 - .28 * var(--portal-transparency)));
 }
 :root[data-theme="dark"]:not([data-contrast="high"]){
- --pastel-panel:rgba(38,65,47,calc(.96 - .08 * var(--portal-transparency)));
+ --pastel-panel:rgba(38,65,47,calc(.952 - .075 * var(--portal-transparency)));
  --pastel-nested:rgba(46,75,54,calc(.78 - .28 * var(--portal-transparency)));
  --pastel-nested-end:rgba(40,68,49,calc(.78 - .28 * var(--portal-transparency)));
 }
@@ -3076,3 +3076,23 @@ main.wrap.lud-inner-main{max-width:1360px;padding-inline:clamp(12px,2.2vw,32px);
 @media(max-width:760px){.search-result-grid{grid-template-columns:minmax(0,1fr);}.search-heading{flex-wrap:wrap;}.search-lud-avatar{width:48px;height:48px;}.search-heading h2{font-size:1.4rem;}.search-topic-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));}}
 @media(max-width:420px){.search-form .search-submit{width:100%;}.search-result{padding:10px;gap:8px;}.search-dialog .search-heading-copy{flex-basis:calc(100% - 112px);}}
 @media print{.search-overlay{display:none!important;}}
+
+/* V0.5.18: additional transparency on section surfaces only. */
+.lud-inner-main .learning-sidebar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:10px 14px;box-shadow:none;border-radius:16px;}
+.lud-inner-main .learning-sidebar h2{flex:1 1 100%;font-size:1rem;margin:0 0 4px;}
+.lud-inner-main .learning-sidebar a{flex:1 1 150px;min-width:0;min-height:44px;padding:8px 10px;border-radius:12px;}
+.lud-inner-main .learning-sidebar p{display:none;}
+.icon-label,.chip:has(.portal-icon),footer h3:has(.portal-icon),footer p:has(.portal-icon){display:flex;align-items:center;gap:8px;}
+.chip:has(.portal-icon){display:inline-flex;justify-content:center;flex-wrap:wrap;}
+.chip .portal-icon,.icon-label .portal-icon,footer :is(h3,p,a,button) .portal-icon,.dica .portal-icon{width:1.3em;height:1.3em;flex:none;vertical-align:middle;}
+:root:not([data-contrast="high"]) .filtros .chip .portal-icon[data-icon="heart"]{color:#A12859;}
+:root:not([data-contrast="high"]) .filtros .chip .portal-icon:is([data-icon="school"],[data-icon="notebook"],[data-icon="star"]){color:#805500;}
+:root[data-theme="dark"]:not([data-contrast="high"]) .filtros .chip .portal-icon[data-icon="heart"]{color:#FFB8D6;}
+:root[data-theme="dark"]:not([data-contrast="high"]) .filtros .chip .portal-icon:is([data-icon="school"],[data-icon="notebook"],[data-icon="star"]){color:#FFE4A4;}
+footer .portal-icon[data-icon="dino"]{width:1.7em;height:1.7em;}
+
+/* Team photographs preserve the original composition. */
+.lud-inner-main .responsible-profile .team-photo{width:100%;max-width:420px;max-height:420px;aspect-ratio:4/5;object-fit:contain;object-position:center;background:var(--card);border-radius:18px;border:1px solid var(--line);}
+.lud-inner-main .responsible-profile a{overflow-wrap:anywhere;}
+.lud-inner-main .team-story p,.lud-inner-main .team-mission p{margin:0 0 12px;}
+.lud-inner-main .team-mission .grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));}

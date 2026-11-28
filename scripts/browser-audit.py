@@ -89,7 +89,7 @@ with tempfile.TemporaryDirectory() as temp:
                         assert page.locator('.lud-path').evaluate_all("els=>els.every(e=>e.scrollHeight<=e.clientHeight+2 && e.scrollWidth<=e.clientWidth+2)"), 'card clipping'
                         expect(page.locator('nav.tabs')).to_have_count(1)
                         tip=page.locator('#lud-tip');expect(tip).to_be_visible()
-                        invite={'pt-BR':'Oi, eu sou a Lud! Toque em mim para descobrir novas dicas.','en':'Hi, I’m Lud! Tap me to discover new tips!','es':'¡Hola, soy Lud! ¡Tócame para descubrir nuevos consejos!'}[locale]
+                        invite={'pt-BR':'Oi, eu sou a Ludi! Toque em mim para descobrir novas dicas.','en':'Hi, I’m Ludi! Tap me to discover new tips!','es':'¡Hola, soy Ludi! ¡Tócame para descubrir nuevos consejos!'}[locale]
                         expect(tip).to_have_text(invite)
                         assert tip.bounding_box()['width']<=width, (route,locale,'tip overflow')
                         assert page.locator('.lud-welcome').evaluate('el=>Math.abs(el.getBoundingClientRect().width-innerWidth)<=2 && getComputedStyle(el).borderTopWidth==="0px"'), 'full-width hero'
@@ -113,7 +113,7 @@ with tempfile.TemporaryDirectory() as temp:
                         assert nav.locator('.quick-controls').evaluate("el=>parseFloat(getComputedStyle(el).borderInlineStartWidth)>0 || parseFloat(getComputedStyle(el).borderTopWidth)>0"), 'navigation separator'
                         expect(page.locator('footer .back-to-top')).to_have_count(1)
                         if theme=='dark':
-                            assert page.locator('.lud-mascot-button img').evaluate("el=>!getComputedStyle(el).filter.includes('brightness')"), 'Lud must retain brightness'
+                            assert page.locator('.lud-mascot-button img').evaluate("el=>!getComputedStyle(el).filter.includes('brightness')"), 'Ludi must retain brightness'
                         assert page.locator('.home-section-icon svg').count()>=4, 'unified section icons'
 
                         panels=page.locator('.lud-home-page > .home-panel')

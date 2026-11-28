@@ -174,3 +174,15 @@ Ajuste final V0.5.15: vidro suave em conteúdos e cartões internos, com composi
 ## V0.5.17 — busca unificada com a Lud
 - Diálogo responsivo, temas clicáveis, resultados com links reais para rotas locais e sugestões do acervo. Cabeçalho e chamada da Home compartilham a busca.
 - Contrato opcional `SearchProvider`: distingue cota, indisponibilidade e resposta, aceita cancelamento, limita sugestões às rotas do catálogo, preserva busca local. Sem provedor configurado na prévia, sem transmissão de perguntas. A integração real depende de backend autenticado com cotas e proteção de dados; não inserir informações pessoais ou clínicas. A busca local não é apresentada como IA.
+
+## V0.5.18
+Nome Ludi, transparência relativa de seções +20% mantendo alfas dos cards, menu da biblioteca compacto, ícones de interface e perfil profissional informado. Pictogramas da prancha preservados. A cartilha de brincadeiras recebe rascunho educativo sinalizado para revisão. Sem novos serviços, dados pessoais de visitantes ou administração ativa. Foto e PDFs ainda precisam de confirmação de disponibilidade/uso.
+
+### V0.5.18 — revisão de interface, equipe e acervo
+- Corrigida referência residual `onOpenAiWithQuestion` (TS2304); a assistência externa continua desativada.
+- Nome público Ludi, ícones SVG decorativos, favicon Dino e navegação da biblioteca; os pictogramas funcionais da prancha permanecem.
+- Transparência adicional apenas nos painéis, limitada pelo teste conservador de contraste >= 7:1; os valores alfa dos cartões não foram alterados.
+- Equipe: fotografias fornecidas para publicação, perfis e dados informados, proposta educativa e história da parceria. Depoimento clínico reservado para avaliação ética. CRAS separado do local de atendimento, dados institucionais a confirmar.
+- Acervo estático existente: 16 artigos, 4 resumos de estudos e 5 cartilhas. Acrescentadas duas fichas educativas em revisão, indexadas no leitor local. PDFs originais no Drive não foram copiados nem tornados públicos; é necessária revisão de autoria, duplicatas, referências e acesso antes de integração. Conteúdo clínico existente requer validação profissional, e referências científicas ainda precisam de conferência bibliográfica.
+- Fluxo futuro: administração autorizada cadastra título, tema, autoria, revisão, capa e arquivo ou URL pública permitida; PDF local ou armazenamento próprio pode ser aberto em leitor interno. Manter pesquisa e catálogo independentes de IA. Agenda, mensagens, IA externa e administração sem operações reais.
+- CI obrigatório: compilação TypeScript/Vite com dependências travadas, smoke e auditoria React. Teste offline isolado não substitui typecheck.

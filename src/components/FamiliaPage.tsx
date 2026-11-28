@@ -430,7 +430,7 @@ export const FamiliaPage: React.FC<FamiliaPageProps> = ({
                   onClick={() => onOpenAiChat('Quero agendar um horário!')}
                   style={{ background: 'none', border: 'none', padding: 0, textDecoration: 'underline', fontWeight: 800, color: 'var(--coral-text)' }}
                 >
-                  Lud IA pelo chatbot
+                  Ludi IA pelo chatbot
                 </button>.
               </p>
 
@@ -885,23 +885,23 @@ export const FamiliaPage: React.FC<FamiliaPageProps> = ({
       {/* 10. Contato */}
       {activeSec === 'contato' && (
         <div className="widget">
-          <h3>📞 Contato e locais de atendimento</h3>
+          <h3 className="icon-label"><PortalIcon name="pin"/> Contato e locais de atendimento</h3>
           <p className="sub">Informações atualizadas pela equipe do portal.</p>
           <ul className="lista-ic">
             <li>
-              <span className="i" style={{ background: 'var(--coral-l)' }}>📍</span>
+              <span className="i" style={{ background: 'var(--coral-l)' }}><PortalIcon name="pin"/></span>
               <span>
                 <b>Onde atendemos</b>
                 <br />
-                {config?.local || 'Local de atendimento a confirmar'}
+                {config?.local || 'Sala Multissensorial · Centro de Convivência Infantil · Nova Bandeirantes/MT'}
               </span>
             </li>
             <li>
-              <span className="i" style={{ background: 'var(--sun-l)' }}>🕘</span>
+              <span className="i" style={{ background: 'var(--sun-l)' }}><PortalIcon name="clock"/></span>
               <span>
                 <b>Horários</b>
                 <br />
-                {config?.horario || 'Segunda a sexta, 09:00 às 17:30'}
+                {config?.horario || 'Segunda a sexta, 07:00 às 17:00 (confirmar disponibilidade)'}
               </span>
             </li>
             {config?.whatsapp ? (
@@ -934,7 +934,7 @@ export const FamiliaPage: React.FC<FamiliaPageProps> = ({
               className="btn lav sm"
               onClick={() => onOpenAiChat('Quero agendar um horário de orientação parental.')}
             >
-              🤖 Falar com Lud IA
+              🤖 Falar com Ludi IA
             </button>
           </div>
         </div>

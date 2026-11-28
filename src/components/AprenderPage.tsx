@@ -1,4 +1,4 @@
-import { PortalIcon, SectionIcon } from './PortalIcon';
+import { PortalIcon, SectionIcon, type PortalIconName } from './PortalIcon';
 import {controlText,ageText} from "../utils/controlLocale";
 import { filterText } from '../utils/interfaceText';
 import { useText,usePortal } from './PortalPreferences';
@@ -38,6 +38,7 @@ interface AprenderPageProps {
   onOpenTool: (toolId: string) => void;
 }
 
+const filterIcons:Record<string,PortalIconName>={todos:'list',psicologia:'heart',psicopedagogia:'school',neurodiversidade:'infinity',brincar:'play',idade:'people',ler:'notebook',estudo:'document',assistir:'video',baixar:'download'};
 const ICONES_MARCOS: Record<string, string> = {
   'Comunicação': '🗣️',
   'Social e emoções': '💛',
@@ -192,7 +193,7 @@ export const AprenderPage: React.FC<AprenderPageProps> = ({
               aria-pressed={k === tema}
               onClick={() => onChangeTema(k)}
             >
-              {tx(filterText[k])}
+              <PortalIcon name={filterIcons[k]||"list"}/> {tx(filterText[k])}
             </button>
           ))}
         </div>
@@ -207,7 +208,7 @@ export const AprenderPage: React.FC<AprenderPageProps> = ({
               aria-pressed={k === tipo}
               onClick={() => onChangeTipo(k)}
             >
-              {tx(filterText[k])}
+              <PortalIcon name={filterIcons[k]||"list"}/> {tx(filterText[k])}
             </button>
           ))}
         </div>

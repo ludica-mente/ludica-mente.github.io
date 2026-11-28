@@ -994,8 +994,90 @@ export const CARTILHAS: CartilhaItem[] = [
     "area": "brincar",
     "e": "🧸",
     "titulo": "Brincadeiras para fazer em casa",
-    "resumo": "18 brincadeiras simples, com material de casa.",
+    "resumo": "Sugestões de brincadeiras em casa. Material educativo em revisão editorial.",
+    "blocos": [["dica", "Rascunho educativo para revisão da psicóloga. Não é protocolo terapêutico nem orientação clínica individualizada."], ["h", "Antes de começar"], ["p", "Convide a criança a escolher uma atividade. Use materiais adequados à idade e mantenha supervisão de um adulto. Respeite recusas, pausas e preferências sensoriais."], ["h", "Ideias para brincar juntos"], ["ul", ["Desenho livre com papel e lápis adequados à idade.", "Histórias inventadas em turnos: cada pessoa acrescenta uma ideia.", "Classificação de objetos grandes e seguros por cor ou forma.", "Passeio de observação: encontrar cores e formas no ambiente.", "Brincadeira de imitação, se a criança quiser participar.", "Montagem com blocos grandes, sem exigir um resultado específico."]], ["h", "Acompanhe sem pressionar"], ["p", "Observe o que desperta interesse e ofereça alternativas. A diversão e o vínculo são objetivos suficientes. Se houver desconforto, interrompa ou adapte a atividade."]],
     "gerada": true
+  },
+  {
+    "id": "c-combinados",
+    "area": "psicologia",
+    "e": "📋",
+    "titulo": "Caderno de combinados da família",
+    "resumo": "Uma folha de planejamento familiar para registrar escolhas e combinar atividades. Material educativo em revisão editorial.",
+    "gerada": true,
+    "blocos": [
+      [
+        "dica",
+        "Material educativo em revisão editorial pela psicóloga. Não constitui orientação clínica individualizada."
+      ],
+      [
+        "h",
+        "Planejar juntos"
+      ],
+      [
+        "p",
+        "Escolham um momento tranquilo e uma atividade cotidiana que queiram organizar. Convidem todas as pessoas envolvidas a participar, respeitando a forma de comunicação de cada uma."
+      ],
+      [
+        "h",
+        "Ficha para imprimir"
+      ],
+      [
+        "ul",
+        [
+          "Atividade que queremos organizar: __________________",
+          "O que cada pessoa prefere: __________________",
+          "Combinado escolhido em conjunto: __________________",
+          "Quando vamos experimentar: __________________",
+          "O que funcionou bem: __________________",
+          "O que podemos adaptar: __________________"
+        ]
+      ],
+      [
+        "p",
+        "Revisitem o combinado quando for necessário. Não utilizem esta ficha para registrar dados pessoais no portal; preencham apenas na cópia que guardarem em casa."
+      ]
+    ]
+  },
+  {
+    "id": "c-preferencias-brincar",
+    "area": "brincar",
+    "e": "🧸",
+    "titulo": "Meu mapa de brincadeiras favoritas",
+    "resumo": "Ficha para conversar sobre preferências de brincadeira e planejar momentos juntos. Material educativo em revisão editorial.",
+    "gerada": true,
+    "blocos": [
+      [
+        "dica",
+        "Material educativo em revisão editorial pela psicóloga. Não constitui avaliação do desenvolvimento nem protocolo terapêutico."
+      ],
+      [
+        "h",
+        "Escolher o que fazer"
+      ],
+      [
+        "p",
+        "Convidem a criança a mostrar ou dizer quais atividades prefere. Podem oferecer desenhos, objetos seguros ou palavras como opções, sem exigir resposta. Respeitem a escolha de não participar."
+      ],
+      [
+        "h",
+        "Mapa para preencher em família"
+      ],
+      [
+        "ul",
+        [
+          "Gosto de brincar com: __________________",
+          "Prefiro brincar em: __________________",
+          "Gosto de brincar sozinho(a) ou acompanhado(a): __________________",
+          "Quando quero fazer uma pausa, posso indicar: __________________",
+          "Uma brincadeira que quero experimentar: __________________"
+        ]
+      ],
+      [
+        "p",
+        "Guardem a ficha em casa e revisitem quando os interesses mudarem. Usem materiais adequados à idade, com supervisão de um adulto quando necessário."
+      ]
+    ]
   }
 ];
 export const BRINCADEIRAS = [
@@ -2513,9 +2595,9 @@ export const IMPRIMIVEIS = [
 ];
 export const SOBRE_PADRAO = {
   "sobre": "O Ludicamente é um portal educativo de orientação parental em desenvolvimento. Cada criança tem seu jeito e seu tempo de crescer.",
-  "formacoes": "Identificação e formação da equipe pendentes de confirmação.",
+  "formacoes": "Equipe de psicologia e desenvolvimento de tecnologia.",
   "atuacao": "Materiais educativos para famílias e cuidadores / Atividades de aprendizagem e desenvolvimento",
-  "locais": "Locais e canais oficiais de atendimento serão informados após confirmação."
+  "locais": "Sala Multissensorial, Centro de Convivência Infantil, Nova Bandeirantes/MT. Confirme a disponibilidade antes de se deslocar."
 };
 export const CORES_JOGO: [string, string][] = [
   [
@@ -3023,7 +3105,7 @@ export const FERRAMENTAS = [
   { id: "historias", e: "📖", cor: "coral", t: "Histórias sociais", d: "Para se preparar para o que vem." },
   { id: "rotina", e: "🗓️", cor: "sun", t: "Rotina visual", d: "Monte a rotina do dia com figuras." },
   { id: "emocoes", e: "🌡️", cor: "pink", t: "Termômetro das emoções", d: "Como a criança está se sentindo?" },
-  { id: "respirar", e: "🌬️", cor: "sky", t: "Respire com Lud", d: "Respirar juntos para acalmar." },
+  { id: "respirar", e: "🌬️", cor: "sky", t: "Respire com Ludi", d: "Respirar juntos para acalmar." },
   { id: "sons", e: "🌙", cor: "lav", t: "Sons para acalmar", d: "Chuva, mar e outros sons suaves." },
   { id: "jogos", e: "🎮", cor: "mint", t: "Joguinhos", d: "Jogos para a criança tocar na tela." },
   { id: "mitos", e: "🤔", cor: "sun", t: "Mito ou verdade?", d: "Cartões para virar e descobrir." },

@@ -384,7 +384,7 @@ export default function App() {
         </Suspense>
         {((activeTab==='familia' && !activeFamSec) || (activeTab==='crianca' && !activeTool) || activeTab==='sobre') && <div lang={locale}><RelatedPages owner={activeTab as 'aprender'|'familia'|'crianca'|'sobre'} onOpen={handleOpenRoute}/>{activeTab==='familia'&&<RelatedPages owner="crianca" onOpen={handleOpenRoute}/>}</div>}
 
-        {activeTab === 'admin' && <div className="widget" role="status"><h2><span lang={locale}>{tx(["Área administrativa em preparação","Administration in preparation","Administración en preparación"])}</span></h2><p lang={locale}>{controlText(locale,PREVIEW_MESSAGE)}</p></div>}
+        {activeTab === 'admin' && <div className="widget" role="status"><h2 className="icon-label"><PortalIcon name="lock"/><span lang={locale}>{tx(["Área administrativa em preparação","Administration in preparation","Administración en preparación"])}</span></h2><p lang={locale}>{controlText(locale,PREVIEW_MESSAGE)}</p></div>}
         </div>
         </div>
         </div>
@@ -393,7 +393,7 @@ export default function App() {
       <footer>
         <div className="wrap">
           <div>
-            <h3>🌱 {t.footerTitle}</h3>
+            <h3><PortalIcon name="dino"/> {t.footerTitle}</h3>
             <p>
               {t.footerDescription}
             </p>
@@ -404,7 +404,7 @@ export default function App() {
                 className="btn light sm"
                 onClick={() => navigateTab('admin')}
               >
-                🔒 {t.admin}
+                <PortalIcon name="lock"/> {t.admin}
               </button>
 
             </div>
@@ -413,9 +413,9 @@ export default function App() {
           <div>
             <h3>{t.support}</h3>
             <p>
-              📍 {config?.local || t.locations}
+              <PortalIcon name="pin"/> {config?.local || t.locations}
             </p>
-            <p>🕘 {config?.horario || t.hours}</p>
+            <p><PortalIcon name="clock"/> {config?.horario || t.hours}</p>
             {config?.whatsapp ? <p>💬 WhatsApp: {config.whatsapp}</p> : null}
           </div>
 
@@ -426,8 +426,8 @@ export default function App() {
         </div>
       </footer>
 
-      <button type="button" className="ia-fab" aria-haspopup="dialog" title={tx(['Converse com a Lud (em preparação)','Chat with Lud (coming soon)','Conversa con Lud (en preparación)'])} onClick={()=>aiDialogRef.current?.showModal()} aria-label={tx(['Converse com a Lud (em preparação)','Chat with Lud (coming soon)','Conversa con Lud (en preparación)'])}>
-        <span aria-hidden="true"><PortalIcon name="chat"/></span><span aria-hidden="true">{tx(['Converse com a Lud','Chat with Lud','Conversa con Lud'])}</span>
+      <button type="button" className="ia-fab" aria-haspopup="dialog" title={tx(['Converse com a Ludi (em preparação)','Chat with Ludi (coming soon)','Conversa con Ludi (en preparación)'])} onClick={()=>aiDialogRef.current?.showModal()} aria-label={tx(['Converse com a Ludi (em preparação)','Chat with Ludi (coming soon)','Conversa con Ludi (en preparación)'])}>
+        <span aria-hidden="true"><PortalIcon name="chat"/></span><span aria-hidden="true">{tx(['Converse com a Ludi','Chat with Ludi','Conversa con Ludi'])}</span>
       </button>
       <dialog id="portal-settings" ref={settingsRef} className="preferences-dialog" {...settingsBackdrop} aria-labelledby="settings-title" onClose={()=>{const opener=settingsOpener.current;settingsOpener.current=null;if(opener?.isConnected&&!opener.closest('[inert]'))opener.focus({preventScroll:true});}}>
         <div className="preferences-heading"><h2 id="settings-title"><PortalIcon name="settings"/>{tx(['Configurações','Settings','Configuración'])}</h2><button type="button" autoFocus className="settings-close" aria-label={tx(['Fechar configurações','Close settings','Cerrar configuración'])} title={tx(['Fechar configurações','Close settings','Cerrar configuración'])} onClick={()=>settingsRef.current?.close()}><PortalIcon name="close"/></button></div>
@@ -435,7 +435,7 @@ export default function App() {
         <div className="settings-grid">
           <div><label htmlFor="portal-theme"><PortalIcon name="moon"/>{tx(['Tema','Theme','Tema'])}</label><select id="portal-theme" value={theme} onChange={event=>setTheme(parseTheme(event.target.value))}><option value="system">{t.system}</option><option value="light">{t.light}</option><option value="dark">{t.dark}</option></select></div>
           <div><label htmlFor="portal-language"><PortalIcon name="language"/>{t.language}</label><select id="portal-language" value={locale} onChange={event=>setLocale(parseLocale(event.target.value))}><option value="pt-BR" lang="pt-BR">Português (Brasil)</option><option value="en" lang="en">English</option><option value="es" lang="es">Español</option></select></div>
-          <div className="transparency-setting"><label htmlFor="portal-transparency">{tx(['Transparência dos cartões','Card transparency','Transparencia de las tarjetas'])}</label><output htmlFor="portal-transparency" className="transparency-value">{transparency}%</output><input type="range" id="portal-transparency" min={0} max={100} step={5} value={transparency} onChange={e=>setTransparency(parseTransparency(e.target.value))} disabled={contrast||readingMode} aria-describedby="transparency-help"/><div className="transparency-ends"><span>{tx(['Mais sólidos','More solid','Más sólidos'])}</span><span>{tx(['Mais fundo','More backdrop','Más fondo'])}</span></div><p id="transparency-help" className="preferences-note">{tx(['Ajusta o fundo decorativo e a transparência dos cartões sem alterar os textos. Alto contraste e modo leitura usam superfícies sólidas.','Adjusts decorative background and card transparency without fading text. High contrast and reading mode use solid surfaces.','Ajusta el fondo decorativo y la transparencia de las tarjetas sin atenuar el texto. El alto contraste y el modo lectura usan superficies sólidas.'])}</p></div>
+          <div className="transparency-setting"><label htmlFor="portal-transparency">{tx(['Transparência das superfícies','Surface transparency','Transparencia de las superficies'])}</label><output htmlFor="portal-transparency" className="transparency-value">{transparency}%</output><input type="range" id="portal-transparency" min={0} max={100} step={5} value={transparency} onChange={e=>setTransparency(parseTransparency(e.target.value))} disabled={contrast||readingMode} aria-describedby="transparency-help"/><div className="transparency-ends"><span>{tx(['Mais sólidos','More solid','Más sólidos'])}</span><span>{tx(['Mais fundo','More backdrop','Más fondo'])}</span></div><p id="transparency-help" className="preferences-note">{tx(['Ajusta o fundo decorativo e a transparência dos cartões sem alterar os textos. Alto contraste e modo leitura usam superfícies sólidas.','Adjusts decorative background and card transparency without fading text. High contrast and reading mode use solid surfaces.','Ajusta el fondo decorativo y la transparencia de las tarjetas sin atenuar el texto. El alto contraste y el modo lectura usan superficies sólidas.'])}</p></div>
           <div className="settings-toggles"><h3>{tx(['Acessibilidade','Accessibility','Accesibilidad'])}</h3>
             <label><PortalIcon name="contrast"/><span>{tx(['Contraste alto','High contrast','Alto contraste'])}</span><input type="checkbox" checked={contrast} onChange={e=>setContrast(e.target.checked)}/></label>
             <label><PortalIcon name="motion"/><span>{tx(['Reduzir movimentos','Reduce motion','Reducir movimiento'])}</span><input type="checkbox" checked={reduceMotion} onChange={e=>setReduceMotion(e.target.checked)}/></label><p className="preferences-note">{tx(['Desativa animações, transições e rolagem animada.','Disables animations, transitions and animated scrolling.','Desactiva animaciones, transiciones y desplazamiento animado.'])}</p>
@@ -447,9 +447,9 @@ export default function App() {
         </div>
       </dialog>
       <dialog ref={aiDialogRef} className="ai-preview-dialog" {...aiBackdrop} aria-labelledby="ai-preview-title">
-        <div className="chat-preview-heading"><h2 id="ai-preview-title"><PortalIcon name="chat"/> {tx(['Converse com a Lud','Chat with Lud','Conversa con Lud'])}</h2><button type="button" autoFocus className="btn ghost chat-close" aria-label={tx(['Fechar','Close','Cerrar'])} onClick={()=>aiDialogRef.current?.close()}><PortalIcon name="close"/></button></div>
+        <div className="chat-preview-heading"><h2 id="ai-preview-title"><PortalIcon name="chat"/> {tx(['Converse com a Ludi','Chat with Ludi','Conversa con Ludi'])}</h2><button type="button" autoFocus className="btn ghost chat-close" aria-label={tx(['Fechar','Close','Cerrar'])} onClick={()=>aiDialogRef.current?.close()}><PortalIcon name="close"/></button></div>
         <div className="chat-preview-status" role="status">{tx(['Prévia do chat · serviço desativado','Chat preview · service disabled','Vista previa del chat · servicio desactivado'])}</div>
-        <div className="chat-preview-thread"><p className="chat-preview-bubble">{tx(['Oi, eu sou a Lud! Este é o espaço onde poderemos conversar sobre o portal. Ainda estou em preparação.','Hi, I’m Lud! This is where we will be able to talk about the portal. I’m still in preparation.','¡Hola, soy Lud! Aquí podremos conversar sobre el portal. Todavía estoy en preparación.'])}</p><p>{tx(['As conversas ainda não estão disponíveis. Não insira informações pessoais ou de saúde. Nenhum dado será enviado.','Conversations are not available yet. Do not enter personal or health information. No data will be sent.','Las conversaciones aún no están disponibles. No introduzcas información personal o de salud. No se enviarán datos.'])}</p></div>
+        <div className="chat-preview-thread"><p className="chat-preview-bubble">{tx(['Oi, eu sou a Ludi! Este é o espaço onde poderemos conversar sobre o portal. Ainda estou em preparação.','Hi, I’m Ludi! This is where we will be able to talk about the portal. I’m still in preparation.','¡Hola, soy Ludi! Aquí podremos conversar sobre el portal. Todavía estoy en preparación.'])}</p><p>{tx(['As conversas ainda não estão disponíveis. Não insira informações pessoais ou de saúde. Nenhum dado será enviado.','Conversations are not available yet. Do not enter personal or health information. No data will be sent.','Las conversaciones aún no están disponibles. No introduzcas información personal o de salud. No se enviarán datos.'])}</p></div>
         <div className="chat-preview-composer"><label htmlFor="lud-chat-draft">{tx(['Sua pergunta','Your question','Tu pregunta'])}</label><textarea id="lud-chat-draft" disabled rows={2} placeholder={tx(['Disponível após a homologação','Available after approval','Disponible después de la validación'])}/><button type="button" disabled className="btn"><PortalIcon name="chat"/> {tx(['Enviar','Send','Enviar'])}</button></div>
       </dialog>
       </div>

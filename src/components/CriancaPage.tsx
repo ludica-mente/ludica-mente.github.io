@@ -1,5 +1,5 @@
 import {VolumeControl} from './VolumeControl';
-import { PortalIcon, SectionIcon } from './PortalIcon';
+import { PortalIcon, SectionIcon, type PortalIconName } from './PortalIcon';
 import {controlText} from "../utils/controlLocale";
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { boardClip, BoardVoice, BOARD_VOICE_KEY, parseBoardVoice } from '../utils/pranchaVoices';
@@ -779,7 +779,7 @@ export const CriancaPage: React.FC<CriancaPageProps> = ({
         <div className="widget" lang={locale}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
             <div>
-              <h3 lang={locale}>🗣️ {tx(toolText.prancha.title)}</h3>
+              <h3 className="icon-label" lang={locale}><PortalIcon name="chat"/> {tx(toolText.prancha.title)}</h3>
               <p className="sub" lang={locale} style={{ margin: 0 }}>{tx(["Toque em um cartão para falar em voz alta.","Tap a card to speak aloud.","Toca una tarjeta para hablar en voz alta."] )}</p>
             </div>
 
@@ -788,9 +788,9 @@ export const CriancaPage: React.FC<CriancaPageProps> = ({
           <div style={{ margin: '14px 0', display: 'grid', gap: 8, justifyItems: 'center' }}>
             <b id="board-voice-label" lang={locale}>{tx(["Voz da prancha","Board voice","Voz del tablero"])}</b>
             {locale==='pt-BR' && <div className="chips" role="group" aria-labelledby="board-voice-label" style={{ justifyContent: 'center' }}>
-              <button type="button" className="chip" aria-pressed={boardVoice === 'feminina'} onClick={() => selectBoardVoice('feminina')} lang={locale}>👩 {tx(["Feminina","Female","Femenina"])}</button>
-              <button type="button" className="chip" aria-pressed={boardVoice === 'device'} onClick={() => selectBoardVoice('device')} lang={locale}>🔊 {tx(['Voz do dispositivo','Device voice','Voz del dispositivo'])}</button>
-              <button type="button" className="chip" aria-pressed={boardVoice === 'masculina'} onClick={() => selectBoardVoice('masculina')} lang={locale}>👨 {tx(["Masculina","Male","Masculina"])}</button>
+              <button type="button" className="chip" aria-pressed={boardVoice === 'feminina'} onClick={() => selectBoardVoice('feminina')} lang={locale}><PortalIcon name="personFemale"/> {tx(["Feminina","Female","Femenina"])}</button>
+              <button type="button" className="chip" aria-pressed={boardVoice === 'device'} onClick={() => selectBoardVoice('device')} lang={locale}><PortalIcon name="device"/> {tx(['Voz do dispositivo','Device voice','Voz del dispositivo'])}</button>
+              <button type="button" className="chip" aria-pressed={boardVoice === 'masculina'} onClick={() => selectBoardVoice('masculina')} lang={locale}><PortalIcon name="personMale"/> {tx(["Masculina","Male","Masculina"])}</button>
             </div>}
             <label htmlFor="board-device-voice" lang={locale}>{tx(["Outras vozes em português","Device voices in English","Voces del dispositivo en español"])}</label>
             <select id="board-device-voice" value={locale==='pt-BR'?(boardVoice==='device'?'device':deviceVoices.some(v=>`device:${v.voiceURI}`===boardVoice)?boardVoice:''):(deviceVoices.some(v=>v.voiceURI===foreignVoice)?`device:${foreignVoice}`:'')} onChange={e=>{if(locale==='pt-BR')selectBoardVoice(e.target.value?parseBoardVoice(e.target.value):'feminina');else{stopBoard();const v=e.target.value.replace(/^device:/,'');setForeignVoice(v);try{localStorage.setItem(BOARD_VOICE_KEY+'.'+locale,v);}catch{/* optional */}}}} style={{maxWidth: '100%', minWidth: 0, padding: '9px 12px', border: '1px solid var(--line)', borderRadius: 12, background: 'var(--card)', color: 'var(--ink)'}}>
@@ -814,7 +814,7 @@ export const CriancaPage: React.FC<CriancaPageProps> = ({
                 aria-pressed={pranchaCat === cat.id}
                 onClick={() => setPranchaCat(cat.id)}
               >
-                {cat.e} {tx(boardCategories[cat.id])}
+                <PortalIcon name={({necessidades:"hand",sentimentos:"smile",pessoas:"people",atividades:"play",respostas:"check"} as Record<string,PortalIconName>)[cat.id]||"chat"}/> {tx(boardCategories[cat.id])}
               </button>
             ))}
           </div>
@@ -847,7 +847,7 @@ export const CriancaPage: React.FC<CriancaPageProps> = ({
               );
             })}
           </div>
-          <p className="dica" style={{marginTop: 14}}>{tx(['💛 Para as famílias: a prancha ajuda a criança a expressar necessidades, sentimentos e escolhas. Modelem o uso apontando o cartão e dizendo a frase, respeitem o tempo da criança e valorizem suas tentativas de comunicação.','💛 For families: the board helps children express needs, feelings and choices. Model its use by pointing to a card and saying the phrase. Respect the child’s pace and value their attempts to communicate.','💛 Para las familias: el tablero ayuda a los niños a expresar necesidades, sentimientos y elecciones. Modelen su uso señalando una tarjeta y diciendo la frase. Respeten el ritmo del niño y valoren sus intentos de comunicación.'])}</p>
+          <p className="dica" style={{marginTop: 14}}><PortalIcon name="heart"/> {tx(['Para as famílias: a prancha ajuda a criança a expressar necessidades, sentimentos e escolhas. Modelem o uso apontando o cartão e dizendo a frase, respeitem o tempo da criança e valorizem suas tentativas de comunicação.','For families: the board helps children express needs, feelings and choices. Model its use by pointing to a card and saying the phrase. Respect the child’s pace and value their attempts to communicate.','Para las familias: el tablero ayuda a los niños a expresar necesidades, sentimientos y elecciones. Modelen su uso señalando una tarjeta y diciendo la frase. Respeten el ritmo del niño y valoren sus intentos de comunicación.'])}</p>
         </div>
       )}
 
@@ -1130,10 +1130,10 @@ export const CriancaPage: React.FC<CriancaPageProps> = ({
         </div>
       )}
 
-      {/* 6. Respire com Lud */}
+      {/* 6. Respire com Ludi */}
       {activeTool === 'respirar' && (
         <div className="widget">
-          <h3><span lang={locale}>{tx(["🌬️ Respire com Lud","🌬️ Breathe with Lud","🌬️ Respira con Lud"])}</span></h3>
+          <h3><span lang={locale}>{tx(["🌬️ Respire com Ludi","🌬️ Breathe with Ludi","🌬️ Respira con Ludi"])}</span></h3>
           <p className="sub"><span lang={locale}>{tx(["Puxe o ar devagar cheirando a flor 🌸 e solte soprando a vela 🕯️.","Breathe in slowly as if smelling a flower 🌸 and breathe out as if blowing out a candle 🕯️.","Inhala despacio como si olieras una flor 🌸 y exhala como si soplaras una vela 🕯️."])}</span></p>
           <div className="resp">
             <div lang={locale} className={`bola ${respRunning && respPhase === 'in' ? 'in' : ''}`}>

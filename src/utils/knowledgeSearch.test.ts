@@ -52,3 +52,9 @@ test('searchPortalContent finds matching studies, articles, and tools', () => {
   const redeResults = searchPortalContent('rede de apoio instituicoes', catalog);
   assert.ok(redeResults.some((d) => d.route === 'pagina:rede-de-apoio'));
 });
+
+
+test('new family planning drafts are indexed', () => {
+  const catalog=buildKnowledgeCatalog();
+  for (const id of ['c-combinados','c-preferencias-brincar']) assert.ok(catalog.some(d=>d.kind==='cartilha'&&d.id===id));
+});
