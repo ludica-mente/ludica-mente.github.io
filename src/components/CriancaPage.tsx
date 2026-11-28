@@ -25,6 +25,7 @@ import {
   TRANSP_JOGO,
 } from '../data/portalData';
 import { toolText } from '../utils/interfaceText';
+import { resolveBoardDeviceVoice } from '../utils/voicePreference';
 import { boardCategories, boardText, voicesForLocale } from '../utils/boardLocale';
 import { useText, usePortal } from './PortalPreferences';
 import { BrotinhoMascot } from './BrotinhoMascot';
@@ -140,7 +141,7 @@ export const CriancaPage: React.FC<CriancaPageProps> = ({
     const spoken=boardText(phrase,locale).phrase;
     setLastSpoken(spoken); setBoardStatus(tx(['Reproduzindo…','Playing…','Reproduciendo…']));
     const status = (message: string) => { if (ticket === playbackId.current) setBoardStatus(message); };
-    const selected = boardVoice.startsWith('device:') ? deviceVoices.find(v => `device:${v.voiceURI}` === boardVoice) : undefined;
+    const selected = resolveBoardDeviceVoice(boardVoice, deviceVoices);
     if(locale!=='pt-BR'){
       const voice=deviceVoices.find(v=>v.voiceURI===foreignVoice)||deviceVoices[0];
       if(!voice||!('speechSynthesis' in window)){status(tx(['Voz indisponível.','No voice for this language is installed. The phrase is shown above.','No hay voz instalada para este idioma. La frase aparece arriba.']));return;}
@@ -160,6 +161,7 @@ export const CriancaPage: React.FC<CriancaPageProps> = ({
       u.onerror = () => { if (ticket === playbackId.current) { status('Voz do dispositivo indisponível. Usando voz feminina local.'); playLocal('feminina'); } };
       try { window.speechSynthesis.speak(u); } catch { playLocal('feminina'); }
     } else {
+      if(boardVoice==='device'||boardVoice.startsWith('device:')) status('Voz do dispositivo indisponível. Usando voz feminina local.');
       playLocal(boardVoice === 'masculina' ? 'masculina' : 'feminina');
     }
   };
@@ -753,11 +755,13 @@ export const CriancaPage: React.FC<CriancaPageProps> = ({
             <b id="board-voice-label" lang={locale}>{tx(["Voz da prancha","Board voice","Voz del tablero"])}</b>
             {locale==='pt-BR' && <div className="chips" role="group" aria-labelledby="board-voice-label" style={{ justifyContent: 'center' }}>
               <button type="button" className="chip" aria-pressed={boardVoice === 'feminina'} onClick={() => selectBoardVoice('feminina')} lang={locale}>👩 {tx(["Feminina","Female","Femenina"])}</button>
+              <button type="button" className="chip" aria-pressed={boardVoice === 'device'} onClick={() => selectBoardVoice('device')} lang={locale}>🔊 {tx(['Voz do dispositivo','Device voice','Voz del dispositivo'])}</button>
               <button type="button" className="chip" aria-pressed={boardVoice === 'masculina'} onClick={() => selectBoardVoice('masculina')} lang={locale}>👨 {tx(["Masculina","Male","Masculina"])}</button>
             </div>}
             <label htmlFor="board-device-voice" lang={locale}>{tx(["Outras vozes em português","Device voices in English","Voces del dispositivo en español"])}</label>
-            <select id="board-device-voice" value={locale==='pt-BR'?(deviceVoices.some(v=>`device:${v.voiceURI}`===boardVoice)?boardVoice:''):(deviceVoices.some(v=>v.voiceURI===foreignVoice)?`device:${foreignVoice}`:'')} onChange={e=>{if(locale==='pt-BR')selectBoardVoice(e.target.value?parseBoardVoice(e.target.value):'feminina');else{stopBoard();const v=e.target.value.replace(/^device:/,'');setForeignVoice(v);try{localStorage.setItem(BOARD_VOICE_KEY+'.'+locale,v);}catch{/* optional */}}}} style={{maxWidth: '100%', minWidth: 0, padding: '9px 12px', border: '1px solid var(--line)', borderRadius: 12, background: 'var(--card)', color: 'var(--ink)'}}>
+            <select id="board-device-voice" value={locale==='pt-BR'?(boardVoice==='device'?'device':deviceVoices.some(v=>`device:${v.voiceURI}`===boardVoice)?boardVoice:''):(deviceVoices.some(v=>v.voiceURI===foreignVoice)?`device:${foreignVoice}`:'')} onChange={e=>{if(locale==='pt-BR')selectBoardVoice(e.target.value?parseBoardVoice(e.target.value):'feminina');else{stopBoard();const v=e.target.value.replace(/^device:/,'');setForeignVoice(v);try{localStorage.setItem(BOARD_VOICE_KEY+'.'+locale,v);}catch{/* optional */}}}} style={{maxWidth: '100%', minWidth: 0, padding: '9px 12px', border: '1px solid var(--line)', borderRadius: 12, background: 'var(--card)', color: 'var(--ink)'}}>
               <option value="">{deviceVoices.length ? tx(['Escolher voz do dispositivo','Select device voice','Elegir voz del dispositivo']) : tx(['Nenhuma outra voz disponível','No other voices available','No hay otras voces disponibles'])}</option>
+              {locale==='pt-BR'&&<option value="device">Voz padrão do dispositivo</option>}
               {deviceVoices.map(v => <option key={v.voiceURI} value={`device:${v.voiceURI}`}>{v.name} ({v.lang}){v.localService ? '' : tx([' · serviço online',' · online service',' · servicio en línea'])}</option>)}
             </select>
             <p className="sub" style={{margin: 0, textAlign: 'center'}}>{tx(['Feminina e masculina são vozes sintetizadas em português brasileiro, disponíveis sem serviço externo. Outras vozes dependem do dispositivo; algumas podem usar a internet.','English audio uses voices available on your device. If no voice is installed, the written phrase remains available. Some voices may use the internet.','El audio en español usa las voces disponibles en tu dispositivo. Si no hay una voz instalada, la frase escrita sigue disponible. Algunas voces pueden usar internet.'])}</p>

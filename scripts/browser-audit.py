@@ -49,8 +49,17 @@ with tempfile.TemporaryDirectory() as temp:
                     assert not unnamed,(route,locale,unnamed)
                     if route=='inicio':
                         header=page.locator('header.top');expect(header.locator('details')).to_have_count(0)
-                        for selector in ('#portal-theme','#portal-language','#portal-voice','.header-font-value'):
-                            expect(header.locator(selector)).to_be_visible()
+                        expect(header.locator('.header-font-value')).to_be_visible()
+                        settings=page.locator('#portal-settings');gear=page.locator('.quick-settings')
+                        expect(settings).not_to_be_visible();gear.click();expect(settings).to_be_visible()
+                        expect(settings.locator('.settings-close')).to_be_focused()
+                        for selector in ('#portal-theme','#portal-language','#portal-voice'):
+                            expect(settings.locator(selector)).to_be_visible()
+                        rect=settings.bounding_box();assert rect['x']>=-1 and rect['x']+rect['width']<=width+1,rect
+                        assert settings.evaluate('el=>el.scrollWidth<=el.clientWidth+2'),(width,font,locale,'settings overflow')
+                        expect(settings.locator('#portal-voice option[value=device]')).to_have_count(1)
+                        page.keyboard.press('Escape');expect(settings).not_to_be_visible();expect(gear).to_be_focused()
+                        page.evaluate('window.scrollTo({top:0,behavior:"instant"})')
                         if font==16:assert header.locator('.fsbtns button').evaluate_all('(els)=>els.filter(e=>e.getClientRects().length).every(e=>e.getBoundingClientRect().height>=44)')
                         expect(header.locator('.ia-top-btn')).to_have_count(0)
                         expect(page.locator('.hero button:disabled')).to_have_count(0)
@@ -69,8 +78,9 @@ with tempfile.TemporaryDirectory() as temp:
                             page.evaluate("document.documentElement.dataset.contrast='high'")
                             assert nav.evaluate("el=>getComputedStyle(el).backdropFilter")=='none'
                             page.evaluate("document.documentElement.dataset.contrast='normal'")
-                            quick=page.locator('.quick-controls button');expect(quick.first).to_be_visible();assert quick.count()==5
-                            quick.last.click();expect(page.locator('#portal-theme')).to_be_focused();assert page.evaluate('scrollY')<=2
+                            quick=page.locator('.quick-controls button');expect(quick.first).to_be_visible();assert quick.count()==6
+                            gear.click();expect(settings).to_be_visible();page.keyboard.press('Escape');expect(gear).to_be_focused()
+                            page.locator('.quick-top').click();page.wait_for_function('scrollY<=2');expect(header.locator('.brand')).to_be_focused()
                             page.evaluate('window.scrollTo({top:900,behavior:"instant"})')
                         if pinned['navPinned']=='true' and pinned['headerPinned']=='false':assert abs(pinned['navTop'])<=1,pinned
                         fab.click();dialog=page.locator('.ai-preview-dialog');expect(dialog).to_be_visible();expect(dialog.locator('button')).to_be_focused()

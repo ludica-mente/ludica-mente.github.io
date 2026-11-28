@@ -1,0 +1,5 @@
+import assert from 'node:assert/strict';
+import {test} from 'node:test';
+import {parseBoardVoice,resolveBoardDeviceVoice} from './voicePreference';
+test('device mode is a stable preference, independent of earlier voice',()=>{assert.equal(parseBoardVoice('device'),'device');assert.equal(parseBoardVoice('device:pt-br'),'device:pt-br');assert.equal(parseBoardVoice('feminina'),'feminina');assert.equal(parseBoardVoice('device:'),'feminina');});
+test('automatic device voice prefers Brazilian Portuguese and respects explicit voice',()=>{const voices=[{voiceURI:'en',lang:'en-US',default:true},{voiceURI:'pt',lang:'pt-PT',default:true},{voiceURI:'br',lang:'pt-BR',default:false},{voiceURI:'br2',lang:'pt-BR',default:true}];assert.equal(resolveBoardDeviceVoice('device',voices)?.voiceURI,'br2');assert.equal(resolveBoardDeviceVoice('device:pt',voices)?.voiceURI,'pt');assert.equal(resolveBoardDeviceVoice('device:en',voices),undefined);assert.equal(resolveBoardDeviceVoice('device',voices.slice(0,1)),undefined);assert.equal(resolveBoardDeviceVoice('masculina',voices),undefined);});

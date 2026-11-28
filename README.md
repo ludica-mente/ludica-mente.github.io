@@ -91,3 +91,6 @@ Cabeçalho completo em fluxo normal; somente navegação compacta fixa quando ca
 
 ## V0.4.10-3
 Correção do gate de publicação: V0.4.10-2 passou no build e fixture CSS, mas browser-smoke procurava os rótulos antigos Aparência e Alto contraste. Atualizados para Tema e Contraste alto, preservando ações e verificações de acessibilidade. Teste adicional do vidro fosco durante rolagem e da superfície opaca em alto contraste. Layout aprovado V0.4.10-2 preservado, sem mudanças no leitor PDF futuro.
+
+## V0.4.10-4
+Barra compacta com busca identificada, grupo de tamanho de texto, tema claro/escuro, retorno ao topo e engrenagem. Preferências em diálogo lateral acessível, com controles verticais, Escape, foco restaurado e persistência. Voz do dispositivo sempre disponível como escolha, com seleção automática de voz portuguesa do navegador e fallback local se indisponível.
