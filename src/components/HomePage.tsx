@@ -166,7 +166,7 @@ export const HomePage: React.FC<HomePageProps> = ({
           <div className="lud-hero-copy">
             <h1><span>{tx(["Grande ajuda,","Big help,","Gran ayuda,"])}</span><span>{tx(["pequenas garras.","tiny claws.","pequeñas garras."])}</span></h1>
             <p>{tx(["Conhecimento, cuidado e aprendizagem para crescer em família.","Knowledge, care and learning to grow together as a family.","Conocimiento, cuidado y aprendizaje para crecer en familia."])}</p>
-            <button type="button" className="lud-search" onClick={onOpenSearch}><PortalIcon name="spark"/><span>{tx(["O que você quer descobrir?","What would you like to discover?","¿Qué quieres descubrir?"])}</span><span className="lud-arrow" aria-hidden="true">→</span></button>
+            <button type="button" className="lud-search" onClick={onOpenSearch}><PortalIcon name="spark"/><span>{tx(["O que você quer descobrir?","What would you like to discover?","¿Qué quieres descubrir?"])}</span><span className="lud-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" focusable="false"><path className="lud-arrow-outline" d="M4 12h15m-7-7 7 7-7 7"/><path d="M4 12h15m-7-7 7 7-7 7"/></svg></span></button>
           </div>
           <div className="lud-hero-visual">
             <button type="button" className="lud-mascot-button" aria-describedby="lud-tip" onClick={()=>setFalaIdx(i=>(i+1)%FALAS_MASCOTE.length)} aria-label={tx(["Interagir com Lud","Interact with Lud","Interactuar con Lud"])}>

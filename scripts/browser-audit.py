@@ -88,6 +88,23 @@ with tempfile.TemporaryDirectory() as temp:
                         expect(page.locator('.hero button:disabled')).to_have_count(0)
                         fab=page.locator('.ia-fab');expect(fab).to_be_visible()
                         assert fab.bounding_box()['height']>=44
+                        if width==1280 and font==16:
+                            initial_height=nav.bounding_box()['height']
+                            assert initial_height<=90, ('compact header',initial_height)
+                            assert page.locator('.lud-search').evaluate('el=>Number(getComputedStyle(el).fontWeight)===500')
+                            expect(page.locator('.lud-arrow svg')).to_be_visible()
+                            # Intermediate scroll positions must not switch immediately to an opaque bar.
+                            for y,progress in [(90,.25),(180,.5),(360,1)]:
+                                page.evaluate('(y)=>window.scrollTo({top:y,behavior:"instant"})',y)
+                                page.wait_for_function('(p)=>Math.abs(Number(document.documentElement.style.getPropertyValue("--nav-scroll-progress"))-p)<.02',arg=progress)
+                                page.wait_for_timeout(220)
+                                opacity=float(nav.evaluate("el=>getComputedStyle(el,'::after').opacity"))
+                                assert abs(opacity-progress*.94)<.03,(y,opacity)
+                                assert abs(nav.bounding_box()['height']-initial_height)<1, 'header layout jump'
+                            page.evaluate("document.documentElement.dataset.reduceMotion='true';window.scrollTo({top:90,behavior:'instant'})")
+                            page.wait_for_function('document.documentElement.dataset.navScrolled==="true"')
+                            assert float(nav.evaluate("el=>getComputedStyle(el,'::after').opacity"))>=.9, 'reduced-motion fallback'
+                            page.evaluate("document.documentElement.dataset.reduceMotion='false'")
                         page.evaluate('window.scrollTo({top:900,behavior:"instant"})');page.wait_for_timeout(200)
                         pinned=page.evaluate("""()=>({scrollY,headerPinned:document.documentElement.dataset.headerPinned,navPinned:document.documentElement.dataset.navPinned,navTop:document.querySelector('nav.tabs').getBoundingClientRect().top})""")
                         assert pinned['scrollY']>0,pinned

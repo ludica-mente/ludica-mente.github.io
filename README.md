@@ -111,3 +111,6 @@ A publicação foi bloqueada na rota de busca porque a auditoria aplicava o limi
 Refina a composição segundo o último mockup aprovado 1672 × 941, preservando o enquadramento sem recorte. Cabeçalho branco, título branco com contorno de contraste, busca creme e rosa, cartões proporcionais à largura; textos localizados, quatro abas reais e controles de acessibilidade preservados. Alto contraste mantém superfícies sólidas. Não constitui conformidade AAA integral ou reprodução pixel a pixel.
 
 A Lud exibe um balão de convite desde a abertura da Home; cada ativação por toque, clique ou teclado alterna as dicas localizadas. A mensagem é uma região de status anunciada de forma não intrusiva. Testes de regressão verificam convite, ciclo, teclado e visibilidade.
+
+## V0.5.3
+Refina cabeçalho e busca conforme referências de comparação: barra superior de altura constante mais baixa, gradiente alinhado à arte, vidro com opacidade progressiva em 360 px de rolagem, sem saltos de layout; redução de movimentos e transparência preservadas. Busca com peso tipográfico 500, proporções reduzidas, texto verde e seta SVG arredondada. Mantém mascote, balão, rotas e preferências.

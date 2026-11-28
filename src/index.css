@@ -2360,3 +2360,52 @@ nav.tabs.lud-navigation .wrap{max-width:none;padding:clamp(8px,1.55vw,24px) 5.3v
 @media(max-width:1000px){.lud-hero .lud-hello{right:12px;bottom:12px;max-width:min(42vw,280px);}}
 @media(max-width:760px){.lud-hero .lud-hello{position:relative;right:auto;bottom:auto;margin:12px auto!important;max-width:calc(100% - 40px);width:fit-content;}}
 .lud-home-main[data-large-text="true"] .lud-hero .lud-hello{position:relative;right:auto;bottom:auto;margin:12px auto!important;max-width:calc(100% - 40px);width:fit-content;font-size:1rem!important;}
+
+/* V0.5.3 — header and search refinement from the approved reference.
+ * One stable-height sticky bar; scroll-progress controls only its paint.
+ * The initial gradient matches samples from the top edge of LUD_SCENE. */
+nav.tabs.lud-home-navigation{position:relative;}
+nav.tabs.lud-navigation .wrap{padding-block:8px;gap:4px 10px;}
+nav.tabs.lud-navigation .tab{font-size:.94rem;font-weight:650;padding-inline:10px;}
+nav.tabs.lud-navigation .quick-controls button{font-weight:650;}
+.lud-brand{letter-spacing:-.025em;}
+:root:not([data-contrast="high"]) nav.tabs.lud-home-navigation{
+  --nav-glass-progress:var(--nav-scroll-progress,0);
+  isolation:isolate;background:transparent;box-shadow:none;backdrop-filter:none;
+}
+:root:not([data-contrast="high"]) nav.tabs.lud-home-navigation::before,
+:root:not([data-contrast="high"]) nav.tabs.lud-home-navigation::after{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  transition:opacity 160ms ease-out;
+}
+:root:not([data-contrast="high"]) nav.tabs.lud-home-navigation::before{
+  background:linear-gradient(90deg,#6AC16D 0%,#6BC172 25%,#7CCE7E 50%,#74C779 75%,#6CC570 100%);
+  opacity:clamp(0,calc(1 - var(--nav-glass-progress) * 2.5),1);
+}
+:root:not([data-contrast="high"]) nav.tabs.lud-home-navigation::after{
+  background:#294F2E;opacity:calc(var(--nav-glass-progress) * .94);
+}
+:root:not([data-contrast="high"])[data-nav-scrolled="true"] nav.tabs.lud-home-navigation{
+  background:transparent;box-shadow:none;backdrop-filter:blur(calc(10px * var(--nav-glass-progress)));
+}
+/* The root preference and system preference both disable gradual motion. */
+:root[data-reduce-motion="true"] nav.tabs.lud-home-navigation{--nav-glass-progress:0!important;}
+:root[data-reduce-motion="true"][data-nav-scrolled="true"] nav.tabs.lud-home-navigation{--nav-glass-progress:1!important;}
+@media(prefers-reduced-motion:reduce){
+  nav.tabs.lud-home-navigation{--nav-glass-progress:0!important;}
+  :root[data-nav-scrolled="true"] nav.tabs.lud-home-navigation{--nav-glass-progress:1!important;}
+}
+@media(prefers-reduced-transparency:reduce){
+  nav.tabs.lud-home-navigation::before,nav.tabs.lud-home-navigation::after{display:none;}
+  :root:not([data-contrast="high"]) nav.tabs.lud-home-navigation{background:#294F2E!important;}
+}
+/* Keep the pale search pill, lighter green text and a rounded vector arrow. */
+.lud-search{font-family:'Nunito',system-ui,sans-serif;font-weight:500;font-size:clamp(1rem,1.18vw,1.35rem);line-height:1.35;gap:clamp(10px,1.05vw,18px);min-height:56px;padding:5px 7px 5px 17px;}
+:root:not([data-contrast="high"]) .lud-search{color:#285D2D;background:#F5F8E9;}
+.lud-search>.portal-icon{width:1.2em;height:1.2em;stroke:none;}
+:root:not([data-contrast="high"]) .lud-search .lud-arrow{width:clamp(44px,3vw,52px);height:clamp(44px,3vw,52px);}
+.lud-arrow svg{width:58%;height:58%;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;}
+.lud-arrow svg .lud-arrow-outline{stroke:#84304C;stroke-width:4.5;}
+:root[data-contrast="high"] .lud-arrow svg .lud-arrow-outline{display:none;}
+@media(min-width:1001px){.lud-home-main:not([data-large-text="true"]) .lud-search{width:32.5vw;max-width:32.5vw;}}
+@media(max-width:760px){nav.tabs.lud-navigation .wrap{padding:8px 12px;gap:4px;}.lud-search{font-size:1rem;}}

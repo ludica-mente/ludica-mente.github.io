@@ -90,12 +90,21 @@ export default function App() {
       root.style.setProperty('--pinned-header','0px');
       root.style.setProperty('--pinned-total',`${navPinned?nav:0}px`);
     };
-    const scrollState=()=>{root.dataset.navScrolled=String(window.scrollY>8);};
+    // Continuous scroll progress keeps the hero visible instead of switching to
+    // an almost opaque bar after just eight pixels. Layout height stays constant.
+    let scrollFrame=0;
+    const updateScroll=()=>{
+      scrollFrame=0;
+      const y=Math.max(0,window.scrollY);
+      root.dataset.navScrolled=String(y>8);
+      root.style.setProperty('--nav-scroll-progress',String(Math.min(1,y/360)));
+    };
+    const scrollState=()=>{if(!scrollFrame)scrollFrame=requestAnimationFrame(updateScroll);};
     const observer=new ResizeObserver(measure);
     if(navRef.current)observer.observe(navRef.current);
     window.addEventListener('resize',measure);
     window.addEventListener('scroll',scrollState,{passive:true});
-    measure();scrollState();
+    measure();updateScroll();
     const revealFocus=(event:FocusEvent)=>{
       const el=event.target;
       if(!(el instanceof HTMLElement)||el===mainRef.current||!el.closest('main,footer'))return;
@@ -110,7 +119,7 @@ export default function App() {
       });
     };
     document.addEventListener('focusin',revealFocus);
-    return()=>{window.removeEventListener('scroll',scrollState);delete root.dataset.navScrolled;observer.disconnect();window.removeEventListener('resize',measure);document.removeEventListener('focusin',revealFocus);delete root.dataset.headerPinned;delete root.dataset.navPinned;root.style.removeProperty('--pinned-header');root.style.removeProperty('--pinned-total');};
+    return()=>{window.removeEventListener('scroll',scrollState);delete root.dataset.navScrolled;cancelAnimationFrame(scrollFrame);root.style.removeProperty('--nav-scroll-progress');observer.disconnect();window.removeEventListener('resize',measure);document.removeEventListener('focusin',revealFocus);delete root.dataset.headerPinned;delete root.dataset.navPinned;root.style.removeProperty('--pinned-header');root.style.removeProperty('--pinned-total');};
   },[]);
   const backgroundRef=useRef<HTMLDivElement>(null);
   useEffect(()=>{if(backgroundRef.current)backgroundRef.current.inert=!!modalTarget;},[modalTarget]);
