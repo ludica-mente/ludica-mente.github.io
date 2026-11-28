@@ -465,7 +465,6 @@ export default function App() {
         onToggleRead={toggleReadId}
         onSelectRoute={handleOpenRoute}
         onToast={showToast}
-        onOpenAiWithQuestion={(q) => openAiWithPrompt(q)}
       />
       </div>
 

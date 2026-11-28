@@ -170,3 +170,7 @@ Ajuste final V0.5.15: vidro suave em conteúdos e cartões internos, com composi
 - Mantém paleta, rotas, favoritos, IA e administração desativadas. O build, browser-smoke e browser-audit completos continuam obrigatórios no CI/Pages.
 
 - Controle compartilhado de volume de 0 a 100%, botões −/+ nas seis ferramentas sonoras e no leitor; preferência local, ajuste imediato para gravações e áudio contínuo, próximas falas para síntese de voz. Vídeos externos usam seu próprio player.
+
+## V0.5.17 — busca unificada com a Lud
+- Diálogo responsivo, temas clicáveis, resultados com links reais para rotas locais e sugestões do acervo. Cabeçalho e chamada da Home compartilham a busca.
+- Contrato opcional `SearchProvider`: distingue cota, indisponibilidade e resposta, aceita cancelamento, limita sugestões às rotas do catálogo, preserva busca local. Sem provedor configurado na prévia, sem transmissão de perguntas. A integração real depende de backend autenticado com cotas e proteção de dados; não inserir informações pessoais ou clínicas. A busca local não é apresentada como IA.
