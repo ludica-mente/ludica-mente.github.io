@@ -60,7 +60,11 @@ with tempfile.TemporaryDirectory() as temp:
                         pinned=page.evaluate("""()=>({scrollY,headerPinned:document.documentElement.dataset.headerPinned,navPinned:document.documentElement.dataset.navPinned,headerTop:document.querySelector('header.top').getBoundingClientRect().top,navTop:document.querySelector('nav.tabs').getBoundingClientRect().top,headerHeight:document.querySelector('header.top').getBoundingClientRect().height})""")
                         assert pinned['scrollY']>0,pinned
                         if width==1280:
-                            assert pinned['headerPinned']=='true' and abs(pinned['headerTop'])<=1 and abs(pinned['navTop']-pinned['headerHeight'])<=1,pinned
+                            assert pinned['headerPinned']=='false' and pinned['headerTop'] < -100 and abs(pinned['navTop'])<=1,pinned
+                            assert page.locator('nav.tabs').bounding_box()['height']<=90,pinned
+                            quick=page.locator('.quick-controls button');expect(quick.first).to_be_visible();assert quick.count()==5
+                            quick.last.click();expect(page.locator('#portal-theme')).to_be_focused();assert page.evaluate('scrollY')<=2
+                            page.evaluate('window.scrollTo({top:900,behavior:"instant"})')
                         if pinned['navPinned']=='true' and pinned['headerPinned']=='false':assert abs(pinned['navTop'])<=1,pinned
                         fab.click();dialog=page.locator('.ai-preview-dialog');expect(dialog).to_be_visible();expect(dialog.locator('button')).to_be_focused()
                         page.keyboard.press('Escape');expect(dialog).not_to_be_visible();expect(fab).to_be_focused()

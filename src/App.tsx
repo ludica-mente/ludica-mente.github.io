@@ -80,16 +80,16 @@ export default function App() {
   useEffect(()=>{
     const root=document.documentElement;
     const measure=()=>{
-      const header=headerRef.current?.getBoundingClientRect().height||0;
       const nav=navRef.current?.getBoundingClientRect().height||0;
       const height=window.innerHeight;
       const navPinned=nav>0&&nav<=height*.25;
-      const pinned=header>0&&navPinned&&header+nav<=height*.45;
-      root.dataset.headerPinned=String(pinned);
+      root.dataset.headerPinned='false';
       root.dataset.navPinned=String(navPinned);
-      root.style.setProperty('--pinned-header',`${pinned?header:0}px`);
-      root.style.setProperty('--pinned-total',`${(pinned?header:0)+(navPinned?nav:0)}px`);
+      root.style.setProperty('--pinned-header','0px');
+      root.style.setProperty('--pinned-total',`${navPinned?nav:0}px`);
     };
+    const intersection=new IntersectionObserver(([entry])=>{root.dataset.navScrolled=String(!entry.isIntersecting&&entry.boundingClientRect.bottom<=0);});
+    if(headerRef.current)intersection.observe(headerRef.current);
     const observer=new ResizeObserver(measure);
     if(headerRef.current)observer.observe(headerRef.current);
     if(navRef.current)observer.observe(navRef.current);
@@ -109,7 +109,7 @@ export default function App() {
       });
     };
     document.addEventListener('focusin',revealFocus);
-    return()=>{observer.disconnect();window.removeEventListener('resize',measure);document.removeEventListener('focusin',revealFocus);delete root.dataset.headerPinned;delete root.dataset.navPinned;root.style.removeProperty('--pinned-header');root.style.removeProperty('--pinned-total');};
+    return()=>{intersection.disconnect();delete root.dataset.navScrolled;observer.disconnect();window.removeEventListener('resize',measure);document.removeEventListener('focusin',revealFocus);delete root.dataset.headerPinned;delete root.dataset.navPinned;root.style.removeProperty('--pinned-header');root.style.removeProperty('--pinned-total');};
   },[]);
   const backgroundRef=useRef<HTMLDivElement>(null);
   useEffect(()=>{if(backgroundRef.current)backgroundRef.current.inert=!!modalTarget;},[modalTarget]);
@@ -281,16 +281,23 @@ export default function App() {
         </div>
         <div className="wrap portal-preferences-bar" role="group" aria-label={tx(['Acessibilidade e preferências','Accessibility and preferences','Accesibilidad y preferencias'])}>
           <div className="settings-grid">
-          <div><label htmlFor="portal-theme">{t.appearance}</label><select id="portal-theme" value={theme} onChange={event => setTheme(parseTheme(event.target.value))}><option value="system">{t.system}</option><option value="light">{t.light}</option><option value="dark">{t.dark}</option></select></div>
+          <div><label htmlFor="portal-theme">{tx(['Tema','Theme','Tema'])}</label><select id="portal-theme" value={theme} onChange={event => setTheme(parseTheme(event.target.value))}><option value="system">{t.system}</option><option value="light">{t.light}</option><option value="dark">{t.dark}</option></select></div>
           <div><label htmlFor="portal-language">{t.language}</label><select id="portal-language" value={locale} onChange={event=>setLocale(parseLocale(event.target.value))}><option value="pt-BR" lang="pt-BR">Português (Brasil)</option><option value="en" lang="en">English</option><option value="es" lang="es">Español</option></select></div>
-          <div className="settings-toggles"><label><input type="checkbox" checked={contrast} onChange={e=>setContrast(e.target.checked)}/>{tx(['Alto contraste','High contrast','Alto contraste'])}</label><label><input type="checkbox" checked={reduceMotion} onChange={e=>setReduceMotion(e.target.checked)}/>{tx(['Reduzir movimentos','Reduce motion','Reducir movimiento'])}</label><label><input type="checkbox" checked={readingMode} onChange={e=>setReadingMode(e.target.checked)}/>{tx(['Modo leitura','Reading mode','Modo lectura'])}</label></div>
-          <div><label htmlFor="portal-voice">{tx(['Voz da prancha (português)','Board voice (Portuguese)','Voz del tablero (portugués)'])}</label><select id="portal-voice" value={preferredVoice.startsWith('device:')?'device':preferredVoice} onChange={e=>{const v=parseBoardVoice(e.target.value);savePreference(BOARD_VOICE_KEY,v);setPreferredVoice(v);window.dispatchEvent(new Event('ludicamente-voice'));}}><option value="feminina">{tx(['Feminina','Female','Femenina'])}</option><option value="masculina">{tx(['Masculina','Male','Masculina'])}</option>{preferredVoice.startsWith('device:')&&<option value="device" disabled>{tx(['Voz do dispositivo','Device voice','Voz del dispositivo'])}</option>}</select><button type="button" className="btn ghost sm" onClick={()=>{navigate('#crianca/prancha');}}>{tx(['Mais vozes na prancha','More voices on the board','Más voces en el tablero'])}</button></div>
-          <div><button type="button" className="btn ghost" onClick={()=>{setFontSize(16);setTheme('system');setContrast(false);setReduceMotion(false);setReadingMode(false);}}>{tx(['Restaurar aparência padrão','Reset appearance','Restablecer apariencia'])}</button></div>
+          <div className="settings-toggles"><label><input type="checkbox" checked={contrast} onChange={e=>setContrast(e.target.checked)}/>{tx(['Contraste alto','High contrast','Alto contraste'])}</label><label><input type="checkbox" checked={reduceMotion} onChange={e=>setReduceMotion(e.target.checked)}/>{tx(['Reduzir movimentos','Reduce motion','Reducir movimiento'])}</label><label><input type="checkbox" checked={readingMode} onChange={e=>setReadingMode(e.target.checked)}/>{tx(['Leitura','Reading mode','Lectura'])}</label></div>
+          <div><label htmlFor="portal-voice">{tx(['Voz da prancha (PT)','Board voice (PT)','Voz del tablero (PT)'])}</label><select id="portal-voice" value={preferredVoice.startsWith('device:')?'device':preferredVoice} onChange={e=>{const v=parseBoardVoice(e.target.value);savePreference(BOARD_VOICE_KEY,v);setPreferredVoice(v);window.dispatchEvent(new Event('ludicamente-voice'));}}><option value="feminina">{tx(['Feminina','Female','Femenina'])}</option><option value="masculina">{tx(['Masculina','Male','Masculina'])}</option>{preferredVoice.startsWith('device:')&&<option value="device" disabled>{tx(['Voz do dispositivo','Device voice','Voz del dispositivo'])}</option>}</select><button type="button" className="btn ghost sm" onClick={()=>{navigate('#crianca/prancha');}}>{tx(['Mais vozes','More voices','Más voces'])}</button></div>
+          <div><button type="button" className="btn ghost" onClick={()=>{setFontSize(16);setTheme('system');setContrast(false);setReduceMotion(false);setReadingMode(false);}}>{tx(['Restaurar aparência','Reset appearance','Restablecer apariencia'])}</button></div>
           </div></div>
       </header>
 
       <nav className="tabs" ref={navRef} aria-label={t.nav}><div className="wrap">
         {([['inicio','🏠',t.home,t.home],['paginas','🧭',t.pages,t.pages],['aprender','📚',t.learn,t.learn],['crianca','🧸',t.child,t.childShort],['familia','💛',t.family,t.familyShort]] as const).map(([tab,icon,label,short])=><a key={tab} href={`#${tab}`} className="tab" aria-current={visibleTab===tab?'page':undefined} aria-label={label} onClick={e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();navigateTab(tab);}}><span className="e" aria-hidden="true">{icon}</span><span className="n-longo">{label}</span><span className="n-curto">{short}</span></a>)}
+        <div className="quick-controls" role="group" aria-label={tx(['Acessibilidade rápida','Quick accessibility','Accesibilidad rápida'])}>
+          <button type="button" aria-label={tx(['Busca rápida','Quick search','Búsqueda rápida'])} title={t.search} onClick={()=>navigate(overlayHash('#busca',window.location.hash))}>🔍</button>
+          <button type="button" aria-label={tx(['Diminuir texto na barra','Decrease text from toolbar','Reducir texto desde la barra'])} disabled={fontSize<=14} onClick={()=>setFontSize(f=>Math.max(14,f-1))}>A−</button>
+          <button type="button" aria-label={tx(['Aumentar texto na barra','Increase text from toolbar','Aumentar texto desde la barra'])} disabled={fontSize>=32} onClick={()=>setFontSize(f=>Math.min(32,f+1))}>A+</button>
+          <button type="button" aria-label={tx(['Alternar tema claro e escuro','Toggle light and dark theme','Alternar tema claro y oscuro'])} title={tx(['Alternar tema','Toggle theme','Alternar tema'])} onClick={()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark')}><span aria-hidden="true" className="theme-moon">☾</span><span aria-hidden="true" className="theme-sun">☀</span></button>
+          <button type="button" aria-label={tx(['Ir às preferências no topo','Go to preferences at the top','Ir a preferencias arriba'])} title={tx(['Preferências','Preferences','Preferencias'])} onClick={()=>{window.scrollTo({top:0,behavior:'auto'});document.getElementById('portal-theme')?.focus({preventScroll:true});}}>↑</button>
+        </div>
       </div></nav>
       <main className="wrap" id="portal-main" tabIndex={-1} ref={mainRef}>
         <div className="widget preview-notice" style={{marginTop:12,padding:12}}>{t.preview}</div>
@@ -424,8 +431,8 @@ export default function App() {
         </div>
       </footer>
       <button className="back-to-top btn ghost" type="button" onClick={()=>{window.scrollTo({top:0,behavior:'auto'});document.querySelector<HTMLButtonElement>('.brand')?.focus({preventScroll:true});}}>{tx(['↑ Voltar ao topo','↑ Back to top','↑ Volver arriba'])}</button>
-      <button type="button" className="ia-fab" aria-haspopup="dialog" onClick={()=>aiDialogRef.current?.showModal()} aria-label={tx(['Assistente de IA (em preparação)','AI assistant (coming soon)','Asistente de IA (en preparación)'])}>
-        <span aria-hidden="true">🤖</span><span>{tx(['Assistente IA','AI assistant','Asistente IA'])}</span><small>{tx(['Em preparação','Coming soon','En preparación'])}</small>
+      <button type="button" className="ia-fab" aria-haspopup="dialog" title={tx(['Assistente de IA (em preparação)','AI assistant (coming soon)','Asistente de IA (en preparación)'])} onClick={()=>aiDialogRef.current?.showModal()} aria-label={tx(['Assistente de IA (em preparação)','AI assistant (coming soon)','Asistente de IA (en preparación)'])}>
+        <span aria-hidden="true">🤖</span><span aria-hidden="true">{tx(['IA','AI','IA'])}</span>
       </button>
       <dialog ref={aiDialogRef} className="ai-preview-dialog" aria-labelledby="ai-preview-title">
         <h2 id="ai-preview-title">{tx(['Assistente de IA','AI assistant','Asistente de IA'])}</h2>

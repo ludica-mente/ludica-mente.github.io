@@ -85,3 +85,6 @@ Ampliação da localização pt-BR/en/es nos controles das páginas temáticas, 
 
 ## V0.4.10-1
 Assistente IA flutuante global, sem duplicação no cabeçalho, hero ou rodapé. Abre diálogo informativo acessível enquanto o backend permanece indisponível; nenhum dado coletado. Cabeçalho e navegação fixos durante a rolagem quando ocupam até 45% da altura útil; em telas pequenas ou zoom alto, a navegação permanece fixa se couber e as preferências não bloqueiam a leitura. Preserva layout, idiomas e alvos de interação.
+
+## V0.4.10-2
+Cabeçalho completo em fluxo normal; somente navegação compacta fixa quando cabe na altura útil, com acesso rápido à busca, fonte, tema e preferências. Fundo discretamente translúcido na rolagem, sólido em alto contraste ou redução de transparência. Sem colapso dinâmico de altura, preservando reflow e foco. Leitor PDF completo permanece V0.6.

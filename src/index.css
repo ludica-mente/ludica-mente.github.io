@@ -2115,3 +2115,33 @@ body {padding-bottom:80px;}
 :root[data-tool-expanded="true"] .ia-fab {display:none;}
 @media(max-width:760px){.ia-fab{right:12px;bottom:max(12px,env(safe-area-inset-bottom));}.ia-fab small{display:block;}}
 @media print{.ia-fab,.ai-preview-dialog{display:none!important;}body{padding-bottom:0;}}
+
+/* V0.4.10-2: only the compact navigation sticks. Full preferences remain in normal flow. */
+html {scroll-behavior:auto;}
+header.top {position:static;}
+.top .wrap {padding-block:4px;}
+.top .portal-preferences-bar {padding-block:0 4px;}
+.top .portal-preferences-bar .settings-grid {gap:2px 8px;}
+nav.tabs {background:var(--nav);border-bottom:1px solid var(--line);backdrop-filter:none;box-shadow:none;}
+nav.tabs .wrap {display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:4px;padding-block:4px;}
+nav.tabs .tab {min-height:44px;padding:5px 10px;font-size:.85rem;white-space:normal;}
+.quick-controls {margin-inline-start:auto;display:flex;align-items:center;flex-wrap:wrap;gap:3px;min-width:0;max-width:100%;}
+.quick-controls button {display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:4px 6px;border:1px solid var(--line);border-radius:10px;color:var(--ink);background:var(--card);font-size:.85rem;font-weight:800;}
+.quick-controls button:disabled {opacity:.55;cursor:default;}
+.quick-controls .theme-sun,:root[data-theme="dark"] .quick-controls .theme-moon {display:none;}
+:root[data-theme="dark"] .quick-controls .theme-sun {display:inline;}
+:root[data-nav-pinned="true"] nav.tabs {position:sticky;top:0;z-index:29;bottom:auto;}
+@supports (background:color-mix(in srgb, black 96%, transparent)) {
+  :root[data-nav-pinned="true"][data-nav-scrolled="true"] nav.tabs {background:color-mix(in srgb,var(--nav) 96%,transparent);backdrop-filter:blur(10px);box-shadow:0 3px 12px rgba(0,0,0,.08);}
+}
+:root[data-contrast="high"] nav.tabs {background:var(--nav)!important;backdrop-filter:none!important;box-shadow:none!important;}
+@media(prefers-reduced-transparency:reduce){nav.tabs{background:var(--nav)!important;backdrop-filter:none!important;}}
+@media(min-width:761px){nav.tabs .tab .n-longo{display:none;}nav.tabs .tab .n-curto{display:block;}}
+@media(max-width:760px){nav.tabs .wrap {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;}nav.tabs .tab{font-size:.72rem;padding:4px 2px;} .quick-controls{grid-column:1/-1;justify-content:center;margin:0;}}
+@media(max-width:380px){nav.tabs .wrap{grid-template-columns:repeat(3,minmax(0,1fr));}}
+@media print{nav.tabs{position:static!important;}.quick-controls{display:none!important;}}
+
+/* Compact assistant avoids covering document-card actions on wide screens. */
+.ia-fab {width:56px;min-height:56px;max-width:calc(100% - 24px);padding:5px;gap:0;flex-direction:column;justify-content:center;line-height:1.1;box-shadow:0 4px 12px rgba(0,0,0,.16);}
+.ia-fab span:first-child{font-size:1.15rem;}
+.ia-fab span:last-child{font-size:.72rem;}
