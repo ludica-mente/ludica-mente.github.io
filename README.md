@@ -141,3 +141,6 @@ Reorganiza apenas a parte inferior da Home em seções semânticas orientadas à
 
 ## V0.5.11
 Rodapé opaco em verde escuro, tipografia maior e contraste reforçado; a família Dino existente passa a decorar as rotas internas, sem alterar a Home aprovada. Fundo omitido no modo leitura, alto contraste, transparência reduzida e impressão. Administração permanece em preparação, sem ativação; implementação administrativa adiada a pedido do responsável.
+
+## V0.5.12
+Reorganiza Aprender (filtros e materiais), Com a criança (11 ferramentas em três grupos) e Para a família (10 recursos em três grupos). Nova aba Responsáveis reutiliza a rota institucional #sobre e aceita #responsaveis; perfis do desenvolvedor e da psicóloga e contatos aguardam dados confirmados. Home e rodapé preservados, com nova aba na navegação; estilos internos seguem a paleta e tipografia aprovadas. Administração e serviços dinâmicos continuam desativados. Nenhum dado profissional novo publicado.

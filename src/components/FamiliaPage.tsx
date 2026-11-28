@@ -222,7 +222,7 @@ export const FamiliaPage: React.FC<FamiliaPageProps> = ({
 
   if (!activeSec) {
     return (
-      <section className="page" lang={locale} aria-label={tx(["Para a família","For families","Para la familia"])}>
+      <section className="page inner-hub family-hub" lang={locale} aria-label={tx(["Para a família","For families","Para la familia"])}>
         <div className="banner" style={{ background: 'linear-gradient(135deg, var(--pink-l), var(--sun-l))' }}>
           <div className="big"><PortalIcon name="heart"/></div>
           <div>
@@ -231,8 +231,15 @@ export const FamiliaPage: React.FC<FamiliaPageProps> = ({
           </div>
         </div>
 
-        <div className="fgrade" style={{ marginTop: 18 }}>
-          {SECOES_FAM.map((s) => (
+        {([
+          {id: 'family-journey', title: ["Aprender e acompanhar", "Learn and grow", "Aprender y acompañar"] as const, ids: ["jornada", "trilhas", "quiz"]},
+          {id: 'family-support', title: ["Orientações e direitos", "Guidance and rights", "Orientación y derechos"] as const, ids: ["direitos", "duvidas", "glossario"]},
+          {id: 'family-services', title: ["Atendimento e contato", "Services and contact", "Atención y contacto"] as const, ids: ["agenda", "checklist", "mensagem", "contato"]}
+        ]).map(group => (
+          <section key={group.id} className="inner-panel" aria-labelledby={group.id}>
+            <h2 id={group.id}>{tx(group.title)}</h2>
+            <div className="fgrade">
+              {SECOES_FAM.filter(item=>group.ids.includes(item.id)).map((s) => (
             <button
               key={s.id}
               type="button"
@@ -244,8 +251,10 @@ export const FamiliaPage: React.FC<FamiliaPageProps> = ({
               <h3>{tx(familyText[s.id].title)}</h3>
               <p>{tx(familyText[s.id].description)}</p>
             </button>
-          ))}
-        </div>
+              ))}
+            </div>
+          </section>
+        ))}
       </section>
     );
   }

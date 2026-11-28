@@ -697,7 +697,7 @@ export const CriancaPage: React.FC<CriancaPageProps> = ({
   // Menu view when no specific tool is selected
   if (!activeTool) {
     return (
-      <section className="page" lang={locale} aria-label={tx(["Com a criança","With your child","Con los niños"])}>
+      <section className="page inner-hub child-hub" lang={locale} aria-label={tx(["Com a criança","With your child","Con los niños"])}>
         <div className="banner" style={{ background: 'linear-gradient(135deg, var(--mint-l), var(--sky-l))' }}>
           <div className="big"><PortalIcon name="play"/></div>
           <div>
@@ -706,8 +706,15 @@ export const CriancaPage: React.FC<CriancaPageProps> = ({
           </div>
         </div>
 
-        <div className="fgrade" style={{ marginTop: 18 }}>
-          {FERRAMENTAS.map((f) => (
+        {([
+          {id: 'child-communication', title: ["Comunicação e rotina", "Communication and routines", "Comunicación y rutinas"] as const, ids: ["prancha", "historias", "rotina", "timer"]},
+          {id: 'child-regulation', title: ["Emoções e bem-estar", "Emotions and well-being", "Emociones y bienestar"] as const, ids: ["emocoes", "respirar", "sons"]},
+          {id: 'child-play', title: ["Brincar e aprender", "Play and learn", "Jugar y aprender"] as const, ids: ["jogos", "mitos", "brincadeiras", "imprimir"]}
+        ]).map(group => (
+          <section key={group.id} className="inner-panel" aria-labelledby={group.id}>
+            <h2 id={group.id}>{tx(group.title)}</h2>
+            <div className="fgrade">
+              {FERRAMENTAS.filter(item=>group.ids.includes(item.id)).map((f) => (
             <button
               key={f.id}
               type="button"
@@ -719,8 +726,10 @@ export const CriancaPage: React.FC<CriancaPageProps> = ({
               <h3>{tx(toolText[f.id].title)}</h3>
               <p>{tx(toolText[f.id].description)}</p>
             </button>
-          ))}
-        </div>
+              ))}
+            </div>
+          </section>
+        ))}
       </section>
     );
   }

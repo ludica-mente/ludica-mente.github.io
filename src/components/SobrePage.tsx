@@ -3,6 +3,7 @@ import {useText,usePortal} from './PortalPreferences';
 import { SOBRE_PADRAO } from '../data/portalData';
 import { SiteConfigData } from '../services/preview';
 import { BrotinhoMascot } from './BrotinhoMascot';
+import { PortalIcon } from './PortalIcon';
 
 interface SobrePageProps {
   config: SiteConfigData | null;
@@ -21,12 +22,11 @@ export const SobrePage: React.FC<SobrePageProps> = ({ config }) => {
       .map((x) => x.trim())
       .filter(Boolean);
 
-  const icF = ['🎓', '📚', '🧠', '🧩', '⭐', '📜'];
   const icA = ['💗', '📚', '♾️', '👨‍👩‍👧', '🏫', '🌱'];
   const icL = ['🏥', '🌼', '📍', '📍'];
 
   return (
-    <section className="page" aria-label={tx(["Quem sou","About","Acerca de"])}>
+    <section className="page inner-hub responsible-hub" aria-label={tx(["Responsáveis","Team","Responsables"])}>
       <p className="sub"><span lang={locale}>{tx(["Prévia educativa. Identificação profissional e atendimento serão divulgados após confirmação.","Educational preview. Professional identification and services will be published after confirmation.","Versión educativa preliminar. La identificación profesional y los servicios se publicarán tras su confirmación."])}</span></p>
       <div className="perfil">
         <span className="blob" style={{ width: 200, height: 200, background: '#FFB938', right: -70, top: -80 }} />
@@ -35,7 +35,7 @@ export const SobrePage: React.FC<SobrePageProps> = ({ config }) => {
         </div>
         <div style={{ position: 'relative' }}>
           <span className="tag" style={{ background: 'var(--card)' }}><span lang={locale}>{tx(["👋 Conheça o projeto","👋 Get to know the project","👋 Conoce el proyecto"])}</span></span>
-          <h1 style={{ marginTop: 8 }}>Ludicamente</h1>
+          <h1 style={{ marginTop: 8 }} lang={locale}>{tx(["Quem está por trás do Ludicamente","Meet the Ludicamente team","Quién está detrás de Ludicamente"])}</h1>
           <div style={{ fontWeight: 800, color: 'var(--muted)', margin: '4px 0 10px' }}>
             <span lang={locale}>{tx(["Orientação parental · Conteúdo educativo","Parenting guidance · Educational content","Orientación parental · Contenido educativo"])}</span></div>
           <p style={{ margin: 0, whiteSpace: 'pre-line' }}>{getField('sobre')}</p>
@@ -47,18 +47,25 @@ export const SobrePage: React.FC<SobrePageProps> = ({ config }) => {
         </div>
       </div>
 
-      <div className="secao two">
-        <div className="widget">
-          <h3><span lang={locale}>{tx(["🎓 Equipe","🎓 Team","🎓 Equipo"])}</span></h3>
-          <ul className="lista-ic">
-            {toLines('formacoes').map((line, idx) => (
-              <li key={line}>
-                <span className="i" style={{ background: 'var(--lav-l)' }}>{icF[idx % icF.length]}</span>
-                <span style={{ paddingTop: 6 }}>{line}</span>
-              </li>
-            ))}
-          </ul>
+      <section className="inner-panel" lang={locale} aria-labelledby="team-heading">
+        <h2 id="team-heading">{tx(["Os responsáveis pelo projeto","The project team","Los responsables del proyecto"])}</h2>
+        <p>{tx(["Os perfis e contatos serão publicados após confirmação dos responsáveis.","Profiles and contact information will be published after confirmation.","Los perfiles y contactos se publicarán tras su confirmación."])}</p>
+        <div className="responsible-grid">
+          <article className="card responsible-profile" aria-labelledby="developer-heading">
+            <span className="profile-placeholder" aria-hidden="true"><PortalIcon name="settings"/></span>
+            <h3 id="developer-heading">{tx(["Desenvolvedor","Developer","Desarrollador"])}</h3>
+            <p>{tx(["Desenvolvimento e manutenção da plataforma digital.","Development and maintenance of the digital platform.","Desarrollo y mantenimiento de la plataforma digital."])}</p>
+            <dl><dt>{tx(["Nome","Name","Nombre"])}</dt><dd>{tx(["A informar","To be provided","Por informar"])}</dd><dt>{tx(["Apresentação e experiência","Profile and experience","Presentación y experiencia"])}</dt><dd>{tx(["A informar","To be provided","Por informar"])}</dd><dt>{tx(["Contato profissional","Professional contact","Contacto profesional"])}</dt><dd>{tx(["A informar","To be provided","Por informar"])}</dd></dl>
+          </article>
+          <article className="card responsible-profile" aria-labelledby="psychologist-heading">
+            <span className="profile-placeholder" aria-hidden="true"><PortalIcon name="heart"/></span>
+            <h3 id="psychologist-heading">{tx(["Psicóloga","Psychologist","Psicóloga"])}</h3>
+            <p>{tx(["Espaço reservado à apresentação profissional e à orientação parental.","Space reserved for the professional profile and parenting guidance.","Espacio reservado para la presentación profesional y orientación parental."])}</p>
+            <dl><dt>{tx(["Nome","Name","Nombre"])}</dt><dd>{tx(["A informar","To be provided","Por informar"])}</dd><dt>{tx(["Formação e registro profissional (CRP)","Qualifications and professional registration","Formación y registro profesional"])}</dt><dd>{tx(["A informar","To be provided","Por informar"])}</dd><dt>{tx(["Áreas de atuação e contato","Areas of practice and contact","Áreas de actuación y contacto"])}</dt><dd>{tx(["A informar","To be provided","Por informar"])}</dd></dl>
+          </article>
         </div>
+      </section>
+      <div className="secao two">
         <div className="widget">
           <h3><span lang={locale}>{tx(["💼 Como o portal pode ajudar","💼 How the portal can help","💼 Cómo puede ayudar el portal"])}</span></h3>
           <ul className="lista-ic">
@@ -91,7 +98,8 @@ export const SobrePage: React.FC<SobrePageProps> = ({ config }) => {
               </li>
             ))}
           </ul>
-          {config?.local || config?.horario || config?.whatsapp || config?.instagram ? (
+          <dl lang={locale} className="contact-reserved"><dt>{tx(["Endereço","Address","Dirección"])}</dt><dd>{config?.local || tx(["A informar","To be provided","Por informar"])}</dd><dt>{tx(["Telefone / WhatsApp","Phone / WhatsApp","Teléfono / WhatsApp"])}</dt><dd>{config?.whatsapp || tx(["A informar","To be provided","Por informar"])}</dd><dt>{tx(["E-mail","Email","Correo electrónico"])}</dt><dd>{tx(["A informar","To be provided","Por informar"])}</dd><dt>{tx(["Horário","Hours","Horario"])}</dt><dd>{config?.horario || tx(["A informar","To be provided","Por informar"])}</dd></dl>
+          {config?.instagram ? (
             <div className="nota" style={{ marginTop: 14 }}>
               {config.local ? <div>📍 {config.local}</div> : null}
               {config.horario ? <div>🕘 {config.horario}</div> : null}

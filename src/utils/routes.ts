@@ -10,12 +10,12 @@ export function parseHash(hash: string): RouteState {
   const [path, query] = hash.split('?', 2);
   const base = new URLSearchParams(query || '').get('from');
   // A return route may be a plain local tab only, never an external URL or nested overlay.
-  const safeBase = base && /^#(?:inicio|paginas|orientacoes|aprender|crianca|familia|sobre)(?:\/[a-zA-Z0-9-]+){0,2}$/.test(base) ? base : null;
+  const safeBase = base && /^#(?:inicio|paginas|orientacoes|aprender|crianca|familia|sobre|responsaveis)(?:\/[a-zA-Z0-9-]+){0,2}$/.test(base) ? base : null;
   const background = safeBase ? parseHash(safeBase) : null;
   let parts: string[];
   try { parts = path.replace(/^#\/?/, '').split('/').map(decodeURIComponent); } catch { return result; }
   const [rawTab, sub, id] = parts;
-  const tab = rawTab === 'orientacoes' ? 'paginas' : rawTab;
+  const tab = rawTab === 'orientacoes' ? 'paginas' : rawTab === 'responsaveis' ? 'sobre' : rawTab;
   if (tab === 'busca' && parts.length === 1) return {...(background || result),returnHash:safeBase || '#inicio',modal:{kind:'busca'}};
   if (tab === 'conteudo' && parts.length === 3 && Object.hasOwn(contents,sub)) {
     const kind = sub as ContentKind;
@@ -48,6 +48,6 @@ export function overlayHash(hash: string, current: string): string {
   if (!/^#(?:busca|conteudo\/)/.test(hash)) return hash;
   const state = parseHash(current);
   const base = state.modal ? state.returnHash : current;
-  if (!base || !/^#(?:inicio|paginas|orientacoes|aprender|crianca|familia|sobre)(?:\/[a-zA-Z0-9-]+){0,2}$/.test(base)) return hash;
+  if (!base || !/^#(?:inicio|paginas|orientacoes|aprender|crianca|familia|sobre|responsaveis)(?:\/[a-zA-Z0-9-]+){0,2}$/.test(base)) return hash;
   return `${hash}?from=${encodeURIComponent(base)}`;
 }

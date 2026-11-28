@@ -159,7 +159,7 @@ export const AprenderPage: React.FC<AprenderPageProps> = ({
   const marcoAtual = MARCOS.find((m) => m.id === idadeSel) || MARCOS[0];
 
   return (
-    <section className="page" aria-label={tx(["Aprender","Learn","Aprender"])}>
+    <section className="page inner-hub learn-hub" aria-label={tx(["Aprender","Learn","Aprender"])}>
       <div
         className="banner"
         style={{
@@ -181,7 +181,7 @@ export const AprenderPage: React.FC<AprenderPageProps> = ({
         </div>
       </div>
 
-      <div className="filtros">
+      <section className="filtros inner-panel" aria-labelledby="learn-filters"><h2 id="learn-filters" lang={locale}>{tx(["Encontre o que precisa","Find what you need","Encuentra lo que necesitas"])}</h2>
         <p className="rot" lang={locale}>{tx(["Tema","Topic","Tema"])}</p>
         <div className="chips" lang={locale} role="group" aria-label={tx(["Filtrar por tema","Filter by topic","Filtrar por tema"])}>
           {TEMAS_AP.map(([k, label]) => (
@@ -211,7 +211,7 @@ export const AprenderPage: React.FC<AprenderPageProps> = ({
             </button>
           ))}
         </div>
-      </div>
+      </section>
 
       {mostraMarcos ? (
         <div className="secao" id="marcos">
@@ -287,7 +287,7 @@ export const AprenderPage: React.FC<AprenderPageProps> = ({
           </div>
         </div>
       ) : (
-        <>
+        <section className="inner-panel" aria-labelledby="learn-results"><h2 id="learn-results" lang={locale}>{tx(["Materiais e estudos","Materials and studies","Materiales y estudios"])}</h2>
           <p className="contagem-ap">
             <span lang={locale}>{filtered.length===1?controlText(locale,'1 conteúdo'):tx([`${filtered.length} conteúdos`,`${filtered.length} items`,`${filtered.length} contenidos`])}</span>
           </p>
@@ -299,7 +299,7 @@ export const AprenderPage: React.FC<AprenderPageProps> = ({
                 style={{ background: 'var(--sun-l)' }}
                 onClick={() => onChangeTema('idade')}
               >
-                <span className="ico" style={{ background: 'var(--card)' }}>👶</span>
+                <span className="ico" style={{ background: 'var(--card)' }}><PortalIcon name="people"/></span>
                 <h3><span lang={locale}>{tx(["Desenvolvimento por idade","Development by age","Desarrollo por edad"])}</span></h3>
                 <p><span lang={locale}>{tx(["O que esperar em cada fase, de 1 a 10 anos.","What to expect at each stage, ages 1 to 10.","Qué esperar en cada etapa, de 1 a 10 años."])}</span></p>
                 <div className="meta-inline">
@@ -364,7 +364,7 @@ export const AprenderPage: React.FC<AprenderPageProps> = ({
                 <span lang={locale}>{tx(["Ainda não há conteúdos com esses filtros. Tente outro tema ou tipo. 🌱","No content matches these filters yet. Try another topic or type. 🌱","Aún no hay contenido con estos filtros. Prueba otro tema o tipo. 🌱"])}</span></div>
             ) : null}
           </div>
-        </>
+        </section>
       )}
 
       {tipo === 'baixar' ? (

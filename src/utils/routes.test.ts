@@ -16,3 +16,5 @@ test('overlay keeps a safe return route and rejects external destinations',()=>{
 test('unexpected trailing segments do not activate a specific page or tool',()=>{assert.equal(parseHash('#paginas/autismo/extra').page,null);assert.equal(parseHash('#crianca/prancha/extra').tool,null);assert.equal(parseHash('#aprender/ler/extra').filter,'todos');assert.equal(parseHash('#familia/duvidas/0/extra').section,null);});
 
 test('search and article overlays preserve the Home or inner-page background',()=>{for(const overlay of ['#busca','#conteudo/artigo/crise']){for(const base of ['#inicio','#aprender']){const state=parseHash(overlayHash(overlay,base));assert.equal(state.tab,base.slice(1));assert.equal(state.returnHash,base);assert.ok(state.modal);}}assert.equal(parseHash('#busca').tab,'inicio');assert.equal(parseHash('#conteudo/artigo/crise').tab,'aprender');});
+
+test('responsaveis aliases the existing institutional page and preserves overlay return',()=>{assert.equal(parseHash('#responsaveis').tab,'sobre');const h=overlayHash('#busca','#responsaveis');assert.equal(parseHash(h).tab,'sobre');assert.equal(parseHash(h).returnHash,'#responsaveis');});
