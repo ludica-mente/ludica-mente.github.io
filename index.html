@@ -18,7 +18,7 @@
         try { preference = localStorage.getItem('ludicamente.theme'); } catch {}
         const dark = preference === 'dark' || (preference !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
         document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-        document.querySelector('meta[name="theme-color"]').content = dark ? '#3D4B42' : '#F1F8EA';
+        document.querySelector('meta[name="theme-color"]').content = dark ? '#28462C' : '#F1F8EA';
       })();
     </script>
     <link rel="icon" type="image/webp" href="./ludi-face.webp" />

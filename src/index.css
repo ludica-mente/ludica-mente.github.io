@@ -3045,7 +3045,7 @@ main.wrap.lud-inner-main{max-width:1360px;padding-inline:clamp(12px,2.2vw,32px);
 .search-heading-copy{flex:1;min-width:0;}
 .search-heading h2{font-size:1.65rem;line-height:1.2;font-weight:800;}
 .search-heading p{font-size:1.125rem;line-height:1.4;margin-top:4px;}
-.search-close{width:44px;height:44px;min-width:44px;flex:none;display:grid;place-items:center;padding:0;align-self:flex-start;}
+.search-close{width:45px;height:45px;min-width:45px;flex:none;display:grid;place-items:center;padding:0;align-self:flex-start;}
 .search-dialog .portal-icon{width:22px;height:22px;flex:none;}
 .search-form{display:flex;align-items:stretch;gap:8px;flex-wrap:wrap;}
 .search-field{display:flex;align-items:center;flex:1 1 200px;gap:8px;min-width:0;border:1px solid var(--line);border-radius:16px;background:var(--bg);padding:4px 12px;color:var(--ink);}
@@ -3106,29 +3106,31 @@ footer .portal-icon[data-icon="dino"]{width:1.7em;height:1.7em;}
 @media(max-width:1050px){.lud-inner-main .learning-sidebar{grid-template-columns:repeat(2,minmax(0,1fr));}}
 @media(max-width:520px){.lud-inner-main .learning-sidebar{grid-template-columns:minmax(0,1fr);}}
 .lud-inner-main[data-large-text="true"] .learning-sidebar{grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));}
-footer .footer-ludi-face{width:44px;height:44px;object-fit:contain;border-radius:10px;flex:none;}
+footer .footer-ludi-face{width:44px;height:44px;object-fit:contain;border-radius:50%;flex:none;}
 .lud-inner-main .team-testimonial blockquote{margin:12px 0;padding:clamp(16px,2vw,28px);}
 .lud-inner-main .team-testimonial blockquote p{margin-bottom:12px;}
 .lud-inner-main .team-testimonial cite{font-style:normal;font-weight:750;}
 /* Preserve card gradient alpha exactly; only panel alpha changes. The wallpaper is itself bounded by its existing opacity. */
 :root[data-theme="light"]:not([data-contrast="high"]){--pastel-panel:rgba(218,241,211,calc(.83 - .18 * var(--portal-transparency)));}
 :root[data-theme="dark"]:not([data-contrast="high"]){
- --bg:#414E45;--card:#3D4B42;--ink:#F5FFF0;--muted:#E6F2DC;--nav:#3D4B42;--line:#A0BF94;
- --coral-l:#414E45;--sun-l:#444D3F;--mint-l:#3D4D42;--sky-l:#3C4D46;--lav-l:#414B43;--pink-l:#493F45;
- --selected-bg:#405345;--selected-fg:#F5FFF0;--hero-bg:#3D4B42;--hero-path:#435347;--lud-wave:#414E45;--lud-text-halo:#344239;
- --pastel-panel:rgba(49,60,52,calc(.88 - .20 * var(--portal-transparency)));
- --pastel-card:rgba(62,76,65,calc(1 - .055 * var(--portal-transparency)));--pastel-card-end:rgba(55,68,59,calc(1 - .055 * var(--portal-transparency)));
- --pastel-nested:rgba(62,76,65,calc(.78 - .28 * var(--portal-transparency)));--pastel-nested-end:rgba(55,68,59,calc(.78 - .28 * var(--portal-transparency)));
+ --bg:#28462C;--card:#28462C;--ink:#F5FFF0;--muted:#E6F2DC;--nav:#28462C;--line:#A0BF94;
+ --coral-l:#28462C;--sun-l:#424D2B;--mint-l:#2B4B31;--sky-l:#28483D;--lav-l:#354A32;--pink-l:#493A40;
+ --selected-bg:#3B603D;--selected-fg:#F5FFF0;--hero-bg:#28462C;--hero-path:#3B603D;--lud-wave:#28462C;--lud-text-halo:#203A25;
+ --pastel-panel:rgba(35,63,40,calc(.74 - .20 * var(--portal-transparency)));
+ --pastel-card:rgba(57,94,53,calc(1 - .055 * var(--portal-transparency)));--pastel-card-end:rgba(47,82,46,calc(1 - .055 * var(--portal-transparency)));
+ --pastel-nested:rgba(57,94,53,calc(.78 - .28 * var(--portal-transparency)));--pastel-nested-end:rgba(47,82,46,calc(.78 - .28 * var(--portal-transparency)));
 }
-:root[data-theme="dark"]:not([data-contrast="high"]) .lud-home-page:not(.lud-reading-home){--home-page-bg:#414E45;--home-card-bg:#435347;--home-card-fill:linear-gradient(145deg,#435347,#3D4B42);}
-:root[data-theme="dark"]:not([data-contrast="high"]) .lud-home-page:not(.lud-reading-home) .lud-hero.hero{background:radial-gradient(ellipse at 72% 44%,#627D63 0%,#465A4B 46%,#3D4B42 88%);background-color:#3D4B42;}
-:root[data-theme="dark"]:not([data-contrast="high"]) .lud-home-page:not(.lud-reading-home) .lud-paths{background:#414E45;}
-:root[data-theme="dark"]:not([data-contrast="high"]) nav.tabs.lud-navigation{--nav:#3D4B42;--lud-nav-start:#3D4B42;--lud-nav-end:#3D4B42;--lud-nav-glass:#344239;}
-:root[data-theme="dark"]:not([data-contrast="high"]) nav.tabs.lud-navigation:not(.lud-home-navigation)::after{background:color-mix(in srgb,var(--nav) calc(100% - 100% * var(--nav-glass-progress)),#344239);}
-:root[data-theme="dark"]:not([data-contrast="high"]) footer{background:#3D4B42;}
+:root[data-theme="dark"]:not([data-contrast="high"]) .lud-home-page:not(.lud-reading-home){--home-page-bg:#28462C;--home-card-bg:#395E35;--home-card-fill:linear-gradient(145deg,#3E6538,#355731);}
+:root[data-theme="dark"]:not([data-contrast="high"]) .lud-home-page:not(.lud-reading-home) .lud-hero.hero{background:radial-gradient(ellipse at 72% 44%,#547D46 0%,#365E37 46%,#28462C 88%);background-color:#28462C;}
+:root[data-theme="dark"]:not([data-contrast="high"]) .lud-home-page:not(.lud-reading-home) .lud-paths{background:#28462C;}
+:root[data-theme="dark"]:not([data-contrast="high"]) nav.tabs.lud-navigation{--nav:#28462C;--lud-nav-start:#28462C;--lud-nav-end:#28462C;--lud-nav-glass:#203A25;}
+:root[data-theme="dark"]:not([data-contrast="high"]) nav.tabs.lud-navigation:not(.lud-home-navigation)::after{background:color-mix(in srgb,var(--nav) calc(100% - 100% * var(--nav-glass-progress)),#203A25);}
+:root[data-theme="dark"]:not([data-contrast="high"]) footer{background:#28462C;}
 :root:not([data-contrast="high"]) .preferences-dialog{background:color-mix(in srgb,var(--prefs-surface) 96%,transparent);backdrop-filter:blur(8px);}
-:root[data-theme="dark"]:not([data-contrast="high"]) .preferences-dialog{--prefs-surface:#3D4B42;--prefs-group:#414E45;}
+:root[data-theme="dark"]:not([data-contrast="high"]) .preferences-dialog{--prefs-surface:#28462C;--prefs-group:#28462C;}
 :root[data-reading-mode="true"] .preferences-dialog{background:var(--card);backdrop-filter:none;}
 @media(prefers-reduced-transparency:reduce){.preferences-dialog{background:var(--card)!important;backdrop-filter:none!important;}}
 @media print{.preferences-dialog{display:none!important;}}
 footer h3:has(.footer-ludi-face){display:flex;align-items:center;gap:10px;}
+
+/* V0.5.20: natural leaf-green night palette; section alpha independent of card alpha. */

@@ -157,7 +157,7 @@ export default function App() {
     const apply = () => {
       const resolved = resolveTheme(theme, media.matches);
       document.documentElement.dataset.theme = resolved;
-      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', resolved === 'dark' ? '#3D4B42' : '#F1F8EA');
+      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', resolved === 'dark' ? '#28462C' : '#F1F8EA');
     };
     apply();
     try { localStorage.setItem(THEME_KEY, theme); } catch { /* storage optional */ }

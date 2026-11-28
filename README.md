@@ -192,3 +192,7 @@ O CI de 28/11/2026 avançou até browser-smoke.py e falhou na linha 200: os bot�
 
 ### V0.5.19
 Paleta escura sálvia, seções mais translúcidas sem alterar alpha dos cartões, menu Descobrir em grade compacta, marca com retrato Ludi e wallpaper recomprimido a partir da arte original. Relato pessoal da origem da parceria; sem promessa clínica. Administração e IA externa permanecem desativadas.
+
+
+### V0.5.20
+Tema escuro em verde-folha natural, cartões mais claros que o fundo, transparência ampliada exclusivamente nas seções; alpha dos cartões V0.5.19 preservado. Tema claro preservado, exceto avatar circular compartilhado. Autorização de publicação recebida; CI e deploy sujeitos à homologação. Ajuste mínimo de 45 px no botão fechar busca, para evitar arredondamento abaixo de 44 px.
