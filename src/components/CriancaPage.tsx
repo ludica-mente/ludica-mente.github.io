@@ -1096,10 +1096,10 @@ export const CriancaPage: React.FC<CriancaPageProps> = ({
         </div>
       )}
 
-      {/* 6. Respire com o Brotinho */}
+      {/* 6. Respire com Lud */}
       {activeTool === 'respirar' && (
         <div className="widget">
-          <h3><span lang={locale}>{tx(["🌬️ Respire com o Brotinho","🌬️ Breathe with Brotinho","🌬️ Respira con Brotinho"])}</span></h3>
+          <h3><span lang={locale}>{tx(["🌬️ Respire com Lud","🌬️ Breathe with Lud","🌬️ Respira con Lud"])}</span></h3>
           <p className="sub"><span lang={locale}>{tx(["Puxe o ar devagar cheirando a flor 🌸 e solte soprando a vela 🕯️.","Breathe in slowly as if smelling a flower 🌸 and breathe out as if blowing out a candle 🕯️.","Inhala despacio como si olieras una flor 🌸 y exhala como si soplaras una vela 🕯️."])}</span></p>
           <div className="resp">
             <div lang={locale} className={`bola ${respRunning && respPhase === 'in' ? 'in' : ''}`}>

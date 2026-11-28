@@ -22,14 +22,16 @@ import { resolveReading } from '../utils/readingMaterial';
 import { useText,usePortal } from './PortalPreferences';
 import { toolText } from '../utils/interfaceText';
 import { ReadingActions } from './ReadingActions';
+import { LUD_HERO } from '../data/ludArt';
+import { PortalIcon } from './PortalIcon';
 
 const FALAS_MASCOTE = [
-  'Oi! Eu sou o Brotinho 🌱 Vamos explorar?',
-  'Vamos conhecer os materiais educativos? 💬',
-  'Cada criança tem o seu tempo de crescer 💛',
-  'Brincar junto ensina mais do que mil sermões 🧸',
-  'Vamos respirar bem devagar juntos? 🌬️',
-];
+  ['Oi! Eu sou Lud. Vamos explorar?','Hi! I am Lud. Shall we explore?','¡Hola! Soy Lud. ¿Exploramos?'],
+  ['Vamos conhecer os materiais educativos?','Shall we discover the learning materials?','¿Conocemos los materiales educativos?'],
+  ['Cada criança tem seu tempo de crescer.','Every child grows at their own pace.','Cada niño crece a su propio ritmo.'],
+  ['Brincar juntos também é aprender.','Playing together is learning, too.','Jugar juntos también es aprender.'],
+  ['Vamos respirar devagar?','Shall we breathe slowly?','¿Respiramos despacio?'],
+] as const;
 
 const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 
@@ -47,6 +49,7 @@ interface HomePageProps {
   onOpenFamSec: (secId: string) => void;
   onOpenModalItem: (kind: 'artigo' | 'estudo' | 'cartilha' | 'artigo-remoto' | 'estudo-remoto' | 'cartilha-remota', id: string) => void;
   onOpenAiChat: (initialPrompt?: string) => void;
+  onOpenSearch: () => void;
 }
 
 export const HomePage: React.FC<HomePageProps> = ({
@@ -63,6 +66,7 @@ export const HomePage: React.FC<HomePageProps> = ({
   onOpenFamSec,
   onOpenModalItem,
   onOpenAiChat,
+  onOpenSearch,
 }) => {
   const tx=useText();const {locale}=usePortal();
   const [falaIdx, setFalaIdx] = useState(0);
@@ -153,38 +157,29 @@ export const HomePage: React.FC<HomePageProps> = ({
         </div>
       ) : null}
 
-      <div className="hero">
-        <span className="blob" style={{ width: 220, height: 220, background: '#FFB938', right: -60, top: -80 }} />
-        <span className="blob" style={{ width: 140, height: 140, background: '#9B7BF5', left: -40, bottom: -60 }} />
-
-        <div style={{ position: 'relative' }}>
-          <span className="tag" style={{ background: 'var(--card)' }}>
-            <span lang={locale}>{tx(["Ludicamente, Orientação Parental · Portal das famílias","Ludicamente, Parenting guidance · Family portal","Ludicamente, Orientación parental · Portal de las familias"])}</span></span>
-          <p className="home-specialty" lang={locale}>{tx(["Psicologia, psicopedagogia e estudos","Psychology, educational psychology and studies","Psicología, psicopedagogía y estudios"])}</p>
-          <h1 style={{ marginTop: 10 }}>
-            <span lang={locale}>{tx(["Crescer é uma jornada.","Growing is a journey.","Crecer es un recorrido."])}</span><br />
-            <span><span lang={locale}>{tx(["Vamos juntos?","Shall we go together?","¿Vamos juntos?"])}</span></span>
-          </h1>
-          <p>
-            <span lang={locale}>{tx(["Aqui você encontra informações, estudos, brincadeiras e cartilhas sobre emoções, aprendizagem, orientação parental e neurodiversidade — tudo em linguagem simples, para explorar em família.","Find information, studies, activities and guides about emotions, learning, parenting and neurodiversity, all in plain language to explore as a family.","Encuentra información, estudios, juegos y guías sobre emociones, aprendizaje, crianza y neurodiversidad, en lenguaje sencillo para explorar en familia."])}</span></p>
-          <div className="btns">
-            <button type="button" className="btn coral" onClick={() => onNavigateTab('aprender')}>
-              <span lang={locale}>{tx(["📚 Começar a explorar","📚 Start exploring","📚 Empezar a explorar"])}</span></button>
-            <button type="button" className="btn light" onClick={() => onNavigateTab('paginas')}>
-              <span lang={locale}>{tx(["🧭 Explorar orientações","🧭 Explore guidance","🧭 Explorar orientaciones"])}</span></button>
+      <div className="lud-welcome" lang={locale}>
+        <div className="hero lud-hero">
+          <div className="lud-hero-copy">
+            <span className="lud-wordmark">Ludicamente</span>
+            <p className="lud-kicker">{tx(["Orientação parental · Portal das famílias","Parenting guidance · Family portal","Orientación parental · Portal de las familias"])}</p>
+            <h1>{tx(["Pequenas descobertas. Grandes jornadas.","Little discoveries. Big journeys.","Pequeños descubrimientos. Grandes viajes."])}</h1>
+            <p>{tx(["Conhecimento, cuidado e aprendizagem para crescer em família.","Knowledge, care and learning to grow together as a family.","Conocimiento, cuidado y aprendizaje para crecer en familia."])}</p>
+            <p className="home-specialty">{tx(["Psicologia, psicopedagogia e estudos","Psychology, educational psychology and studies","Psicología, psicopedagogía y estudios"])}</p>
+            <button type="button" className="lud-search" onClick={onOpenSearch}><PortalIcon name="search"/><span>{tx(["O que você quer descobrir?","What would you like to discover?","¿Qué quieres descubrir?"])}</span><span className="lud-arrow" aria-hidden="true">→</span></button>
+          </div>
+          <div className="lud-hero-visual">
+            <button type="button" className="lud-mascot-button" onClick={()=>setFalaIdx(i=>(i+1)%FALAS_MASCOTE.length)} aria-label={tx(["Interagir com Lud","Interact with Lud","Interactuar con Lud"])}>
+              <img src={LUD_HERO} alt="" width={856} height={697} fetchPriority="high" />
+            </button>
+            <p className="lud-hello" aria-live="polite">{tx(FALAS_MASCOTE[falaIdx])}</p>
           </div>
         </div>
-
-        <div className="mascot">
-          <span className="balao">{FALAS_MASCOTE[falaIdx]}</span>
-          <button
-            type="button"
-            onClick={() => setFalaIdx((prev) => (prev + 1) % FALAS_MASCOTE.length)}
-            aria-label={tx(["Interagir com o mascote Brotinho","Interact with Brotinho the mascot","Interactuar con la mascota Brotinho"])}
-            style={{ background: 'none', border: 'none', padding: 0 }}
-          >
-            <BrotinhoMascot />
-          </button>
+        <div className="lud-paths">
+          {([
+            ['aprender','book',["Aprender","Learn","Aprender"],["Biblioteca, estudos e orientações.","Library, studies and guidance.","Biblioteca, estudios y orientaciones."]],
+            ['crianca','play',["Com a criança","With your child","Con los niños"],["Brincadeiras e ferramentas educativas.","Play and learning tools.","Juegos y herramientas educativas."]],
+            ['familia','heart',["Para a família","For families","Para la familia"],["Apoio, cuidado e descobertas em família.","Support, care and family discoveries.","Apoyo, cuidado y descubrimientos en familia."]],
+          ] as const).map(([tab,icon,title,description])=><button type="button" className="lud-path" key={tab} onClick={()=>onNavigateTab(tab)}><span className="lud-path-icon"><PortalIcon name={icon}/></span><strong>{tx(title)}</strong><span>{tx(description)}</span></button>)}
         </div>
       </div>
 

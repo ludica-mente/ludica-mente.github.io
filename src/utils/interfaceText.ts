@@ -5,7 +5,7 @@ export const toolText: Record<string,{title:Localized;description:Localized}> = 
  historias:{title:['Histórias sociais','Social stories','Historias sociales'],description:['Para se preparar para o que vem.','Get ready for what comes next.','Para prepararse para lo que viene.']},
  rotina:{title:['Rotina visual','Visual routine','Rutina visual'],description:['Monte a rotina do dia com figuras.','Build the daily routine with pictures.','Organiza la rutina diaria con imágenes.']},
  emocoes:{title:['Termômetro das emoções','Emotion thermometer','Termómetro de las emociones'],description:['Como a criança está se sentindo?','How is your child feeling?','¿Cómo se siente el niño?']},
- respirar:{title:['Respire com o Brotinho','Breathe with Brotinho','Respira con Brotinho'],description:['Respirar juntos para acalmar.','Breathe together to settle down.','Respirar juntos para calmarse.']},
+ respirar:{title:['Respire com Lud','Breathe with Lud','Respira con Lud'],description:['Respirar juntos para acalmar.','Breathe together to settle down.','Respirar juntos para calmarse.']},
  sons:{title:['Sons para acalmar','Calming sounds','Sonidos para calmar'],description:['Chuva, mar e outros sons suaves.','Rain, sea and other gentle sounds.','Lluvia, mar y otros sonidos suaves.']},
  jogos:{title:['Joguinhos','Games','Juegos'],description:['Jogos para a criança tocar na tela.','Interactive games for children.','Juegos interactivos para niños.']},
  mitos:{title:['Mito ou verdade?','Myth or fact?','¿Mito o verdad?'],description:['Cartões para virar e descobrir.','Flip the cards to discover.','Gira las tarjetas para descubrir.']},

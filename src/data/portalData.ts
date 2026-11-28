@@ -3023,7 +3023,7 @@ export const FERRAMENTAS = [
   { id: "historias", e: "📖", cor: "coral", t: "Histórias sociais", d: "Para se preparar para o que vem." },
   { id: "rotina", e: "🗓️", cor: "sun", t: "Rotina visual", d: "Monte a rotina do dia com figuras." },
   { id: "emocoes", e: "🌡️", cor: "pink", t: "Termômetro das emoções", d: "Como a criança está se sentindo?" },
-  { id: "respirar", e: "🌬️", cor: "sky", t: "Respire com o Brotinho", d: "Respirar juntos para acalmar." },
+  { id: "respirar", e: "🌬️", cor: "sky", t: "Respire com Lud", d: "Respirar juntos para acalmar." },
   { id: "sons", e: "🌙", cor: "lav", t: "Sons para acalmar", d: "Chuva, mar e outros sons suaves." },
   { id: "jogos", e: "🎮", cor: "mint", t: "Joguinhos", d: "Jogos para a criança tocar na tela." },
   { id: "mitos", e: "🤔", cor: "sun", t: "Mito ou verdade?", d: "Cartões para virar e descobrir." },

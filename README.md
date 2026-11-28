@@ -97,3 +97,6 @@ Barra compacta com busca identificada, grupo de tamanho de texto, tema claro/esc
 
 ## V0.4.10-5
 Barra única com quatro abas e rótulos completos; Aprender reúne Biblioteca digital, Orientações e pesquisa no catálogo em menu lateral adaptável. Links antigos preservados. Marca e especialidade na Home; Quem sou acessível em Para a família e rodapé. Fonte com percentual na barra; preferências e IA preservadas.
+
+## V0.5.0
+Identidade visual verde aprovada, arte de Lud em pelúcia derivada da referência aprovada e sem textos rasterizados, Home com busca real e três caminhos, tokens verdes globais nos temas claro/escuro e ícones de navegação SVG. Configurações, rotas, IA em preparação, controles de acessibilidade e acervo preservados. Material educativo permanece em revisão, auditoria AAA integral pendente.

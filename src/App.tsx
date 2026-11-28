@@ -138,7 +138,7 @@ export default function App() {
     const apply = () => {
       const resolved = resolveTheme(theme, media.matches);
       document.documentElement.dataset.theme = resolved;
-      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', resolved === 'dark' ? '#161421' : '#FFF8EF');
+      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', resolved === 'dark' ? '#142218' : '#F1F8EA');
     };
     apply();
     try { localStorage.setItem(THEME_KEY, theme); } catch { /* storage optional */ }
@@ -244,7 +244,7 @@ export default function App() {
       <div ref={backgroundRef}>
       <button className="skip-link" type="button" onClick={()=>mainRef.current?.focus()}>{tx(['Ir ao conteúdo','Skip to content','Saltar al contenido'])}</button>
       <nav className="tabs" ref={navRef} aria-label={t.nav}><div className="wrap">
-        {([['inicio','🏠',t.home,t.home],['aprender','📚',t.learn,t.learn],['crianca','🧸',t.child,t.child],['familia','💛',t.family,t.family]] as const).map(([tab,icon,label,short])=><a key={tab} href={`#${tab}`} className="tab" aria-current={visibleTab===tab?'page':undefined} aria-label={label} onClick={e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();navigateTab(tab);}}><span className="e" aria-hidden="true">{icon}</span><span className="n-longo">{label}</span><span className="n-curto">{short}</span></a>)}
+        {([['inicio','home',t.home,t.home],['aprender','book',t.learn,t.learn],['crianca','play',t.child,t.child],['familia','heart',t.family,t.family]] as const).map(([tab,icon,label,short])=><a key={tab} href={`#${tab}`} className="tab" aria-current={visibleTab===tab?'page':undefined} aria-label={label} onClick={e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();navigateTab(tab);}}><span className="e" aria-hidden="true"><PortalIcon name={icon}/></span><span className="n-longo">{label}</span><span className="n-curto">{short}</span></a>)}
         <div className="quick-controls" role="group" aria-label={tx(['Acessibilidade rápida','Quick accessibility','Accesibilidad rápida'])}>
           <button className="quick-search" type="button" aria-label={t.search} title={t.search} onClick={()=>navigate(overlayHash('#busca',window.location.hash))}><PortalIcon name="search"/><span>{tx(['Buscar','Search','Buscar'])}</span></button>
           <div className="quick-font" role="group" aria-label={tx(['Tamanho do texto','Text size','Tamaño del texto'])}>
@@ -286,6 +286,7 @@ export default function App() {
             onOpenFamSec={(secId) => handleOpenRoute(`familia:${secId}`)}
             onOpenModalItem={openModalItem}
             onOpenAiChat={openAiWithPrompt}
+            onOpenSearch={()=>navigate(overlayHash('#busca',window.location.hash))}
           />
         )}
 

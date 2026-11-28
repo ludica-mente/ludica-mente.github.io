@@ -216,7 +216,7 @@ export function buildIndividualizedRecommendations(profile: FamilyRecommendation
       passos: [
         { label: 'Artigo: Quando a emoção transborda', route: 'artigo:crise' },
         { label: 'Cartilha de bolso: Guia da crise', route: 'cartilha:c-crise' },
-        { label: 'Ferramenta: Respire com o Brotinho', route: 'crianca:respirar' },
+        { label: 'Ferramenta: Respire com Lud', route: 'crianca:respirar' },
         { label: 'Página: Saúde emocional', route: 'pagina:saude-emocional' },
       ],
     },

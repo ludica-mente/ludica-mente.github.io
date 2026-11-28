@@ -420,7 +420,7 @@ export const FamiliaPage: React.FC<FamiliaPageProps> = ({
                   onClick={() => onOpenAiChat('Quero agendar um horário!')}
                   style={{ background: 'none', border: 'none', padding: 0, textDecoration: 'underline', fontWeight: 800, color: 'var(--coral-text)' }}
                 >
-                  Brotinho IA pelo chatbot
+                  Lud IA pelo chatbot
                 </button>.
               </p>
 
@@ -924,7 +924,7 @@ export const FamiliaPage: React.FC<FamiliaPageProps> = ({
               className="btn lav sm"
               onClick={() => onOpenAiChat('Quero agendar um horário de orientação parental.')}
             >
-              🤖 Falar com Brotinho IA
+              🤖 Falar com Lud IA
             </button>
           </div>
         </div>
