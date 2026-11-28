@@ -103,3 +103,6 @@ Identidade visual verde aprovada, arte de Lud em pelúcia derivada da referênci
 
 ## V0.5.1
 Reconstrói a Home em largura integral com cenário decorativo sem textos, onda contínua, Lud integrada, marca L em SVG, navegação leve, busca e três caminhos funcionais. Mantém preferências, rotas, conteúdo e configuração de tema; o cenário de marca verde permanece nos dois temas, com superfícies escuras nas demais áreas quando selecionado. Ajusta contraste por texto verde escuro e mantém alto contraste e reflow. Os avisos de prévia continuam disponíveis abaixo da apresentação. Não declara equivalência pixel a pixel nem conformidade AAA integral.
+
+### V0.5.1 — hotfix de homologação
+A publicação foi bloqueada na rota de busca porque a auditoria aplicava o limite de 1100 px a uma sobreposição sobre a Home de largura integral. Corrige a expectativa por rota de fundo, testa busca e artigo sobre Home e Aprender e mantém os limites de largura, reflow e demais gates. Nenhuma alteração de aparência ou de comportamento do portal neste hotfix.

@@ -9,7 +9,7 @@ ROUTES = ['inicio','paginas','aprender','crianca','familia','sobre','admin'] + [
     'paginas/'+x for x in 'desenvolvimento-infantil autismo tdah saude-emocional parentalidade inclusao ambiente-escolar biblioteca-digital formacao-familiar atividades-praticas rede-de-apoio perguntas-frequentes area-das-familias area-administrativa indicadores'.split()
 ] + ['crianca/'+x for x in 'prancha timer historias rotina emocoes respirar sons jogos mitos brincadeiras imprimir'.split()] + [
     'familia/'+x for x in 'jornada trilhas direitos agenda checklist duvidas glossario quiz mensagem contato'.split()
-] + ['conteudo/artigo/crise','busca']
+] + ['conteudo/artigo/crise','busca','busca?from=%23inicio','busca?from=%23aprender','conteudo/artigo/crise?from=%23inicio']
 SCENARIOS = [(320,32,'light','pt-BR'),(390,16,'dark','en'),(1280,16,'light','es')]
 assert Path('dist/index.html').is_file(), 'Build Vite necessário.'
 class QuietHandler(SimpleHTTPRequestHandler):
@@ -34,8 +34,21 @@ with tempfile.TemporaryDirectory() as temp:
                     expect(page.locator('html')).to_have_attribute('lang',locale)
                     expect(page.locator('html')).to_have_attribute('data-theme',theme)
                     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 2'), (width,font,theme,locale,route,'horizontal overflow')
-                    # Keep the original desktop width and theme-aware surface/foreground pairs.
-                    assert page.locator('main').bounding_box()['width'] <= (width+1 if route=='inicio' else 1100.5), (route, 'desktop width')
+                    # Overlays retain their background route. Direct search defaults to Home;
+                    # direct article links default to Aprender. Assert both the expected layout
+                    # and its actual width, rather than applying the old 1100px cap to Home.
+                    home_background = route in ('inicio', 'busca', 'busca?from=%23inicio', 'conteudo/artigo/crise?from=%23inicio')
+                    main = page.locator('main')
+                    actual_width = main.bounding_box()['width']
+                    expect(page.locator('main.lud-home-main' if home_background else 'main.lud-inner-main')).to_have_count(1)
+                    if home_background:
+                        assert abs(actual_width-width)<=2, (route, 'full-width Home background', actual_width, width)
+                    else:
+                        assert actual_width<=min(width+1,1100.5), (route, 'inner page width', actual_width, width)
+                    if route.startswith(('busca', 'conteudo/')):
+                        expect(page.get_by_role('dialog')).to_be_visible()
+                        if route.startswith('busca'):
+                            expect(page.get_by_role('searchbox')).to_be_visible()
                     if route=='inicio':
                         expect(page.locator('.lud-brand svg')).to_be_visible()
                         assert page.locator('.lud-welcome').evaluate('el=>Math.abs(el.getBoundingClientRect().width-innerWidth)<=2 && getComputedStyle(el).borderTopWidth==="0px"'), 'full-width hero'
