@@ -1,3 +1,4 @@
+import {createBackdropDismiss} from './utils/dialogDismiss';
 import {controlText} from "./utils/controlLocale";
 import React, { useCallback, useEffect, useMemo, useState, useRef, lazy, Suspense } from 'react';
 import { PREVIEW_MESSAGE } from './services/preview';
@@ -80,6 +81,8 @@ export default function App() {
   const aiDialogRef=useRef<HTMLDialogElement>(null);
   const settingsRef=useRef<HTMLDialogElement>(null);
   const settingsOpener=useRef<HTMLButtonElement|null>(null);
+  const settingsBackdrop=useMemo(()=>createBackdropDismiss(()=>settingsRef.current?.close()),[]);
+  const aiBackdrop=useMemo(()=>createBackdropDismiss(()=>aiDialogRef.current?.close()),[]);
   const openSettings=(opener:HTMLButtonElement)=>{settingsOpener.current=opener;settingsRef.current?.showModal();};
   // Keep sufficient viewport space available for reading at any zoom.
   useEffect(()=>{
@@ -422,13 +425,13 @@ export default function App() {
       <button type="button" className="ia-fab" aria-haspopup="dialog" title={tx(['Assistente de IA (em preparação)','AI assistant (coming soon)','Asistente de IA (en preparación)'])} onClick={()=>aiDialogRef.current?.showModal()} aria-label={tx(['Assistente de IA (em preparação)','AI assistant (coming soon)','Asistente de IA (en preparación)'])}>
         <span aria-hidden="true"><PortalIcon name="spark"/></span><span aria-hidden="true">{tx(['Inteligência artificial','Artificial intelligence','Inteligencia artificial'])}</span>
       </button>
-      <dialog id="portal-settings" ref={settingsRef} className="preferences-dialog" aria-labelledby="settings-title" onClose={()=>{const opener=settingsOpener.current;settingsOpener.current=null;if(opener?.isConnected&&!opener.closest('[inert]'))opener.focus({preventScroll:true});}}>
+      <dialog id="portal-settings" ref={settingsRef} className="preferences-dialog" {...settingsBackdrop} aria-labelledby="settings-title" onClose={()=>{const opener=settingsOpener.current;settingsOpener.current=null;if(opener?.isConnected&&!opener.closest('[inert]'))opener.focus({preventScroll:true});}}>
         <div className="preferences-heading"><h2 id="settings-title"><PortalIcon name="settings"/>{tx(['Configurações','Settings','Configuración'])}</h2><button type="button" autoFocus className="settings-close" aria-label={tx(['Fechar configurações','Close settings','Cerrar configuración'])} title={tx(['Fechar configurações','Close settings','Cerrar configuración'])} onClick={()=>settingsRef.current?.close()}><PortalIcon name="close"/></button></div>
         <p className="preferences-note">{tx(['Personalize o portal. Suas escolhas ficam salvas neste dispositivo.','Customize the portal. Your choices are saved on this device.','Personaliza el portal. Tus preferencias se guardan en este dispositivo.'])}</p>
         <div className="settings-grid">
           <div><label htmlFor="portal-theme"><PortalIcon name="moon"/>{tx(['Tema','Theme','Tema'])}</label><select id="portal-theme" value={theme} onChange={event=>setTheme(parseTheme(event.target.value))}><option value="system">{t.system}</option><option value="light">{t.light}</option><option value="dark">{t.dark}</option></select></div>
           <div><label htmlFor="portal-language"><PortalIcon name="language"/>{t.language}</label><select id="portal-language" value={locale} onChange={event=>setLocale(parseLocale(event.target.value))}><option value="pt-BR" lang="pt-BR">Português (Brasil)</option><option value="en" lang="en">English</option><option value="es" lang="es">Español</option></select></div>
-          <div className="settings-toggles">
+          <div className="settings-toggles"><h3>{tx(['Acessibilidade','Accessibility','Accesibilidad'])}</h3>
             <label><PortalIcon name="contrast"/><span>{tx(['Contraste alto','High contrast','Alto contraste'])}</span><input type="checkbox" checked={contrast} onChange={e=>setContrast(e.target.checked)}/></label>
             <label><PortalIcon name="motion"/><span>{tx(['Reduzir movimentos','Reduce motion','Reducir movimiento'])}</span><input type="checkbox" checked={reduceMotion} onChange={e=>setReduceMotion(e.target.checked)}/></label><p className="preferences-note">{tx(['Desativa animações, transições e rolagem animada.','Disables animations, transitions and animated scrolling.','Desactiva animaciones, transiciones y desplazamiento animado.'])}</p>
             <label><PortalIcon name="book"/><span>{tx(['Modo leitura','Reading mode','Modo lectura'])}</span><input type="checkbox" checked={readingMode} onChange={e=>setReadingMode(e.target.checked)}/></label><p className="preferences-note">{tx(['Simplifica a página inicial e os materiais de leitura, sem remover conteúdos.','Simplifies the home and reading materials without removing content.','Simplifica el inicio y los materiales de lectura sin quitar contenido.'])}</p>
@@ -438,7 +441,7 @@ export default function App() {
           <div><button type="button" className="btn ghost" onClick={()=>{setFontSize(16);setTheme('system');setContrast(false);setReduceMotion(false);setReadingMode(false);}}><PortalIcon name="reset"/>{tx(['Restaurar aparência padrão','Reset appearance','Restablecer apariencia'])}</button></div>
         </div>
       </dialog>
-      <dialog ref={aiDialogRef} className="ai-preview-dialog" aria-labelledby="ai-preview-title">
+      <dialog ref={aiDialogRef} className="ai-preview-dialog" {...aiBackdrop} aria-labelledby="ai-preview-title">
         <h2 id="ai-preview-title">{tx(['Assistente de IA','AI assistant','Asistente de IA'])}</h2>
         <p>{tx(['Estamos preparando o assistente do Ludicamente. Nesta prévia, as conversas com IA ainda não estão disponíveis. Nenhum dado será enviado.','We are preparing the Ludicamente assistant. AI conversations are not available in this preview. No data will be sent.','Estamos preparando el asistente de Ludicamente. Las conversaciones con IA aún no están disponibles en esta versión preliminar. No se enviarán datos.'])}</p>
         <button type="button" className="btn ghost" onClick={()=>aiDialogRef.current?.close()}>{tx(['Fechar','Close','Cerrar'])}</button>

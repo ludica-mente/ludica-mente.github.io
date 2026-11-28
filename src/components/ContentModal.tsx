@@ -1,5 +1,6 @@
+import {createBackdropDismiss} from '../utils/dialogDismiss';
 import {controlText} from "../utils/controlLocale";
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useEffect, useState, useRef, useMemo } from 'react';
 import { resolveReading, downloadReading, printReading } from '../utils/readingMaterial';
 import {
   RemoteArtigo,
@@ -50,6 +51,7 @@ export const ContentModal: React.FC<ContentModalProps> = ({
   const [speaking, setSpeaking] = useState(false);
   const {locale,readingMode,setReadingMode}=usePortal();const t=useText();
   const dialogRef=useRef<HTMLDivElement>(null);const closeRef=useRef(onClose);closeRef.current=onClose;
+  const backdrop=useMemo(()=>createBackdropDismiss(()=>closeRef.current(),()=>dialogRef.current),[]);
   const modalKey=target ? (target.kind==='busca'?'busca':`${target.kind}:${target.id}`) : '';
   useEffect(()=>{if(!modalKey)return;const dialog=dialogRef.current;if(!dialog)return;
     const getFocusable=()=>Array.from(dialog.querySelectorAll<HTMLElement>('button:not([disabled]),a[href],input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex="0"]')).filter(e=>e.getClientRects().length>0);
@@ -77,9 +79,7 @@ export const ContentModal: React.FC<ContentModalProps> = ({
     return (
       <div
         className="modal"
-        onClick={(e) => {
-          if (e.target === e.currentTarget) onClose();
-        }}
+        {...backdrop}
       >
         <div className="folha" ref={dialogRef} tabIndex={-1} role="dialog" lang={locale} aria-modal="true" aria-label={t(["Buscar no portal","Search the portal","Buscar en el portal"])}>
           <div className="cab" style={{ background: 'var(--sky-l)' }}>
@@ -166,9 +166,7 @@ export const ContentModal: React.FC<ContentModalProps> = ({
   return (
     <div
       className="modal"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
+      {...backdrop}
     >
       <div className={`folha ${readingMode?'reading-mode':''}`} ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={title}>
         <div className="cab" style={{ background: `var(--${areaCor}-l)` }}>

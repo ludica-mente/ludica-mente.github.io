@@ -147,3 +147,8 @@ Reorganiza Aprender (filtros e materiais), Com a criança (11 ferramentas em tr�
 
 ### V0.5.12 hotfix — cabeçalho compacto
 O CI identificou quebra do cabeçalho após a inclusão da quinta aba. Ajustados espaços horizontais e largura da marca em desktops intermediários, sem reduzir a fonte ou os alvos de interação. Fixture inclui o ícone de busca e verifica fontes alternativas e rótulos PT/EN/ES a 1280 px. O limite de 90 px foi preservado. Homologação remota depende do CI.
+
+## V0.5.13
+Configurações em painel lateral arredondado, com grupos verdes, tipografia ampliada e contraste nos temas claro/escuro. Configurações, aviso de IA, busca e leitor fecham por clique/toque no fundo externo; cliques internos, arrastos iniciados no painel e gestos cancelados não fecham. Escape, botão Fechar, foco e histórico preservados. IA e administração continuam desativadas.
+
+Cabeçalho: rótulos e ícones verde-claro em todas as rotas, destaque selecionado claro com texto escuro; alto contraste preservado.

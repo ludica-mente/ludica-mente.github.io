@@ -63,6 +63,14 @@ with tempfile.TemporaryDirectory() as temp:
                 expect(page.get_by_role('button',name='Diminuir fonte',exact=True)).to_be_visible();expect(page.get_by_role('button',name='Aumentar fonte',exact=True)).to_be_visible()
                 open_settings()
                 expect(page.locator('#portal-theme')).to_be_visible();expect(page.locator('#portal-language')).to_be_visible();expect(page.locator('#portal-voice')).to_be_visible()
+                # Real pointer dismissal, not a synthetic click on the dialog node.
+                settings=page.locator('#portal-settings');gear=page.locator('.quick-settings')
+                settings.locator('.preferences-heading h2').click();expect(settings).to_be_visible()
+                page.mouse.click(2,2);expect(settings).not_to_be_visible();expect(gear).to_be_focused()
+                open_settings()
+                rect=settings.locator('.preferences-heading h2').bounding_box()
+                page.mouse.move(rect['x']+5,rect['y']+5);page.mouse.down();page.mouse.move(2,2,steps=5);page.mouse.up()
+                expect(settings).to_be_visible()
                 # The approved compact header labels are Tema and Contraste alto.
                 theme=page.get_by_label('Tema',exact=True)
                 expect(theme).to_have_attribute('id','portal-theme')
@@ -115,6 +123,13 @@ with tempfile.TemporaryDirectory() as temp:
                 page.wait_for_function("document.querySelector('.lud-mascot-button img').naturalWidth > 0")
                 page.locator('.lud-search').click();expect(page.get_by_role('searchbox')).to_be_visible()
                 page.get_by_role('button',name='Fechar busca',exact=True).click();expect(page).to_have_url(base+'#inicio')
+                page.locator('.quick-search').click();expect(page.get_by_role('dialog')).to_be_visible()
+                page.locator('.folha input[type=search]').click();expect(page.get_by_role('dialog')).to_be_visible()
+                page.mouse.click(2,2);expect(page.get_by_role('dialog')).to_have_count(0);expect(page).to_have_url(base+'#inicio');expect(page.locator('.quick-search')).to_be_focused()
+                page.locator('.ia-fab').click();ai=page.locator('.ai-preview-dialog');expect(ai).to_be_visible()
+                ai.locator('h2').click();expect(ai).to_be_visible()
+                page.mouse.click(2,2);expect(ai).not_to_be_visible();expect(page.locator('.ia-fab')).to_be_focused()
+
                 for idx,target in enumerate(['hoje-titulo','novidades-titulo','comecar-titulo','estudos-titulo']):
                     page.locator('.lud-path').nth(idx).click();expect(page.locator('#'+target)).to_be_focused();expect(page).to_have_url(base+'#inicio')
                 page.locator('nav.tabs .tab').first.click();expect(tip).to_have_text('Toque em mim para descobrir novas dicas.');go('#inicio')
@@ -135,6 +150,8 @@ with tempfile.TemporaryDirectory() as temp:
                 page.keyboard.press('Escape')
                 expect(page).to_have_url(base+'#inicio')
                 expect(first.get_by_role('button',name='👀 Abrir',exact=True)).to_be_focused()
+                first.get_by_role('button',name='👀 Abrir',exact=True).click();expect(page.get_by_role('dialog',name=news_title,exact=True)).to_be_visible()
+                page.mouse.click(2,2);expect(page.get_by_role('dialog')).to_have_count(0);expect(page).to_have_url(base+'#inicio');expect(first.get_by_role('button',name='👀 Abrir',exact=True)).to_be_focused()
                 with page.expect_download() as news_download:
                     first.get_by_role('button',name='⬇ Baixar',exact=True).click()
                 assert news_download.value.suggested_filename.endswith('.txt')

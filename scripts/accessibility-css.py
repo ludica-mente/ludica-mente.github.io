@@ -5,6 +5,9 @@ import shutil
 import os
 import re
 import base64
+import subprocess
+# Exercise the same compiled event handler used by React, not a fixture-only imitation.
+dismiss_js=subprocess.check_output(["node", "--experimental-strip-types", "--input-type=module", "-e", "import {createBackdropDismiss} from './src/utils/dialogDismiss.ts'; console.log(createBackdropDismiss.toString())"],text=True)
 css=Path('src/index.css').read_text().replace('@import "tailwindcss";','')
 css=css.replace('./assets/lud-home-background.webp','data:image/webp;base64,'+base64.b64encode(Path('src/assets/lud-home-background.webp').read_bytes()).decode('ascii'))
 card='''<article class="card guidance-card" style="background:var(--lav-l)"><span class="ico">🧭</span><h2>Comunicação e linguagem</h2><p>Apoio à expressão e à comunicação alternativa.</p><div class="btns"><button class="btn ghost sm">Prancha de comunicação →</button><button class="btn ghost sm">Ver orientações →</button></div></article>'''
@@ -23,8 +26,9 @@ with sync_playwright() as p:
             for width,font in [(1280,16),(390,16),(320,16),(390,32),(320,32),(1880,16)]:
                 page=browser.new_page(viewport={'width':width,'height':760 if width==1880 else 900})
                 page.set_content(html)
+                page.add_script_tag(content=dismiss_js)
                 page.evaluate('''([theme,contrast,font])=>{document.documentElement.dataset.theme=theme;document.documentElement.dataset.contrast=contrast;document.documentElement.style.setProperty('--fs',font+'px');document.documentElement.style.setProperty('--lud-font-scale',String(font/16));document.querySelector("main").dataset.largeText=String(font>=20);}''',[theme,contrast,font])
-                page.evaluate('''()=>{const gear=document.querySelector('.quick-settings'), dialog=document.querySelector('.preferences-dialog');gear.onclick=()=>dialog.showModal();dialog.querySelector('.settings-close').onclick=()=>dialog.close();gear.focus();gear.click();}''')
+                page.evaluate('''()=>{const gear=document.querySelector('.quick-settings'), dialog=document.querySelector('.preferences-dialog');gear.onclick=()=>dialog.showModal();dialog.querySelector('.settings-close').onclick=()=>dialog.close();const h=createBackdropDismiss(()=>dialog.close());dialog.addEventListener('pointerdown',h.onPointerDown);dialog.addEventListener('pointercancel',h.onPointerCancel);dialog.addEventListener('click',h.onClick);gear.focus();gear.click();}''')
                 result=page.evaluate('''()=>({scroll:document.documentElement.scrollWidth,viewport:innerWidth,minTarget:Math.min(...Array.from(document.querySelectorAll('.tab, .guidance-card button, select, .quick-controls button, .lud-welcome button')).map(el=>el.getBoundingClientRect().height)),overflow:[...document.querySelectorAll('main *,header *,nav *')].filter(el=>el.getBoundingClientRect().right>innerWidth+2).map(e=>[e.tagName,e.className,e.textContent.slice(0,30),e.getBoundingClientRect().right]).slice(0,5)})''')
                 assert result['scroll']<=width+2,(theme,contrast,width,font,result)
                 assert result['minTarget']>=44,(theme,contrast,width,font,result)
@@ -47,6 +51,18 @@ with sync_playwright() as p:
                 assert page.locator('.settings-close').evaluate('el=>document.activeElement===el'), 'dialog initial focus'
                 page.keyboard.press('Escape');assert not page.locator('.preferences-dialog').is_visible(), 'Escape closes modal'
                 assert page.locator('.quick-settings').evaluate('el=>document.activeElement===el'), 'focus restoration'
+                gear=page.locator('.quick-settings');settings=page.locator('.preferences-dialog')
+                gear.click();assert settings.is_visible()
+                r=settings.bounding_box();assert r['x']>=10 and r['y']>=10, ('backdrop margin',r)
+                settings.locator('h2').click();assert settings.is_visible(), 'inside click'
+                r=settings.locator('h2').bounding_box()
+                page.mouse.move(r['x']+5,r['y']+5);page.mouse.down();page.mouse.move(2,2,steps=4);page.mouse.up()
+                assert settings.is_visible(), 'drag from inside'
+                if os.environ.get('LUD_PREF_CAPTURE') and contrast=='normal' and font==16 and width in (1280,390):
+                    page.screenshot(path=f'/mnt/data/Ludicamente-V0.5.13-settings-{theme}-{width}.png',animations='disabled')
+                page.mouse.click(2,2);assert not settings.is_visible(), 'outside click closes'
+                assert gear.evaluate('el=>document.activeElement===el'), 'backdrop focus restoration'
+
                 assert page.locator('.lud-mascot-button img').evaluate('el=>el.complete && el.naturalWidth>0'), 'Lud artwork must load'
                 assert page.locator('.lud-path').count()==4
                 home=page.locator('.lud-home-page')
@@ -72,7 +88,7 @@ with sync_playwright() as p:
                 if contrast=='normal':
                     quick=page.locator('.quick-controls')
                     assert quick.evaluate("el=>parseFloat(getComputedStyle(el).borderInlineStartWidth)>0 || parseFloat(getComputedStyle(el).borderTopWidth)>0"), 'navigation separator'
-                    assert page.locator('.tab').first.evaluate("el=>getComputedStyle(el).color")=='rgb(255, 255, 255)', 'white menu labels'
+                    assert page.locator('.tab').first.evaluate("el=>getComputedStyle(el).color")=='rgb(216, 248, 201)', 'pale green menu labels'
                     if theme=='dark':
                         assert page.locator('.lud-mascot-button img').evaluate("el=>!getComputedStyle(el).filter.includes('brightness')"), 'Lud must retain brightness'
                     if theme=='light' and width>=761:
@@ -131,6 +147,12 @@ with sync_playwright() as p:
                 # Internal routes and footer: real CSS, isolated fixture, no React build.
                 page.evaluate("""()=>{document.querySelector('main').className='wrap lud-inner-main';document.querySelector('main').innerHTML='<section class="page inner-hub child-hub"><div class="banner"><h1>Com a criança</h1></div><section class="inner-panel"><h2>Comunicação e rotina</h2><div class="fgrade"><button class="fcard"><span class="ico">+</span><h3>Prancha de comunicação</h3><p>Conteúdo de apoio.</p></button><button class="fcard"><h3>Rotina visual</h3><p>Organize o dia.</p></button></div></section><section class="inner-panel"><h2>Os responsáveis pelo projeto</h2><div class="responsible-grid"><article class="card responsible-profile"><h3>Desenvolvedor</h3><dl><dt>Nome</dt><dd>A informar</dd></dl></article><article class="card responsible-profile"><h3>Psicóloga</h3><dl><dt>Registro profissional</dt><dd>A informar</dd></dl></article></div></section></section>';const shell=document.createElement('div');shell.className='lud-inner-shell';document.body.append(shell);shell.append(document.querySelector('main'));shell.insertAdjacentHTML('beforeend','<footer><div class="wrap"><div><h3>Ludicamente, Orientação Parental</h3><p>Conteúdos de Psicologia e Orientação Parental.</p><button class="btn light sm">Quem sou</button></div><div><h3>Atendimento e apoio</h3><p>Horários a confirmar</p></div><p class="peq">Este portal tem caráter educativo.</p><button class="btn ghost back-to-top">Voltar ao topo</button></div></footer>');}""")
                 shell=page.locator('.lud-inner-shell');foot=page.locator('footer')
+                page.evaluate("document.querySelector('nav.tabs').classList.remove('lud-home-navigation');document.querySelectorAll('nav.tabs .tab')[1].setAttribute('aria-current','page')")
+                if contrast=='normal':
+                    assert page.locator('nav.tabs .tab').first.evaluate("el=>getComputedStyle(el).color")=='rgb(216, 248, 201)', 'inner pale green label'
+                    assert page.locator('nav.tabs .tab[aria-current=page]').evaluate("el=>getComputedStyle(el).color==='rgb(23, 58, 33)'&&getComputedStyle(el).backgroundColor==='rgb(216, 248, 201)'"), 'selected tab palette'
+                    assert page.locator('.quick-search').evaluate("el=>getComputedStyle(el).color")=='rgb(216, 248, 201)', 'inner quick control palette'
+
                 assert page.locator('.inner-panel').count()==2
                 assert page.locator('.responsible-profile').count()==2
                 assert page.locator('.fcard').first.evaluate('el=>el.getBoundingClientRect().height>=44'), 'inner card target'
