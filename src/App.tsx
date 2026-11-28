@@ -11,6 +11,7 @@ import { HomePage } from './components/HomePage';
 import { AprenderPage } from './components/AprenderPage';
 import { FamiliaPage } from './components/FamiliaPage';
 import { SobrePage } from './components/SobrePage';
+import { AdminPreview } from './components/AdminPreview';
 import { ContentModal } from './components/ContentModal';
 import { isString, parseStoredArray } from './utils/localStorage';
 import { parseHash, catalogRouteToHash, overlayHash, type MainTab } from './utils/routes';
@@ -384,7 +385,7 @@ export default function App() {
         </Suspense>
         {((activeTab==='familia' && !activeFamSec) || (activeTab==='crianca' && !activeTool) || activeTab==='sobre') && <div lang={locale}><RelatedPages owner={activeTab as 'aprender'|'familia'|'crianca'|'sobre'} onOpen={handleOpenRoute}/>{activeTab==='familia'&&<RelatedPages owner="crianca" onOpen={handleOpenRoute}/>}</div>}
 
-        {activeTab === 'admin' && <div className="widget" role="status"><h2 className="icon-label"><PortalIcon name="lock"/><span lang={locale}>{tx(["Área administrativa em preparação","Administration in preparation","Administración en preparación"])}</span></h2><p lang={locale}>{controlText(locale,PREVIEW_MESSAGE)}</p></div>}
+        {activeTab === 'admin' && <AdminPreview/>}
         </div>
         </div>
         </div>
@@ -449,6 +450,7 @@ export default function App() {
       <dialog ref={aiDialogRef} className="ai-preview-dialog" {...aiBackdrop} aria-labelledby="ai-preview-title">
         <div className="chat-preview-heading"><h2 id="ai-preview-title"><PortalIcon name="chat"/> {tx(['Converse com a Ludi','Chat with Ludi','Conversa con Ludi'])}</h2><button type="button" autoFocus className="btn ghost chat-close" aria-label={tx(['Fechar','Close','Cerrar'])} onClick={()=>aiDialogRef.current?.close()}><PortalIcon name="close"/></button></div>
         <div className="chat-preview-status" role="status">{tx(['Prévia do chat · serviço desativado','Chat preview · service disabled','Vista previa del chat · servicio desactivado'])}</div>
+        <p className="chat-quota-status">{tx(['Cota de mensagens e tokens: indisponível até conectar o serviço.','Message and token quota: unavailable until connected.','Cuota de mensajes y tokens: no disponible hasta conectar el servicio.'])}</p>
         <div className="chat-preview-thread"><p className="chat-preview-bubble">{tx(['Oi, eu sou a Ludi! Este é o espaço onde poderemos conversar sobre o portal. Ainda estou em preparação.','Hi, I’m Ludi! This is where we will be able to talk about the portal. I’m still in preparation.','¡Hola, soy Ludi! Aquí podremos conversar sobre el portal. Todavía estoy en preparación.'])}</p><p>{tx(['As conversas ainda não estão disponíveis. Não insira informações pessoais ou de saúde. Nenhum dado será enviado.','Conversations are not available yet. Do not enter personal or health information. No data will be sent.','Las conversaciones aún no están disponibles. No introduzcas información personal o de salud. No se enviarán datos.'])}</p></div>
         <div className="chat-preview-composer"><label htmlFor="lud-chat-draft">{tx(['Sua pergunta','Your question','Tu pregunta'])}</label><textarea id="lud-chat-draft" disabled rows={2} placeholder={tx(['Disponível após a homologação','Available after approval','Disponible después de la validación'])}/><button type="button" disabled className="btn"><PortalIcon name="chat"/> {tx(['Enviar','Send','Enviar'])}</button></div>
       </dialog>

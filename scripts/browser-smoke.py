@@ -42,6 +42,13 @@ with tempfile.TemporaryDirectory() as temp:
                     page.locator('.settings-close').click();expect(page.locator('#portal-settings')).not_to_be_visible()
                 for h in ['#inicio','#paginas','#aprender','#crianca','#familia','#sobre','#admin','#inexistente']:
                     go(h)
+                go('#admin');expect(page.locator('.admin-preview')).to_be_visible()
+                page.get_by_role('button',name='Ludi e integrações',exact=True).click()
+                page.get_by_role('button',name='Visualizar cadastro de API',exact=True).click()
+                expect(page.get_by_role('dialog',name='Cadastro de provedor de IA')).to_be_visible()
+                expect(page.get_by_role('button',name='Salvar provedor',exact=True)).to_be_disabled()
+                page.get_by_role('button',name='Fechar cadastro',exact=True).click()
+                expect(page.locator('.admin-provider-dialog')).not_to_be_visible()
                 for item in pages:
                     go('#paginas/'+item)
                     if item in blocked_pages: expect(page.get_by_role('heading',name='Em preparação',exact=True)).to_be_visible()
