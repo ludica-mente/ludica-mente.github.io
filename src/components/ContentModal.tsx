@@ -1,3 +1,4 @@
+import { PortalIcon } from './PortalIcon';
 import {createBackdropDismiss} from '../utils/dialogDismiss';
 import {controlText} from "../utils/controlLocale";
 import React, { useEffect, useState, useRef, useMemo } from 'react';
@@ -214,9 +215,9 @@ export const ContentModal: React.FC<ContentModalProps> = ({
             {speaking ? t(['⏸ Parar leitura','⏸ Stop reading','⏸ Detener lectura']) : t(['🔊 Ouvir','🔊 Listen (Portuguese)','🔊 Escuchar (portugués)'])}
           </button>
           <button type="button" className="btn sky sm" onClick={() => downloadReading(material)}>
-            ⬇ {t(["Baixar texto","Download text","Descargar texto"])}
+            <PortalIcon name="download"/> {t(["Baixar texto","Download text","Descargar texto"])}
           </button>
-          <button type="button" className="btn ghost sm" onClick={() => { if (!printReading(material)) onToast(controlText(locale,"Permita abrir a prévia de impressão no navegador.")); }} lang={locale}>🖨️ {t(["Imprimir","Print","Imprimir"])}</button>
+          <button type="button" className="btn ghost sm" onClick={() => { if (!printReading(material)) onToast(controlText(locale,"Permita abrir a prévia de impressão no navegador.")); }} lang={locale}><PortalIcon name="printer"/> {t(["Imprimir","Print","Imprimir"])}</button>
           <button
             type="button"
             className="btn coral sm"

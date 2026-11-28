@@ -155,3 +155,10 @@ Cabeçalho: rótulos e ícones verde-claro em todas as rotas, destaque seleciona
 
 ## V0.5.14
 Paleta verde pastel mais firme nos painéis e cartões da Home e páginas internas; tema escuro com fundo suave e abertura escura sem apagar Lud. Transparência ajustável (0–100, padrão 50), persistência local, restauração e limites de contraste. Modos leitura, alto contraste, impressão e redução de transparência mantêm superfícies sólidas. Ícone SVG de voltar ao topo compartilhado no rodapé e cabeçalho. Sem upload de fotos ou alterações na administração.
+
+## V0.5.15
+Identidade de navegação própria: Descobrir, Brincar juntos, Vida em família e Nossa equipe; rotas anteriores mantidas. Biblioteca em largura maior, índice horizontal, favoritos independentes, novos ícones SVG, caminhos na Home e prévia de chat Converse com a Lud sem backend ou envio de dados. Paleta V0.5.14 preservada; sem publicação de dados profissionais.
+
+V0.5.15: vidro de rolagem também nas rotas internas e superfícies foscas ajustáveis nas seções; mantém cores RGB da V0.5.14, controle de transparência, fundos e alternativas de alto contraste/leitura/impressão.
+
+Ajuste final V0.5.15: vidro suave em conteúdos e cartões internos, com composição de transparência em camadas (painel + cartão), preservação do contraste de texto e alternativas opacas de acessibilidade.

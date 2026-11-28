@@ -1,6 +1,11 @@
 import React from 'react';
-export type PortalIconName = 'search'|'top'|'settings'|'sun'|'moon'|'close'|'language'|'contrast'|'motion'|'book'|'voice'|'reset'|'home'|'play'|'heart'|'compass'|'document'|'clock'|'spark'|'chat'|'people'|'shield'|'puzzle'|'bolt';
+export type PortalIconName = 'search'|'top'|'settings'|'sun'|'moon'|'close'|'language'|'contrast'|'motion'|'book'|'voice'|'reset'|'home'|'play'|'heart'|'compass'|'document'|'clock'|'spark'|'chat'|'people'|'shield'|'puzzle'|'bolt'|'eye'|'printer'|'download'|'notebook'|'star';
 const paths: Record<PortalIconName, React.ReactNode> = {
+ eye:<><path d="M2 12s3.7-6 10-6 10 6 10 6-3.7 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.8"/></>,
+ printer:<><path d="M7 8V3h10v5M7 17H4V9h16v8h-3M7 14h10v7H7zM16 11h1"/></>,
+ download:<path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/>,
+ notebook:<><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M3 7h4M3 12h4M3 17h4m5-6 2 2 4-4M10 17h6"/></>,
+ star:<path d="m12 3 2.8 5.7 6.3.9-4.5 4.4 1 6.2-5.6-3-5.6 3 1-6.2L3 9.6l6.2-.9Z"/>,
  bolt:<path fill="currentColor" stroke="none" d="M13 2 4 14h7l-1 8 10-13h-7l2-7z"/>,
  document:<><path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6m-6 4h6"/></>,
  clock:<><circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/></>,
@@ -26,7 +31,7 @@ const paths: Record<PortalIconName, React.ReactNode> = {
  voice:<><path d="M3 9v6h4l5 4V5L7 9H3m13 0a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/></>,
  reset:<path d="M3 11a9 9 0 1 1 3 7m-3-13v6h6"/>,
 };
-export function PortalIcon({name}:{name:PortalIconName}) {return <svg className="portal-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">{paths[name]}</svg>;}
+export function PortalIcon({name}:{name:PortalIconName}) {return <svg className="portal-icon" data-icon={name} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">{paths[name]}</svg>;}
 
 /** Decorative navigation illustrations only. Learning pictograms retain their original meaning. */
 export function SectionIcon({symbol}:{symbol:string}) {

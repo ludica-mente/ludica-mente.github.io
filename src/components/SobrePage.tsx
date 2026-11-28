@@ -26,7 +26,7 @@ export const SobrePage: React.FC<SobrePageProps> = ({ config }) => {
   const icL = ['🏥', '🌼', '📍', '📍'];
 
   return (
-    <section className="page inner-hub responsible-hub" aria-label={tx(["Responsáveis","Team","Responsables"])}>
+    <section className="page inner-hub responsible-hub" aria-label={tx(["Nossa equipe","Our team","Nuestro equipo"])}>
       <p className="sub"><span lang={locale}>{tx(["Prévia educativa. Identificação profissional e atendimento serão divulgados após confirmação.","Educational preview. Professional identification and services will be published after confirmation.","Versión educativa preliminar. La identificación profesional y los servicios se publicarán tras su confirmación."])}</span></p>
       <div className="perfil">
         <span className="blob" style={{ width: 200, height: 200, background: '#FFB938', right: -70, top: -80 }} />
@@ -48,7 +48,7 @@ export const SobrePage: React.FC<SobrePageProps> = ({ config }) => {
       </div>
 
       <section className="inner-panel" lang={locale} aria-labelledby="team-heading">
-        <h2 id="team-heading">{tx(["Os responsáveis pelo projeto","The project team","Los responsables del proyecto"])}</h2>
+        <h2 id="team-heading">{tx(["Pessoas que fazem o Ludicamente","People behind Ludicamente","Personas detrás de Ludicamente"])}</h2>
         <p>{tx(["Os perfis e contatos serão publicados após confirmação dos responsáveis.","Profiles and contact information will be published after confirmation.","Los perfiles y contactos se publicarán tras su confirmación."])}</p>
         <div className="responsible-grid">
           <article className="card responsible-profile" aria-labelledby="developer-heading">

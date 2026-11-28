@@ -222,22 +222,22 @@ export const FamiliaPage: React.FC<FamiliaPageProps> = ({
 
   if (!activeSec) {
     return (
-      <section className="page inner-hub family-hub" lang={locale} aria-label={tx(["Para a família","For families","Para la familia"])}>
+      <section className="page inner-hub family-hub" lang={locale} aria-label={tx(["Vida em família","Family life","Vida en familia"])}>
         <div className="banner" style={{ background: 'linear-gradient(135deg, var(--pink-l), var(--sun-l))' }}>
           <div className="big"><PortalIcon name="heart"/></div>
           <div>
-            <h1>{tx(["Para a família","For families","Para la familia"])}</h1>
+            <h1>{tx(["Vida em família","Family life","Vida en familia"])}</h1>
             <p>{tx(["Apoio, direitos, agenda de atendimentos, trilhas e dúvidas respondidas com carinho.","Support, rights, appointments, learning paths and thoughtful answers.","Apoyo, derechos, citas, rutas de aprendizaje y respuestas cercanas."])}</p>
           </div>
         </div>
 
         {([
-          {id: 'family-journey', title: ["Aprender e acompanhar", "Learn and grow", "Aprender y acompañar"] as const, ids: ["jornada", "trilhas", "quiz"]},
-          {id: 'family-support', title: ["Orientações e direitos", "Guidance and rights", "Orientación y derechos"] as const, ids: ["direitos", "duvidas", "glossario"]},
-          {id: 'family-services', title: ["Atendimento e contato", "Services and contact", "Atención y contacto"] as const, ids: ["agenda", "checklist", "mensagem", "contato"]}
-        ]).map(group => (
+          {id: 'family-journey', title: ["Crescer em família", "Learn and grow", "Aprender y acompañar"] as const, ids: ["jornada", "trilhas", "quiz"]},
+          {id: 'family-support', title: ["Entender e defender direitos", "Guidance and rights", "Orientación y derechos"] as const, ids: ["direitos", "duvidas", "glossario"]},
+          {id: 'family-services', title: ["Rede de apoio e atendimento", "Services and contact", "Atención y contacto"] as const, ids: ["agenda", "checklist", "mensagem", "contato"]}
+        ]).map((group,index) => (
           <section key={group.id} className="inner-panel" aria-labelledby={group.id}>
-            <h2 id={group.id}>{tx(group.title)}</h2>
+            <h2 id={group.id}><span className="section-index" aria-hidden="true">{String(index+1).padStart(2,'0')}</span>{tx(group.title)}</h2>
             <div className="fgrade">
               {SECOES_FAM.filter(item=>group.ids.includes(item.id)).map((s) => (
             <button

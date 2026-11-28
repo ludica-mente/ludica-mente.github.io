@@ -2857,3 +2857,135 @@ footer .back-to-top .portal-icon{width:20px;height:20px;flex:none;}
 :root[data-reading-mode="true"] .lud-inner-main{--inner-panel-bg:var(--card);--inner-card-bg:var(--card);}
 @media(prefers-reduced-transparency:reduce){:root:not([data-contrast="high"]) .lud-home-page:not(.lud-reading-home){--home-section-surface:var(--card);--home-section-card:none;}:root:not([data-contrast="high"]) .lud-home-page:not(.lud-reading-home)>.home-panel :is(.card,.atalho,.dica-semana,.conhecer,.evento,.widget){backdrop-filter:none;-webkit-backdrop-filter:none;}:root:not([data-contrast="high"]) .lud-inner-main{--inner-panel-bg:var(--card);--inner-card-bg:var(--card);}}
 @media print{:root:not([data-contrast="high"]) .lud-home-page:not(.lud-reading-home)>.home-panel :is(.card,.atalho,.dica-semana,.conhecer,.evento,.widget){background:#fff!important;color:#111!important;backdrop-filter:none;-webkit-backdrop-filter:none;}:root:not([data-contrast="high"]) .lud-home-page:not(.lud-reading-home)>.home-panel :is(h2,h3,p,.sub,.meta-inline,.tag,.nota,.home-about-copy){color:#111!important;}}
+
+/* V0.5.15 — distinct information architecture; preserve approved V0.5.14 palettes. */
+main.wrap.lud-inner-main{max-width:1360px;padding-inline:clamp(12px,2.2vw,32px);}
+.lud-inner-main .learning-layout{grid-template-columns:minmax(0,1fr);gap:20px;}
+.lud-inner-main .learning-sidebar{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));align-items:stretch;position:static;gap:12px;padding:clamp(14px,2vw,24px);}
+.lud-inner-main .learning-sidebar :is(h2,p){grid-column:1/-1;margin:0;}
+.lud-inner-main .learning-sidebar a{border-radius:18px;min-width:0;padding:12px;gap:10px;}
+.learning-nav-icon{display:grid;place-items:center;width:36px;height:36px;flex:none;}
+.favorite-count{margin-inline-start:auto;font-weight:800;}
+.lud-inner-main .learning-content{min-width:0;}
+.lud-inner-main .favorites{min-width:0;}
+.lud-inner-main .favorites h1{font-size:2rem;line-height:1.2;font-weight:800;}
+.lud-inner-main .favorites ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px;list-style:none;padding:0;}
+.lud-inner-main .favorites li{display:flex;gap:8px;align-items:stretch;min-width:0;}
+.lud-inner-main .favorites li>button:first-child{flex:1;min-width:0;white-space:normal;overflow-wrap:anywhere;text-align:start;}
+.lud-inner-main .favorites li>button{min-height:44px;}
+.lud-inner-main .learn-hub .library-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;}
+.lud-inner-main .learn-hub .library-grid .card{display:flex;flex-direction:column;align-items:flex-start;min-width:0;text-align:start;}
+.lud-inner-main .library-grid .btns{display:flex;flex-wrap:wrap;gap:8px;}
+:is(.library-grid,.home-panel,.folha) .btns .btn,.folha .acoes .btn{display:inline-flex;align-items:center;gap:6px;}
+.lud-inner-main .child-hub .fgrade{grid-template-columns:repeat(2,minmax(0,1fr));}
+.lud-inner-main .family-hub .fgrade{grid-template-columns:repeat(2,minmax(0,1fr));}
+.lud-inner-main .section-index{display:inline-grid;place-items:center;margin-inline-end:12px;border:1px solid var(--line);border-radius:12px;min-width:2em;min-height:2em;font-size:1rem;vertical-align:middle;}
+.lud-inner-main .responsible-profile{padding:clamp(18px,3vw,32px);}
+.lud-inner-main .responsible-profile .profile-placeholder{width:80px;height:80px;}
+.lud-inner-main .responsible-profile .profile-placeholder .portal-icon{width:36px;height:36px;}
+:root:not([data-contrast="high"]) :is(.ico,.home-section-icon,.lud-path-icon) .portal-icon:is([data-icon="heart"],[data-icon="compass"],[data-icon="chat"]){color:#A12859;}
+:root:not([data-contrast="high"]) :is(.ico,.home-section-icon,.lud-path-icon) .portal-icon:is([data-icon="star"],[data-icon="spark"],[data-icon="notebook"]){color:#805500;}
+:root:not([data-contrast="high"]) .lud-path:nth-child(2) .lud-path-icon .portal-icon{fill:none;stroke:currentColor;}
+.lud-home-page .home-discover .discovery-grid{grid-template-columns:repeat(3,minmax(0,1fr));}
+.lud-home-page .home-discover .card{text-align:start;}
+.ai-preview-dialog{width:min(540px,calc(100% - 24px));}
+.chat-preview-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;}
+.chat-preview-heading h2{display:flex;align-items:center;gap:8px;min-width:0;}
+.chat-preview-heading .chat-close{flex:none;min-width:44px;}
+.chat-preview-status{font-weight:750;font-size:1rem;padding:10px 0;border-bottom:1px solid var(--line);}
+.chat-preview-thread{display:grid;gap:12px;padding:12px 0;}
+.ai-preview-dialog .chat-preview-thread p{margin:0;}
+.chat-preview-bubble{padding:16px;border-radius:20px;border:1px solid var(--line);background:var(--bg);}
+.chat-preview-composer{display:grid;gap:10px;min-width:0;}
+.chat-preview-composer textarea{width:100%;min-width:0;resize:none;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;}
+.chat-preview-composer .btn{justify-self:end;min-height:44px;display:inline-flex;align-items:center;gap:8px;}
+@media(max-width:1050px){.lud-inner-main .learn-hub .library-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media(max-width:760px){.lud-inner-main .learn-hub .library-grid,.lud-inner-main .child-hub .fgrade,.lud-inner-main .family-hub .fgrade,.lud-home-page .home-discover .discovery-grid{grid-template-columns:minmax(0,1fr);}}
+.lud-inner-main[data-large-text="true"] :is(.learn-hub .library-grid,.child-hub .fgrade,.family-hub .fgrade){grid-template-columns:repeat(auto-fit,minmax(min(100%,24rem),1fr));}
+.lud-home-main[data-large-text="true"] .home-discover .discovery-grid{grid-template-columns:minmax(0,1fr);}
+.lud-reading-home .home-discover .discovery-grid{grid-template-columns:minmax(0,1fr);}
+@media print{.ai-preview-dialog{display:none!important;}}
+
+/* V0.5.15 — shared scrolling glass and adjustable frosted content surfaces.
+   Keep the approved RGB palette, change only alpha and backdrop blur. */
+:root[data-theme="light"]:not([data-contrast="high"]){
+ --pastel-panel:rgba(218,241,211,calc(.98 - .20 * var(--portal-transparency)));
+ --pastel-card:rgba(197,235,187,calc(.99 - .14 * var(--portal-transparency)));
+ --pastel-card-end:rgba(183,225,173,calc(.99 - .14 * var(--portal-transparency)));
+}
+:root[data-theme="dark"]:not([data-contrast="high"]){
+ --pastel-panel:rgba(38,65,47,calc(1 - .12 * var(--portal-transparency)));
+ --pastel-card:rgba(46,75,54,calc(1 - .09 * var(--portal-transparency)));
+ --pastel-card-end:rgba(40,68,49,calc(1 - .09 * var(--portal-transparency)));
+}
+:root:not([data-contrast="high"]) nav.tabs.lud-navigation:not(.lud-home-navigation){
+ --nav-glass-progress:var(--nav-scroll-progress,0);
+ isolation:isolate;background:transparent;border:0;box-shadow:none;
+ backdrop-filter:blur(calc(8px * var(--nav-glass-progress)));
+}
+:root:not([data-nav-pinned="true"]) nav.tabs.lud-navigation:not(.lud-home-navigation){position:relative;}
+:root:not([data-contrast="high"]) nav.tabs.lud-navigation:not(.lud-home-navigation)::before{content:none;display:none;}
+:root:not([data-contrast="high"]) nav.tabs.lud-navigation:not(.lud-home-navigation)::after{
+ content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+ background:color-mix(in srgb,var(--nav) calc(100% - 100% * var(--nav-glass-progress)),#142218);
+ opacity:calc(.98 - var(--nav-glass-progress) * .24);
+}
+:root[data-reduce-motion="true"] nav.tabs.lud-navigation:not(.lud-home-navigation){--nav-glass-progress:0!important;backdrop-filter:none!important;}
+:root[data-reduce-motion="true"] nav.tabs.lud-navigation:not(.lud-home-navigation)::after{opacity:1!important;}
+@media(prefers-reduced-motion:reduce){nav.tabs.lud-navigation:not(.lud-home-navigation){--nav-glass-progress:0!important;backdrop-filter:none!important;}nav.tabs.lud-navigation:not(.lud-home-navigation)::after{opacity:1!important;}}
+:root:not([data-contrast="high"]):not([data-reading-mode="true"]) .lud-home-page:not(.lud-reading-home)>.home-panel,
+:root:not([data-contrast="high"]):not([data-reading-mode="true"]) .lud-inner-main :is(.inner-panel,.related-pages,.family-about,.learning-sidebar){
+ -webkit-backdrop-filter:blur(calc(8px - 4px * var(--portal-transparency)));
+ backdrop-filter:blur(calc(8px - 4px * var(--portal-transparency)));
+}
+:root[data-reading-mode="true"] .lud-home-page>.home-panel,
+:root[data-reading-mode="true"] .lud-inner-main :is(.inner-panel,.related-pages,.family-about,.learning-sidebar){backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--card);}
+@media(prefers-reduced-transparency:reduce){
+ :root:not([data-contrast="high"]) nav.tabs.lud-navigation:not(.lud-home-navigation){background:var(--nav)!important;backdrop-filter:none!important;}
+ nav.tabs.lud-navigation:not(.lud-home-navigation)::after{display:none!important;}
+ :root:not([data-contrast="high"]) .lud-home-page:not(.lud-reading-home)>.home-panel,
+ :root:not([data-contrast="high"]) .lud-inner-main :is(.inner-panel,.related-pages,.family-about,.learning-sidebar){background:var(--card)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}
+}
+@media print{
+ nav.tabs.lud-navigation:not(.lud-home-navigation)::after{display:none!important;}
+ nav.tabs.lud-navigation{backdrop-filter:none!important;}
+ .lud-home-page>.home-panel,.lud-inner-main :is(.inner-panel,.related-pages,.family-about,.learning-sidebar){backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}
+}
+
+/* Softer content glass: avoid stacking two almost opaque green surfaces.
+   Keep the palette and fully opaque foreground. Nested cards blend into the
+   already contrast-safe panel, while standalone widgets keep a stronger base. */
+:root[data-theme="light"]:not([data-contrast="high"]){
+ --pastel-panel:rgba(218,241,211,calc(.92 - .14 * var(--portal-transparency)));
+ --pastel-nested:rgba(197,235,187,calc(.76 - .28 * var(--portal-transparency)));
+ --pastel-nested-end:rgba(183,225,173,calc(.76 - .28 * var(--portal-transparency)));
+}
+:root[data-theme="dark"]:not([data-contrast="high"]){
+ --pastel-panel:rgba(38,65,47,calc(.96 - .08 * var(--portal-transparency)));
+ --pastel-nested:rgba(46,75,54,calc(.78 - .28 * var(--portal-transparency)));
+ --pastel-nested-end:rgba(40,68,49,calc(.78 - .28 * var(--portal-transparency)));
+}
+:root:not([data-contrast="high"]):not([data-reading-mode="true"]) .lud-home-page:not(.lud-reading-home)>.home-panel :is(.card,.atalho,.dica-semana,.conhecer,.evento,.widget):not(.home-guidance){
+ background-image:linear-gradient(145deg,var(--pastel-nested),var(--pastel-nested-end))!important;
+ box-shadow:0 3px 14px #173D1C10;
+}
+:root:not([data-contrast="high"]):not([data-reading-mode="true"]) .lud-inner-main :is(.inner-panel,.related-pages) :is(.card,.fcard,.widget){
+ background:linear-gradient(145deg,var(--pastel-nested),var(--pastel-nested-end))!important;
+ box-shadow:0 3px 14px #173D1C10;
+}
+:root:not([data-contrast="high"]):not([data-reading-mode="true"]) .lud-inner-main :is(.inner-hub>.banner,.page>.widget,.page>.secao>.widget,.preview-notice){
+ background:var(--pastel-panel)!important;
+ color:var(--pastel-ink);border:1px solid var(--pastel-line);
+ backdrop-filter:blur(calc(8px - 4px * var(--portal-transparency)));
+ -webkit-backdrop-filter:blur(calc(8px - 4px * var(--portal-transparency)));
+}
+@media(prefers-reduced-transparency:reduce){
+ :root:not([data-contrast="high"]) .lud-inner-main :is(.inner-panel,.related-pages) :is(.card,.fcard,.widget),
+ :root:not([data-contrast="high"]) .lud-inner-main :is(.inner-hub>.banner,.page>.widget,.page>.secao>.widget,.preview-notice),
+ :root:not([data-contrast="high"]) .lud-home-page:not(.lud-reading-home)>.home-panel :is(.card,.atalho,.dica-semana,.conhecer,.evento,.widget):not(.home-guidance){background:var(--card)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}
+}
+@media print{
+ :root:not([data-contrast="high"]) .lud-inner-main :is(.inner-panel,.related-pages) :is(.card,.fcard,.widget),
+ :root:not([data-contrast="high"]) .lud-inner-main :is(.inner-hub>.banner,.page>.widget,.page>.secao>.widget,.preview-notice),
+ :root:not([data-contrast="high"]) .lud-home-page:not(.lud-reading-home)>.home-panel :is(.card,.atalho,.dica-semana,.conhecer,.evento,.widget):not(.home-guidance){background:#fff!important;color:#111!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}
+}

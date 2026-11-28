@@ -138,7 +138,7 @@ export default function App() {
   useEffect(()=>{if(wasModal.current && !modalTarget){const opener=overlayOpener.current;overlayOpener.current=null;requestAnimationFrame(()=>{if(opener?.isConnected&&!opener.closest('[inert]'))opener.focus();else mainRef.current?.focus();});}wasModal.current=!!modalTarget;},[modalTarget]);
   const ownerTab=activeTab==='paginas' && activePageId ? pageOwner(activePageId) : activeTab;
   const visibleTab=ownerTab==='paginas'?'aprender':ownerTab;
-  const learningSection=activeTab==='aprender'?'materials':activeTab==='paginas'&&activePageId==='biblioteca-digital'?'catalog':'guidance';
+  const learningSection=activeTab==='aprender'?(apTipo==='favoritos'?'favorites':'materials'):activeTab==='paginas'&&activePageId==='biblioteca-digital'?'catalog':'guidance';
   const tabLabels:Record<MainTab,string>={inicio:t.home,paginas:t.pages,aprender:t.learn,crianca:t.child,familia:t.family,sobre:t.responsible,admin:t.admin};
   useEffect(() => {
     document.documentElement.lang = locale;
@@ -282,12 +282,12 @@ export default function App() {
         {activeTab!=='inicio' && <nav className="breadcrumbs" aria-label={tx(['Caminho de navegação','Breadcrumb','Ruta de navegación'])}><ol><li><a href="#inicio" onClick={e=>{e.preventDefault();navigateTab('inicio');}}>{t.home}</a></li><li>{activePageId||activeTool||activeFamSec||activeTab==='paginas' ? <a href={`#${visibleTab}`} onClick={e=>{e.preventDefault();navigateTab(visibleTab);}}>{tabLabels[visibleTab]}</a> : <span aria-current="page">{tabLabels[visibleTab]}</span>}</li>{activeTab==='paginas'&&!activePageId&&<li aria-current="page">{t.pages}</li>}{activePageId&&<li aria-current="page">{tx(pageNames[activePageId])}</li>}{activeTool&&<li aria-current="page">{toolText[activeTool]?tx(toolText[activeTool].title):activeTool}</li>}{activeFamSec&&<li aria-current="page">{familyText[activeFamSec]?tx(familyText[activeFamSec].title):activeFamSec}</li>}</ol></nav>}
         <div className={visibleTab==='aprender'?'learning-layout':undefined}>
         {visibleTab==='aprender' && <nav className="learning-sidebar" lang={locale} aria-label={tx(['Menu de aprendizagem','Learning menu','Menú de aprendizaje'])}>
-          <h2>{tx(['Aprender','Learn','Aprender'])}</h2>
-          {([['materials','#aprender','📚', ['Biblioteca digital','Digital library','Biblioteca digital']],['guidance','#paginas','🧭',['Orientações','Guidance','Orientaciones']],['catalog','#paginas/biblioteca-digital','🔎',['Pesquisar no catálogo','Search the catalog','Buscar en el catálogo']]] as const).map(([key,hash,icon,label])=><a key={key} href={hash} aria-current={learningSection===key?'page':undefined} onClick={e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();navigate(hash);}}><span aria-hidden="true">{icon}</span><span>{tx(label)}</span></a>)}
+          <h2>{tx(['Seu espaço de descobertas','Your discovery space','Tu espacio de descubrimiento'])}</h2>
+          {([['materials','#aprender','book', ['Biblioteca digital','Digital library','Biblioteca digital']],['favorites','#aprender/favoritos','star',['Favoritos','Favorites','Favoritos']],['guidance','#paginas','compass',['Orientações','Guidance','Orientaciones']],['catalog','#paginas/biblioteca-digital','search',['Pesquisar no catálogo','Search the catalog','Buscar en el catálogo']]] as const).map(([key,hash,icon,label])=><a key={key} href={hash} aria-current={learningSection===key?'page':undefined} onClick={e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();navigate(hash);}}><span className="learning-nav-icon" aria-hidden="true"><PortalIcon name={icon}/></span><span>{tx(label)}</span>{key==='favorites'&&<span className="favorite-count" aria-hidden="true">{favorites.length}</span>}</a>)}
           <p>{tx(['Explore materiais, temas e orientações para a família.','Explore materials, topics and guidance for families.','Explora materiales, temas y orientaciones para las familias.'])}</p>
         </nav>}
         <div className={visibleTab==='aprender'?'learning-content':undefined}>
-        {activeTab==='aprender' && apTipo==='todos' && <section className="widget favorites" aria-label={tx(['Favoritos','Favorites','Favoritos'])}><h2>{tx(['★ Favoritos','★ Favorites','★ Favoritos'])}</h2>{favorites.length? <ul>{favorites.map(r=>{const target=readingTargetFromRoute(r);const m=target&&resolveReading(target);return m?<li key={r}><button type="button" className="btn ghost sm" lang="pt-BR" onClick={()=>handleOpenRoute(r)}>{m.title}</button><button type="button" className="btn ghost sm" aria-label={`${tx(['Remover favorito','Remove favorite','Quitar favorito'])}: ${m.title}`} onClick={()=>favoriteAction(r)}>✕</button></li>:null;})}</ul>:<p>{tx(['Salve materiais para ler depois neste dispositivo.','Save materials to read later on this device.','Guarda materiales para leer después en este dispositivo.'])}</p>}</section>}
+        {activeTab==='aprender' && apTipo==='favoritos' && <section className="inner-panel favorites" aria-label={tx(['Favoritos','Favorites','Favoritos'])}><h1><PortalIcon name="star"/> {tx(['Meus favoritos','My favorites','Mis favoritos'])}</h1>{favorites.length? <ul>{favorites.map(r=>{const target=readingTargetFromRoute(r);const m=target&&resolveReading(target);return m?<li key={r}><button type="button" className="btn ghost sm" lang="pt-BR" onClick={()=>handleOpenRoute(r)}>{m.title}</button><button type="button" className="btn ghost sm" aria-label={`${tx(['Remover favorito','Remove favorite','Quitar favorito'])}: ${m.title}`} onClick={()=>favoriteAction(r)}>✕</button></li>:null;})}</ul>:<p>{tx(['Salve materiais para ler depois neste dispositivo.','Save materials to read later on this device.','Guarda materiales para leer después en este dispositivo.'])}</p>}</section>}
         <div lang="pt-BR">
         <Suspense fallback={<p data-loading="page" role="status" lang={locale}>{tx(["Carregando…","Loading…","Cargando…"])}</p>}>
         {activeTab === 'inicio' && (
@@ -338,7 +338,7 @@ export default function App() {
           />
         )}
 
-        {activeTab === 'aprender' && (
+        {activeTab === 'aprender' && apTipo!=='favoritos' && (
           <AprenderPage
             tema={apTema}
             tipo={apTipo}
@@ -424,8 +424,8 @@ export default function App() {
         </div>
       </footer>
 
-      <button type="button" className="ia-fab" aria-haspopup="dialog" title={tx(['Assistente de IA (em preparação)','AI assistant (coming soon)','Asistente de IA (en preparación)'])} onClick={()=>aiDialogRef.current?.showModal()} aria-label={tx(['Assistente de IA (em preparação)','AI assistant (coming soon)','Asistente de IA (en preparación)'])}>
-        <span aria-hidden="true"><PortalIcon name="spark"/></span><span aria-hidden="true">{tx(['Inteligência artificial','Artificial intelligence','Inteligencia artificial'])}</span>
+      <button type="button" className="ia-fab" aria-haspopup="dialog" title={tx(['Converse com a Lud (em preparação)','Chat with Lud (coming soon)','Conversa con Lud (en preparación)'])} onClick={()=>aiDialogRef.current?.showModal()} aria-label={tx(['Converse com a Lud (em preparação)','Chat with Lud (coming soon)','Conversa con Lud (en preparación)'])}>
+        <span aria-hidden="true"><PortalIcon name="chat"/></span><span aria-hidden="true">{tx(['Converse com a Lud','Chat with Lud','Conversa con Lud'])}</span>
       </button>
       <dialog id="portal-settings" ref={settingsRef} className="preferences-dialog" {...settingsBackdrop} aria-labelledby="settings-title" onClose={()=>{const opener=settingsOpener.current;settingsOpener.current=null;if(opener?.isConnected&&!opener.closest('[inert]'))opener.focus({preventScroll:true});}}>
         <div className="preferences-heading"><h2 id="settings-title"><PortalIcon name="settings"/>{tx(['Configurações','Settings','Configuración'])}</h2><button type="button" autoFocus className="settings-close" aria-label={tx(['Fechar configurações','Close settings','Cerrar configuración'])} title={tx(['Fechar configurações','Close settings','Cerrar configuración'])} onClick={()=>settingsRef.current?.close()}><PortalIcon name="close"/></button></div>
@@ -445,9 +445,10 @@ export default function App() {
         </div>
       </dialog>
       <dialog ref={aiDialogRef} className="ai-preview-dialog" {...aiBackdrop} aria-labelledby="ai-preview-title">
-        <h2 id="ai-preview-title">{tx(['Assistente de IA','AI assistant','Asistente de IA'])}</h2>
-        <p>{tx(['Estamos preparando o assistente do Ludicamente. Nesta prévia, as conversas com IA ainda não estão disponíveis. Nenhum dado será enviado.','We are preparing the Ludicamente assistant. AI conversations are not available in this preview. No data will be sent.','Estamos preparando el asistente de Ludicamente. Las conversaciones con IA aún no están disponibles en esta versión preliminar. No se enviarán datos.'])}</p>
-        <button type="button" className="btn ghost" onClick={()=>aiDialogRef.current?.close()}>{tx(['Fechar','Close','Cerrar'])}</button>
+        <div className="chat-preview-heading"><h2 id="ai-preview-title"><PortalIcon name="chat"/> {tx(['Converse com a Lud','Chat with Lud','Conversa con Lud'])}</h2><button type="button" autoFocus className="btn ghost chat-close" aria-label={tx(['Fechar','Close','Cerrar'])} onClick={()=>aiDialogRef.current?.close()}><PortalIcon name="close"/></button></div>
+        <div className="chat-preview-status" role="status">{tx(['Prévia do chat · serviço desativado','Chat preview · service disabled','Vista previa del chat · servicio desactivado'])}</div>
+        <div className="chat-preview-thread"><p className="chat-preview-bubble">{tx(['Oi, eu sou a Lud! Este é o espaço onde poderemos conversar sobre o portal. Ainda estou em preparação.','Hi, I’m Lud! This is where we will be able to talk about the portal. I’m still in preparation.','¡Hola, soy Lud! Aquí podremos conversar sobre el portal. Todavía estoy en preparación.'])}</p><p>{tx(['As conversas ainda não estão disponíveis. Não insira informações pessoais ou de saúde. Nenhum dado será enviado.','Conversations are not available yet. Do not enter personal or health information. No data will be sent.','Las conversaciones aún no están disponibles. No introduzcas información personal o de salud. No se enviarán datos.'])}</p></div>
+        <div className="chat-preview-composer"><label htmlFor="lud-chat-draft">{tx(['Sua pergunta','Your question','Tu pregunta'])}</label><textarea id="lud-chat-draft" disabled rows={2} placeholder={tx(['Disponível após a homologação','Available after approval','Disponible después de la validación'])}/><button type="button" disabled className="btn"><PortalIcon name="chat"/> {tx(['Enviar','Send','Enviar'])}</button></div>
       </dialog>
       </div>
       <div lang="pt-BR">

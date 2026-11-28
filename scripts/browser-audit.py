@@ -5,7 +5,7 @@ from pathlib import Path
 import json, threading, shutil, tempfile
 from playwright.sync_api import sync_playwright, expect
 
-ROUTES = ['inicio','paginas','aprender','crianca','familia','sobre','admin'] + [
+ROUTES = ['inicio','paginas','aprender','aprender/favoritos','crianca','familia','sobre','admin'] + [
     'paginas/'+x for x in 'desenvolvimento-infantil autismo tdah saude-emocional parentalidade inclusao ambiente-escolar biblioteca-digital formacao-familiar atividades-praticas rede-de-apoio perguntas-frequentes area-das-familias area-administrativa indicadores'.split()
 ] + ['crianca/'+x for x in 'prancha timer historias rotina emocoes respirar sons jogos mitos brincadeiras imprimir'.split()] + [
     'familia/'+x for x in 'jornada trilhas direitos agenda checklist duvidas glossario quiz mensagem contato'.split()
@@ -44,7 +44,7 @@ with tempfile.TemporaryDirectory() as temp:
                     if home_background:
                         assert abs(actual_width-width)<=2, (route, 'full-width Home background', actual_width, width)
                     else:
-                        assert actual_width<=min(width+1,1100.5), (route, 'inner page width', actual_width, width)
+                        assert actual_width<=min(width+1,1360.5), (route, 'inner page width', actual_width, width)
                         shell=page.locator('.lud-inner-shell')
                         assert shell.evaluate("el=>{const s=getComputedStyle(el,'::before');return s.position==='fixed' && s.pointerEvents==='none' && s.backgroundImage.includes('lud-home-background');}"), (route,'internal wallpaper')
                         if route=='admin':
@@ -72,14 +72,14 @@ with tempfile.TemporaryDirectory() as temp:
                         wall=home.evaluate("el=>({position:getComputedStyle(el,'::before').position,pointer:getComputedStyle(el,'::before').pointerEvents,bg:getComputedStyle(el,'::before').backgroundImage})")
                         assert wall['position']=='fixed' and wall['pointer']=='none' and 'lud-home-background' in wall['bg'], 'Home wallpaper'
                         assert home.evaluate("el=>{const s=getComputedStyle(el,'::before');return s.width===innerWidth+'px' && s.height===innerHeight+'px' && s.backgroundSize===(innerWidth<=760?'contain':'cover');}"), 'full viewport family background'
-                        assert page.locator('.conhecer').evaluate("el=>getComputedStyle(el).backdropFilter==='blur(5px)'"), 'frosted Home cards'
+                        assert page.locator('.conhecer').evaluate("el=>getComputedStyle(el).backdropFilter==='blur(3px)'"), 'frosted Home cards'
                         page.evaluate("document.documentElement.dataset.contrast='high'")
                         assert home.evaluate("el=>getComputedStyle(el,'::before').content")=='none', 'high contrast fallback'
                         page.evaluate("document.documentElement.dataset.contrast='normal'")
                         assert page.locator('.lud-path').evaluate_all("els=>els.every(e=>e.scrollHeight<=e.clientHeight+2 && e.scrollWidth<=e.clientWidth+2)"), 'card clipping'
                         expect(page.locator('nav.tabs')).to_have_count(1)
                         tip=page.locator('#lud-tip');expect(tip).to_be_visible()
-                        invite={'pt-BR':'Toque em mim para descobrir novas dicas.','en':'Tap me to discover new tips!','es':'¡Tócame para descubrir nuevos consejos!'}[locale]
+                        invite={'pt-BR':'Oi, eu sou a Lud! Toque em mim para descobrir novas dicas.','en':'Hi, I’m Lud! Tap me to discover new tips!','es':'¡Hola, soy Lud! ¡Tócame para descubrir nuevos consejos!'}[locale]
                         expect(tip).to_have_text(invite)
                         assert tip.bounding_box()['width']<=width, (route,locale,'tip overflow')
                         assert page.locator('.lud-welcome').evaluate('el=>Math.abs(el.getBoundingClientRect().width-innerWidth)<=2 && getComputedStyle(el).borderTopWidth==="0px"'), 'full-width hero'
@@ -108,7 +108,7 @@ with tempfile.TemporaryDirectory() as temp:
 
                         panels=page.locator('.lud-home-page > .home-panel')
                         ids=panels.evaluate_all("els=>els.map(el=>el.getAttribute('aria-labelledby'))")
-                        assert [i for i in ids if i!='encontros-titulo']==['comecar-titulo','hoje-titulo','semana-titulo','novidades-titulo','estudos-titulo','orientacoes-titulo','atividade-titulo','projeto-titulo'],ids
+                        assert [i for i in ids if i!='encontros-titulo']==['discover-title','comecar-titulo','hoje-titulo','semana-titulo','novidades-titulo','estudos-titulo','orientacoes-titulo','atividade-titulo','projeto-titulo'],ids
                         assert panels.evaluate_all("els=>els.every(el=>!!el.querySelector('h2#'+el.getAttribute('aria-labelledby')))"), 'labelled home sections'
                         assert page.locator('.home-panel .sub').first.evaluate('el=>parseFloat(getComputedStyle(el).fontSize)>=parseFloat(getComputedStyle(document.documentElement).fontSize)*1.125-.1'), 'lower home readable text'
 
@@ -165,15 +165,29 @@ with tempfile.TemporaryDirectory() as temp:
                             page.locator('.quick-top').click();page.wait_for_function('scrollY<=2');expect(nav.locator('.tab[aria-current=page]')).to_be_focused()
                             page.evaluate('window.scrollTo({top:900,behavior:"instant"})')
                         if pinned['navPinned']=='true' and pinned['headerPinned']=='false':assert abs(pinned['navTop'])<=1,pinned
-                        fab.click();dialog=page.locator('.ai-preview-dialog');expect(dialog).to_be_visible();expect(dialog.locator('button')).to_be_focused()
+                        fab.click();dialog=page.locator('.ai-preview-dialog');expect(dialog).to_be_visible();expect(dialog.locator('.chat-close')).to_be_focused();expect(dialog.locator('textarea')).to_be_disabled()
                         page.keyboard.press('Escape');expect(dialog).not_to_be_visible();expect(fab).to_be_focused()
                         page.evaluate('window.scrollTo({top:0,behavior:"instant"})')
                         print('Sticky header, floating AI and dialog OK:',width,font,locale)
 
-                    if route in ('aprender','paginas','paginas/autismo','paginas/biblioteca-digital'):
+                    if route in ('aprender','aprender/favoritos','paginas','paginas/autismo','paginas/biblioteca-digital'):
                         expect(page.locator('nav.tabs .tab[aria-current=page]')).to_have_attribute('href','#aprender')
                         expect(page.locator('.learning-sidebar')).to_be_visible()
                         assert page.locator('.learning-sidebar').bounding_box()['width'] <= width
+                        assert page.locator('.learning-sidebar').evaluate("el=>getComputedStyle(el).backdropFilter==='blur(6px)'"), 'learning glass'
+                        if route=='aprender/favoritos':
+                            expect(page.locator('.favorites')).to_be_visible()
+                            expect(page.locator('.library-grid')).to_have_count(0)
+                        if route=='aprender' and width==1280:
+                            nav=page.locator('nav.tabs')
+                            page.evaluate('window.scrollTo({top:360,behavior:"instant"})')
+                            page.wait_for_function('Number(document.documentElement.style.getPropertyValue("--nav-scroll-progress"))>=.98')
+                            assert abs(float(nav.evaluate("el=>getComputedStyle(el,'::after').opacity"))-.74)<.03
+                            assert nav.evaluate("el=>getComputedStyle(el).backdropFilter")!='none'
+                            page.evaluate("document.documentElement.dataset.reduceMotion='true'")
+                            assert nav.evaluate("el=>getComputedStyle(el).backdropFilter")=='none'
+                            assert float(nav.evaluate("el=>getComputedStyle(el,'::after').opacity"))>=.99
+                            page.evaluate("document.documentElement.dataset.reduceMotion='false';window.scrollTo({top:0,behavior:'instant'})")
                     count+=1
                 # Verify actual localized controls and language-dependent game answers.
                 cases={

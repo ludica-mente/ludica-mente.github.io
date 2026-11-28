@@ -697,22 +697,22 @@ export const CriancaPage: React.FC<CriancaPageProps> = ({
   // Menu view when no specific tool is selected
   if (!activeTool) {
     return (
-      <section className="page inner-hub child-hub" lang={locale} aria-label={tx(["Com a criança","With your child","Con los niños"])}>
+      <section className="page inner-hub child-hub" lang={locale} aria-label={tx(["Brincar juntos","Play together","Jugar juntos"])}>
         <div className="banner" style={{ background: 'linear-gradient(135deg, var(--mint-l), var(--sky-l))' }}>
           <div className="big"><PortalIcon name="play"/></div>
           <div>
-            <h1>{tx(["Com a criança","With your child","Con los niños"])}</h1>
+            <h1>{tx(["Brincar juntos","Play together","Jugar juntos"])}</h1>
             <p>{tx(["Ferramentas visuais e brincadeiras para usar juntos.","Visual tools and games to enjoy together.","Herramientas visuales y juegos para disfrutar juntos."])}</p>
           </div>
         </div>
 
         {([
-          {id: 'child-communication', title: ["Comunicação e rotina", "Communication and routines", "Comunicación y rutinas"] as const, ids: ["prancha", "historias", "rotina", "timer"]},
-          {id: 'child-regulation', title: ["Emoções e bem-estar", "Emotions and well-being", "Emociones y bienestar"] as const, ids: ["emocoes", "respirar", "sons"]},
-          {id: 'child-play', title: ["Brincar e aprender", "Play and learn", "Jugar y aprender"] as const, ids: ["jogos", "mitos", "brincadeiras", "imprimir"]}
-        ]).map(group => (
+          {id: 'child-communication', title: ["Expressar e organizar o dia", "Communication and routines", "Comunicación y rutinas"] as const, ids: ["prancha", "historias", "rotina", "timer"]},
+          {id: 'child-regulation', title: ["Pausas e emoções", "Emotions and well-being", "Emociones y bienestar"] as const, ids: ["emocoes", "respirar", "sons"]},
+          {id: 'child-play', title: ["Descobrir brincando", "Play and learn", "Jugar y aprender"] as const, ids: ["jogos", "mitos", "brincadeiras", "imprimir"]}
+        ]).map((group,index) => (
           <section key={group.id} className="inner-panel" aria-labelledby={group.id}>
-            <h2 id={group.id}>{tx(group.title)}</h2>
+            <h2 id={group.id}><span className="section-index" aria-hidden="true">{String(index+1).padStart(2,'0')}</span>{tx(group.title)}</h2>
             <div className="fgrade">
               {FERRAMENTAS.filter(item=>group.ids.includes(item.id)).map((f) => (
             <button

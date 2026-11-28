@@ -287,11 +287,11 @@ export const AprenderPage: React.FC<AprenderPageProps> = ({
           </div>
         </div>
       ) : (
-        <section className="inner-panel" aria-labelledby="learn-results"><h2 id="learn-results" lang={locale}>{tx(["Materiais e estudos","Materials and studies","Materiales y estudios"])}</h2>
+        <section className="inner-panel learn-results-panel" aria-labelledby="learn-results"><h2 id="learn-results" lang={locale}>{tx(["Materiais e estudos","Materials and studies","Materiales y estudios"])}</h2>
           <p className="contagem-ap">
             <span lang={locale}>{filtered.length===1?controlText(locale,'1 conteúdo'):tx([`${filtered.length} conteúdos`,`${filtered.length} items`,`${filtered.length} contenidos`])}</span>
           </p>
-          <div className="grid">
+          <div className="grid library-grid">
             {mostraCardMarcos ? (
               <button
                 type="button"
@@ -299,13 +299,13 @@ export const AprenderPage: React.FC<AprenderPageProps> = ({
                 style={{ background: 'var(--sun-l)' }}
                 onClick={() => onChangeTema('idade')}
               >
-                <span className="ico" style={{ background: 'var(--card)' }}><PortalIcon name="people"/></span>
+                <span className="ico" style={{ background: 'var(--card)' }}><PortalIcon name="notebook"/></span>
                 <h3><span lang={locale}>{tx(["Desenvolvimento por idade","Development by age","Desarrollo por edad"])}</span></h3>
                 <p><span lang={locale}>{tx(["O que esperar em cada fase, de 1 a 10 anos.","What to expect at each stage, ages 1 to 10.","Qué esperar en cada etapa, de 1 a 10 años."])}</span></p>
                 <div className="meta-inline">
                   <span><span lang={locale}>{tx(["Marcos CDC","CDC milestones","Hitos de los CDC"])}</span></span>
                   <span aria-hidden="true">·</span>
-                  <span><span lang={locale}>{tx(["📝 Ler","📝 Read","📝 Leer"])}</span></span>
+                  <span><span lang={locale}><PortalIcon name="notebook"/> {tx(["Ler","Read","Leer"])}</span></span>
                 </div>
               </button>
             ) : null}

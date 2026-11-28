@@ -54,7 +54,7 @@ with tempfile.TemporaryDirectory() as temp:
                 expect(page.locator('.lud-brand')).to_be_visible()
                 expect(page.locator('.lud-brand svg')).to_be_visible()
                 expect(page.locator('nav.tabs .tab')).to_have_count(5)
-                expect(page.locator('nav.tabs .tab .n-longo')).to_have_text(['Início','Aprender','Com a criança','Para a família','Responsáveis'])
+                expect(page.locator('nav.tabs .tab .n-longo')).to_have_text(['Início','Descobrir','Brincar juntos','Vida em família','Nossa equipe'])
                 expect(page.locator('.quick-font output')).to_have_text('100%')
                 initial_font=page.locator('.lud-hero h1').evaluate('el=>parseFloat(getComputedStyle(el).fontSize)')
                 page.locator('.quick-font button').last.click();expect(page.locator('.quick-font output')).to_have_text('106%')
@@ -121,13 +121,13 @@ with tempfile.TemporaryDirectory() as temp:
                 expect(page.locator('.lud-path')).to_have_count(4)
                 expect(page.locator('.lud-mascot-button img')).to_be_visible()
                 tip=page.locator('#lud-tip')
-                expect(tip).to_be_visible();expect(tip).to_have_text('Toque em mim para descobrir novas dicas.')
+                expect(tip).to_be_visible();expect(tip).to_have_text('Oi, eu sou a Lud! Toque em mim para descobrir novas dicas.')
                 lud=page.locator('.lud-mascot-button');expect(lud).to_have_attribute('aria-describedby','lud-tip')
                 lud.click();expect(tip).to_have_text('Vamos conhecer os materiais educativos?')
-                page.reload();expect(tip).to_have_text('Toque em mim para descobrir novas dicas.');lud.click();expect(tip).to_have_text('Vamos conhecer os materiais educativos?')
+                page.reload();expect(tip).to_have_text('Oi, eu sou a Lud! Toque em mim para descobrir novas dicas.');lud.click();expect(tip).to_have_text('Vamos conhecer os materiais educativos?')
                 lud.focus();page.keyboard.press('Enter');expect(tip).to_have_text('Cada criança tem seu tempo de crescer.')
                 for _ in range(3): lud.click()
-                expect(tip).to_have_text('Toque em mim para descobrir novas dicas.')
+                expect(tip).to_have_text('Oi, eu sou a Lud! Toque em mim para descobrir novas dicas.')
                 page.wait_for_function("document.querySelector('.lud-mascot-button img').naturalWidth > 0")
                 page.locator('.lud-search').click();expect(page.get_by_role('searchbox')).to_be_visible()
                 page.get_by_role('button',name='Fechar busca',exact=True).click();expect(page).to_have_url(base+'#inicio')
@@ -135,38 +135,38 @@ with tempfile.TemporaryDirectory() as temp:
                 page.locator('.folha input[type=search]').click();expect(page.get_by_role('dialog')).to_be_visible()
                 page.mouse.click(2,2);expect(page.get_by_role('dialog')).to_have_count(0);expect(page).to_have_url(base+'#inicio');expect(page.locator('.quick-search')).to_be_focused()
                 page.locator('.ia-fab').click();ai=page.locator('.ai-preview-dialog');expect(ai).to_be_visible()
-                ai.locator('h2').click();expect(ai).to_be_visible()
+                ai.locator('h2').click();expect(ai).to_be_visible();expect(ai.locator('textarea')).to_be_disabled();expect(ai.get_by_role('button',name='Enviar')).to_be_disabled()
                 page.mouse.click(2,2);expect(ai).not_to_be_visible();expect(page.locator('.ia-fab')).to_be_focused()
 
                 for idx,target in enumerate(['hoje-titulo','novidades-titulo','comecar-titulo','estudos-titulo']):
                     page.locator('.lud-path').nth(idx).click();expect(page.locator('#'+target)).to_be_focused();expect(page).to_have_url(base+'#inicio')
-                page.locator('nav.tabs .tab').first.click();expect(tip).to_have_text('Toque em mim para descobrir novas dicas.');go('#inicio')
+                page.locator('nav.tabs .tab').first.click();expect(tip).to_have_text('Oi, eu sou a Lud! Toque em mim para descobrir novas dicas.');go('#inicio')
                 expect(page.get_by_role('heading',name='Novidades')).to_be_visible()
                 news=page.locator('section[aria-labelledby="novidades-titulo"]')
                 cards=news.locator('article.card')
                 expect(cards).to_have_count(6)
                 for i in range(6):
-                    for action in ['👀 Abrir','⬇ Baixar','🖨️ Imprimir']:
+                    for action in ['Abrir','Baixar','Imprimir']:
                         expect(cards.nth(i).get_by_role('button',name=action,exact=True)).to_be_visible()
                 first=cards.first
                 news_title=first.locator('h3').inner_text()
                 first.get_by_role('button',name='Favorito: '+news_title,exact=True).click()
                 expect(first.get_by_role('button',name='Favorito: '+news_title,exact=True)).to_have_attribute('aria-pressed','true')
-                first.get_by_role('button',name='👀 Abrir',exact=True).click()
+                first.get_by_role('button',name='Abrir',exact=True).click()
                 expect(page.get_by_role('dialog',name=news_title,exact=True)).to_be_visible()
                 page.get_by_role('button',name='Modo leitura',exact=True).click();expect(page.locator('.folha')).to_have_class('folha reading-mode')
                 page.keyboard.press('Escape')
                 expect(page).to_have_url(base+'#inicio')
-                expect(first.get_by_role('button',name='👀 Abrir',exact=True)).to_be_focused()
-                first.get_by_role('button',name='👀 Abrir',exact=True).click();expect(page.get_by_role('dialog',name=news_title,exact=True)).to_be_visible()
-                page.mouse.click(2,2);expect(page.get_by_role('dialog')).to_have_count(0);expect(page).to_have_url(base+'#inicio');expect(first.get_by_role('button',name='👀 Abrir',exact=True)).to_be_focused()
+                expect(first.get_by_role('button',name='Abrir',exact=True)).to_be_focused()
+                first.get_by_role('button',name='Abrir',exact=True).click();expect(page.get_by_role('dialog',name=news_title,exact=True)).to_be_visible()
+                page.mouse.click(2,2);expect(page.get_by_role('dialog')).to_have_count(0);expect(page).to_have_url(base+'#inicio');expect(first.get_by_role('button',name='Abrir',exact=True)).to_be_focused()
                 with page.expect_download() as news_download:
-                    first.get_by_role('button',name='⬇ Baixar',exact=True).click()
+                    first.get_by_role('button',name='Baixar',exact=True).click()
                 assert news_download.value.suggested_filename.endswith('.txt')
                 assert news_title in Path(news_download.value.path()).read_text(encoding='utf-8')
                 page.evaluate("""() => { const original = window.open.bind(window); window.open = (...args) => {const w = original(...args); if(w) w.print = () => {w.document.documentElement.dataset.printRequested = 'true';}; return w;}; }""")
                 with page.expect_popup() as news_popup:
-                    first.get_by_role('button',name='🖨️ Imprimir',exact=True).click()
+                    first.get_by_role('button',name='Imprimir',exact=True).click()
                 preview=news_popup.value
                 expect(preview.locator('h1')).to_have_text(news_title)
                 expect(preview.locator('article')).to_be_visible()
@@ -180,10 +180,10 @@ with tempfile.TemporaryDirectory() as temp:
                 expect(page.get_by_role('button',name='🔊 Voz do dispositivo',exact=True)).to_have_attribute('aria-pressed','true')
                 page.get_by_role('button',name='⛶ Tela cheia',exact=True).click();expect(page.locator('html')).to_have_attribute('data-tool-expanded','true')
                 page.keyboard.press('Escape');expect(page.locator('html')).not_to_have_attribute('data-tool-expanded','true')
-                go('#aprender');expect(page.locator('.favorites')).to_contain_text(news_title)
+                go('#aprender');expect(page.locator('.favorites')).to_have_count(0);page.locator('.learning-sidebar').get_by_role('link',name='Favoritos',exact=True).click();expect(page).to_have_url(base+'#aprender/favoritos');expect(page.locator('.favorites')).to_contain_text(news_title)
                 page.reload();expect(page.locator('.favorites')).to_contain_text(news_title)
                 # Actual playback uses the user's audio device; inspect both clips in unit tests.
-                go('#inicio');page.locator('nav.tabs').get_by_role('link',name='Aprender',exact=True).click();expect(page).to_have_url(base+'#aprender')
+                go('#inicio');page.locator('nav.tabs').get_by_role('link',name='Descobrir',exact=True).click();expect(page).to_have_url(base+'#aprender')
                 sidebar=page.locator('.learning-sidebar');expect(sidebar).to_be_visible()
                 expect(page.locator('.learning-content .banner h1')).to_have_text('Biblioteca digital')
                 sidebar.get_by_role('link',name='Orientações',exact=True).click();expect(page).to_have_url(base+'#paginas')
@@ -206,17 +206,17 @@ with tempfile.TemporaryDirectory() as temp:
                 page.get_by_role('searchbox').fill('zzzz-sem-resultado-ludicamente');expect(page.get_by_text('Nenhum resultado encontrado',exact=False)).to_be_visible()
                 page.get_by_role('button',name='Fechar busca',exact=True).click();expect(page).to_have_url(base+'#paginas');expect(page.get_by_role('dialog')).to_have_count(0)
                 go('#conteudo/artigo/crise');expect(page.get_by_role('dialog')).to_be_visible();page.reload();expect(page.get_by_role('dialog')).to_be_visible()
-                expect(page.get_by_role('dialog').get_by_role('button',name='🖨️ Imprimir')).to_be_visible()
+                expect(page.get_by_role('dialog').get_by_role('button',name='Imprimir')).to_be_visible()
                 go('#aprender/baixar')
-                card=page.locator('main .card').filter(has=page.get_by_role('button',name='🖨️ Imprimir',exact=True)).first
-                expect(card.get_by_role('button',name='👀 Abrir',exact=True)).to_be_visible()
+                card=page.locator('main .card').filter(has=page.get_by_role('button',name='Imprimir',exact=True)).first
+                expect(card.get_by_role('button',name='Abrir',exact=True)).to_be_visible()
                 with page.expect_download() as download_info:
-                    card.get_by_role('button',name='⬇ Baixar',exact=True).click()
+                    card.get_by_role('button',name='Baixar',exact=True).click()
                 assert download_info.value.suggested_filename.endswith('.txt')
                 # Instrument the new preview window to avoid the native print dialog in headless Chromium.
                 page.evaluate("""() => { const original = window.open.bind(window); window.open = (...args) => {const w = original(...args); if(w) w.print = () => {w.document.documentElement.dataset.printRequested = 'true';}; return w;}; }""")
                 with page.expect_popup() as popup_info:
-                    card.get_by_role('button',name='🖨️ Imprimir',exact=True).click()
+                    card.get_by_role('button',name='Imprimir',exact=True).click()
                 popup=popup_info.value
                 expect(popup.locator('article')).to_be_visible()
                 expect(popup.locator('html')).to_have_attribute('data-print-requested','true')
@@ -226,7 +226,7 @@ with tempfile.TemporaryDirectory() as temp:
                 expect(popup.get_by_role('button',name='Imprimir / Salvar em PDF')).not_to_be_visible()
                 popup.close()
                 go('#paginas/biblioteca-digital')
-                expect(page.locator('main .card').filter(has=page.get_by_role('button',name='🖨️ Imprimir',exact=True)).first).to_be_visible()
+                expect(page.locator('main .card').filter(has=page.get_by_role('button',name='Imprimir',exact=True)).first).to_be_visible()
                 # Valid JSON of the wrong shape must not crash the application.
                 page.evaluate("localStorage.setItem('ludicamente.lidos','null');localStorage.setItem('ludicamente.metas','{}');localStorage.setItem('ludicamente.rotina','[null]')")
                 go('#familia/jornada');go('#crianca/rotina')

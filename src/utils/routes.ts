@@ -31,7 +31,7 @@ export function parseHash(hash: string): RouteState {
     const max=sub==='duvidas'?FAQ.length:sub==='glossario'?GLOSSARIO.length:0;
     if (/^\d+$/.test(id||'') && Number(id)<max) result.item=Number(id);
   }
-  if (tab==='aprender' && parts.length===2 && TIPOS_AP.some(x=>x[0]===sub)) result.filter=sub;
+  if (tab==='aprender' && parts.length===2 && (sub==='favoritos'||TIPOS_AP.some(x=>x[0]===sub))) result.filter=sub;
   return result;
 }
 export function catalogRouteToHash(route: string): string | null {
@@ -40,7 +40,7 @@ export function catalogRouteToHash(route: string): string | null {
   if (Object.hasOwn(contents,kind)) return contents[kind as ContentKind].some(x=>x.id===id)?`#conteudo/${kind}/${id}`:null;
   if (kind==='crianca' && FERRAMENTAS.some(x=>x.id===id)) return `#crianca/${id}`;
   if (kind==='familia' && SECOES_FAM.some(x=>x.id===id)) return `#familia/${id}${(id==='duvidas'||id==='glossario')&&/^\d+$/.test(detail||'')?`/${detail}`:''}`;
-  if (kind==='aprender' && TIPOS_AP.some(x=>x[0]===id)) return `#aprender/${id}`;
+  if (kind==='aprender' && (id==='favoritos'||TIPOS_AP.some(x=>x[0]===id))) return `#aprender/${id}`;
   return null;
 }
 
