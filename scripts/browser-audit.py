@@ -52,6 +52,13 @@ with tempfile.TemporaryDirectory() as temp:
                     if route=='inicio':
                         expect(page.locator('.lud-brand svg')).to_be_visible()
                         expect(page.locator('.lud-path')).to_have_count(4)
+                        home=page.locator('.lud-home-page')
+                        wall=home.evaluate("el=>({position:getComputedStyle(el,'::before').position,pointer:getComputedStyle(el,'::before').pointerEvents,bg:getComputedStyle(el,'::before').backgroundImage})")
+                        assert wall['position']=='fixed' and wall['pointer']=='none' and 'lud-home-background' in wall['bg'], 'Home wallpaper'
+                        assert page.locator('.conhecer').evaluate("el=>getComputedStyle(el).backdropFilter==='blur(5px)'"), 'frosted Home cards'
+                        page.evaluate("document.documentElement.dataset.contrast='high'")
+                        assert home.evaluate("el=>getComputedStyle(el,'::before').content")=='none', 'high contrast fallback'
+                        page.evaluate("document.documentElement.dataset.contrast='normal'")
                         assert page.locator('.lud-path').evaluate_all("els=>els.every(e=>e.scrollHeight<=e.clientHeight+2 && e.scrollWidth<=e.clientWidth+2)"), 'card clipping'
                         expect(page.locator('nav.tabs')).to_have_count(1)
                         tip=page.locator('#lud-tip');expect(tip).to_be_visible()

@@ -129,3 +129,6 @@ Corrige a transição de 0,01 ms introduzida pela regra global de movimento redu
 
 ## V0.5.7
 Home: navegação branca com fonte maior e divisória, gradiente suave sem escurecer a Lud, cartões e ícones harmonizados, rodapé compacto com botão voltar ao topo. Mantém preferências e testes anteriores.
+
+## V0.5.8
+Home: fundo fixo decorativo da Lud (imagem fornecida pelo responsável, WebP local), superfícies foscas translúcidas e paleta dos temas preservada. A abertura aprovada permanece opaca; alto contraste, modo leitura, transparência reduzida e impressão não exibem o fundo.

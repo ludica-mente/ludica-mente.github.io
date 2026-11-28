@@ -2635,3 +2635,31 @@ footer .back-to-top{grid-column:1/-1;justify-self:center;margin:0;min-height:44p
 body{padding-bottom:0;}
 @media(max-width:760px){footer{padding-bottom:76px;}footer .wrap{gap:12px;}}
 @media print{footer{padding-bottom:12px;}}
+
+/* V0.5.8 — decorative, stationary Lud backdrop beneath the approved Home.
+   Keep the introduction opaque; only the lower content receives frosted surfaces. */
+:root:not([data-contrast="high"]) .lud-home-page:not(.lud-reading-home){isolation:isolate;position:relative;}
+:root[data-theme="light"]:not([data-contrast="high"]) .lud-home-page{--home-wall-opacity:.30;--home-frost:linear-gradient(145deg,rgba(224,249,218,.69),rgba(190,236,184,.68));--home-wall-text:#173A21;}
+:root[data-theme="dark"]:not([data-contrast="high"]) .lud-home-page{--home-wall-opacity:.20;--home-frost:linear-gradient(145deg,rgba(45,76,54,.76),rgba(36,61,44,.74));--home-wall-text:#F5FAF1;}
+:root:not([data-contrast="high"]) .lud-home-page:not(.lud-reading-home)::before{
+  content:"";position:fixed;z-index:-1;pointer-events:none;
+  width:min(86vw,76vh,720px);aspect-ratio:490/572;right:8vw;top:50%;transform:translateY(-50%);
+  background:url('./assets/lud-home-background.webp') center/contain no-repeat;
+  opacity:var(--home-wall-opacity,.24);
+  mask-image:radial-gradient(ellipse at center,#000 49%,transparent 76%);
+}
+:root:not([data-contrast="high"]) .lud-home-page:not(.lud-reading-home) :is(.secao .card,.secao .atalho,.secao .widget,.dica-semana,.conhecer,.evento,.home-guidance){
+  background-color:transparent!important;background-image:var(--home-frost)!important;
+  -webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);
+}
+:root:not([data-contrast="high"]) .lud-home-page:not(.lud-reading-home) :is(.secao .sub,.lud-preview){color:var(--home-wall-text);}
+@media(max-width:760px){:root:not([data-contrast="high"]) .lud-home-page:not(.lud-reading-home)::before{right:50%;transform:translate(50%,-50%);width:min(96vw,76vh);}}
+/* Keep opaque surfaces when transparency is not wanted, and never print the backdrop. */
+@media(prefers-reduced-transparency:reduce){
+ :root:not([data-contrast="high"]) .lud-home-page:not(.lud-reading-home)::before{display:none;}
+ :root:not([data-contrast="high"]) .lud-home-page:not(.lud-reading-home) :is(.secao .card,.secao .atalho,.secao .widget,.dica-semana,.conhecer,.evento,.home-guidance){background-color:var(--home-card-bg)!important;background-image:var(--home-card-fill)!important;backdrop-filter:none;-webkit-backdrop-filter:none;}
+}
+@media print{
+ :root:not([data-contrast="high"]) .lud-home-page:not(.lud-reading-home)::before{display:none;}
+ :root:not([data-contrast="high"]) .lud-home-page:not(.lud-reading-home) :is(.secao .card,.secao .atalho,.secao .widget,.dica-semana,.conhecer,.evento,.home-guidance){background-color:var(--home-card-bg)!important;background-image:var(--home-card-fill)!important;backdrop-filter:none;-webkit-backdrop-filter:none;}
+}
