@@ -64,7 +64,7 @@ export const ThematicPages: React.FC<ThematicPagesProps> = ({
               <span><span lang={locale}>{tx(["O que costuma aparecer em","What typically emerges by","Lo que suele aparecer a los"])}</span><span lang={locale}>{ageText(locale,activeMarco.nome)}</span></span>
             </h3>
             {(Object.entries(activeMarco.itens) as Array<[string, string[]]>).map(([grupo, lista]) => (
-              <div key=<span lang={locale}>{controlText(locale,grupo)}</span>>
+              <div key={grupo}>
                 <h3><span lang={locale}>{controlText(locale,grupo)}</span></h3>
                 <ul>
                   {lista.map((item: string, idx: number) => (
