@@ -71,6 +71,14 @@ with tempfile.TemporaryDirectory() as temp:
                 rect=settings.locator('.preferences-heading h2').bounding_box()
                 page.mouse.move(rect['x']+5,rect['y']+5);page.mouse.down();page.mouse.move(2,2,steps=5);page.mouse.up()
                 expect(settings).to_be_visible()
+                transparency=settings.locator('#portal-transparency')
+                expect(transparency).to_have_value('50')
+                transparency.focus();transparency.press('End');expect(transparency).to_have_value('100')
+                expect(settings.locator('.transparency-value')).to_have_text('100%')
+                assert page.locator('html').evaluate("el=>el.style.getPropertyValue('--portal-transparency')")=='1'
+                page.reload();open_settings();expect(transparency).to_have_value('100')
+                page.get_by_role('button',name='Restaurar aparência padrão').click();expect(transparency).to_have_value('50')
+                assert page.locator('footer .back-to-top svg path').get_attribute('d')==page.locator('.quick-top svg path').get_attribute('d')
                 # The approved compact header labels are Tema and Contraste alto.
                 theme=page.get_by_label('Tema',exact=True)
                 expect(theme).to_have_attribute('id','portal-theme')

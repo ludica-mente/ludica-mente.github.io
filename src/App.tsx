@@ -22,7 +22,7 @@ import { LOCALE_KEY, messages, parseLocale, type Locale } from './utils/locale';
 
 import { PortalPreferences, RelatedPages } from './components/PortalPreferences';
 import { pageOwner, pageNames, localize, type Localized } from './utils/guidance';
-import { FAVORITES_KEY, CONTRAST_KEY, MOTION_KEY, READING_KEY, readPreference, savePreference, parseFavorites, toggleFavorite } from './utils/preferences';
+import { FAVORITES_KEY, CONTRAST_KEY, MOTION_KEY, READING_KEY, TRANSPARENCY_KEY, DEFAULT_TRANSPARENCY, parseTransparency, readPreference, savePreference, parseFavorites, toggleFavorite } from './utils/preferences';
 import { BOARD_VOICE_KEY, parseBoardVoice, type BoardVoice } from './utils/voicePreference';
 import { toolText, familyText } from './utils/interfaceText';
 const CriancaPage = lazy(() => import('./components/CriancaPage').then(m=>({default:m.CriancaPage})));
@@ -65,6 +65,8 @@ export default function App() {
   const [contrast,setContrast]=useState(()=>readPreference(CONTRAST_KEY)==='true');
   const [reduceMotion,setReduceMotion]=useState(()=>readPreference(MOTION_KEY)==='true');
   const [readingMode,setReadingMode]=useState(()=>readPreference(READING_KEY)==='true');
+  const [transparency,setTransparency]=useState(()=>parseTransparency(readPreference(TRANSPARENCY_KEY)));
+  useEffect(()=>{document.documentElement.style.setProperty('--portal-transparency',String(transparency/100));savePreference(TRANSPARENCY_KEY,String(transparency));},[transparency]);
   const [homeVisit,setHomeVisit]=useState(0);
   const [fullScreen,setFullScreen]=useState(()=>!!document.fullscreenElement);
   useEffect(()=>{const sync=()=>setFullScreen(!!document.fullscreenElement);document.addEventListener('fullscreenchange',sync);return()=>document.removeEventListener('fullscreenchange',sync);},[]);
@@ -418,7 +420,7 @@ export default function App() {
           <p className="peq">
             {t.disclaimer}
           </p>
-          <button className="back-to-top btn ghost" type="button" onClick={()=>{window.scrollTo({top:0,behavior:'auto'});(navRef.current?.querySelector<HTMLElement>('.tab[aria-current=page]')||navRef.current?.querySelector<HTMLElement>('.tab'))?.focus({preventScroll:true});}}>{tx(['↑ Voltar ao topo','↑ Back to top','↑ Volver arriba'])}</button>
+          <button className="back-to-top btn ghost" type="button" onClick={()=>{window.scrollTo({top:0,behavior:'auto'});(navRef.current?.querySelector<HTMLElement>('.tab[aria-current=page]')||navRef.current?.querySelector<HTMLElement>('.tab'))?.focus({preventScroll:true});}}><PortalIcon name="top"/>{tx(['Voltar ao topo','Back to top','Volver arriba'])}</button>
         </div>
       </footer>
 
@@ -431,6 +433,7 @@ export default function App() {
         <div className="settings-grid">
           <div><label htmlFor="portal-theme"><PortalIcon name="moon"/>{tx(['Tema','Theme','Tema'])}</label><select id="portal-theme" value={theme} onChange={event=>setTheme(parseTheme(event.target.value))}><option value="system">{t.system}</option><option value="light">{t.light}</option><option value="dark">{t.dark}</option></select></div>
           <div><label htmlFor="portal-language"><PortalIcon name="language"/>{t.language}</label><select id="portal-language" value={locale} onChange={event=>setLocale(parseLocale(event.target.value))}><option value="pt-BR" lang="pt-BR">Português (Brasil)</option><option value="en" lang="en">English</option><option value="es" lang="es">Español</option></select></div>
+          <div className="transparency-setting"><label htmlFor="portal-transparency">{tx(['Transparência dos cartões','Card transparency','Transparencia de las tarjetas'])}</label><output htmlFor="portal-transparency" className="transparency-value">{transparency}%</output><input type="range" id="portal-transparency" min={0} max={100} step={5} value={transparency} onChange={e=>setTransparency(parseTransparency(e.target.value))} disabled={contrast||readingMode} aria-describedby="transparency-help"/><div className="transparency-ends"><span>{tx(['Mais sólidos','More solid','Más sólidos'])}</span><span>{tx(['Mais fundo','More backdrop','Más fondo'])}</span></div><p id="transparency-help" className="preferences-note">{tx(['Ajusta o fundo decorativo e a transparência dos cartões sem alterar os textos. Alto contraste e modo leitura usam superfícies sólidas.','Adjusts decorative background and card transparency without fading text. High contrast and reading mode use solid surfaces.','Ajusta el fondo decorativo y la transparencia de las tarjetas sin atenuar el texto. El alto contraste y el modo lectura usan superficies sólidas.'])}</p></div>
           <div className="settings-toggles"><h3>{tx(['Acessibilidade','Accessibility','Accesibilidad'])}</h3>
             <label><PortalIcon name="contrast"/><span>{tx(['Contraste alto','High contrast','Alto contraste'])}</span><input type="checkbox" checked={contrast} onChange={e=>setContrast(e.target.checked)}/></label>
             <label><PortalIcon name="motion"/><span>{tx(['Reduzir movimentos','Reduce motion','Reducir movimiento'])}</span><input type="checkbox" checked={reduceMotion} onChange={e=>setReduceMotion(e.target.checked)}/></label><p className="preferences-note">{tx(['Desativa animações, transições e rolagem animada.','Disables animations, transitions and animated scrolling.','Desactiva animaciones, transiciones y desplazamiento animado.'])}</p>
@@ -438,7 +441,7 @@ export default function App() {
           </div>
           <div><label htmlFor="portal-voice"><PortalIcon name="voice"/>{tx(['Voz da prancha (PT)','Board voice (PT)','Voz del tablero (PT)'])}</label><select id="portal-voice" value={preferredVoice.startsWith('device:')?'device':preferredVoice} onChange={e=>{const v=parseBoardVoice(e.target.value);savePreference(BOARD_VOICE_KEY,v);setPreferredVoice(v);window.dispatchEvent(new Event('ludicamente-voice'));}}><option value="feminina">{tx(['Feminina','Female','Femenina'])}</option><option value="masculina">{tx(['Masculina','Male','Masculina'])}</option><option value="device">{tx(['Voz do dispositivo','Device voice','Voz del dispositivo'])}</option></select><p className="preferences-note">{tx(['As vozes do dispositivo dependem do navegador e do idioma.','Device voices depend on the browser and language.','Las voces del dispositivo dependen del navegador y del idioma.'])}</p><button type="button" className="btn ghost sm" onClick={()=>{settingsOpener.current=null;settingsRef.current?.close();navigate('#crianca/prancha');requestAnimationFrame(()=>mainRef.current?.focus({preventScroll:true}));}}>{tx(['Mais vozes na prancha','More voices on the board','Más voces en el tablero'])}</button></div>
           <div><button type="button" className="btn ghost" aria-pressed={fullScreen} disabled={!fullScreen&&!document.fullscreenEnabled} onClick={()=>{const action=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();action.then(()=>settingsRef.current?.close()).catch(()=>showToast(tx(['Tela cheia indisponível neste navegador.','Full screen unavailable in this browser.','Pantalla completa no disponible en este navegador.'])));}}>{fullScreen?tx(['Sair da tela cheia','Exit full screen','Salir de pantalla completa']):tx(['Tela cheia do portal','Full screen portal','Portal a pantalla completa'])}</button><p className="preferences-note">{tx(['Pressione Esc para sair. Disponibilidade depende do navegador.','Press Esc to exit. Availability depends on the browser.','Pulsa Esc para salir. Depende del navegador.'])}</p></div>
-          <div><button type="button" className="btn ghost" onClick={()=>{setFontSize(16);setTheme('system');setContrast(false);setReduceMotion(false);setReadingMode(false);}}><PortalIcon name="reset"/>{tx(['Restaurar aparência padrão','Reset appearance','Restablecer apariencia'])}</button></div>
+          <div><button type="button" className="btn ghost" onClick={()=>{setFontSize(16);setTheme('system');setContrast(false);setReduceMotion(false);setReadingMode(false);setTransparency(DEFAULT_TRANSPARENCY);}}><PortalIcon name="reset"/>{tx(['Restaurar aparência padrão','Reset appearance','Restablecer apariencia'])}</button></div>
         </div>
       </dialog>
       <dialog ref={aiDialogRef} className="ai-preview-dialog" {...aiBackdrop} aria-labelledby="ai-preview-title">

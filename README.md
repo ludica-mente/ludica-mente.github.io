@@ -152,3 +152,6 @@ O CI identificou quebra do cabeçalho após a inclusão da quinta aba. Ajustados
 Configurações em painel lateral arredondado, com grupos verdes, tipografia ampliada e contraste nos temas claro/escuro. Configurações, aviso de IA, busca e leitor fecham por clique/toque no fundo externo; cliques internos, arrastos iniciados no painel e gestos cancelados não fecham. Escape, botão Fechar, foco e histórico preservados. IA e administração continuam desativadas.
 
 Cabeçalho: rótulos e ícones verde-claro em todas as rotas, destaque selecionado claro com texto escuro; alto contraste preservado.
+
+## V0.5.14
+Paleta verde pastel mais firme nos painéis e cartões da Home e páginas internas; tema escuro com fundo suave e abertura escura sem apagar Lud. Transparência ajustável (0–100, padrão 50), persistência local, restauração e limites de contraste. Modos leitura, alto contraste, impressão e redução de transparência mantêm superfícies sólidas. Ícone SVG de voltar ao topo compartilhado no rodapé e cabeçalho. Sem upload de fotos ou alterações na administração.
