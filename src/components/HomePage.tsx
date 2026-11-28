@@ -160,6 +160,7 @@ export const HomePage: React.FC<HomePageProps> = ({
         <div style={{ position: 'relative' }}>
           <span className="tag" style={{ background: 'var(--card)' }}>
             <span lang={locale}>{tx(["Ludicamente, Orientação Parental · Portal das famílias","Ludicamente, Parenting guidance · Family portal","Ludicamente, Orientación parental · Portal de las familias"])}</span></span>
+          <p className="home-specialty" lang={locale}>{tx(["Psicologia, psicopedagogia e estudos","Psychology, educational psychology and studies","Psicología, psicopedagogía y estudios"])}</p>
           <h1 style={{ marginTop: 10 }}>
             <span lang={locale}>{tx(["Crescer é uma jornada.","Growing is a journey.","Crecer es un recorrido."])}</span><br />
             <span><span lang={locale}>{tx(["Vamos juntos?","Shall we go together?","¿Vamos juntos?"])}</span></span>

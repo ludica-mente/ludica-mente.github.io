@@ -94,3 +94,6 @@ Correção do gate de publicação: V0.4.10-2 passou no build e fixture CSS, mas
 
 ## V0.4.10-4
 Barra compacta com busca identificada, grupo de tamanho de texto, tema claro/escuro, retorno ao topo e engrenagem. Preferências em diálogo lateral acessível, com controles verticais, Escape, foco restaurado e persistência. Voz do dispositivo sempre disponível como escolha, com seleção automática de voz portuguesa do navegador e fallback local se indisponível.
+
+## V0.4.10-5
+Barra única com quatro abas e rótulos completos; Aprender reúne Biblioteca digital, Orientações e pesquisa no catálogo em menu lateral adaptável. Links antigos preservados. Marca e especialidade na Home; Quem sou acessível em Para a família e rodapé. Fonte com percentual na barra; preferências e IA preservadas.

@@ -5,7 +5,6 @@ import type { AgendamentoRecord, IndicadorAlcanceRecord, MaterialFamiliaRecord, 
 import { PortalPageId } from './data/pagesData';
 import { buildKnowledgeCatalog } from './utils/knowledgeSearch';
 import { PortalIcon } from './components/PortalIcon';
-import { BrotinhoMascot } from './components/BrotinhoMascot';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { HomePage } from './components/HomePage';
 import { AprenderPage } from './components/AprenderPage';
@@ -74,7 +73,6 @@ export default function App() {
   const favoriteAction=useCallback((r:string)=>setFavorites(old=>toggleFavorite(old,r)),[]);
   useEffect(()=>{const sync=()=>setPreferredVoice(parseBoardVoice(readPreference(BOARD_VOICE_KEY)));window.addEventListener('ludicamente-voice',sync);return()=>window.removeEventListener('ludicamente-voice',sync);},[]);
   const mainRef=useRef<HTMLElement>(null);
-  const headerRef=useRef<HTMLElement>(null);
   const navRef=useRef<HTMLElement>(null);
   const aiDialogRef=useRef<HTMLDialogElement>(null);
   const settingsRef=useRef<HTMLDialogElement>(null);
@@ -92,13 +90,12 @@ export default function App() {
       root.style.setProperty('--pinned-header','0px');
       root.style.setProperty('--pinned-total',`${navPinned?nav:0}px`);
     };
-    const intersection=new IntersectionObserver(([entry])=>{root.dataset.navScrolled=String(!entry.isIntersecting&&entry.boundingClientRect.bottom<=0);});
-    if(headerRef.current)intersection.observe(headerRef.current);
+    const scrollState=()=>{root.dataset.navScrolled=String(window.scrollY>8);};
     const observer=new ResizeObserver(measure);
-    if(headerRef.current)observer.observe(headerRef.current);
     if(navRef.current)observer.observe(navRef.current);
     window.addEventListener('resize',measure);
-    measure();
+    window.addEventListener('scroll',scrollState,{passive:true});
+    measure();scrollState();
     const revealFocus=(event:FocusEvent)=>{
       const el=event.target;
       if(!(el instanceof HTMLElement)||el===mainRef.current||!el.closest('main,footer'))return;
@@ -113,7 +110,7 @@ export default function App() {
       });
     };
     document.addEventListener('focusin',revealFocus);
-    return()=>{intersection.disconnect();delete root.dataset.navScrolled;observer.disconnect();window.removeEventListener('resize',measure);document.removeEventListener('focusin',revealFocus);delete root.dataset.headerPinned;delete root.dataset.navPinned;root.style.removeProperty('--pinned-header');root.style.removeProperty('--pinned-total');};
+    return()=>{window.removeEventListener('scroll',scrollState);delete root.dataset.navScrolled;observer.disconnect();window.removeEventListener('resize',measure);document.removeEventListener('focusin',revealFocus);delete root.dataset.headerPinned;delete root.dataset.navPinned;root.style.removeProperty('--pinned-header');root.style.removeProperty('--pinned-total');};
   },[]);
   const backgroundRef=useRef<HTMLDivElement>(null);
   useEffect(()=>{if(backgroundRef.current)backgroundRef.current.inert=!!modalTarget;},[modalTarget]);
@@ -122,11 +119,13 @@ export default function App() {
   useEffect(()=>{if(lastPage.current && lastPage.current!==pageKey && !modalTarget) mainRef.current?.focus({preventScroll:true});lastPage.current=pageKey;},[pageKey,modalTarget]);
   const wasModal=useRef(false);
   useEffect(()=>{if(wasModal.current && !modalTarget){const opener=overlayOpener.current;overlayOpener.current=null;requestAnimationFrame(()=>{if(opener?.isConnected&&!opener.closest('[inert]'))opener.focus();else mainRef.current?.focus();});}wasModal.current=!!modalTarget;},[modalTarget]);
-  const visibleTab=activeTab==='paginas' && activePageId ? pageOwner(activePageId) : activeTab;
+  const ownerTab=activeTab==='paginas' && activePageId ? pageOwner(activePageId) : activeTab;
+  const visibleTab=ownerTab==='paginas'?'aprender':ownerTab==='sobre'?'familia':ownerTab;
+  const learningSection=activeTab==='aprender'?'materials':activeTab==='paginas'&&activePageId==='biblioteca-digital'?'catalog':'guidance';
   const tabLabels:Record<MainTab,string>={inicio:t.home,paginas:t.pages,aprender:t.learn,crianca:t.child,familia:t.family,sobre:t.about,admin:t.admin};
   useEffect(() => {
     document.documentElement.lang = locale;
-    const detail=activePageId?localize(locale,pageNames[activePageId]):activeTool&&toolText[activeTool]?localize(locale,toolText[activeTool].title):activeFamSec&&familyText[activeFamSec]?localize(locale,familyText[activeFamSec].title):tabLabels[visibleTab];
+    const detail=activePageId?localize(locale,pageNames[activePageId]):activeTool&&toolText[activeTool]?localize(locale,toolText[activeTool].title):activeFamSec&&familyText[activeFamSec]?localize(locale,familyText[activeFamSec].title):tabLabels[activeTab];
     document.title = `${detail} | Ludicamente`;
     try { localStorage.setItem(LOCALE_KEY, locale); } catch { /* storage optional */ }
   }, [locale, t, pageKey, visibleTab]);
@@ -244,64 +243,31 @@ export default function App() {
       <PortalPreferences.Provider value={{locale,favorites,toggleFavorite:favoriteAction,readingMode,setReadingMode}}>
       <div ref={backgroundRef}>
       <button className="skip-link" type="button" onClick={()=>mainRef.current?.focus()}>{tx(['Ir ao conteúdo','Skip to content','Saltar al contenido'])}</button>
-      <header className="top" ref={headerRef}>
-        <div className="wrap">
-          <button
-            type="button"
-            className="brand"
-            onClick={() => navigateTab('inicio')}
-            aria-label={t.backHome}
-          >
-            <BrotinhoMascot width={46} />
-            <span className="brand-tx">
-              <b>Ludicamente</b>
-              <small className="l1">{t.subtitle}</small>
-              <small className="l2">{t.specialty}</small>
-            </span>
-          </button>
-
-          <div className="fsbtns">
-            <button
-              type="button"
-              onClick={() => navigate(overlayHash('#busca', window.location.hash))}
-              aria-label={t.search}
-              title={t.search}
-            >
-              <PortalIcon name="search"/><span>{tx(['Buscar','Search','Buscar'])}</span>
-            </button>
-            <button type="button" onClick={()=>setFontSize(f=>Math.max(14,f-1))} aria-label={t.decrease} title={t.decrease} disabled={fontSize<=14}>A−</button>
-            <output className="header-font-value" aria-live="polite" aria-label={tx(['Tamanho do texto','Text size','Tamaño del texto'])}>{Math.round(fontSize/16*100)}%</output>
-            <button type="button" onClick={()=>setFontSize(f=>Math.min(32,f+1))} aria-label={t.increase} title={t.increase} disabled={fontSize>=32}>A+</button>
-            <button
-              type="button"
-              className="quem" aria-label={t.about}
-              aria-current={activeTab === 'sobre' ? 'page' : undefined}
-              onClick={() => navigateTab('sobre')}
-            >
-              👩‍⚕️ <span>{t.about}</span>
-            </button>
-
-          </div>
-        </div>
-      </header>
-
       <nav className="tabs" ref={navRef} aria-label={t.nav}><div className="wrap">
-        {([['inicio','🏠',t.home,t.home],['paginas','🧭',t.pages,t.pages],['aprender','📚',t.learn,t.learn],['crianca','🧸',t.child,t.childShort],['familia','💛',t.family,t.familyShort]] as const).map(([tab,icon,label,short])=><a key={tab} href={`#${tab}`} className="tab" aria-current={visibleTab===tab?'page':undefined} aria-label={label} onClick={e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();navigateTab(tab);}}><span className="e" aria-hidden="true">{icon}</span><span className="n-longo">{label}</span><span className="n-curto">{short}</span></a>)}
+        {([['inicio','🏠',t.home,t.home],['aprender','📚',t.learn,t.learn],['crianca','🧸',t.child,t.child],['familia','💛',t.family,t.family]] as const).map(([tab,icon,label,short])=><a key={tab} href={`#${tab}`} className="tab" aria-current={visibleTab===tab?'page':undefined} aria-label={label} onClick={e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();navigateTab(tab);}}><span className="e" aria-hidden="true">{icon}</span><span className="n-longo">{label}</span><span className="n-curto">{short}</span></a>)}
         <div className="quick-controls" role="group" aria-label={tx(['Acessibilidade rápida','Quick accessibility','Accesibilidad rápida'])}>
-          <button className="quick-search" type="button" aria-label={tx(['Busca rápida','Quick search','Búsqueda rápida'])} title={t.search} onClick={()=>navigate(overlayHash('#busca',window.location.hash))}><PortalIcon name="search"/><span>{tx(['Buscar','Search','Buscar'])}</span></button>
+          <button className="quick-search" type="button" aria-label={t.search} title={t.search} onClick={()=>navigate(overlayHash('#busca',window.location.hash))}><PortalIcon name="search"/><span>{tx(['Buscar','Search','Buscar'])}</span></button>
           <div className="quick-font" role="group" aria-label={tx(['Tamanho do texto','Text size','Tamaño del texto'])}>
-            <button type="button" aria-label={tx(['Diminuir texto na barra','Decrease text from toolbar','Reducir texto desde la barra'])} title={t.decrease} disabled={fontSize<=14} onClick={()=>setFontSize(f=>Math.max(14,f-1))}>A−</button>
-            <button type="button" aria-label={tx(['Aumentar texto na barra','Increase text from toolbar','Aumentar texto desde la barra'])} title={t.increase} disabled={fontSize>=32} onClick={()=>setFontSize(f=>Math.min(32,f+1))}>A+</button>
+            <button type="button" aria-label={t.decrease} title={t.decrease} disabled={fontSize<=14} onClick={()=>setFontSize(f=>Math.max(14,f-1))}>A−</button>
+            <output className="header-font-value" aria-live="polite" aria-label={tx(['Tamanho do texto','Text size','Tamaño del texto'])}>{Math.round(fontSize/16*100)}%</output>
+            <button type="button" aria-label={t.increase} title={t.increase} disabled={fontSize>=32} onClick={()=>setFontSize(f=>Math.min(32,f+1))}>A+</button>
           </div>
           <button type="button" aria-label={tx(['Alternar tema claro e escuro','Toggle light and dark theme','Alternar tema claro y oscuro'])} title={tx(['Alternar tema claro e escuro','Toggle light and dark theme','Alternar tema claro y oscuro'])} onClick={()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark')}><span className="theme-moon"><PortalIcon name="moon"/></span><span className="theme-sun"><PortalIcon name="sun"/></span></button>
-          <button type="button" className="quick-top" aria-label={tx(['Voltar ao topo','Back to top','Volver arriba'])} title={tx(['Voltar ao topo','Back to top','Volver arriba'])} onClick={()=>{window.scrollTo({top:0,behavior:reduceMotion||window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});document.querySelector<HTMLButtonElement>('.brand')?.focus({preventScroll:true});}}><PortalIcon name="top"/></button>
+          <button type="button" className="quick-top" aria-label={tx(['Voltar ao topo','Back to top','Volver arriba'])} title={tx(['Voltar ao topo','Back to top','Volver arriba'])} onClick={()=>{window.scrollTo({top:0,behavior:reduceMotion||window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});(navRef.current?.querySelector<HTMLElement>('.tab[aria-current=page]')||navRef.current?.querySelector<HTMLElement>('.tab'))?.focus({preventScroll:true});}}><PortalIcon name="top"/></button>
           <button type="button" className="quick-settings" aria-haspopup="dialog" aria-controls="portal-settings" aria-label={tx(['Configurações','Settings','Configuración'])} title={tx(['Configurações','Settings','Configuración'])} onClick={e=>openSettings(e.currentTarget)}><PortalIcon name="settings"/></button>
         </div>
       </div></nav>
       <main className="wrap" id="portal-main" tabIndex={-1} ref={mainRef}>
         <div className="widget preview-notice" style={{marginTop:12,padding:12}}>{t.preview}</div>
         {t.translationNotice && <p className="widget">{t.translationNotice}</p>}
-        {activeTab!=='inicio' && <nav className="breadcrumbs" aria-label={tx(['Caminho de navegação','Breadcrumb','Ruta de navegación'])}><ol><li><a href="#inicio" onClick={e=>{e.preventDefault();navigateTab('inicio');}}>{t.home}</a></li><li>{activePageId||activeTool||activeFamSec ? <a href={`#${visibleTab}`} onClick={e=>{e.preventDefault();navigateTab(visibleTab);}}>{tabLabels[visibleTab]}</a> : <span aria-current="page">{tabLabels[visibleTab]}</span>}</li>{activePageId&&<li aria-current="page">{tx(pageNames[activePageId])}</li>}{activeTool&&<li aria-current="page">{toolText[activeTool]?tx(toolText[activeTool].title):activeTool}</li>}{activeFamSec&&<li aria-current="page">{familyText[activeFamSec]?tx(familyText[activeFamSec].title):activeFamSec}</li>}</ol></nav>}
+        {activeTab!=='inicio' && <nav className="breadcrumbs" aria-label={tx(['Caminho de navegação','Breadcrumb','Ruta de navegación'])}><ol><li><a href="#inicio" onClick={e=>{e.preventDefault();navigateTab('inicio');}}>{t.home}</a></li><li>{activePageId||activeTool||activeFamSec||activeTab==='sobre'||activeTab==='paginas' ? <a href={`#${visibleTab}`} onClick={e=>{e.preventDefault();navigateTab(visibleTab);}}>{tabLabels[visibleTab]}</a> : <span aria-current="page">{tabLabels[visibleTab]}</span>}</li>{activeTab==='sobre'&&<li aria-current="page">{t.about}</li>}{activeTab==='paginas'&&!activePageId&&<li aria-current="page">{t.pages}</li>}{activePageId&&<li aria-current="page">{tx(pageNames[activePageId])}</li>}{activeTool&&<li aria-current="page">{toolText[activeTool]?tx(toolText[activeTool].title):activeTool}</li>}{activeFamSec&&<li aria-current="page">{familyText[activeFamSec]?tx(familyText[activeFamSec].title):activeFamSec}</li>}</ol></nav>}
+        <div className={visibleTab==='aprender'?'learning-layout':undefined}>
+        {visibleTab==='aprender' && <nav className="learning-sidebar" lang={locale} aria-label={tx(['Menu de aprendizagem','Learning menu','Menú de aprendizaje'])}>
+          <h2>{tx(['Aprender','Learn','Aprender'])}</h2>
+          {([['materials','#aprender','📚', ['Biblioteca digital','Digital library','Biblioteca digital']],['guidance','#paginas','🧭',['Orientações','Guidance','Orientaciones']],['catalog','#paginas/biblioteca-digital','🔎',['Pesquisar no catálogo','Search the catalog','Buscar en el catálogo']]] as const).map(([key,hash,icon,label])=><a key={key} href={hash} aria-current={learningSection===key?'page':undefined} onClick={e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();navigate(hash);}}><span aria-hidden="true">{icon}</span><span>{tx(label)}</span></a>)}
+          <p>{tx(['Explore materiais, temas e orientações para a família.','Explore materials, topics and guidance for families.','Explora materiales, temas y orientaciones para las familias.'])}</p>
+        </nav>}
+        <div className={visibleTab==='aprender'?'learning-content':undefined}>
         {activeTab==='aprender' && apTipo==='todos' && <section className="widget favorites" aria-label={tx(['Favoritos','Favorites','Favoritos'])}><h2>{tx(['★ Favoritos','★ Favorites','★ Favoritos'])}</h2>{favorites.length? <ul>{favorites.map(r=>{const target=readingTargetFromRoute(r);const m=target&&resolveReading(target);return m?<li key={r}><button type="button" className="btn ghost sm" lang="pt-BR" onClick={()=>handleOpenRoute(r)}>{m.title}</button><button type="button" className="btn ghost sm" aria-label={`${tx(['Remover favorito','Remove favorite','Quitar favorito'])}: ${m.title}`} onClick={()=>favoriteAction(r)}>✕</button></li>:null;})}</ul>:<p>{tx(['Salve materiais para ler depois neste dispositivo.','Save materials to read later on this device.','Guarda materiales para leer después en este dispositivo.'])}</p>}</section>}
         <div lang="pt-BR">
         <Suspense fallback={<p data-loading="page" role="status" lang={locale}>{tx(["Carregando…","Loading…","Cargando…"])}</p>}>
@@ -388,11 +354,14 @@ export default function App() {
           />
         )}
 
+        {activeTab==='familia'&&!activeFamSec&&<section className="widget family-about" lang={locale}><h2>{tx(['Conheça o Ludicamente','Meet Ludicamente','Conoce Ludicamente'])}</h2><p>{tx(['Orientação parental, psicologia, psicopedagogia e estudos.','Parenting guidance, psychology, educational psychology and studies.','Orientación parental, psicología, psicopedagogía y estudios.'])}</p><a className="btn ghost" href="#sobre" onClick={e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();navigateTab('sobre');}}>{t.about}</a></section>}
         {activeTab === 'sobre' && <SobrePage config={config} />}
         </Suspense>
-        {((activeTab==='aprender' && apTipo==='todos') || (activeTab==='familia' && !activeFamSec) || (activeTab==='crianca' && !activeTool) || activeTab==='sobre') && <div lang={locale}><RelatedPages owner={activeTab as 'aprender'|'familia'|'crianca'|'sobre'} onOpen={handleOpenRoute}/>{activeTab==='familia'&&<RelatedPages owner="crianca" onOpen={handleOpenRoute}/>}</div>}
+        {((activeTab==='familia' && !activeFamSec) || (activeTab==='crianca' && !activeTool) || activeTab==='sobre') && <div lang={locale}><RelatedPages owner={activeTab as 'aprender'|'familia'|'crianca'|'sobre'} onOpen={handleOpenRoute}/>{activeTab==='familia'&&<RelatedPages owner="crianca" onOpen={handleOpenRoute}/>}</div>}
 
         {activeTab === 'admin' && <div className="widget" role="status"><h2><span lang={locale}>{tx(["Área administrativa em preparação","Administration in preparation","Administración en preparación"])}</span></h2><p lang={locale}>{controlText(locale,PREVIEW_MESSAGE)}</p></div>}
+        </div>
+        </div>
         </div>
       </main>
 
@@ -404,6 +373,7 @@ export default function App() {
               {t.footerDescription}
             </p>
             <div className="btns" style={{ marginTop: 12 }}>
+              <a href="#sobre" className="btn light sm" onClick={e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();navigateTab('sobre');}}>{t.about}</a>
               <button
                 type="button"
                 className="btn light sm"
@@ -429,7 +399,7 @@ export default function App() {
           </p>
         </div>
       </footer>
-      <button className="back-to-top btn ghost" type="button" onClick={()=>{window.scrollTo({top:0,behavior:'auto'});document.querySelector<HTMLButtonElement>('.brand')?.focus({preventScroll:true});}}>{tx(['↑ Voltar ao topo','↑ Back to top','↑ Volver arriba'])}</button>
+      <button className="back-to-top btn ghost" type="button" onClick={()=>{window.scrollTo({top:0,behavior:'auto'});(navRef.current?.querySelector<HTMLElement>('.tab[aria-current=page]')||navRef.current?.querySelector<HTMLElement>('.tab'))?.focus({preventScroll:true});}}>{tx(['↑ Voltar ao topo','↑ Back to top','↑ Volver arriba'])}</button>
       <button type="button" className="ia-fab" aria-haspopup="dialog" title={tx(['Assistente de IA (em preparação)','AI assistant (coming soon)','Asistente de IA (en preparación)'])} onClick={()=>aiDialogRef.current?.showModal()} aria-label={tx(['Assistente de IA (em preparação)','AI assistant (coming soon)','Asistente de IA (en preparación)'])}>
         <span aria-hidden="true">🤖</span><span aria-hidden="true">{tx(['IA','AI','IA'])}</span>
       </button>

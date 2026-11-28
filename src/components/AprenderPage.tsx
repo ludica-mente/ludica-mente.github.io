@@ -171,7 +171,7 @@ export const AprenderPage: React.FC<AprenderPageProps> = ({
       >
         <span className="big">📚</span>
         <div>
-          <h1 lang={locale}>{tx(["Aprender","Learn","Aprender"])}</h1>
+          <h1 lang={locale}>{tx(["Biblioteca digital","Digital library","Biblioteca digital"])}</h1>
           <p>
             {tema === 'todos'
               ? tx(['Artigos, estudos, documentos, vídeos e cartilhas num lugar só. Use os filtros para achar o que procura.','Articles, studies, documents, videos and guides in one place. Use filters to find what you need.','Artículos, estudios, documentos, vídeos y guías en un solo lugar. Usa los filtros para encontrar lo que buscas.'])

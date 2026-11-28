@@ -48,8 +48,9 @@ with tempfile.TemporaryDirectory() as temp:
                     unnamed=[n['role']['value'] for n in ax if not n.get('ignored') and n.get('role',{}).get('value') in ['button','textbox','searchbox','combobox','slider','checkbox','link'] and not n.get('name',{}).get('value')]
                     assert not unnamed,(route,locale,unnamed)
                     if route=='inicio':
-                        header=page.locator('header.top');expect(header.locator('details')).to_have_count(0)
-                        expect(header.locator('.header-font-value')).to_be_visible()
+                        nav=page.locator('nav.tabs');expect(page.locator('header.top')).to_have_count(0)
+                        expect(nav.locator('.tab')).to_have_count(4)
+                        expect(nav.locator('.quick-font output')).to_be_visible()
                         settings=page.locator('#portal-settings');gear=page.locator('.quick-settings')
                         expect(settings).not_to_be_visible();gear.click();expect(settings).to_be_visible()
                         expect(settings.locator('.settings-close')).to_be_focused()
@@ -60,16 +61,16 @@ with tempfile.TemporaryDirectory() as temp:
                         expect(settings.locator('#portal-voice option[value=device]')).to_have_count(1)
                         page.keyboard.press('Escape');expect(settings).not_to_be_visible();expect(gear).to_be_focused()
                         page.evaluate('window.scrollTo({top:0,behavior:"instant"})')
-                        if font==16:assert header.locator('.fsbtns button').evaluate_all('(els)=>els.filter(e=>e.getClientRects().length).every(e=>e.getBoundingClientRect().height>=44)')
-                        expect(header.locator('.ia-top-btn')).to_have_count(0)
+                        if font==16:assert nav.locator('.quick-controls button').evaluate_all('(els)=>els.filter(e=>e.getClientRects().length).every(e=>e.getBoundingClientRect().height>=44)')
+                        expect(nav.locator('.ia-top-btn')).to_have_count(0)
                         expect(page.locator('.hero button:disabled')).to_have_count(0)
                         fab=page.locator('.ia-fab');expect(fab).to_be_visible()
                         assert fab.bounding_box()['height']>=44
                         page.evaluate('window.scrollTo({top:900,behavior:"instant"})');page.wait_for_timeout(200)
-                        pinned=page.evaluate("""()=>({scrollY,headerPinned:document.documentElement.dataset.headerPinned,navPinned:document.documentElement.dataset.navPinned,headerTop:document.querySelector('header.top').getBoundingClientRect().top,navTop:document.querySelector('nav.tabs').getBoundingClientRect().top,headerHeight:document.querySelector('header.top').getBoundingClientRect().height})""")
+                        pinned=page.evaluate("""()=>({scrollY,headerPinned:document.documentElement.dataset.headerPinned,navPinned:document.documentElement.dataset.navPinned,navTop:document.querySelector('nav.tabs').getBoundingClientRect().top})""")
                         assert pinned['scrollY']>0,pinned
                         if width==1280:
-                            assert pinned['headerPinned']=='false' and pinned['headerTop'] < -100 and abs(pinned['navTop'])<=1,pinned
+                            assert pinned['headerPinned']=='false' and abs(pinned['navTop'])<=1,pinned
                             assert page.locator('nav.tabs').bounding_box()['height']<=90,pinned
                             # Validate the approved glass effect and the opaque high-contrast fallback.
                             expect(page.locator('html')).to_have_attribute('data-nav-scrolled','true')
@@ -80,7 +81,7 @@ with tempfile.TemporaryDirectory() as temp:
                             page.evaluate("document.documentElement.dataset.contrast='normal'")
                             quick=page.locator('.quick-controls button');expect(quick.first).to_be_visible();assert quick.count()==6
                             gear.click();expect(settings).to_be_visible();page.keyboard.press('Escape');expect(gear).to_be_focused()
-                            page.locator('.quick-top').click();page.wait_for_function('scrollY<=2');expect(header.locator('.brand')).to_be_focused()
+                            page.locator('.quick-top').click();page.wait_for_function('scrollY<=2');expect(nav.locator('.tab[aria-current=page]')).to_be_focused()
                             page.evaluate('window.scrollTo({top:900,behavior:"instant"})')
                         if pinned['navPinned']=='true' and pinned['headerPinned']=='false':assert abs(pinned['navTop'])<=1,pinned
                         fab.click();dialog=page.locator('.ai-preview-dialog');expect(dialog).to_be_visible();expect(dialog.locator('button')).to_be_focused()
@@ -88,6 +89,10 @@ with tempfile.TemporaryDirectory() as temp:
                         page.evaluate('window.scrollTo({top:0,behavior:"instant"})')
                         print('Sticky header, floating AI and dialog OK:',width,font,locale)
 
+                    if route in ('aprender','paginas','paginas/autismo','paginas/biblioteca-digital'):
+                        expect(page.locator('nav.tabs .tab[aria-current=page]')).to_have_attribute('href','#aprender')
+                        expect(page.locator('.learning-sidebar')).to_be_visible()
+                        assert page.locator('.learning-sidebar').bounding_box()['width'] <= width
                     count+=1
                 # Verify actual localized controls and language-dependent game answers.
                 cases={
