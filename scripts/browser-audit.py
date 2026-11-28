@@ -52,6 +52,21 @@ with tempfile.TemporaryDirectory() as temp:
                         for selector in ('#portal-theme','#portal-language','#portal-voice','.header-font-value'):
                             expect(header.locator(selector)).to_be_visible()
                         if font==16:assert header.locator('.fsbtns button').evaluate_all('(els)=>els.filter(e=>e.getClientRects().length).every(e=>e.getBoundingClientRect().height>=44)')
+                        expect(header.locator('.ia-top-btn')).to_have_count(0)
+                        expect(page.locator('.hero button:disabled')).to_have_count(0)
+                        fab=page.locator('.ia-fab');expect(fab).to_be_visible()
+                        assert fab.bounding_box()['height']>=44
+                        page.evaluate('window.scrollTo({top:900,behavior:"instant"})');page.wait_for_timeout(200)
+                        pinned=page.evaluate("""()=>({scrollY,headerPinned:document.documentElement.dataset.headerPinned,navPinned:document.documentElement.dataset.navPinned,headerTop:document.querySelector('header.top').getBoundingClientRect().top,navTop:document.querySelector('nav.tabs').getBoundingClientRect().top,headerHeight:document.querySelector('header.top').getBoundingClientRect().height})""")
+                        assert pinned['scrollY']>0,pinned
+                        if width==1280:
+                            assert pinned['headerPinned']=='true' and abs(pinned['headerTop'])<=1 and abs(pinned['navTop']-pinned['headerHeight'])<=1,pinned
+                        if pinned['navPinned']=='true' and pinned['headerPinned']=='false':assert abs(pinned['navTop'])<=1,pinned
+                        fab.click();dialog=page.locator('.ai-preview-dialog');expect(dialog).to_be_visible();expect(dialog.locator('button')).to_be_focused()
+                        page.keyboard.press('Escape');expect(dialog).not_to_be_visible();expect(fab).to_be_focused()
+                        page.evaluate('window.scrollTo({top:0,behavior:"instant"})')
+                        print('Sticky header, floating AI and dialog OK:',width,font,locale)
+
                     count+=1
                 # Verify actual localized controls and language-dependent game answers.
                 cases={

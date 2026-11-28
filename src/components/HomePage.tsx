@@ -171,7 +171,6 @@ export const HomePage: React.FC<HomePageProps> = ({
               <span lang={locale}>{tx(["📚 Começar a explorar","📚 Start exploring","📚 Empezar a explorar"])}</span></button>
             <button type="button" className="btn light" onClick={() => onNavigateTab('paginas')}>
               <span lang={locale}>{tx(["🧭 Explorar orientações","🧭 Explore guidance","🧭 Explorar orientaciones"])}</span></button>
-            <button type="button" className="btn mint" disabled><span lang={locale}>{tx(["🤖 IA em preparação","🤖 AI in preparation","🤖 IA en preparación"])}</span></button>
           </div>
         </div>
 

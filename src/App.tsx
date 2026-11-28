@@ -73,6 +73,44 @@ export default function App() {
   const favoriteAction=useCallback((r:string)=>setFavorites(old=>toggleFavorite(old,r)),[]);
   useEffect(()=>{const sync=()=>setPreferredVoice(parseBoardVoice(readPreference(BOARD_VOICE_KEY)));window.addEventListener('ludicamente-voice',sync);return()=>window.removeEventListener('ludicamente-voice',sync);},[]);
   const mainRef=useRef<HTMLElement>(null);
+  const headerRef=useRef<HTMLElement>(null);
+  const navRef=useRef<HTMLElement>(null);
+  const aiDialogRef=useRef<HTMLDialogElement>(null);
+  // Keep sufficient viewport space available for reading at any zoom.
+  useEffect(()=>{
+    const root=document.documentElement;
+    const measure=()=>{
+      const header=headerRef.current?.getBoundingClientRect().height||0;
+      const nav=navRef.current?.getBoundingClientRect().height||0;
+      const height=window.innerHeight;
+      const navPinned=nav>0&&nav<=height*.25;
+      const pinned=header>0&&navPinned&&header+nav<=height*.45;
+      root.dataset.headerPinned=String(pinned);
+      root.dataset.navPinned=String(navPinned);
+      root.style.setProperty('--pinned-header',`${pinned?header:0}px`);
+      root.style.setProperty('--pinned-total',`${(pinned?header:0)+(navPinned?nav:0)}px`);
+    };
+    const observer=new ResizeObserver(measure);
+    if(headerRef.current)observer.observe(headerRef.current);
+    if(navRef.current)observer.observe(navRef.current);
+    window.addEventListener('resize',measure);
+    measure();
+    const revealFocus=(event:FocusEvent)=>{
+      const el=event.target;
+      if(!(el instanceof HTMLElement)||el===mainRef.current||!el.closest('main,footer'))return;
+      requestAnimationFrame(()=>{
+        if(document.activeElement!==el)return;
+        const bounds=el.getBoundingClientRect();
+        const top=Number.parseFloat(root.style.getPropertyValue('--pinned-total'))||0;
+        const fab=document.querySelector('.ia-fab')?.getBoundingClientRect();
+        if(bounds.top<top+8||(fab&&fab.width>0&&bounds.bottom>fab.top&&bounds.top<fab.bottom&&bounds.right>fab.left&&bounds.left<fab.right)){
+          el.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
+        }
+      });
+    };
+    document.addEventListener('focusin',revealFocus);
+    return()=>{observer.disconnect();window.removeEventListener('resize',measure);document.removeEventListener('focusin',revealFocus);delete root.dataset.headerPinned;delete root.dataset.navPinned;root.style.removeProperty('--pinned-header');root.style.removeProperty('--pinned-total');};
+  },[]);
   const backgroundRef=useRef<HTMLDivElement>(null);
   useEffect(()=>{if(backgroundRef.current)backgroundRef.current.inert=!!modalTarget;},[modalTarget]);
   const lastPage=useRef('');
@@ -202,7 +240,7 @@ export default function App() {
       <PortalPreferences.Provider value={{locale,favorites,toggleFavorite:favoriteAction,readingMode,setReadingMode}}>
       <div ref={backgroundRef}>
       <button className="skip-link" type="button" onClick={()=>mainRef.current?.focus()}>{tx(['Ir ao conteúdo','Skip to content','Saltar al contenido'])}</button>
-      <header className="top">
+      <header className="top" ref={headerRef}>
         <div className="wrap">
           <button
             type="button"
@@ -238,14 +276,7 @@ export default function App() {
             >
               👩‍⚕️ <span>{t.about}</span>
             </button>
-            <button
-              type="button"
-              className="ia-top-btn"
-              onClick={() => openAiWithPrompt()}
-              disabled aria-label={t.aiUnavailable}
-            >
-              🤖 <span>{t.ai}</span>
-            </button>
+
           </div>
         </div>
         <div className="wrap portal-preferences-bar" role="group" aria-label={tx(['Acessibilidade e preferências','Accessibility and preferences','Accesibilidad y preferencias'])}>
@@ -258,7 +289,7 @@ export default function App() {
           </div></div>
       </header>
 
-      <nav className="tabs" aria-label={t.nav}><div className="wrap">
+      <nav className="tabs" ref={navRef} aria-label={t.nav}><div className="wrap">
         {([['inicio','🏠',t.home,t.home],['paginas','🧭',t.pages,t.pages],['aprender','📚',t.learn,t.learn],['crianca','🧸',t.child,t.childShort],['familia','💛',t.family,t.familyShort]] as const).map(([tab,icon,label,short])=><a key={tab} href={`#${tab}`} className="tab" aria-current={visibleTab===tab?'page':undefined} aria-label={label} onClick={e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();navigateTab(tab);}}><span className="e" aria-hidden="true">{icon}</span><span className="n-longo">{label}</span><span className="n-curto">{short}</span></a>)}
       </div></nav>
       <main className="wrap" id="portal-main" tabIndex={-1} ref={mainRef}>
@@ -374,13 +405,7 @@ export default function App() {
               >
                 🔒 {t.admin}
               </button>
-              <button
-                type="button"
-                className="btn coral sm"
-                disabled onClick={() => openAiWithPrompt()}
-              >
-                🤖 {t.ai}
-              </button>
+
             </div>
           </div>
 
@@ -399,6 +424,14 @@ export default function App() {
         </div>
       </footer>
       <button className="back-to-top btn ghost" type="button" onClick={()=>{window.scrollTo({top:0,behavior:'auto'});document.querySelector<HTMLButtonElement>('.brand')?.focus({preventScroll:true});}}>{tx(['↑ Voltar ao topo','↑ Back to top','↑ Volver arriba'])}</button>
+      <button type="button" className="ia-fab" aria-haspopup="dialog" onClick={()=>aiDialogRef.current?.showModal()} aria-label={tx(['Assistente de IA (em preparação)','AI assistant (coming soon)','Asistente de IA (en preparación)'])}>
+        <span aria-hidden="true">🤖</span><span>{tx(['Assistente IA','AI assistant','Asistente IA'])}</span><small>{tx(['Em preparação','Coming soon','En preparación'])}</small>
+      </button>
+      <dialog ref={aiDialogRef} className="ai-preview-dialog" aria-labelledby="ai-preview-title">
+        <h2 id="ai-preview-title">{tx(['Assistente de IA','AI assistant','Asistente de IA'])}</h2>
+        <p>{tx(['Estamos preparando o assistente do Ludicamente. Nesta prévia, as conversas com IA ainda não estão disponíveis. Nenhum dado será enviado.','We are preparing the Ludicamente assistant. AI conversations are not available in this preview. No data will be sent.','Estamos preparando el asistente de Ludicamente. Las conversaciones con IA aún no están disponibles en esta versión preliminar. No se enviarán datos.'])}</p>
+        <button type="button" className="btn ghost" onClick={()=>aiDialogRef.current?.close()}>{tx(['Fechar','Close','Cerrar'])}</button>
+      </dialog>
       </div>
       <div lang="pt-BR">
       <ContentModal
