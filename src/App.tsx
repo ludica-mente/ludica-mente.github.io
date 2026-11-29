@@ -397,12 +397,12 @@ export default function App() {
 
       <footer>
         <div className="wrap">
+          <PwaInstallPanel locale={locale}/>
           <div>
             <h3><img className="footer-ludi-face" src={`${import.meta.env.BASE_URL}ludi-face.webp`} width={44} height={44} alt="" decoding="async"/> {t.footerTitle}</h3>
             <p>
               {t.footerDescription}
             </p>
-            <PwaInstallPanel locale={locale}/>
             <div className="btns" style={{ marginTop: 12 }}>
               <a href="#sobre" className="btn light sm" onClick={e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();navigateTab('sobre');}}>{t.about}</a>
               <button
