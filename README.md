@@ -1,4 +1,4 @@
-# Ludicamente – Orientação Parental | V0.5.26
+# Ludicamente – Orientação Parental | V0.6.0
 
 **Prévia técnica de desenvolvimento, não homologada para produção.** Base: ZIP V0.0, preservado separadamente. Referência de desenvolvimento: Relatório Mestre RM 1.0 e Kanban Ludicamente. A identidade visual definitiva e as funcionalidades faltantes serão implementadas nas próximas versões.
 
@@ -217,3 +217,6 @@ Fundo vertical dedicado para celulares (800 × 2000 WebP), derivado da arte orig
 
 ### V0.5.26 — continuidade e homologação
 Inclui o teste isolado de regressão do fundo responsivo (`scripts/test-mobile-wallpaper.py`) nos workflows de CI e Pages, antes dos testes da aplicação. Base V0.5.25 com CI e Pages aprovados. Nenhuma mudança visual, editorial ou ativação de serviço remoto. A homologação desta versão depende dos novos workflows.
+
+### V0.6.0 — biblioteca de PDFs (primeira etapa)
+Modelo editorial de catálogo com autorização de direitos, revisão e metadados obrigatórios. Leitor nativo integrado, demonstração técnica original de duas páginas, seleção de PDF local sem upload, download, nova aba para impressão e alternativa textual da demonstração. Nenhum PDF do acervo original publicado; revisão editorial, direitos, acessibilidade do documento e validação em aparelhos reais continuam pendentes. Não representa encerramento da V0.5 ou V0.6. Sem ativar backend.

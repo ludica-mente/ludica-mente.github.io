@@ -4,6 +4,7 @@ import {useText,usePortal} from '../PortalPreferences';
 import React, { useMemo, useState } from 'react';
 import { readingTargetFromRoute, resolveReading } from '../../utils/readingMaterial';
 import { ReadingActions } from '../ReadingActions';
+import { PdfLibrary } from '../PdfLibrary';
 import { isString, parseStoredArray } from '../../utils/localStorage';
 import {
   ATIVIDADES_PRATICAS,
@@ -147,6 +148,7 @@ export const LibrarySupportPages: React.FC<LibrarySupportPagesProps> = ({
 
     return (
       <div style={{ display: 'grid', gap: 16 }}>
+        <PdfLibrary />
         <div className="filtros">
           <input
             type="search"

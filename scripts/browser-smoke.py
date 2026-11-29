@@ -297,6 +297,17 @@ with tempfile.TemporaryDirectory() as temp:
                 popup.close()
                 go('#paginas/biblioteca-digital')
                 expect(page.locator('main .card').filter(has=page.get_by_role('button',name='Imprimir',exact=True)).first).to_be_visible()
+                pdf=page.get_by_role('region',name='Biblioteca de PDFs')
+                expect(pdf).to_be_visible()
+                pdf.get_by_role('button',name='Testar leitor PDF',exact=True).click()
+                expect(pdf.locator('iframe')).to_have_attribute('src',__import__('re').compile(r'^blob:'))
+                expect(pdf.get_by_role('link',name='Baixar PDF',exact=True)).to_have_attribute('download','ludicamente-demonstracao.pdf')
+                pdf.get_by_role('button',name='Fechar PDF',exact=True).click()
+                expect(pdf.locator('iframe')).to_have_count(0)
+                pdf.locator('input[type=file]').set_input_files({'name':'not-a-pdf.pdf','mimeType':'application/pdf','buffer':b'not a pdf'})
+                expect(pdf.get_by_role('status')).to_contain_text('cabeçalho PDF válido')
+                expect(pdf.locator('iframe')).to_have_count(0)
+
                 # Valid JSON of the wrong shape must not crash the application.
                 page.evaluate("localStorage.setItem('ludicamente.lidos','null');localStorage.setItem('ludicamente.metas','{}');localStorage.setItem('ludicamente.rotina','[null]')")
                 go('#familia/jornada');go('#crianca/rotina')
