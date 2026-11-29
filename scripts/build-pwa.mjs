@@ -1,0 +1,17 @@
+import { createHash } from 'node:crypto';
+import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+const dist = process.argv[2] || 'dist';
+const face = readFileSync(join(dist, 'ludi-face.webp')).toString('base64');
+writeFileSync(join(dist, 'pwa-icon.svg'), `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512"><rect width="512" height="512" fill="#F1F8EA"/><image x="80" y="80" width="352" height="352" href="data:image/webp;base64,${face}"/></svg>`);
+const assets = readdirSync(join(dist, 'assets'), { withFileTypes: true })
+  .filter(entry => entry.isFile() && /-[\w-]{6,}\.(?:js|css|webp|png|svg|woff2?|jpg|jpeg|mp3|ogg|wav)$/.test(entry.name))
+  .map(entry => `assets/${entry.name}`).sort();
+if (!assets.some(file => file.endsWith('.js')) || !assets.some(file => file.endsWith('.css'))) throw Error('Build PWA sem JS ou CSS');
+const files = ['index.html', 'manifest.webmanifest', 'ludi-face.webp', 'pwa-icon.svg', 'dino.svg', 'equipe-marcos.webp', 'equipe-thaynara.webp', ...assets];
+const worker = readFileSync(new URL('./pwa-worker.js', import.meta.url), 'utf8');
+const hash = createHash('sha256').update(worker);
+for (const file of files) hash.update(file).update(readFileSync(join(dist, file)));
+writeFileSync(join(dist, 'sw.js'), `const VERSION = ${JSON.stringify(hash.digest('hex').slice(0, 20))};\nconst FILES = ${JSON.stringify(files)};\n${worker}`);
+console.log(`PWA: ${files.length} arquivos públicos preparados para cache.`);

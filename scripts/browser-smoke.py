@@ -43,7 +43,11 @@ with tempfile.TemporaryDirectory() as temp:
                 for h in ['#inicio','#paginas','#aprender','#crianca','#familia','#sobre','#admin','#inexistente']:
                     go(h)
                 go('#admin');expect(page.locator('.admin-preview')).to_be_visible()
-                page.get_by_role('button',name='Ludi e integrações',exact=True).click()
+                menu=page.get_by_role('navigation',name='Menu administrativo')
+                menu.get_by_role('searchbox',name='Buscar módulos').fill('diagnostico')
+                expect(menu.get_by_role('button',name='Diagnóstico e problemas',exact=True)).to_be_visible()
+                menu.get_by_role('searchbox',name='Buscar módulos').fill('')
+                menu.get_by_role('button',name='Ludi e integrações',exact=True).click()
                 page.get_by_role('button',name='Visualizar cadastro de API',exact=True).click()
                 expect(page.get_by_role('dialog',name='Cadastro de provedor de IA')).to_be_visible()
                 expect(page.get_by_role('button',name='Salvar provedor',exact=True)).to_be_disabled()
@@ -108,7 +112,7 @@ with tempfile.TemporaryDirectory() as temp:
                 page.get_by_role('button',name='Restaurar aparência padrão').click();expect(transparency).to_have_value('50')
                 assert page.locator('footer .back-to-top svg path').get_attribute('d')==page.locator('.quick-top svg path').get_attribute('d')
                 # The approved compact header labels are Tema and Contraste alto.
-                theme=page.get_by_label('Tema',exact=True)
+                theme=settings.get_by_label('Tema',exact=True)
                 expect(theme).to_have_attribute('id','portal-theme')
                 initial_hero=page.locator('.lud-hero').evaluate('el=>getComputedStyle(el).backgroundColor')
                 theme.select_option('dark');expect(page.locator('html')).to_have_attribute('data-theme','dark')

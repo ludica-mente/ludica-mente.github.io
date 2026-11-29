@@ -1,0 +1,16 @@
+{
+  "id": "./",
+  "name": "Ludicamente – Orientação Parental",
+  "short_name": "Ludicamente",
+  "description": "Portal de aprendizagem e orientação para famílias.",
+  "lang": "pt-BR",
+  "start_url": "./#inicio",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F1F8EA",
+  "theme_color": "#F1F8EA",
+  "icons": [
+    {"src": "./ludi-face.webp", "sizes": "192x192", "type": "image/webp", "purpose": "any"},
+    {"src": "./pwa-icon.svg", "sizes": "512x512 any", "type": "image/svg+xml", "purpose": "any maskable"}
+  ]
+}

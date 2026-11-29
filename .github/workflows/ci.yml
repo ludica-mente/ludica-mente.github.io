@@ -28,8 +28,18 @@ jobs:
       - run: python scripts/test-mobile-wallpaper.py
       - run: python scripts/browser-smoke.py
       - run: python scripts/browser-audit.py
+      - run: python scripts/pwa-smoke.py
       - run: test -f dist/index.html && test -f dist/.nojekyll && test ! -e dist/assets/aistudio
       - uses: actions/upload-artifact@v4
         with:
           name: ludicamente-preview-dist
           path: dist/
+
+      - name: Checkpoint do código (somente arquivos Git)
+        run: git archive --format=zip --output=source-checkpoint.zip HEAD && sha256sum source-checkpoint.zip > source-checkpoint.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ludicamente-source-checkpoint
+          path: |
+            source-checkpoint.zip
+            source-checkpoint.sha256
