@@ -43,7 +43,11 @@ with tempfile.TemporaryDirectory() as temp:
                 for h in ['#inicio','#paginas','#aprender','#crianca','#familia','#sobre','#admin','#inexistente']:
                     go(h)
                 go('#admin');expect(page.locator('.admin-preview')).to_be_visible()
-                page.get_by_role('button',name='Ludi e integrações',exact=True).click()
+                menu=page.get_by_role('navigation',name='Menu administrativo')
+                menu.get_by_role('searchbox',name='Buscar módulos').fill('diagnostico')
+                expect(menu.get_by_role('button',name='Diagnóstico e problemas',exact=True)).to_be_visible()
+                menu.get_by_role('searchbox',name='Buscar módulos').fill('')
+                menu.get_by_role('button',name='Ludi e integrações',exact=True).click()
                 page.get_by_role('button',name='Visualizar cadastro de API',exact=True).click()
                 expect(page.get_by_role('dialog',name='Cadastro de provedor de IA')).to_be_visible()
                 expect(page.get_by_role('button',name='Salvar provedor',exact=True)).to_be_disabled()
