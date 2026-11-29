@@ -322,7 +322,7 @@ export function searchPortalContent(
   locale: Locale = 'pt-BR',
   options: {area?:string;allTerms?:boolean} = {}
 ): KnowledgeDoc[] {
-  const q = normalizeText(queryText).replace(/[^a-z0-9]+/g,' ').trim();
+  const q = normalizeText(queryText).replace(/[^a-z0-9-]+/g,' ').trim();
   const stop=new Set(['de','do','da','dos','das','um','uma','os','as','em','no','na','para','por','com','que','como','the','and','for','with','what','how','el','la','los','las','del','con']);
   const terms = [...new Set(q.split(/\s+/).filter(w=>w.length>=2&&!stop.has(w)))].slice(0,24);
   const filtered = kindFilter && kindFilter !== 'todos'

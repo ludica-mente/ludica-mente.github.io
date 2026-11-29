@@ -65,3 +65,5 @@ test('local search filters area, format and all terms and ignores question punct
  assert.deepEqual(searchPortalContent('rotina',catalog,'cartilha',10,'pt-BR',{area:'familia'}).map(x=>x.id),['b']);
  assert.equal(searchPortalContent('xyzxyz',catalog).length,0);
 });
+
+test('hyphenated unmatched input does not create broad unrelated hits',()=>{assert.equal(searchPortalContent('zzzz-sem-resultado-ludicamente',buildKnowledgeCatalog()).length,0);});
