@@ -25,6 +25,7 @@ import { ThematicPages } from './pages/ThematicPages';
 
 interface PortalPagesHubProps {
   activePageId: PortalPageId | null;
+  pdfId?: string;
   onSelectPage: (pageId: PortalPageId | null) => void;
   user: null;
   isAdmin: boolean;
@@ -49,6 +50,7 @@ interface PortalPagesHubProps {
 
 export const PortalPagesHub: React.FC<PortalPagesHubProps> = ({
   activePageId,
+  pdfId,
   onSelectPage,
   user,
   isAdmin,
@@ -135,6 +137,7 @@ export const PortalPagesHub: React.FC<PortalPagesHubProps> = ({
       ) : isLibrarySupport ? (
         <LibrarySupportPages
           pageId={currentPage.id}
+          pdfId={pdfId}
           remoteArtigos={remoteArtigos}
           remoteEstudos={remoteEstudos}
           remoteCartilhas={remoteCartilhas}

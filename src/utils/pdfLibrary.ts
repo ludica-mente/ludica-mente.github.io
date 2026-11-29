@@ -1,9 +1,11 @@
+import { AREAS, type AreaId } from '../data/portalData';
+
 export interface PdfCatalogRecord {
   id: string;
   title: string;
   author: string;
   source: string;
-  area: string;
+  area: AreaId;
   audience: string;
   language: string;
   version: string;
@@ -19,7 +21,7 @@ export function canPublishPdf(record: PdfCatalogRecord): boolean {
   return record.status === 'approved' && record.rights === 'authorized' &&
     /^[a-z0-9-]+$/.test(record.id) && /^materiais\/[a-z0-9][a-z0-9-]*\.pdf$/.test(record.asset) &&
     [record.title, record.author, record.source, record.area, record.audience, record.language, record.version].every(x => x.trim().length > 0) &&
-    Number.isInteger(record.pages) && record.pages > 0;
+    Object.hasOwn(AREAS, record.area) && Number.isInteger(record.pages) && record.pages > 0;
 }
 export function isPdfHeader(bytes: Uint8Array): boolean {
   return bytes.length >= 5 && bytes[0] === 37 && bytes[1] === 80 && bytes[2] === 68 && bytes[3] === 70 && bytes[4] === 45;
@@ -50,4 +52,9 @@ export function createDemoPdf(): Uint8Array {
     offsets.slice(1).map(x => String(x).padStart(10, '0') + ' 00000 n \n').join('') +
     'trailer\n<< /Size ' + offsets.length + ' /Root 1 0 R >>\nstartxref\n' + start + '\n%%EOF\n';
   return new TextEncoder().encode(pdf);
+}
+
+export function approvedPdfRecords(records: readonly PdfCatalogRecord[]): PdfCatalogRecord[] {
+  const ids = new Set<string>();
+  return records.filter(record => { if (!canPublishPdf(record) || ids.has(record.id)) return false; ids.add(record.id); return true; });
 }

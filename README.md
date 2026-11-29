@@ -220,3 +220,6 @@ Inclui o teste isolado de regressão do fundo responsivo (`scripts/test-mobile-w
 
 ### V0.6.0 — biblioteca de PDFs (primeira etapa)
 Modelo editorial de catálogo com autorização de direitos, revisão e metadados obrigatórios. Leitor nativo integrado, demonstração técnica original de duas páginas, seleção de PDF local sem upload, download, nova aba para impressão e alternativa textual da demonstração. Nenhum PDF do acervo original publicado; revisão editorial, direitos, acessibilidade do documento e validação em aparelhos reais continuam pendentes. Não representa encerramento da V0.5 ou V0.6. Sem ativar backend.
+
+### V0.6.1 — PDFs na busca e nos filtros
+PDFs autorizados e aprovados passam a integrar o índice global e os filtros existentes da biblioteca, com identificador deduplicado e rota direta para o leitor. Busca por título, autoria, público, fonte, idioma e palavras-chave; rascunhos e materiais privados não são indexados. O catálogo público continua vazio durante a avaliação editorial do piloto. Nenhum áudio ou serviço remoto ativado.

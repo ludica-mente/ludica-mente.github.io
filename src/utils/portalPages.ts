@@ -8,10 +8,12 @@ import {
   RedeApoioItem,
 } from '../data/pagesData';
 import { ARTIGOS, AreaId, CARTILHAS, ESTUDOS_BASE } from '../data/portalData';
+import { PDF_CATALOG } from '../data/pdfCatalog';
+import { approvedPdfRecords, type PdfCatalogRecord } from './pdfLibrary';
 
 export interface LibraryDisplayItem {
   id: string;
-  kind: 'artigo' | 'livro' | 'estudo' | 'cartilha' | 'video';
+  kind: 'artigo' | 'livro' | 'estudo' | 'cartilha' | 'video' | 'pdf';
   area: AreaId;
   titulo: string;
   resumo: string;
@@ -20,6 +22,7 @@ export interface LibraryDisplayItem {
   link?: string;
   autor?: string;
   porQueLer?: string;
+  keywords?: string;
 }
 
 export interface FamilyRecommendationProfile {
@@ -69,7 +72,7 @@ export function filterLibraryItems(
     if (opts.kind && opts.kind !== 'todos' && item.kind !== opts.kind) return false;
     if (opts.area && opts.area !== 'todos' && item.area !== opts.area) return false;
     if (!q) return true;
-    const hay = normalize(`${item.titulo} ${item.resumo} ${item.meta} ${item.autor || ''}`);
+    const hay = normalize(`${item.titulo} ${item.resumo} ${item.meta} ${item.autor || ''} ${item.keywords || ''}`);
     return hay.includes(q);
   });
 }
@@ -79,7 +82,7 @@ export function buildAllLibraryItems(dynamic?: {
   estudos?: Array<{ id: string; area: AreaId; titulo: string; resumo: string; autor?: string; ano?: string }>;
   cartilhas?: Array<{ id: string; area: AreaId; titulo: string; resumo: string }>;
   videos?: Array<{ id: string; area: AreaId; titulo: string; link: string; descricao?: string }>;
-}): LibraryDisplayItem[] {
+}, pdfs: readonly PdfCatalogRecord[] = PDF_CATALOG): LibraryDisplayItem[] {
   const list: LibraryDisplayItem[] = [
     ...ARTIGOS.map((a) => ({
       id: a.id,
@@ -173,6 +176,11 @@ export function buildAllLibraryItems(dynamic?: {
     }
   }
 
+  for (const pdf of approvedPdfRecords(pdfs)) list.push({
+    id: pdf.id, kind: 'pdf', area: pdf.area, titulo: pdf.title,
+    resumo: pdf.audience, meta: `PDF · ${pdf.pages} p. · ${pdf.version}`, autor: pdf.author,
+    keywords: `${pdf.source} ${pdf.language} ${pdf.tags.join(' ')}`, route: `pdf:${pdf.id}`,
+  });
   return list;
 }
 

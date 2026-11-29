@@ -135,7 +135,7 @@ export default function App() {
   const backgroundRef=useRef<HTMLDivElement>(null);
   useEffect(()=>{if(backgroundRef.current)backgroundRef.current.inert=!!modalTarget;},[modalTarget]);
   const lastPage=useRef('');
-  const pageKey=[activeTab,activePageId,activeTool,activeFamSec,activeFamItem,apTipo].join('/');
+  const pageKey=[activeTab,activePageId,route.pdfId,activeTool,activeFamSec,activeFamItem,apTipo].join('/');
   useEffect(()=>{if(lastPage.current && lastPage.current!==pageKey && !modalTarget) mainRef.current?.focus({preventScroll:true});lastPage.current=pageKey;},[pageKey,modalTarget]);
   const wasModal=useRef(false);
   useEffect(()=>{if(wasModal.current && !modalTarget){const opener=overlayOpener.current;overlayOpener.current=null;requestAnimationFrame(()=>{if(opener?.isConnected&&!opener.closest('[inert]'))opener.focus();else mainRef.current?.focus();});}wasModal.current=!!modalTarget;},[modalTarget]);
@@ -318,6 +318,7 @@ export default function App() {
         {activeTab === 'paginas' && (
           <PortalPagesHub
             activePageId={activePageId}
+            pdfId={route.pdfId}
             onSelectPage={(pageId) => openPage(pageId)}
             user={user}
             isAdmin={isAdmin}

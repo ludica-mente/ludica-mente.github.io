@@ -1,4 +1,6 @@
 import type { Locale } from './locale';
+import { PDF_CATALOG } from '../data/pdfCatalog';
+import { approvedPdfRecords, type PdfCatalogRecord } from './pdfLibrary';
 import { localizedSearchDoc, searchAliases } from './searchLocale';
 import {
   ARTIGOS,
@@ -25,6 +27,7 @@ export type KnowledgeItemKind =
   | 'livro'
   | 'estudo'
   | 'cartilha'
+  | 'pdf'
   | 'video'
   | 'ferramenta'
   | 'familia'
@@ -65,7 +68,7 @@ function flattenBlocos(blocos?: Array<['p' | 'h' | 'dica', string] | ['ul', stri
     .join('\n');
 }
 
-export function buildKnowledgeCatalog(dynamic?: DynamicPortalContent): KnowledgeDoc[] {
+export function buildKnowledgeCatalog(dynamic?: DynamicPortalContent, pdfs: readonly PdfCatalogRecord[] = PDF_CATALOG): KnowledgeDoc[] {
   const docs: KnowledgeDoc[] = [];
 
   for (const a of ARTIGOS) {
@@ -302,6 +305,12 @@ export function buildKnowledgeCatalog(dynamic?: DynamicPortalContent): Knowledge
     }
   }
 
+  for (const pdf of approvedPdfRecords(pdfs)) docs.push({
+    id: pdf.id, kind: 'pdf', title: pdf.title, area: pdf.area,
+    summary: `${pdf.author} · ${pdf.audience} · PDF (${pdf.pages} p.)`,
+    body: `${pdf.source} ${pdf.version} ${pdf.language} ${pdf.tags.join(' ')} PDF`,
+    route: `pdf:${pdf.id}`, badge: 'PDF',
+  });
   return docs;
 }
 

@@ -93,7 +93,7 @@ export const ContentModal: React.FC<ContentModalProps> = ({
       {label:t(['Comunicação','Communication','Comunicación']),query:t(['comunicação','communication','comunicación']),icon:'chat'},
       {label:t(['Telas e rotina','Screens and routines','Pantallas y rutinas']),query:t(['telas rotina','screens routine','pantallas rutina']),icon:'clock'},
     ] as const;
-    const icons: Record<KnowledgeDoc['kind'],PortalIconName> = {pagina:'compass',artigo:'notebook',livro:'book',estudo:'document',cartilha:'book',video:'play',ferramenta:'puzzle',familia:'heart',faq:'chat',glossario:'book',direito:'shield'};
+    const icons: Record<KnowledgeDoc['kind'],PortalIconName> = {pagina:'compass',artigo:'notebook',livro:'book',estudo:'document',cartilha:'book',pdf:'document',video:'play',ferramenta:'puzzle',familia:'heart',faq:'chat',glossario:'book',direito:'shield'};
     const hits = searchPortalContent(searchQuery, catalog, 'todos', 14,locale).filter(h=>catalogRouteToHash(h.route));
     const hasQuery = !!searchQuery.trim();
     const updateQuery=(value:string)=>{pendingSearch.current?.abort();pendingSearch.current=null;setAssisting(false);setAssistance(Date.now()<quotaUntil.current?{status:'quota',retryAt:quotaUntil.current}:{status:'unavailable'});setSearchQuery(value.slice(0,300));};

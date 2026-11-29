@@ -2,10 +2,10 @@ import React, { useEffect, useRef, useState } from 'react';
 import { usePortal, useText } from './PortalPreferences';
 import { PortalIcon } from './PortalIcon';
 import { PDF_CATALOG } from '../data/pdfCatalog';
-import { canPublishPdf, createDemoPdf, isPdfHeader, MAX_PDF_BYTES } from '../utils/pdfLibrary';
+import { approvedPdfRecords, createDemoPdf, isPdfHeader, MAX_PDF_BYTES } from '../utils/pdfLibrary';
 
 type Selection = { title: string; filename: string; url: string; local: boolean; demo: boolean };
-export function PdfLibrary() {
+export function PdfLibrary({pdfId, onClosePublished}: {pdfId?: string; onClosePublished: () => void}) {
   const tx = useText();
   const { locale } = usePortal();
   const [selected, setSelected] = useState<Selection | null>(null);
@@ -13,10 +13,15 @@ export function PdfLibrary() {
   const serial = useRef(0);
   const objectUrl = useRef<string | null>(null);
   const openButton = useRef<HTMLButtonElement>(null);
-  const approved = PDF_CATALOG.filter(canPublishPdf);
+  const approved = approvedPdfRecords(PDF_CATALOG);
   const release = () => { if (objectUrl.current) URL.revokeObjectURL(objectUrl.current); objectUrl.current = null; };
   useEffect(() => () => { serial.current++; release(); }, []);
-  const close = () => { serial.current++; release(); setSelected(null); setMessage(''); openButton.current?.focus(); };
+  useEffect(() => {
+    serial.current++; release(); setMessage('');
+    const record = approvedPdfRecords(PDF_CATALOG).find(p => p.id === pdfId);
+    setSelected(record ? {title:record.title, filename:record.asset.split('/').pop()!, url:new URL(record.asset,document.baseURI).href, local:false,demo:false} : null);
+  }, [pdfId]);
+  const close = () => { serial.current++; release(); setSelected(null); setMessage(''); if(pdfId) onClosePublished(); openButton.current?.focus(); };
   const openBlob = (blob: Blob, title: string, filename: string, demo: boolean) => {
     release();
     const url = URL.createObjectURL(blob);
@@ -49,16 +54,7 @@ export function PdfLibrary() {
     <section className="widget" lang={locale} aria-labelledby="pdf-library-heading">
       <h2 id="pdf-library-heading" className="icon-label"><PortalIcon name="document"/>{tx(['Biblioteca de PDFs', 'PDF library', 'Biblioteca de PDF'])}</h2>
       <p>{tx(['Leia materiais aprovados no portal ou avalie um PDF do seu dispositivo. Arquivos locais não são enviados, guardados nem compartilhados.', 'Read approved materials or review a PDF from your device. Local files are not uploaded, stored or shared.', 'Lee materiales aprobados o revisa un PDF de tu dispositivo. Los archivos locales no se envían, guardan ni comparten.'])}</p>
-      {approved.length === 0 ? <p className="nota">{tx(['O acervo de PDFs está em revisão editorial e de direitos. A demonstração abaixo é apenas um teste técnico.', 'The PDF collection is undergoing editorial and rights review. The demo below is only a technical test.', 'La colección PDF está en revisión editorial y de derechos. La demostración es solo una prueba técnica.'])}</p> : (
-        <div className="grid">{approved.map(record => <article key={record.id} className="card" lang={record.language}>
-          <h3>{record.title}</h3><p>{record.author} · {record.area} · {record.audience}</p>
-          <p>{record.source} · {record.version} · {record.pages} p.</p>
-          <button type="button" className="btn ghost" onClick={() => {
-            serial.current++; release(); setMessage('');
-            setSelected({title: record.title, filename: record.asset.split('/').pop()!, url: new URL(record.asset, document.baseURI).href, local: false, demo: false});
-          }}>{tx(['Abrir PDF', 'Open PDF', 'Abrir PDF'])}</button>
-        </article>)}</div>
-      )}
+      {approved.length === 0 ? <p className="nota">{tx(['O acervo de PDFs está em revisão editorial. A demonstração abaixo é apenas um teste técnico.', 'The PDF collection is undergoing editorial review. The demo below is only a technical test.', 'La colección PDF está en revisión editorial. La demostración es solo una prueba técnica.'])}</p> : <p>{tx(['Encontre os PDFs aprovados nos filtros da biblioteca ou na busca do portal.', 'Find approved PDFs in the library filters or portal search.', 'Encuentra los PDF aprobados en los filtros de biblioteca o en la búsqueda del portal.'])}</p>
       <div className="btns" style={{flexWrap:'wrap'}}>
         <button type="button" ref={openButton} className="btn ghost" onClick={openDemo}>{tx(['Testar leitor PDF', 'Test PDF reader', 'Probar lector PDF'])}</button>
         <label className="btn ghost" style={{display:'grid',gap:6,maxWidth:'100%',minWidth:0}}>

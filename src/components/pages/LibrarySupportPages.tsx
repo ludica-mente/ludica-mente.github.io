@@ -34,6 +34,7 @@ import {
 
 interface LibrarySupportPagesProps {
   pageId: PortalPageId;
+  pdfId?: string;
   remoteArtigos: RemoteArtigo[];
   remoteEstudos: RemoteEstudo[];
   remoteCartilhas: RemoteCartilha[];
@@ -51,6 +52,7 @@ const OFICINAS_KEY = 'ludicamente.oficinas';
 
 export const LibrarySupportPages: React.FC<LibrarySupportPagesProps> = ({
   pageId,
+  pdfId,
   remoteArtigos,
   remoteEstudos,
   remoteCartilhas,
@@ -143,12 +145,13 @@ export const LibrarySupportPages: React.FC<LibrarySupportPagesProps> = ({
       ['livro', '📖 Livros'],
       ['estudo', '📄 Estudos'],
       ['cartilha', '📥 Cartilhas'],
+      ['pdf', 'PDF'],
       ['video', '🎬 Vídeos'],
     ];
 
     return (
       <div style={{ display: 'grid', gap: 16 }}>
-        <PdfLibrary />
+        <PdfLibrary pdfId={pdfId} onClosePublished={() => onOpenRoute('pagina:biblioteca-digital')} />
         <div className="filtros">
           <input
             type="search"
@@ -227,7 +230,7 @@ export const LibrarySupportPages: React.FC<LibrarySupportPagesProps> = ({
                         className="btn sky sm"
                         onClick={() => onOpenRoute(item.route!)}
                       >
-                        <span lang={locale}>{tx(["Abrir leitura","Open reading","Abrir lectura"])}</span></button>
+                        <span lang={locale}>{item.kind === 'pdf' ? tx(['Abrir PDF','Open PDF','Abrir PDF']) : tx(["Abrir leitura","Open reading","Abrir lectura"])}</span></button>
                     ) : item.link ? (
                       <a
                         href={item.link}
