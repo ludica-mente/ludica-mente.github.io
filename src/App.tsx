@@ -12,6 +12,8 @@ import { AprenderPage } from './components/AprenderPage';
 import { FamiliaPage } from './components/FamiliaPage';
 import { SobrePage } from './components/SobrePage';
 import { AdminPreview } from './components/AdminPreview';
+import { PwaInstallPanel } from './components/PwaInstallPanel';
+import { LocalLudiGuide } from './components/LocalLudiGuide';
 import { ContentModal } from './components/ContentModal';
 import { isString, parseStoredArray } from './utils/localStorage';
 import { parseHash, catalogRouteToHash, overlayHash, type MainTab } from './utils/routes';
@@ -399,6 +401,7 @@ export default function App() {
             <p>
               {t.footerDescription}
             </p>
+            <PwaInstallPanel locale={locale}/>
             <div className="btns" style={{ marginTop: 12 }}>
               <a href="#sobre" className="btn light sm" onClick={e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();navigateTab('sobre');}}>{t.about}</a>
               <button
@@ -451,6 +454,7 @@ export default function App() {
       </dialog>
       <dialog ref={aiDialogRef} className="ai-preview-dialog" {...aiBackdrop} aria-labelledby="ai-preview-title">
         <div className="chat-preview-heading"><h2 id="ai-preview-title"><PortalIcon name="chat"/> {tx(['Converse com a Ludi','Chat with Ludi','Conversa con Ludi'])}</h2><button type="button" autoFocus className="btn ghost chat-close" aria-label={tx(['Fechar','Close','Cerrar'])} onClick={()=>aiDialogRef.current?.close()}><PortalIcon name="close"/></button></div>
+        <LocalLudiGuide catalog={catalog} locale={locale} onSelect={route=>{aiDialogRef.current?.close();handleOpenRoute(route);}}/>
         <div className="chat-preview-status" role="status">{tx(['Prévia do chat · serviço desativado','Chat preview · service disabled','Vista previa del chat · servicio desactivado'])}</div>
         <p className="chat-quota-status">{tx(['Cota de mensagens e tokens: indisponível até conectar o serviço.','Message and token quota: unavailable until connected.','Cuota de mensajes y tokens: no disponible hasta conectar el servicio.'])}</p>
         <div className="chat-preview-thread"><p className="chat-preview-bubble">{tx(['Oi, eu sou a Ludi! Este é o espaço onde poderemos conversar sobre o portal. Ainda estou em preparação.','Hi, I’m Ludi! This is where we will be able to talk about the portal. I’m still in preparation.','¡Hola, soy Ludi! Aquí podremos conversar sobre el portal. Todavía estoy en preparación.'])}</p><p>{tx(['As conversas ainda não estão disponíveis. Não insira informações pessoais ou de saúde. Nenhum dado será enviado.','Conversations are not available yet. Do not enter personal or health information. No data will be sent.','Las conversaciones aún no están disponibles. No introduzcas información personal o de salud. No se enviarán datos.'])}</p></div>

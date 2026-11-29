@@ -9,7 +9,7 @@ const assets = readdirSync(join(dist, 'assets'), { withFileTypes: true })
   .filter(entry => entry.isFile() && /-[\w-]{6,}\.(?:js|css|webp|png|svg|woff2?|jpg|jpeg|mp3|ogg|wav)$/.test(entry.name))
   .map(entry => `assets/${entry.name}`).sort();
 if (!assets.some(file => file.endsWith('.js')) || !assets.some(file => file.endsWith('.css'))) throw Error('Build PWA sem JS ou CSS');
-const files = ['index.html', 'manifest.webmanifest', 'ludi-face.webp', 'pwa-icon.svg', 'dino.svg', ...assets];
+const files = ['index.html', 'manifest.webmanifest', 'ludi-face.webp', 'pwa-icon.svg', 'dino.svg', 'equipe-marcos.webp', 'equipe-thaynara.webp', ...assets];
 const worker = readFileSync(new URL('./pwa-worker.js', import.meta.url), 'utf8');
 const hash = createHash('sha256').update(worker);
 for (const file of files) hash.update(file).update(readFileSync(join(dist, file)));

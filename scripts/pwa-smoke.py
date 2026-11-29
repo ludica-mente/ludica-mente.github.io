@@ -29,12 +29,12 @@ with tempfile.TemporaryDirectory() as temp:
                 return (await (await caches.open(name)).keys()).map(r => r.url);
             }''')
             assert any(url.endswith('/index.html') for url in cached)
-            assert all(url.startswith(base) and ('/assets/' in url or url.rsplit('/', 1)[-1] in {'index.html','manifest.webmanifest','ludi-face.webp','pwa-icon.svg','dino.svg'}) for url in cached)
+            assert all(url.startswith(base) and ('/assets/' in url or url.rsplit('/', 1)[-1] in {'index.html','manifest.webmanifest','ludi-face.webp','pwa-icon.svg','dino.svg','equipe-marcos.webp','equipe-thaynara.webp'}) for url in cached)
             assert not any('/api/' in url or '.pdf' in url for url in cached)
             page.evaluate("fetch('./private-test?secret=fixture').catch(() => {})")
             context.set_offline(True)
             page.reload(wait_until='domcontentloaded')
-            assert page.locator('#root').count() == 1
+            page.locator('#root nav').wait_for(state='visible', timeout=15000)
             assert page.evaluate("fetch('./private-test?secret=fixture').then(() => false, () => true)")
             browser.close()
             print('PWA: manifesto, elegibilidade Chromium, escopo, cache permitido e recarga offline OK.')

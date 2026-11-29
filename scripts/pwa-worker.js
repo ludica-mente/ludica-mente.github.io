@@ -24,7 +24,7 @@ self.addEventListener('fetch', event => {
   const url = new URL(request.url);
   if (request.method !== 'GET' || url.origin !== root.origin || url.search || request.headers.has('authorization') || request.headers.has('range')) return;
   if (request.mode === 'navigate' && (url.pathname === root.pathname || url.href === shell)) {
-    event.respondWith(fetch(request).catch(async () => (await caches.open(cacheName)).match(shell).then(response => response || Response.error())));
+    event.respondWith((async () => (await caches.open(cacheName)).match(shell).then(response => response || fetch(request)))());
     return;
   }
   if (!allowed.has(url.href)) return;
