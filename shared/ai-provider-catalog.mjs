@@ -170,5 +170,5 @@ export const AI_PRESETS=Object.freeze([
     "cap": "max_tokens",
     "docs": "https://www.alibabacloud.com/help/en/model-studio/compatibility-of-openai-with-dashscope"
   }
-].map(Object.freeze));
+].map(preset=>Object.freeze(preset)));
 export const AI_PROTOCOL_LABELS=Object.freeze({chat:'OpenAI Chat Completions',gemini:'Gemini generateContent',anthropic:'Anthropic Messages',cohere:'Cohere Chat v2'});
