@@ -3228,3 +3228,6 @@ footer .offline-pack progress{width:100%;max-width:500px;}
 footer .offline-view{width:100%;display:grid;gap:8px;}
 footer .offline-view :is(video,audio,iframe){width:100%;max-width:100%;}
 footer .offline-view iframe{height:60vh;border:1px solid currentColor;}
+
+.pwa-global-progress{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;padding:8px 16px;background:var(--card);color:var(--ink);border-bottom:1px solid var(--line);font-weight:750;}
+.pwa-global-progress progress{width:min(220px,100%);}

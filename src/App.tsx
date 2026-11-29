@@ -12,6 +12,7 @@ import { AprenderPage } from './components/AprenderPage';
 import { FamiliaPage } from './components/FamiliaPage';
 import { SobrePage } from './components/SobrePage';
 import { AdminPreview } from './components/AdminPreview';
+import {subscribeUpdates,updateState} from './utils/pwaUpdates';
 import { PwaInstallPanel } from './components/PwaInstallPanel';
 import { LocalLudiGuide } from './components/LocalLudiGuide';
 import { ContentModal } from './components/ContentModal';
@@ -65,6 +66,8 @@ export default function App() {
   });
   const t = messages[locale];
   const tx = (value: Localized) => localize(locale,value);
+  const [pwaUpdate,setPwaUpdate]=useState(updateState);
+  useEffect(()=>subscribeUpdates(setPwaUpdate),[]);
   const [contrast,setContrast]=useState(()=>readPreference(CONTRAST_KEY)==='true');
   const [reduceMotion,setReduceMotion]=useState(()=>readPreference(MOTION_KEY)==='true');
   const [readingMode,setReadingMode]=useState(()=>readPreference(READING_KEY)==='true');
@@ -282,6 +285,7 @@ export default function App() {
           <button type="button" className="quick-settings" aria-haspopup="dialog" aria-controls="portal-settings" aria-label={tx(['Configurações','Settings','Configuración'])} title={tx(['Configurações','Settings','Configuración'])} onClick={e=>openSettings(e.currentTarget)}><PortalIcon name="settings"/></button>
         </div>
       </div></nav>
+      {(pwaUpdate==='checking'||pwaUpdate==='downloading'||pwaUpdate==='ready')&&<div className="pwa-global-progress" role="status"><span>{tx(['Atualizando seu aplicativo…','Updating your app…','Actualizando tu aplicación…'])}</span><progress aria-label={tx(['Atualização do aplicativo','App update','Actualización de la aplicación'])}/></div>}
       <main className={`wrap ${activeTab==='inicio'?'lud-home-main':'lud-inner-main'}`} data-large-text={activeTab==='inicio'?fontSize>=20:fontSize>=24} id="portal-main" tabIndex={-1} ref={mainRef}>
         {activeTab!=='inicio' && <div className="widget preview-notice" style={{marginTop:12,padding:12}}>{t.preview}</div>}
         {activeTab!=='inicio' && t.translationNotice && <p className="widget">{t.translationNotice}</p>}

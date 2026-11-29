@@ -4,11 +4,37 @@ const prefix = `ludicamente-pwa:${root.pathname}:`;
 const cacheName = prefix + VERSION;
 const shell = new URL('index.html', root).href;
 const allowed = new Set(FILES.map(file => new URL(file, root).href));
+const policyCache='ludicamente-network-policy:'+root.pathname;
+const mediaCache='ludicamente-offline-pack:v1:'+root.pathname;
+async function updateAllowed(){
+ const policy=await caches.open(policyCache);
+ const mode=await policy.match(new URL('network-policy',root)).then(r=>r?.text());
+ const confirmedUntil=Number(await policy.match(new URL('manual-update',root)).then(r=>r?.text())||0);
+ const conn=self.navigator.connection;
+ return self.navigator.onLine!==false&&!conn?.saveData&&(mode==='any'||(mode==='wifi'&&['wifi','ethernet'].includes(conn?.type))||(Date.now()<confirmedUntil&&conn?.type!=='cellular'));
+}
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
+    const existing=(await caches.keys()).some(n=>n.startsWith(prefix)&&n!==cacheName);
+    // Older installed versions did not store a network policy. Allow their one-time migration;
+    // subsequent updates must honor the stored policy, including unknown connection types.
+    const hasPolicy=!!await (await caches.open(policyCache)).match(new URL('network-policy',root));
+    const gated=existing&&hasPolicy;
+    if(gated&&!await updateAllowed())throw Error('Awaiting permitted network');
     const cache = await caches.open(cacheName);
-    await cache.addAll([...allowed].map(url => new Request(url, { cache: 'reload', credentials: 'omit' })));
+    const abort=new AbortController();
+    const changed=()=>{if(gated)void updateAllowed().then(ok=>{if(!ok)abort.abort();});};
+    self.navigator.connection?.addEventListener('change',changed);
+    try{
+      for(const url of allowed){
+        if(gated&&!await updateAllowed())throw Error('Awaiting permitted network');
+        const response=await fetch(url,{cache:'reload',credentials:'omit',redirect:'error',signal:abort.signal});
+        if(!response.ok||response.status!==200)throw Error('Incomplete core');
+        await cache.put(url,response);
+      }
+    }catch(error){await caches.delete(cacheName);throw error;}
+    finally{self.navigator.connection?.removeEventListener('change',changed);}
   })());
 });
 self.addEventListener('activate', event => {
@@ -16,6 +42,8 @@ self.addEventListener('activate', event => {
     for (const name of await caches.keys()) {
       if (name.startsWith(prefix) && name !== cacheName) await caches.delete(name);
     }
+    const policy=await caches.open(policyCache);
+    if(!await policy.match(new URL('network-policy',root)))await policy.put(new URL('network-policy',root),new Response('wifi'));
     await self.clients.claim();
   })());
 });
@@ -34,8 +62,6 @@ self.addEventListener('fetch', event => {
 // Activation is requested explicitly by the user; the entire core is already cached.
 self.addEventListener('message', event => {if(event.data?.type==='LUDI_ACTIVATE_UPDATE')event.waitUntil(self.skipWaiting());});
 
-const policyCache='ludicamente-network-policy:'+root.pathname;
-const mediaCache='ludicamente-offline-pack:v1:'+root.pathname;
 async function backgroundAllowed(){
  const mode=await (await caches.open(policyCache)).match(new URL('network-policy',root)).then(r=>r?.text());
  const conn=self.navigator.connection;
