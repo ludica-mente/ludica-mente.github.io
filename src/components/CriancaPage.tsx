@@ -1292,7 +1292,7 @@ export const CriancaPage: React.FC<CriancaPageProps> = ({
                   marginTop: 16,
                 }}
               >
-                {rotateQuizOptions(activeQuizData.options,quizRound).map((op) => (
+                {rotateQuizOptions<(typeof activeQuizData.options)[number]>(activeQuizData.options,quizRound).map((op) => (
                   <button
                     key={op.key}
                     type="button"
