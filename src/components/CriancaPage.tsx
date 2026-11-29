@@ -4,6 +4,7 @@ import {controlText} from "../utils/controlLocale";
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { boardClip, BoardVoice, BOARD_VOICE_KEY, parseBoardVoice } from '../utils/pranchaVoices';
 import { isRoutineStep, parseStoredArray } from '../utils/localStorage';
+import { nextBubbleNumber, rotateQuizOptions, sequencePress, MAX_SEQUENCE_LENGTH } from '../utils/childGames';
 import {
   ALFABETO,
   BICHOS_JOGO,
@@ -257,6 +258,8 @@ export const CriancaPage: React.FC<CriancaPageProps> = ({
       num: i + 1,
     }))
   );
+  const [bubbleFeedback,setBubbleFeedback]=useState('');
+  const nextBubble=nextBubbleNumber(bolhas);
   const [memCards, setMemCards] = useState<Array<{ id: number; e: string; flipped: boolean; matched: boolean }>>(() => {
     const base = EMOCOES.map((x) => x.e);
     return [...base, ...base]
@@ -267,9 +270,13 @@ export const CriancaPage: React.FC<CriancaPageProps> = ({
   const [seqTarget, setSeqTarget] = useState<number[]>([0, 2, 1]);
   const [seqInput, setSeqInput] = useState<number[]>([]);
   const [seqPlaying, setSeqPlaying] = useState<number | null>(null);
+  const [seqPresenting,setSeqPresenting]=useState(false);
+  const [seqComplete,setSeqComplete]=useState(false);
+  const [seqFeedback,setSeqFeedback]=useState('');
   const sequenceTimers=useRef<number[]>([]);
   const cancelSequence=()=>{sequenceTimers.current.forEach(id=>window.clearTimeout(id));sequenceTimers.current=[];};
-  useEffect(()=>{setSeqPlaying(null);return cancelSequence;},[activeTool,miniGame]);
+  useEffect(()=>{setSeqPlaying(null);setSeqPresenting(false);setSeqInput([]);setSeqFeedback('');return cancelSequence;},[activeTool,miniGame,locale]);
+  useEffect(()=>setBubbleFeedback(''),[locale]);
   const canvasDrawRef = useRef<HTMLCanvasElement | null>(null);
   const [drawColor, setDrawColor] = useState('#FF5A5A');
   const isDrawingRef = useRef(false);
@@ -1244,7 +1251,9 @@ export const CriancaPage: React.FC<CriancaPageProps> = ({
                 className="chip"
                 aria-pressed={miniGame === id}
                 onClick={() => {
+                  if(id===miniGame)return;
                   setMiniGame(id);
+                  setQuizRound(0);
                   setQuizFeedback(null);
                 }}
               >
@@ -1283,7 +1292,7 @@ export const CriancaPage: React.FC<CriancaPageProps> = ({
                   marginTop: 16,
                 }}
               >
-                {activeQuizData.options.map((op) => (
+                {rotateQuizOptions(activeQuizData.options,quizRound).map((op) => (
                   <button
                     key={op.key}
                     type="button"
@@ -1294,6 +1303,7 @@ export const CriancaPage: React.FC<CriancaPageProps> = ({
                       borderColor: 'var(--line)',
                       textShadow: 'none',
                     }}
+                    disabled={quizFeedback?.startsWith('🌟')===true}
                     onClick={() => handleQuizOption(op.key)}
                   >
                     {'emoji' in op && op.emoji ? <span className="pe">{op.emoji}</span> : null}
@@ -1316,6 +1326,7 @@ export const CriancaPage: React.FC<CriancaPageProps> = ({
 
           {miniGame === 'memoria' && (
             <div>
+              <p role="status" lang={locale}>{tx(['Pares encontrados','Pairs found','Parejas encontradas'])}: {memCards.filter(c=>c.matched).length/2} / {memCards.length/2}. {memCards.every(c=>c.matched)?tx(['Você encontrou todos os pares!','You found all the pairs!','¡Encontraste todas las parejas!']):memOpen.length===2?tx(['Compare as cartas e vire-as quando quiser.','Compare the cards and turn them over when ready.','Compara las cartas y voltéalas cuando quieras.']):''}</p>
               <div className="game-grid">
                 {memCards.map((card, idx) => (
                   <button
@@ -1366,6 +1377,7 @@ export const CriancaPage: React.FC<CriancaPageProps> = ({
           {miniGame === 'bolhas' && (
             <div style={{ textAlign: 'center' }}>
               <p className="sub"><span lang={locale}>{tx(["Toque para estourar as bolhas na ordem!","Tap the bubbles in order!","¡Toca las burbujas en orden!"])}</span></p>
+              <p role="status" lang={locale}>{nextBubble===null?tx(['Todas as bolhas foram estouradas!','All bubbles popped!','¡Todas las burbujas explotaron!']):`${tx(['Próximo número','Next number','Próximo número'])}: ${nextBubble}.`} {bubbleFeedback}</p>
               <div className="game-grid">
                 {bolhas.map((b) => (
                   <button
@@ -1373,6 +1385,7 @@ export const CriancaPage: React.FC<CriancaPageProps> = ({
                     type="button"
                     className="pcard"
                     disabled={b.popped}
+                    aria-label={`${tx(['Bolha','Bubble','Burbuja'])} ${b.num}${b.popped?tx([': estourada',': popped',': explotada']):''}`}
                     style={{
                       borderRadius: '50%',
                       aspectRatio: '1',
@@ -1383,10 +1396,9 @@ export const CriancaPage: React.FC<CriancaPageProps> = ({
                       opacity: b.popped ? 0.3 : 1,
                     }}
                     onClick={() => {
-                      playTone(380 + b.num * 30, 0.14);
-                      setBolhas((prev) =>
-                        prev.map((x) => (x.id === b.id ? { ...x, popped: true } : x))
-                      );
+                      if(b.num!==nextBubble){setBubbleFeedback(tx(['Tente o próximo número indicado.','Try the next number shown.','Prueba el siguiente número indicado.']));return;}
+                      setBubbleFeedback('');playTone(380 + b.num * 30, 0.14);
+                      setBolhas(prev=>nextBubbleNumber(prev)===b.num?prev.map(x=>x.id===b.id?{...x,popped:true}:x):prev);
                     }}
                   >
                     <span className="game-label" style={{ fontSize: '1.5rem' }}>{b.popped ? '✨' : b.num}</span>
@@ -1397,16 +1409,16 @@ export const CriancaPage: React.FC<CriancaPageProps> = ({
                 <button
                   type="button"
                   className="btn sky sm"
-                  onClick={() =>
-                    setBolhas(
+                  onClick={() => {
+                    setBubbleFeedback('');setBolhas(
                       Array.from({ length: 12 }, (_, i) => ({
                         id: i,
                         popped: false,
                         cor: CORES_JOGO[i % CORES_JOGO.length][1],
                         num: i + 1,
                       }))
-                    )
-                  }
+                    );
+                  }}
                 >
                   <span lang={locale}>{tx(["🫧 Encher mais bolhas","🫧 Fill more bubbles","🫧 Llenar más burbujas"])}</span></button>
               </div>
@@ -1419,8 +1431,9 @@ export const CriancaPage: React.FC<CriancaPageProps> = ({
               <button
                 type="button"
                 className="btn lav sm"
+                disabled={seqPresenting||seqComplete}
                 onClick={() => {
-                  cancelSequence();setSeqInput([]);setSeqPlaying(null);
+                  cancelSequence();setSeqInput([]);setSeqPlaying(null);setSeqPresenting(true);setSeqFeedback('');
                   seqTarget.forEach((pad, idx) => {
                     sequenceTimers.current.push(window.setTimeout(() => {
                       setSeqPlaying(pad);
@@ -1428,37 +1441,36 @@ export const CriancaPage: React.FC<CriancaPageProps> = ({
                     }, idx * 520));
                     sequenceTimers.current.push(window.setTimeout(()=>setSeqPlaying(null),idx*520+260));
                   });
+                  sequenceTimers.current.push(window.setTimeout(()=>{setSeqPresenting(false);sequenceTimers.current=[];},seqTarget.length*520));
                 }}
               >
                 <span lang={locale}>{tx(["▶ Ouvir sequência (","▶ Listen to sequence (","▶ Escuchar secuencia ("])}</span>{seqTarget.length} <span lang={locale}>{tx(["notas)","notes)","notas)"])}</span></button>
+              <button type="button" className="btn ghost sm" onClick={()=>{cancelSequence();setSeqPlaying(null);setSeqPresenting(false);setSeqInput([]);setSeqTarget([0,2,1]);setSeqComplete(false);setSeqFeedback('');}} lang={locale}>{tx(['Reiniciar sequência','Restart sequence','Reiniciar secuencia'])}</button>
+              <p role="status" lang={locale}>{seqPresenting?tx(['Aguarde a apresentação.','Wait for the sequence.','Espera la secuencia.']):seqComplete?tx(['Sequência concluída!','Sequence completed!','¡Secuencia completada!']):`${tx(['Respostas','Answers','Respuestas'])}: ${seqInput.length}/${seqTarget.length}.`} {seqPlaying!==null?controlText(locale,CORES_JOGO[seqPlaying][0]):''} {seqFeedback}</p>
               <details lang={locale}><summary>{tx(['Ver sequência sem limite de tempo','View sequence without a time limit','Ver secuencia sin límite de tiempo'])}</summary><p lang={locale}>{seqTarget.map(pad=>controlText(locale,CORES_JOGO[pad][0])).join(' · ')}</p></details>
               <div className="game-grid" style={{marginTop:14}}>
                 {[0, 1, 2, 3].map((pad) => (
                   <button
                     key={pad}
                     type="button"
+                    disabled={seqPresenting||seqComplete}
                     className="pcard"
                     style={{
                       background: CORES_JOGO[pad][1],
                       color: 'var(--ink)',
                       borderColor: seqPlaying === pad ? '#2D2A4A' : '#fff',
-                      transform: seqPlaying === pad ? 'scale(1.06)' : undefined,
+                      outline: seqPlaying === pad ? '3px solid var(--ink)' : undefined,
                     }}
                     onClick={() => {
+                      const outcome=sequencePress(seqTarget,seqInput,pad,seqPresenting||seqComplete);
+                      if(outcome==='ignored')return;
                       playTone(330 + pad * 110, 0.25);
-                      const next = [...seqInput, pad];
-                      if (seqTarget[next.length - 1] !== pad) {
+                      if(outcome==='retry'){setSeqInput([]);setSeqFeedback(tx(['Tente novamente no seu ritmo.','Try again at your pace.','Intenta de nuevo a tu ritmo.']));return;}
+                      if(outcome==='complete'){
                         setSeqInput([]);
-                        onToast(controlText(locale,"Quase! Ouça a sequência novamente."));
-                        return;
-                      }
-                      if (next.length === seqTarget.length) {
-                        onToast(controlText(locale,"🌟 Acertou toda a sequência! Mais uma nota adicionada!"));
-                        setSeqInput([]);
-                        setSeqTarget([...seqTarget, Math.floor(Math.random() * 4)]);
-                      } else {
-                        setSeqInput(next);
-                      }
+                        if(seqTarget.length>=MAX_SEQUENCE_LENGTH){setSeqComplete(true);setSeqFeedback('');}
+                        else{setSeqTarget([...seqTarget,Math.floor(Math.random()*4)]);setSeqFeedback(tx(['Muito bem! A sequência ganhou mais uma nota.','Well done! One more note added.','¡Muy bien! Se añadió una nota.']));}
+                      }else{setSeqFeedback('');setSeqInput([...seqInput,pad]);}
                     }}
                   >
                     <span lang={locale} className="pt game-label">{controlText(locale,CORES_JOGO[pad][0])}</span>
