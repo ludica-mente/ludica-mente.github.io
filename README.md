@@ -211,3 +211,6 @@ O teste browser-smoke falhava em strict mode ao encontrar dois blocos .contact-r
 
 ### V0.5.24
 Instagram oficial @ludiicamente no rodapé global e na página Nossa equipe, com ícone SVG e links externos seguros. Testes de navegador verificam ambos os links. Sem alteração de cores ou backend.
+
+### V0.5.25
+Fundo vertical dedicado para celulares (800 × 2000 WebP), derivado da arte original sem redesenhar a família. Camada fixa em 100lvh nos dispositivos móveis, sem máscara e com cobertura integral; paisagem e desktop mantêm a arte horizontal. Mantém controle de transparência e fallbacks de acessibilidade. Teste isolado scripts/test-mobile-wallpaper.py aprovado em 16 cenários Chromium. Homologação integral e validação em aparelho físico pendentes.

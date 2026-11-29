@@ -11,6 +11,7 @@ import subprocess
 dismiss_js=subprocess.check_output(["node", "--experimental-strip-types", "--input-type=module", "-e", "import {createBackdropDismiss} from './src/utils/dialogDismiss.ts'; console.log(createBackdropDismiss.toString())"],text=True)
 css=Path('src/index.css').read_text().replace('@import "tailwindcss";','')
 css=css.replace('./assets/lud-home-background.webp','data:image/webp;base64,'+base64.b64encode(Path('src/assets/lud-home-background.webp').read_bytes()).decode('ascii'))
+css=css.replace('./assets/lud-home-background-mobile.webp','data:image/webp;base64,'+base64.b64encode(Path('src/assets/lud-home-background-mobile.webp').read_bytes()).decode('ascii'))
 card='''<article class="card guidance-card" style="background:var(--lav-l)"><span class="ico">🧭</span><h2>Comunicação e linguagem</h2><p>Apoio à expressão e à comunicação alternativa.</p><div class="btns"><button class="btn ghost sm">Prancha de comunicação →</button><button class="btn ghost sm">Ver orientações →</button></div></article>'''
 art=re.search(r'export const LUD_HERO = "([^"]+)"',Path('src/data/ludArt.ts').read_text()).group(1)
 scene=re.search(r'export const LUD_SCENE = "([^"]+)"',Path('src/data/ludArt.ts').read_text()).group(1)
@@ -87,7 +88,7 @@ with sync_playwright() as p:
                 wall=home.evaluate("el=>({content:getComputedStyle(el,'::before').content,position:getComputedStyle(el,'::before').position,opacity:Number(getComputedStyle(el,'::before').opacity),pointer:getComputedStyle(el,'::before').pointerEvents,background:getComputedStyle(el,'::before').backgroundImage})")
                 if contrast=='normal':
                     assert wall['position']=='fixed' and wall['pointer']=='none' and 'data:image/webp' in wall['background'] and 0<wall['opacity']<=.56, 'fixed decorative backdrop'
-                    assert home.evaluate("el=>{const s=getComputedStyle(el,'::before');return s.width===innerWidth+'px' && s.height===innerHeight+'px' && s.backgroundSize===(innerWidth<=760?'contain':'cover');}"), 'full viewport family background'
+                    assert home.evaluate("el=>{const s=getComputedStyle(el,'::before');return s.width===innerWidth+'px' && s.height===innerHeight+'px' && s.backgroundSize==='cover' && s.maskImage==='none';}"), 'full viewport family background'
                     check_home_glass(page)
                     assert page.locator('.secao .card').first.evaluate("el=>getComputedStyle(el).backdropFilter==='none' && getComputedStyle(el).backgroundColor==='rgba(0, 0, 0, 0)'"), 'single-layer glass card'
                     home.evaluate("el=>el.classList.add('lud-reading-home')")
@@ -208,7 +209,7 @@ with sync_playwright() as p:
                     page.evaluate("document.documentElement.style.setProperty('--portal-transparency','1')")
                     assert page.locator('.inner-panel').first.evaluate("el=>getComputedStyle(el).backdropFilter==='blur(4px)'"), 'adjustable glass'
                     page.evaluate("document.documentElement.style.removeProperty('--portal-transparency')")
-                    assert shell.evaluate("el=>{const s=getComputedStyle(el,'::before');return s.position==='fixed'&&s.pointerEvents==='none'&&s.backgroundImage.includes('data:image/webp')&&s.backgroundSize===(innerWidth<=760?'contain':'cover');}"), 'internal wallpaper'
+                    assert shell.evaluate("el=>{const s=getComputedStyle(el,'::before');return s.position==='fixed'&&s.pointerEvents==='none'&&s.backgroundImage.includes('data:image/webp')&&s.backgroundSize==='cover' && s.maskImage==='none';}"), 'internal wallpaper'
                     page.evaluate("document.documentElement.dataset.readingMode='true'")
                     assert page.locator('.inner-panel').first.evaluate("el=>getComputedStyle(el).backdropFilter==='none'"), 'reading glass fallback'
                     assert shell.evaluate("el=>getComputedStyle(el,'::before').content")=='none'

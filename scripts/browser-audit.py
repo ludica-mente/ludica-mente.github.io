@@ -48,6 +48,7 @@ with tempfile.TemporaryDirectory() as temp:
                         assert actual_width<=min(width+1,1360.5), (route, 'inner page width', actual_width, width)
                         shell=page.locator('.lud-inner-shell')
                         assert shell.evaluate("el=>{const s=getComputedStyle(el,'::before');return s.position==='fixed' && s.pointerEvents==='none' && s.backgroundImage.includes('lud-home-background');}"), (route,'internal wallpaper')
+                        assert shell.evaluate("el=>{const s=getComputedStyle(el,'::before');return s.backgroundSize==='cover' && s.maskImage==='none' && s.backgroundImage.includes('lud-home-background-mobile')===(innerWidth<=760 && innerHeight>=innerWidth);}"), (route,'responsive internal artwork')
                         if route=='admin':
                             expect(page.locator('main [role=status]')).to_be_visible()
                             expect(page.locator('main input, main textarea, main form')).to_have_count(0)
@@ -72,7 +73,8 @@ with tempfile.TemporaryDirectory() as temp:
                         home=page.locator('.lud-home-page')
                         wall=home.evaluate("el=>({position:getComputedStyle(el,'::before').position,pointer:getComputedStyle(el,'::before').pointerEvents,bg:getComputedStyle(el,'::before').backgroundImage})")
                         assert wall['position']=='fixed' and wall['pointer']=='none' and 'lud-home-background' in wall['bg'], 'Home wallpaper'
-                        assert home.evaluate("el=>{const s=getComputedStyle(el,'::before');return s.width===innerWidth+'px' && s.height===innerHeight+'px' && s.backgroundSize===(innerWidth<=760?'contain':'cover');}"), 'full viewport family background'
+                        assert ('lud-home-background-mobile' in wall['bg'])==(width<=760 and page.evaluate('innerHeight>=innerWidth')), 'responsive Home artwork'
+                        assert home.evaluate("el=>{const s=getComputedStyle(el,'::before');return s.width===innerWidth+'px' && s.height===innerHeight+'px' && s.backgroundSize==='cover' && s.maskImage==='none';}"), 'full viewport family background'
                         expect(page.locator('html')).to_have_attribute('data-reading-mode','false')
                         check_home_glass(page)
                         # Check the real style at both slider endpoints.
