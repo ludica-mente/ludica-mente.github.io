@@ -208,3 +208,6 @@ Atualização editorial da página Nossa equipe: mensagem autoral de Thaynara Pa
 
 ### V0.5.23 — hotfix de homologação
 O teste browser-smoke falhava em strict mode ao encontrar dois blocos .contact-reserved após a atualização editorial. Verifica agora os dois blocos separadamente, seus links tel/mailto e a mensagem autoral. Permite quebra de linha de contatos longos em telas estreitas. Seis cenários isolados Chromium (320px com fonte 32, 390px e 1280px, nos dois temas) aprovados; homologação real permanece obrigatória no CI.
+
+### V0.5.24
+Instagram oficial @ludiicamente no rodapé global e na página Nossa equipe, com ícone SVG e links externos seguros. Testes de navegador verificam ambos os links. Sem alteração de cores ou backend.

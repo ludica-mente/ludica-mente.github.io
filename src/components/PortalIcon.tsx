@@ -1,6 +1,7 @@
 import React from 'react';
-export type PortalIconName = 'search'|'top'|'settings'|'sun'|'moon'|'close'|'language'|'contrast'|'motion'|'book'|'voice'|'reset'|'home'|'play'|'heart'|'compass'|'document'|'clock'|'spark'|'chat'|'people'|'shield'|'puzzle'|'bolt'|'eye'|'printer'|'download'|'notebook'|'star'|'dino'|'personFemale'|'personMale'|'device'|'hand'|'smile'|'check'|'infinity'|'lock'|'pin'|'calendar'|'school'|'video'|'list'|'bulb';
+export type PortalIconName = 'search'|'top'|'settings'|'sun'|'moon'|'close'|'language'|'contrast'|'motion'|'book'|'voice'|'reset'|'home'|'play'|'heart'|'compass'|'document'|'clock'|'spark'|'chat'|'people'|'shield'|'puzzle'|'bolt'|'eye'|'printer'|'download'|'notebook'|'star'|'dino'|'personFemale'|'personMale'|'device'|'hand'|'smile'|'check'|'infinity'|'lock'|'pin'|'calendar'|'school'|'video'|'list'|'bulb'|'instagram';
 const paths: Record<PortalIconName, React.ReactNode> = {
+ instagram:<><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".7" fill="currentColor" stroke="none"/></>,
  bulb:<><path d="M8 16c0-3-4-4-4-8a8 8 0 0 1 16 0c0 4-4 5-4 8M9 19h6m-5 3h4"/><path d="M10 13l2 2 2-2"/></>,
  dino:<><path d="M4 18c-2-1-2-5-1-7l3 3 2-3V8a5 5 0 0 1 5-5h3a5 5 0 0 1 5 5v2c0 2-2 3-5 3h-2v6h2v2h-5v-3H8l-1 3H3l1-3Z" fill="currentColor" stroke="none"/><circle cx="16" cy="7" r="1.1" fill="var(--dino-eye,#F1F8EA)" stroke="none"/><path d="M15 10h4" stroke="var(--dino-eye,#F1F8EA)" strokeWidth="1.2"/></>,
  personFemale:<><circle cx="12" cy="8" r="3"/><path d="M6 20v-3a6 6 0 0 1 12 0v3M7 8V6a5 5 0 0 1 10 0v5M7 11l-2 2m12-2 2 2"/></>,

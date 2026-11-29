@@ -418,6 +418,7 @@ export default function App() {
             </p>
             <p><PortalIcon name="clock"/> {config?.horario || t.hours}</p>
             {config?.whatsapp ? <p>💬 WhatsApp: {config.whatsapp}</p> : null}
+            <p><PortalIcon name="instagram"/> <a href="https://www.instagram.com/ludiicamente/" target="_blank" rel="noopener noreferrer">{tx(['Instagram oficial','Official Instagram','Instagram oficial'])}: @ludiicamente</a></p>
           </div>
 
           <p className="peq">

@@ -265,6 +265,12 @@ with tempfile.TemporaryDirectory() as temp:
                 go('#familia');expect(page.locator('.family-hub .inner-panel')).to_have_count(3);expect(page.locator('.family-hub .fcard')).to_have_count(10)
                 go('#sobre')
                 expect(page.locator('footer').get_by_role('link',name='Nossa equipe')).to_be_visible()
+                for scope in (page.locator('main'),page.locator('footer')):
+                    instagram=scope.get_by_role('link',name='Instagram oficial: @ludiicamente',exact=True)
+                    expect(instagram).to_be_visible()
+                    expect(instagram).to_have_attribute('href','https://www.instagram.com/ludiicamente/')
+                    expect(instagram).to_have_attribute('target','_blank')
+                    expect(instagram).to_have_attribute('rel','noopener noreferrer')
                 go('#paginas')
                 page.get_by_role('button',name='Buscar no portal',exact=True).click();expect(page.get_by_role('dialog')).to_be_visible()
                 page.get_by_role('searchbox').fill('zzzz-sem-resultado-ludicamente');expect(page.get_by_text('Nenhum resultado encontrado',exact=False)).to_be_visible()

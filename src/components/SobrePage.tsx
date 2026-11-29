@@ -131,14 +131,11 @@ export const SobrePage: React.FC<SobrePageProps> = ({ config }) => {
           </ul>
           <dl lang={locale} className="contact-reserved"><dt>{tx(["Endereço","Address","Dirección"])}</dt><dd>{config?.local || "Sala Multissensorial · Centro de Convivência Infantil · Nova Bandeirantes/MT"}</dd><dt>{tx(["Telefone","Phone","Teléfono"])}</dt><dd><a href="tel:+5593991419095">(093) 99141-9095</a></dd><dt>{tx(["E-mail","Email","Correo electrónico"])}</dt><dd><a href="mailto:psic.thaynara@outlook.com">psic.thaynara@outlook.com</a></dd><dt>{tx(["Horário","Hours","Horario"])}</dt><dd>{config?.horario || "Segunda a sexta, 07:00 às 17:00"}</dd></dl>
           <div className="card" lang="pt-BR"><h3 className="icon-label"><PortalIcon name="pin"/> Rede de apoio: CRAS</h3><p>Rua Mato Grosso do Sul, 1160, Centro, Nova Bandeirantes/MT, CEP 78565-000 (endereço informado; confirme antes de ir).</p><p>Telefone institucional informado: <a href="tel:+556635721704">(66) 3572-1704</a>. Não é contato pessoal da psicóloga.</p><a href="https://www.novabandeirantes.mt.gov.br/Secretarias/Assistencia-social/" target="_blank" rel="noopener noreferrer">Consultar canais oficiais da assistência social</a></div>
-          {config?.instagram ? (
-            <div className="nota" style={{ marginTop: 14 }}>
-              {config.local ? <div>📍 {config.local}</div> : null}
-              {config.horario ? <div>🕘 {config.horario}</div> : null}
-              {config.whatsapp ? <div>💬 WhatsApp: {config.whatsapp}</div> : null}
-              {config.instagram ? <div>📸 Instagram: {config.instagram}</div> : null}
-            </div>
-          ) : null}
+          <div className="card" style={{marginTop:14}}>
+            <h3 className="icon-label"><PortalIcon name="instagram"/> {tx(["Redes sociais","Social media","Redes sociales"])}</h3>
+            <p>{tx(["Acompanhe as novidades e os conteúdos do Ludicamente no Instagram.","Follow Ludicamente updates and content on Instagram.","Sigue las novedades y los contenidos de Ludicamente en Instagram."])}</p>
+            <a className="btn ghost" href="https://www.instagram.com/ludiicamente/" target="_blank" rel="noopener noreferrer"><PortalIcon name="instagram"/> {tx(["Instagram oficial","Official Instagram","Instagram oficial"])}: @ludiicamente</a>
+          </div>
         </div>
       </div>
     </section>
