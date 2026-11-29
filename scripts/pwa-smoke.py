@@ -58,7 +58,7 @@ with tempfile.TemporaryDirectory() as temp:
                 return (await (await caches.open(name)).keys()).map(r => r.url);
             }''')
             assert any(url.endswith('/index.html') for url in cached)
-            assert all(url.startswith(base) and ('/assets/' in url or url.rsplit('/', 1)[-1] in {'index.html','manifest.webmanifest','ludi-face.webp','pwa-icon.svg','dino.svg','equipe-marcos.webp','equipe-thaynara.webp'}) for url in cached)
+            assert all(url.startswith(base) and ('/assets/' in url or url.rsplit('/', 1)[-1] in {'index.html','manifest.webmanifest','ludi-face.webp','pwa-icon.svg','pwa-icon-192.svg','pwa-maskable.svg','offline-pack.json','dino.svg','equipe-marcos.webp','equipe-thaynara.webp'}) for url in cached)
             assert not any('/api/' in url or '.pdf' in url for url in cached)
             page.evaluate("fetch('./private-test?secret=fixture').catch(() => {})")
             context.set_offline(True)

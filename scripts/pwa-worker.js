@@ -30,3 +30,6 @@ self.addEventListener('fetch', event => {
   if (!allowed.has(url.href)) return;
   event.respondWith((async () => (await caches.open(cacheName)).match(request).then(response => response || fetch(request)))());
 });
+
+// Activation is requested explicitly by the user; the entire core is already cached.
+self.addEventListener('message', event => {if(event.data?.type==='LUDI_ACTIVATE_UPDATE')event.waitUntil(self.skipWaiting());});
