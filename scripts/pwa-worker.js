@@ -33,3 +33,37 @@ self.addEventListener('fetch', event => {
 
 // Activation is requested explicitly by the user; the entire core is already cached.
 self.addEventListener('message', event => {if(event.data?.type==='LUDI_ACTIVATE_UPDATE')event.waitUntil(self.skipWaiting());});
+
+const policyCache='ludicamente-network-policy:'+root.pathname;
+const mediaCache='ludicamente-offline-pack:v1:'+root.pathname;
+async function backgroundAllowed(){
+ const mode=await (await caches.open(policyCache)).match(new URL('network-policy',root)).then(r=>r?.text());
+ const conn=self.navigator.connection;
+ return self.navigator.onLine!==false&&!conn?.saveData&&(mode==='any'||(mode==='wifi'&&['wifi','ethernet'].includes(conn?.type)));
+}
+async function syncPack(){
+ if(!await backgroundAllowed())return;
+ const manifest=await (await caches.open(cacheName)).match(new URL('offline-pack.json',root)).then(r=>r?.json());
+ if(manifest?.version!==1||!Array.isArray(manifest.entries))return;
+ const cache=await caches.open(mediaCache);
+ for(const entry of manifest.entries){
+  if(!await backgroundAllowed())return;
+  if(!/^(materiais\/[a-z0-9][a-z0-9-]*\.pdf|midia\/[a-z0-9][a-z0-9-]*\.(mp3|ogg|wav|mp4|webm))$/.test(entry.path)||!Number.isSafeInteger(entry.bytes)||entry.bytes<1||entry.bytes>64*1024*1024||!/^[a-f0-9]{64}$/.test(entry.sha256))continue;
+  const url=new URL(entry.path,root);const key=new URL(url);key.searchParams.set('offline-sha256',entry.sha256);
+  if(await cache.match(key))continue;
+  const abort=new AbortController();const changed=()=>{if(self.navigator.connection?.saveData||self.navigator.connection?.type==='cellular')abort.abort();};
+  self.navigator.connection?.addEventListener('change',changed);
+  try{
+   const res=await fetch(url,{signal:abort.signal,credentials:'omit',redirect:'error',cache:'no-store'});
+   if(res.status!==200||!res.body)continue;
+   const reader=res.body.getReader();let size=0;const chunks=[];
+   try{while(true){const {done,value}=await reader.read();if(done)break;if(!await backgroundAllowed())throw Error('network');size+=value.byteLength;if(size>entry.bytes)throw Error('size');chunks.push(value);}}finally{await reader.cancel().catch(()=>{});}
+   if(size!==entry.bytes||!await backgroundAllowed())continue;
+   const bytes=new Uint8Array(size);let offset=0;for(const c of chunks){bytes.set(c,offset);offset+=c.length;}
+   const sha=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
+   if(sha===entry.sha256&&await backgroundAllowed())await cache.put(key,new Response(bytes,{headers:{'Content-Type':entry.mime,'Content-Length':String(size)}}));
+  }catch{}finally{self.navigator.connection?.removeEventListener('change',changed);}
+  return;
+ }
+}
+self.addEventListener('periodicsync',event=>{if(event.tag==='ludi-offline')event.waitUntil(syncPack());});

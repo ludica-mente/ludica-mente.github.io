@@ -9,7 +9,21 @@ export function canAutoDownload(mode:PackMode,online:boolean,connection?:Pick<Ne
  return online&&!connection?.saveData&&(mode==='any'||(mode==='wifi'&&['wifi','ethernet'].includes(connection?.type||'')));
 }
 export function packMode():PackMode{try{const v=localStorage.getItem(MODE_KEY);return v==='manual'||v==='any'?v:'wifi';}catch{return 'wifi';}}
-export function setPackMode(mode:PackMode){try{localStorage.setItem(MODE_KEY,mode);}catch{}}
+export function setPackMode(mode:PackMode){try{localStorage.setItem(MODE_KEY,mode);}catch{}window.dispatchEvent(new Event('ludi-pack-mode'));void persistWorkerMode(mode);}
+export async function persistWorkerMode(mode:PackMode){
+ try{const cache=await caches.open('ludicamente-network-policy:'+new URL('.',document.baseURI).pathname);await cache.put(new URL('network-policy',document.baseURI),new Response(mode));}catch{}
+}
+export async function registerBackground(mode:PackMode){
+ try{
+  if(!('serviceWorker' in navigator))return false;
+  const reg=await navigator.serviceWorker.ready as ServiceWorkerRegistration & {periodicSync?:{register:(tag:string,options:{minInterval:number})=>Promise<void>;unregister:(tag:string)=>Promise<void>}};
+  if(!reg.periodicSync)return false;
+  if(mode==='manual'){await reg.periodicSync.unregister('ludi-offline');return false;}
+  const permission=await navigator.permissions.query({name:'periodic-background-sync' as PermissionName});
+  if(permission.state!=='granted')return false;
+  await reg.periodicSync.register('ludi-offline',{minInterval:12*60*60*1000});return true;
+ }catch{return false;}
+}
 export const packURL=(entry:PackEntry,base:string)=>new URL(entry.path,base).href;
 export const packKey=(entry:PackEntry,base:string)=>{const u=new URL(packURL(entry,base));u.searchParams.set('offline-sha256',entry.sha256);return u.href;};
 export const packCache=(base:string)=>'ludicamente-offline-pack:v1:'+new URL('.',base).pathname;

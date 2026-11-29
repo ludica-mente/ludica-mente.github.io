@@ -1,16 +1,20 @@
 import React,{useCallback,useEffect,useRef,useState} from 'react';
 import type {Locale} from '../utils/locale';
 import {PortalIcon} from './PortalIcon';
-import {canAutoDownload,networkInfo,packMode,setPackMode,loadPack,savedPack,downloadEntry,cachedPackBlob,clearPack,removeObsolete,type PackMode,type PackEntry} from '../utils/offlinePack';
+import {canAutoDownload,networkInfo,packMode,setPackMode,loadPack,savedPack,downloadEntry,cachedPackBlob,clearPack,removeObsolete,persistWorkerMode,registerBackground,type PackMode,type PackEntry} from '../utils/offlinePack';
 export function OfflinePackPanel({locale,installed}:{locale:Locale;installed:boolean}){
  const t=(pt:string,en:string,es:string)=>locale==='en'?en:locale==='es'?es:pt;
  const [mode,setMode]=useState(packMode);const [entries,setEntries]=useState<PackEntry[]|null>(null);const [saved,setSaved]=useState<PackEntry[]>([]);const [busy,setBusy]=useState(false);const [status,setStatus]=useState('');const [networkTick,setNetworkTick]=useState(0);
+ const [background,setBackground]=useState(false);
+ useEffect(()=>{if(!installed)return;void persistWorkerMode(mode);void registerBackground(mode).then(setBackground);},[installed,mode]);
  const [view,setView]=useState<{url:string;entry:PackEntry}|null>(null);
  const controller=useRef<AbortController|null>(null);const attempted=useRef('');const mounted=useRef(true);const viewUrl=useRef('');
  const load=useCallback(async()=>{try{const m=await loadPack();await removeObsolete(m.entries);const s=await savedPack(m.entries);if(mounted.current){setEntries(m.entries);setSaved(s);}}catch{if(mounted.current)setEntries(null);}},[]);
- useEffect(()=>{mounted.current=true;void load();const changed=()=>{setNetworkTick(n=>n+1);if(!navigator.onLine)controller.current?.abort();};const conn=networkInfo();window.addEventListener('online',changed);window.addEventListener('offline',changed);conn?.addEventListener('change',changed);return()=>{mounted.current=false;controller.current?.abort();window.removeEventListener('online',changed);window.removeEventListener('offline',changed);conn?.removeEventListener('change',changed);if(viewUrl.current)URL.revokeObjectURL(viewUrl.current);};},[load]);
+ useEffect(()=>{mounted.current=true;void load();const changed=()=>{setNetworkTick(n=>n+1);if(!navigator.onLine||(packMode()!=='any'&&networkInfo()?.type==='cellular')||networkInfo()?.saveData)controller.current?.abort();};const conn=networkInfo();window.addEventListener('online',changed);window.addEventListener('offline',changed);conn?.addEventListener('change',changed);return()=>{mounted.current=false;controller.current?.abort();window.removeEventListener('online',changed);window.removeEventListener('offline',changed);conn?.removeEventListener('change',changed);if(viewUrl.current)URL.revokeObjectURL(viewUrl.current);};},[load]);
  const run=async(auto:boolean)=>{
   if(!entries||!entries.length||controller.current||!navigator.onLine)return;
+  if(!auto&&mode!=='any'&&networkInfo()?.type==='cellular'){setStatus('paused');return;}
+  if(!auto&&mode!=='any'&&!canAutoDownload('wifi',navigator.onLine,networkInfo())&&!window.confirm(t('Confirme que você está conectado ao Wi-Fi. O navegador não consegue verificar a rede.','Confirm that you are connected to Wi-Fi. The browser cannot verify the network.','Confirma que estás conectado a Wi-Fi. El navegador no puede verificar la red.')))return;
   const abort=new AbortController();controller.current=abort;setBusy(true);setStatus('');
   try{
    const current=await savedPack(entries);const have=new Set(current.map(x=>x.path));const missing=entries.filter(x=>!have.has(x.path));
@@ -42,6 +46,7 @@ export function OfflinePackPanel({locale,installed}:{locale:Locale;installed:boo
  {status&&<p role="status">{status==='ready'?t('Acervo baixado.','Library downloaded.','Biblioteca descargada.'):status==='space'?t('Espaço insuficiente no dispositivo.','Not enough device storage.','Espacio insuficiente.'):status==='paused'?t('Download pausado.','Download paused.','Descarga pausada.'):t('Download incompleto. Tente novamente.','Download incomplete. Try again.','Descarga incompleta. Inténtalo de nuevo.')}</p>}
  {entries!==null&&entries.length>0&&<ul>{entries.map(e=><li key={e.path}><span>{e.title} · {mb(e.bytes)}</span> {saved.some(s=>s.path===e.path)?<button type="button" className="btn ghost" onClick={()=>void open(e)}>{t('Abrir offline','Open offline','Abrir sin conexión')}</button>:<span>{t('Pendente','Pending','Pendiente')}</span>}</li>)}</ul>}
  {view&&<div className="offline-view"><h4>{view.entry.title}</h4>{view.entry.kind==='video'?<video controls src={view.url}/>:view.entry.kind==='pdf'?<iframe title={view.entry.title} src={view.url}/>:<audio controls src={view.url}/>}<a href={view.url} download={view.entry.path.split('/').pop()} className="btn ghost">{t('Salvar arquivo','Save file','Guardar archivo')}</a><button type="button" className="btn ghost" onClick={close}>{t('Fechar','Close','Cerrar')}</button></div>}
+ {installed&&<p>{background?t('Sincronização periódica permitida; o horário depende do sistema.','Periodic sync allowed; timing depends on the system.','Sincronización periódica permitida; el horario depende del sistema.'):t('Sincronização com o aplicativo fechado indisponível ou não autorizada. Abra o aplicativo no Wi-Fi para atualizar.','Closed-app sync unavailable or not authorized. Open the app on Wi-Fi to update.','Sincronización cerrada no disponible o autorizada. Abre la aplicación con Wi-Fi.')}</p>}
  <p>{t('Os arquivos ficam neste navegador e podem ser removidos pelo sistema se faltar espaço.','Files stay in this browser and may be removed by the system if storage is low.','Los archivos permanecen en este navegador y el sistema puede eliminarlos si falta espacio.')}</p>
  </section>;
 }

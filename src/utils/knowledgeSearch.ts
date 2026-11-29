@@ -319,30 +319,40 @@ export function searchPortalContent(
   catalog: KnowledgeDoc[],
   kindFilter?: KnowledgeItemKind | 'todos',
   maxResults = 8,
-  locale: Locale = 'pt-BR'
+  locale: Locale = 'pt-BR',
+  options: {area?:string;allTerms?:boolean} = {}
 ): KnowledgeDoc[] {
-  const q = normalizeText(queryText).trim();
-  const terms = q.split(/\s+/).filter((w) => w.length >= 2);
+  const q = normalizeText(queryText).replace(/[^a-z0-9]+/g,' ').trim();
+  const stop=new Set(['de','do','da','dos','das','um','uma','os','as','em','no','na','para','por','com','que','como','the','and','for','with','what','how','el','la','los','las','del','con']);
+  const terms = [...new Set(q.split(/\s+/).filter(w=>w.length>=2&&!stop.has(w)))].slice(0,24);
   const filtered = kindFilter && kindFilter !== 'todos'
     ? catalog.filter((d) => d.kind === kindFilter)
     : catalog;
+  const scoped=options.area?filtered.filter(d=>d.area===options.area):filtered;
 
-  if (!terms.length) return filtered.slice(0, maxResults).map(d=>localizedSearchDoc(d,locale));
+  if (!terms.length) return scoped.slice(0, maxResults).map(d=>localizedSearchDoc(d,locale));
 
-  const scored = filtered
+  const scored = scoped
     .map((doc) => {
       const localized=localizedSearchDoc(doc,locale);
       const titleNorm = normalizeText(doc.title+' '+localized.title);
       const summaryNorm = normalizeText(doc.summary+' '+localized.summary);
       const bodyNorm = normalizeText(doc.body);
-      let score = 0;
+      let score = 0;let matched=0;
       for (const term of terms) {
+        const before=score;
         if (titleNorm.includes(term)) score += 6;
         if (summaryNorm.includes(term)) score += 3;
         if (bodyNorm.includes(term)) score += 1;
         if(locale!=='pt-BR')for(const [pt,en,es] of searchAliases){const alias=normalizeText(locale==='en'?en:es).split(/\s+/);if(alias.includes(term)){const keys=normalizeText(pt).split(/\s+/);if(keys.some(k=>titleNorm.includes(k)))score+=4;else if(keys.some(k=>summaryNorm.includes(k)))score+=2;else if(keys.some(k=>bodyNorm.includes(k)))score+=1;}}
 
+        if(score>before)matched++;
       }
+      if(!matched||(options.allTerms&&matched!==terms.length))return {doc,score:0};
+      const phrase=terms.join(' ');
+      if(terms.length>1&&titleNorm.includes(phrase))score+=5;
+      if(terms.length>1&&summaryNorm.includes(phrase))score+=2;
+      score+=matched/terms.length*2;
       if (doc.kind === 'estudo' || doc.kind === 'artigo') score += 0.2;
       return { doc, score };
     })
