@@ -28,6 +28,7 @@ jobs:
       - run: python scripts/test-mobile-wallpaper.py
       - run: python scripts/browser-smoke.py
       - run: python scripts/browser-audit.py
+      - run: python scripts/pwa-smoke.py
       - run: test -f dist/index.html && test -f dist/.nojekyll && test ! -e dist/assets/aistudio
       - uses: actions/upload-artifact@v4
         with:
