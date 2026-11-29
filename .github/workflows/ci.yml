@@ -25,6 +25,7 @@ jobs:
       - run: python -m pip install playwright==1.57.0
       - run: python -m playwright install --with-deps chromium
       - run: python scripts/accessibility-css.py
+      - run: python scripts/test-mobile-wallpaper.py
       - run: python scripts/browser-smoke.py
       - run: python scripts/browser-audit.py
       - run: test -f dist/index.html && test -f dist/.nojekyll && test ! -e dist/assets/aistudio

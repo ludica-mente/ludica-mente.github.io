@@ -1,4 +1,4 @@
-# Ludicamente – Orientação Parental | V0.4.10
+# Ludicamente – Orientação Parental | V0.5.26
 
 **Prévia técnica de desenvolvimento, não homologada para produção.** Base: ZIP V0.0, preservado separadamente. Referência de desenvolvimento: Relatório Mestre RM 1.0 e Kanban Ludicamente. A identidade visual definitiva e as funcionalidades faltantes serão implementadas nas próximas versões.
 
@@ -214,3 +214,6 @@ Instagram oficial @ludiicamente no rodapé global e na página Nossa equipe, com
 
 ### V0.5.25
 Fundo vertical dedicado para celulares (800 × 2000 WebP), derivado da arte original sem redesenhar a família. Camada fixa em 100lvh nos dispositivos móveis, sem máscara e com cobertura integral; paisagem e desktop mantêm a arte horizontal. Mantém controle de transparência e fallbacks de acessibilidade. Teste isolado scripts/test-mobile-wallpaper.py aprovado em 16 cenários Chromium. Homologação integral e validação em aparelho físico pendentes.
+
+### V0.5.26 — continuidade e homologação
+Inclui o teste isolado de regressão do fundo responsivo (`scripts/test-mobile-wallpaper.py`) nos workflows de CI e Pages, antes dos testes da aplicação. Base V0.5.25 com CI e Pages aprovados. Nenhuma mudança visual, editorial ou ativação de serviço remoto. A homologação desta versão depende dos novos workflows.
