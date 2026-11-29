@@ -1,3 +1,4 @@
+import { cachedPdf } from '../utils/offlinePack';
 import React, { useEffect, useRef, useState } from 'react';
 import { usePortal, useText } from './PortalPreferences';
 import { PortalIcon } from './PortalIcon';
@@ -19,7 +20,13 @@ export function PdfLibrary({pdfId, onClosePublished}: {pdfId?: string; onClosePu
   useEffect(() => {
     serial.current++; release(); setMessage('');
     const record = approvedPdfRecords(PDF_CATALOG).find(p => p.id === pdfId);
-    setSelected(record ? {title:record.title, filename:record.asset.split('/').pop()!, url:new URL(record.asset,document.baseURI).href, local:false,demo:false} : null);
+    setSelected(null);const request=serial.current;
+    if(record)void cachedPdf(record.asset).then(blob=>{
+      if(request!==serial.current)return;
+      const filename=record.asset.split('/').pop()!;
+      if(blob){const url=URL.createObjectURL(blob);objectUrl.current=url;setSelected({title:record.title,filename,url,local:true,demo:false});}
+      else setSelected({title:record.title,filename,url:new URL(record.asset,document.baseURI).href,local:false,demo:false});
+    });
   }, [pdfId]);
   const close = () => { serial.current++; release(); setSelected(null); setMessage(''); if(pdfId) onClosePublished(); openButton.current?.focus(); };
   const openBlob = (blob: Blob, title: string, filename: string, demo: boolean) => {

@@ -58,3 +58,12 @@ test('new family planning drafts are indexed', () => {
   const catalog=buildKnowledgeCatalog();
   for (const id of ['c-combinados','c-preferencias-brincar']) assert.ok(catalog.some(d=>d.kind==='cartilha'&&d.id===id));
 });
+
+test('local search filters area, format and all terms and ignores question punctuation',()=>{
+ const catalog=[{id:'a',kind:'artigo' as const,title:'Rotina visual',summary:'Escola',body:'Comunicação',area:'escola',route:'artigo:a',badge:'Artigo'},{id:'b',kind:'cartilha' as const,title:'Rotina',summary:'Sono',body:'Noite',area:'familia',route:'cartilha:b',badge:'Cartilha'}];
+ assert.deepEqual(searchPortalContent('Como rotina visual?',catalog,'todos',10,'pt-BR',{allTerms:true}).map(x=>x.id),['a']);
+ assert.deepEqual(searchPortalContent('rotina',catalog,'cartilha',10,'pt-BR',{area:'familia'}).map(x=>x.id),['b']);
+ assert.equal(searchPortalContent('xyzxyz',catalog).length,0);
+});
+
+test('hyphenated unmatched input does not create broad unrelated hits',()=>{assert.equal(searchPortalContent('zzzz-sem-resultado-ludicamente',buildKnowledgeCatalog()).length,0);});

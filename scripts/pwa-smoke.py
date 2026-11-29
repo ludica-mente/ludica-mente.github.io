@@ -1,5 +1,5 @@
 """Test service-worker behavior against dist (or an explicit fixture directory)."""
-import sys, threading, tempfile, shutil
+import sys, threading, tempfile, shutil, hashlib, json
 from pathlib import Path
 from functools import partial
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
@@ -9,6 +9,13 @@ source = Path(sys.argv[1] if len(sys.argv) > 1 else 'dist')
 assert (source / 'sw.js').is_file(), 'Run the PWA build first.'
 with tempfile.TemporaryDirectory() as temp:
     shutil.copytree(source, Path(temp) / 'ludicamente')
+    # A test-only file, never published to dist or to the educational catalogue.
+    fixture=Path(temp)/'ludicamente'/'materiais'/'offline-test.pdf'
+    fixture.parent.mkdir(exist_ok=True)
+    payload=b'%PDF-1.4\n% Synthetic test fixture\n%%EOF\n'
+    fixture.write_bytes(payload)
+    pack=Path(temp)/'ludicamente'/'offline-pack.json'
+    pack.write_text(json.dumps({'version':1,'entries':[{'path':'materiais/offline-test.pdf','title':'PDF de teste offline','kind':'pdf','bytes':len(payload),'sha256':hashlib.sha256(payload).hexdigest(),'mime':'application/pdf'}]}))
     server = ThreadingHTTPServer(('127.0.0.1', 0), partial(SimpleHTTPRequestHandler, directory=temp))
     threading.Thread(target=server.serve_forever, daemon=True).start()
     base = f'http://127.0.0.1:{server.server_port}/ludicamente/'
@@ -53,17 +60,27 @@ with tempfile.TemporaryDirectory() as temp:
             installed_panel.get_by_role('button',name='Ajuda do aplicativo',exact=True).click()
             expect(installed_panel.get_by_text('Seu aplicativo já está instalado.',exact=False)).to_be_visible()
             installed.close()
+            pack_panel=page.locator('.offline-pack')
+            expect(pack_panel.locator('select')).to_have_value('wifi')
+            page.on('dialog',lambda dialog:dialog.accept())
+            pack_panel.get_by_role('button',name='Baixar tudo',exact=True).click()
+            expect(pack_panel.get_by_role('button',name='Abrir offline',exact=True)).to_be_visible(timeout=20000)
+            assert page.evaluate("""async()=>{const cache=await caches.open('ludicamente-offline-pack:v1:/ludicamente/');const keys=await cache.keys();return keys.length===1&&(await (await cache.match(keys[0])).text()).startsWith('%PDF-');}""")
             cached = page.evaluate('''async () => {
                 const name = (await caches.keys()).find(n => n.startsWith('ludicamente-pwa:'));
                 return (await (await caches.open(name)).keys()).map(r => r.url);
             }''')
             assert any(url.endswith('/index.html') for url in cached)
-            assert all(url.startswith(base) and ('/assets/' in url or url.rsplit('/', 1)[-1] in {'index.html','manifest.webmanifest','ludi-face.webp','pwa-icon.svg','dino.svg','equipe-marcos.webp','equipe-thaynara.webp'}) for url in cached)
+            assert all(url.startswith(base) and ('/assets/' in url or url.rsplit('/', 1)[-1] in {'index.html','manifest.webmanifest','ludi-face.webp','pwa-icon.svg','pwa-icon-192.svg','pwa-maskable.svg','offline-pack.json','dino.svg','equipe-marcos.webp','equipe-thaynara.webp'}) for url in cached)
             assert not any('/api/' in url or '.pdf' in url for url in cached)
             page.evaluate("fetch('./private-test?secret=fixture').catch(() => {})")
             context.set_offline(True)
             page.reload(wait_until='domcontentloaded')
             page.locator('#root nav').wait_for(state='visible', timeout=15000)
+            expect(page.locator('.offline-pack').get_by_role('button',name='Abrir offline',exact=True)).to_be_visible()
+            page.locator('.offline-pack').get_by_role('button',name='Abrir offline',exact=True).click()
+            expect(page.locator('.offline-view iframe')).to_have_attribute('src',__import__('re').compile(r'^blob:'))
+            page.locator('.offline-view').get_by_role('button',name='Fechar',exact=True).click()
             page.goto(base+'#crianca/jogos',wait_until='domcontentloaded')
             page.locator('main').wait_for(state='visible')
             page.wait_for_function("!document.querySelector('[data-loading=page]')")
