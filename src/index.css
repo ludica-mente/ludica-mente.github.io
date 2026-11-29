@@ -3195,3 +3195,11 @@ nav.tabs.lud-navigation .pwa-menu-entry .portal-icon{width:20px;height:20px;flex
 .pwa-install-panel{scroll-margin-top:var(--pinned-total, 0px);}
 @media(max-width:760px){nav.tabs.lud-navigation .tab[href="#sobre"]{grid-column:auto;}}
 @media print{nav.tabs.lud-navigation .pwa-menu-entry,.pwa-install-panel{display:none!important;}}
+
+/* Keep the pinned desktop header compact even with long translated labels. */
+@media(min-width:1001px) and (max-width:1450px){
+ nav.tabs.lud-navigation .wrap{padding-inline:1.25vw;gap:3px;}
+ nav.tabs.lud-navigation .lud-brand{width:clamp(145px,12vw,174px);}
+ nav.tabs.lud-navigation .pwa-menu-entry{width:44px;min-width:44px;padding-inline:0;flex:none;}
+ nav.tabs.lud-navigation .pwa-menu-entry span{display:none;}
+}
