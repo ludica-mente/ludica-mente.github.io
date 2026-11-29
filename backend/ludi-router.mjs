@@ -1,7 +1,7 @@
 /* Server-only routing core. No credentials, network destinations or persistent
  * storage are exposed to the public bundle. The caller MUST use a transactional
  * reserve operation and authenticated administrative control. */
-export const families = Object.freeze(['openai','gemini','xai']);
+export const families = Object.freeze(['openai','gemini','xai','groq','huggingface']);
 const positive = n=>Number.isSafeInteger(n)&&n>0;
 const available = (cap, used, amount)=>positive(cap)&&Number.isSafeInteger(used)&&used>=0&&used+amount<=cap;
 export function chooseProviders(providers, estimate, now=Date.now()) {
