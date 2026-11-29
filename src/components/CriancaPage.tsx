@@ -4,7 +4,7 @@ import {controlText} from "../utils/controlLocale";
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { boardClip, BoardVoice, BOARD_VOICE_KEY, parseBoardVoice } from '../utils/pranchaVoices';
 import { isRoutineStep, parseStoredArray } from '../utils/localStorage';
-import { nextBubbleNumber, rotateQuizOptions, sequencePress, MAX_SEQUENCE_LENGTH } from '../utils/childGames';
+import { nextBubbleNumber, chooseQuizOptions, pictureName, shuffleCards, clampDrawPoint, sequencePress, MAX_SEQUENCE_LENGTH } from '../utils/childGames';
 import {
   ALFABETO,
   BICHOS_JOGO,
@@ -248,6 +248,10 @@ export const CriancaPage: React.FC<CriancaPageProps> = ({
     | 'piano';
   const [miniGame, setMiniGame] = useState<MiniGameId>('cores');
   const [quizRound, setQuizRound] = useState(0);
+  const [quizLimit,setQuizLimit]=useState(4);
+  const [shadowNames,setShadowNames]=useState(false);
+  const [pianoNote,setPianoNote]=useState('');
+  const [memPairCount,setMemPairCount]=useState(6);
   const [quizFeedback, setQuizFeedback] = useState<string | null>(null);
   useEffect(()=>setQuizFeedback(null),[locale]);
   const [bolhas, setBolhas] = useState<Array<{ id: number; popped: boolean; cor: string; num: number }>>(() =>
@@ -262,8 +266,7 @@ export const CriancaPage: React.FC<CriancaPageProps> = ({
   const nextBubble=nextBubbleNumber(bolhas);
   const [memCards, setMemCards] = useState<Array<{ id: number; e: string; flipped: boolean; matched: boolean }>>(() => {
     const base = EMOCOES.map((x) => x.e);
-    return [...base, ...base]
-      .sort(() => Math.random() - 0.5)
+    return shuffleCards([...base, ...base])
       .map((e, id) => ({ id, e, flipped: false, matched: false }));
   });
   const [memOpen, setMemOpen] = useState<number[]>([]);
@@ -279,10 +282,11 @@ export const CriancaPage: React.FC<CriancaPageProps> = ({
   useEffect(()=>setBubbleFeedback(''),[locale]);
   const canvasDrawRef = useRef<HTMLCanvasElement | null>(null);
   const [drawColor, setDrawColor] = useState('#FF5A5A');
-  const isDrawingRef = useRef(false);
+  const drawingPointer=useRef<number|null>(null);
+  useEffect(()=>{drawingPointer.current=null;setPenDown(false);setCursor({x:320,y:160});},[activeTool,miniGame]);
   const [cursor,setCursor]=useState({x:320,y:160});
   const [penDown,setPenDown]=useState(false);
-  const moveDraw=(dx:number,dy:number)=>{const next={x:Math.max(0,Math.min(640,cursor.x+dx)),y:Math.max(0,Math.min(320,cursor.y+dy))};const ctx=canvasDrawRef.current?.getContext('2d');if(ctx&&penDown){ctx.strokeStyle=drawColor;ctx.lineWidth=8;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(cursor.x,cursor.y);ctx.lineTo(next.x,next.y);ctx.stroke();}setCursor(next);};
+  const moveDraw=(dx:number,dy:number)=>{const next=clampDrawPoint(cursor.x+dx,cursor.y+dy);const ctx=canvasDrawRef.current?.getContext('2d');if(ctx&&penDown){ctx.strokeStyle=drawColor;ctx.lineWidth=8;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(cursor.x,cursor.y);ctx.lineTo(next.x,next.y);ctx.stroke();}setCursor(next);};
 
   useEffect(()=>{return()=>{try{window.speechSynthesis?.cancel();}catch{/* unavailable */}setTimerRunning(false);setRespRunning(false);if(audioNodeRef.current){audioNodeRef.current.stop();audioNodeRef.current=null;}setActiveSound(null);setSoundTimerMin(0);};},[activeTool]);
   // Persist rotina
@@ -610,11 +614,11 @@ export const CriancaPage: React.FC<CriancaPageProps> = ({
       const target = SOMBRAS_JOGO[r % SOMBRAS_JOGO.length];
       const ops = [target, ...SOMBRAS_JOGO.filter((x) => x !== target).slice(0, 3)];
       return {
-        prompt: tx(["Encontre a figura igual à sombra:","Find the matching shadow:","Encuentra la figura que coincide con la sombra:"]),
-        targetShadow: target,
-        voice: tx(["Encontre a figura igual à sombra","Find the matching shadow","Encuentra la figura que coincide con la sombra"]),
+        prompt: shadowNames?tx([`Encontre: ${pictureName(target,locale)}`,`Find: ${pictureName(target,locale)}`,`Encuentra: ${pictureName(target,locale)}`]):tx(["Encontre a figura igual à sombra:","Find the matching shadow:","Encuentra la figura que coincide con la sombra:"]),
+        targetShadow: shadowNames?null:target,
+        voice: shadowNames?pictureName(target,locale):tx(["Encontre a figura igual à sombra. Use a alternativa por nomes se preferir.","Find the matching shadow. Use the names alternative if you prefer.","Encuentra la figura que coincide con la sombra. Usa la alternativa por nombres si lo prefieres."]),
         answer: target,
-        options: ops.map((e) => ({ key: e, emoji: e, label: '' })),
+        options: ops.map((e) => ({ key: e, emoji: e, label: pictureName(e,locale) })),
       };
     }
     if (miniGame === 'letras') {
@@ -688,12 +692,12 @@ export const CriancaPage: React.FC<CriancaPageProps> = ({
       const c = PADROES_EMO[(r + 2) % PADROES_EMO.length];
       return {
         prompt: tx([`Complete a sequência: ${a} ${b} ${a} ${b} ${a} ...?`,`Complete the pattern: ${a} ${b} ${a} ${b} ${a} ...?`,`Completa la secuencia: ${a} ${b} ${a} ${b} ${a} ...?`]),
-        voice: tx(["O que vem depois na sequência?","What comes next in the pattern?","¿Qué sigue en la secuencia?"]),
+        voice: tx(['Complete a sequência:','Complete the pattern:','Completa la secuencia:'])+' '+[a,b,a,b,a].map(e=>pictureName(e,locale)).join(', '),
         answer: b,
         options: [
-          { key: b, emoji: b, label: '' },
-          { key: a, emoji: a, label: '' },
-          { key: c, emoji: c, label: '' },
+          { key: b, emoji: b, label: pictureName(b,locale) },
+          { key: a, emoji: a, label: pictureName(a,locale) },
+          { key: c, emoji: c, label: pictureName(c,locale) },
         ],
       };
     }
@@ -702,13 +706,13 @@ export const CriancaPage: React.FC<CriancaPageProps> = ({
       const emoji = PADROES_EMO[r % PADROES_EMO.length];
       return {
         prompt: tx([`Quantas figuras tem aqui? ${Array(count).fill(emoji).join(" ")}`,`How many pictures are here? ${Array(count).fill(emoji).join(" ")}`,`¿Cuántas figuras hay? ${Array(count).fill(emoji).join(" ")}`]),
-        voice: tx(["Vamos contar juntos!","Let’s count together!","¡Vamos a contar juntos!"]),
+        voice: tx(['Quantas figuras?','How many pictures?','¿Cuántas figuras?'])+' '+Array(count).fill(pictureName(emoji,locale)).join(', '),
         answer: String(count),
         options: [1, 2, 3, 4, 5].map((n) => ({ key: String(n), label: String(n), big: true })),
       };
     }
     return null;
-  }, [miniGame, quizRound, locale]);
+  }, [miniGame, quizRound, locale,shadowNames]);
 
   const handleQuizOption = (key: string) => {
     if (!activeQuizData || quizFeedback?.startsWith('🌟')) return;
@@ -1254,7 +1258,7 @@ export const CriancaPage: React.FC<CriancaPageProps> = ({
                   if(id===miniGame)return;
                   setMiniGame(id);
                   setQuizRound(0);
-                  setQuizFeedback(null);
+                  setQuizFeedback(null);setPianoNote('');try{window.speechSynthesis?.cancel();}catch{/* unavailable */}
                 }}
               >
                 <span lang={locale}>{controlText(locale,label)}</span>
@@ -1264,12 +1268,19 @@ export const CriancaPage: React.FC<CriancaPageProps> = ({
 
           {activeQuizData ? (
             <div style={{ textAlign: 'center', background: 'var(--bg)', borderRadius: 22, padding: 20 }}>
+              <div className="btns" lang={locale}>
+                <button type="button" className="btn ghost sm" aria-pressed={quizLimit===2} onClick={()=>{setQuizLimit(2);setQuizFeedback(null);}}>{tx(['2 alternativas','2 choices','2 opciones'])}</button>
+                <button type="button" className="btn ghost sm" aria-pressed={quizLimit===4} onClick={()=>{setQuizLimit(4);setQuizFeedback(null);}}>{tx(['Até 4 alternativas','Up to 4 choices','Hasta 4 opciones'])}</button>
+                <button type="button" className="btn ghost sm" onClick={()=>{setQuizRound(0);setQuizFeedback(null);}}>{tx(['Reiniciar perguntas','Restart questions','Reiniciar preguntas'])}</button>
+                {miniGame==='sombras'&&<button type="button" className="btn ghost sm" aria-pressed={shadowNames} onClick={()=>{setShadowNames(v=>!v);setQuizFeedback(null);}}>{tx(['Alternativa por nomes','Names alternative','Alternativa por nombres'])}</button>}
+              </div>
+              <p lang={locale}>{tx(['Pergunta','Question','Pregunta'])}: {quizRound+1}</p>
               <h4 lang={locale} style={{ fontSize: '1.35rem' }}>{activeQuizData.prompt}</h4>
               {'targetShadow' in activeQuizData && activeQuizData.targetShadow ? (
                 <div
                   style={{
                     fontSize: '4rem',
-                    filter: 'brightness(0)',
+                    filter: 'brightness(0) drop-shadow(0 0 1px white)',
                     margin: '8px 0',
                   }}
                 >
@@ -1292,10 +1303,12 @@ export const CriancaPage: React.FC<CriancaPageProps> = ({
                   marginTop: 16,
                 }}
               >
-                {rotateQuizOptions<(typeof activeQuizData.options)[number]>(activeQuizData.options,quizRound).map((op) => (
+                {chooseQuizOptions<(typeof activeQuizData.options)[number]>(activeQuizData.options,activeQuizData.answer,quizRound,quizLimit).map((op) => (
                   <button
                     key={op.key}
                     type="button"
+                    aria-label={op.label}
+                    data-game-option={op.key}
                     className="pcard"
                     style={{
                       background: 'swatch' in op && op.swatch ? op.swatch : 'var(--card)',
@@ -1306,7 +1319,7 @@ export const CriancaPage: React.FC<CriancaPageProps> = ({
                     disabled={quizFeedback?.startsWith('🌟')===true}
                     onClick={() => handleQuizOption(op.key)}
                   >
-                    {'emoji' in op && op.emoji ? <span className="pe">{op.emoji}</span> : null}
+                    {'emoji' in op && op.emoji ? <span aria-hidden="true" className="pe">{op.emoji}</span> : null}
                     {'big' in op && op.big ? (
                       <span style={{ fontSize: '2.4rem', fontWeight: 900 }}>{op.label}</span>
                     ) : op.label ? (
@@ -1326,6 +1339,7 @@ export const CriancaPage: React.FC<CriancaPageProps> = ({
 
           {miniGame === 'memoria' && (
             <div>
+              <div className="btns" lang={locale}>{[3,6].map(n=><button key={n} type="button" className="btn ghost sm" aria-pressed={memPairCount===n} onClick={()=>{setMemPairCount(n);const base=EMOCOES.slice(0,n).map(x=>x.e);setMemCards(shuffleCards([...base,...base]).map((e,id)=>({id,e,flipped:false,matched:false})));setMemOpen([]);}}>{n} {tx(['pares','pairs','pares'])}</button>)}</div>
               <p role="status" lang={locale}>{tx(['Pares encontrados','Pairs found','Parejas encontradas'])}: {memCards.filter(c=>c.matched).length/2} / {memCards.length/2}. {memCards.every(c=>c.matched)?tx(['Você encontrou todos os pares!','You found all the pairs!','¡Encontraste todas las parejas!']):memOpen.length===2?tx(['Compare as cartas e vire-as quando quiser.','Compare the cards and turn them over when ready.','Compara las cartas y voltéalas cuando quieras.']):''}</p>
               <div className="game-grid">
                 {memCards.map((card, idx) => (
@@ -1333,6 +1347,7 @@ export const CriancaPage: React.FC<CriancaPageProps> = ({
                     key={card.id}
                     type="button"
                     aria-label={`${controlText(locale,'Carta')} ${idx+1}: ${card.flipped||card.matched?(controlText(locale,EMOCOES.find(e=>e.e===card.e)?.nome||card.e)):controlText(locale,'virada para baixo')}${card.matched?controlText(locale,', par encontrado'):''}`}
+                    aria-disabled={card.flipped||card.matched||memOpen.length>=2}
                     className="pcard"
                     style={{
                       minHeight: 84,
@@ -1360,10 +1375,9 @@ export const CriancaPage: React.FC<CriancaPageProps> = ({
                   type="button"
                   className="btn lav sm"
                   onClick={() => {
-                    const base = EMOCOES.map((x) => x.e);
+                    const base = EMOCOES.slice(0,memPairCount).map((x) => x.e);
                     setMemCards(
-                      [...base, ...base]
-                        .sort(() => Math.random() - 0.5)
+                      shuffleCards([...base, ...base])
                         .map((e, id) => ({ id, e, flipped: false, matched: false }))
                     );
                     setMemOpen([]);
@@ -1502,7 +1516,7 @@ export const CriancaPage: React.FC<CriancaPageProps> = ({
                     const c = canvasDrawRef.current;
                     if (!c) return;
                     const ctx = c.getContext('2d');
-                    ctx?.clearRect(0, 0, c.width, c.height);
+                    ctx?.clearRect(0, 0, c.width, c.height);setCursor({x:320,y:160});setPenDown(false);drawingPointer.current=null;
                   }}
                 >
                   <span lang={locale}>{tx(["🧹 Limpar","🧹 Clear","🧹 Limpiar"])}</span></button>
@@ -1521,45 +1535,36 @@ export const CriancaPage: React.FC<CriancaPageProps> = ({
                 height={320}
                 style={{
                   width: '100%',
-                  height: 260,
+                  height: 'auto',
+                  aspectRatio: '2 / 1',
                   background: '#fff',
                   border: '3px solid var(--line)',
                   borderRadius: 18,
                   touchAction: 'none',
                 }}
                 onPointerDown={(e) => {
-                  isDrawingRef.current = true;
-                  const c = canvasDrawRef.current;
-                  if (!c) return;
-                  const rect = c.getBoundingClientRect();
-                  const ctx = c.getContext('2d');
-                  if (!ctx) return;
-                  ctx.strokeStyle = drawColor;
-                  ctx.lineWidth = 8;
-                  ctx.lineCap = 'round';
-                  ctx.beginPath();
-                  ctx.moveTo(((e.clientX - rect.left) / rect.width) * c.width, ((e.clientY - rect.top) / rect.height) * c.height);
+                  if(drawingPointer.current!==null||!e.isPrimary||e.button!==0)return;
+                  const canvas=e.currentTarget,ctx=canvas.getContext('2d');if(!ctx)return;
+                  drawingPointer.current=e.pointerId;canvas.setPointerCapture(e.pointerId);
+                  const r=canvas.getBoundingClientRect(),p=clampDrawPoint((e.clientX-r.left)/r.width*canvas.width,(e.clientY-r.top)/r.height*canvas.height);
+                  setCursor(p);ctx.fillStyle=drawColor;ctx.beginPath();ctx.arc(p.x,p.y,4,0,Math.PI*2);ctx.fill();
+                  ctx.strokeStyle=drawColor;ctx.lineWidth=8;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(p.x,p.y);
                 }}
                 onPointerMove={(e) => {
-                  if (!isDrawingRef.current) return;
-                  const c = canvasDrawRef.current;
-                  if (!c) return;
-                  const rect = c.getBoundingClientRect();
-                  const ctx = c.getContext('2d');
-                  if (!ctx) return;
-                  ctx.lineTo(((e.clientX - rect.left) / rect.width) * c.width, ((e.clientY - rect.top) / rect.height) * c.height);
-                  ctx.stroke();
+                  if(drawingPointer.current!==e.pointerId)return;
+                  const canvas=e.currentTarget,ctx=canvas.getContext('2d');if(!ctx)return;
+                  const r=canvas.getBoundingClientRect(),p=clampDrawPoint((e.clientX-r.left)/r.width*canvas.width,(e.clientY-r.top)/r.height*canvas.height);
+                  ctx.lineTo(p.x,p.y);ctx.stroke();ctx.beginPath();ctx.moveTo(p.x,p.y);setCursor(p);
                 }}
-                onPointerCancel={()=>{isDrawingRef.current=false;}}
-                onPointerUp={() => {
-                  isDrawingRef.current = false;
-                }}
+                onPointerCancel={e=>{if(drawingPointer.current===e.pointerId)drawingPointer.current=null;}}
+                onLostPointerCapture={e=>{if(drawingPointer.current===e.pointerId)drawingPointer.current=null;}}
+                onPointerUp={e=>{if(drawingPointer.current===e.pointerId)drawingPointer.current=null;}}
               />
             </div>
           )}
 
           {miniGame === 'piano' && (
-            <div className="game-grid">
+            <div><p lang={locale}>{tx(['Explore as notas no seu ritmo. Você pode silenciar o áudio no controle de volume.','Explore notes at your own pace. You can mute the audio with the volume control.','Explora las notas a tu ritmo. Puedes silenciar el audio con el control de volumen.'])}</p><p role="status" lang={locale}>{pianoNote?tx(['Nota selecionada:','Selected note:','Nota seleccionada:'])+' '+pianoNote:''}</p><div className="game-grid">
               {[
                 ['Dó', 261.63, '#FF5A5A'],
                 ['Ré', 293.66, '#FF9F43'],
@@ -1579,12 +1584,12 @@ export const CriancaPage: React.FC<CriancaPageProps> = ({
                     color: 'var(--ink)',
                     borderColor: 'var(--line)',
                   }}
-                  onClick={() => playTone(Number(freq), 0.45, 'triangle')}
+                  onClick={() => {setPianoNote(String(nota));playTone(Number(freq), 0.45, 'triangle');}}
                 >
                   <span className="pt game-label">{nota}</span>
                 </button>
               ))}
-            </div>
+            </div></div>
           )}
         </div>
       )}

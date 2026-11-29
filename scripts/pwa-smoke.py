@@ -3,7 +3,7 @@ import sys, threading, tempfile, shutil
 from pathlib import Path
 from functools import partial
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, expect
 
 source = Path(sys.argv[1] if len(sys.argv) > 1 else 'dist')
 assert (source / 'sw.js').is_file(), 'Run the PWA build first.'
@@ -24,6 +24,35 @@ with tempfile.TemporaryDirectory() as temp:
             cdp = context.new_cdp_session(page)
             errors = cdp.send('Page.getInstallabilityErrors')['installabilityErrors']
             assert not errors, errors
+            # Both entry points must be visible, and the menu must reach the same install panel.
+            # Clear the deferred browser event through a synthetic appinstalled event only
+            # in this isolated test, so the browser-independent help path is deterministic.
+            page.evaluate("window.dispatchEvent(new Event('appinstalled'))")
+            for width in (390,1280):
+                page.set_viewport_size({'width':width,'height':844})
+                menu=page.locator('nav.tabs .pwa-menu-entry')
+                panel=page.locator('footer #pwa-install-panel')
+                expect(menu).to_be_visible()
+                expect(panel.get_by_role('heading',name='Aplicativo Ludicamente')).to_be_visible()
+                assert panel.evaluate("el=>el===el.parentElement.firstElementChild"), 'App panel must be the first footer section'
+                expect(panel.get_by_role('button',name='Instalar aplicativo',exact=True)).to_be_visible()
+                primary=panel.get_by_role('button',name='Instalar aplicativo',exact=True)
+                assert primary.bounding_box()['height']>=52
+                contrast=panel.evaluate("""el=>{const rgb=s=>s.match(/[\\d.]+/g).slice(0,3).map(Number);const lum=a=>a.map(v=>v/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0);const ratio=(x,y)=>(Math.max(x,y)+.05)/(Math.min(x,y)+.05);const c=getComputedStyle(el),p=getComputedStyle(el.querySelector('h3')),b=getComputedStyle(el.querySelector('[data-pwa-install-action]'));return [ratio(lum(rgb(p.color)),lum(rgb(c.backgroundColor))),ratio(lum(rgb(b.color)),lum(rgb(b.backgroundColor)))];}""")
+                assert min(contrast)>=7, contrast
+                menu.click()
+                expect(panel.get_by_text('Android: menu do navegador',exact=False)).to_be_visible()
+                expect(panel.get_by_role('button',name='Instalar aplicativo',exact=True)).to_be_focused()
+                assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 2')
+                page.evaluate("window.scrollTo(0,0)")
+            installed=context.new_page()
+            installed.add_init_script("Object.defineProperty(navigator,'standalone',{value:true,configurable:true})")
+            installed.goto(base+'#inicio')
+            installed_panel=installed.locator('footer #pwa-install-panel')
+            expect(installed_panel.get_by_text('Você está usando o aplicativo instalado.',exact=True)).to_be_visible()
+            installed_panel.get_by_role('button',name='Ajuda do aplicativo',exact=True).click()
+            expect(installed_panel.get_by_text('Seu aplicativo já está instalado.',exact=False)).to_be_visible()
+            installed.close()
             cached = page.evaluate('''async () => {
                 const name = (await caches.keys()).find(n => n.startsWith('ludicamente-pwa:'));
                 return (await (await caches.open(name)).keys()).map(r => r.url);

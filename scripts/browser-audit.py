@@ -115,7 +115,9 @@ with tempfile.TemporaryDirectory() as temp:
                     assert not unnamed,(route,locale,unnamed)
                     if route=='inicio':
                         nav=page.locator('nav.tabs');expect(page.locator('header.top')).to_have_count(0)
-                        expect(nav.locator('.tab')).to_have_count(5)
+                        expect(nav.locator('a.tab')).to_have_count(5)
+                        expect(nav.locator('.pwa-menu-entry')).to_be_visible()
+                        expect(page.locator('footer #pwa-install-panel')).to_have_count(1)
                         expect(nav.locator('.quick-font output')).to_be_visible()
                         assert nav.locator('.quick-controls').evaluate("el=>parseFloat(getComputedStyle(el).borderInlineStartWidth)>0 || parseFloat(getComputedStyle(el).borderTopWidth)>0"), 'navigation separator'
                         expect(page.locator('footer .back-to-top')).to_have_count(1)
