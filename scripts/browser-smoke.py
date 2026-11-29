@@ -112,7 +112,7 @@ with tempfile.TemporaryDirectory() as temp:
                 page.get_by_role('button',name='Restaurar aparência padrão').click();expect(transparency).to_have_value('50')
                 assert page.locator('footer .back-to-top svg path').get_attribute('d')==page.locator('.quick-top svg path').get_attribute('d')
                 # The approved compact header labels are Tema and Contraste alto.
-                theme=page.get_by_label('Tema',exact=True)
+                theme=settings.get_by_label('Tema',exact=True)
                 expect(theme).to_have_attribute('id','portal-theme')
                 initial_hero=page.locator('.lud-hero').evaluate('el=>getComputedStyle(el).backgroundColor')
                 theme.select_option('dark');expect(page.locator('html')).to_have_attribute('data-theme','dark')

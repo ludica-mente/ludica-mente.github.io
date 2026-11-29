@@ -37,10 +37,11 @@ with tempfile.TemporaryDirectory() as temp:
             page.locator('#root nav').wait_for(state='visible', timeout=15000)
             page.goto(base+'#crianca/jogos',wait_until='domcontentloaded')
             page.locator('main').wait_for(state='visible')
+            page.wait_for_function("!document.querySelector('[data-loading=page]')")
             page.goto(base+'#inicio',wait_until='domcontentloaded')
             page.locator('.ia-fab').click()
             guide=page.get_by_label('Busca local com a Ludi')
-            guide.get_by_role('searchbox',name='Tema').fill('rotina')
+            guide.get_by_role('searchbox',name='Assunto da pesquisa').fill('rotina')
             guide.get_by_role('button',name='Buscar materiais',exact=True).click()
             assert guide.locator('article').count()>0
             guide.locator('article button').first.click()

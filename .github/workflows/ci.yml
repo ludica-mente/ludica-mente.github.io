@@ -34,3 +34,12 @@ jobs:
         with:
           name: ludicamente-preview-dist
           path: dist/
+
+      - name: Checkpoint do código (somente arquivos Git)
+        run: git archive --format=zip --output=source-checkpoint.zip HEAD && sha256sum source-checkpoint.zip > source-checkpoint.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ludicamente-source-checkpoint
+          path: |
+            source-checkpoint.zip
+            source-checkpoint.sha256
