@@ -223,3 +223,5 @@ Modelo editorial de catálogo com autorização de direitos, revisão e metadado
 
 ### V0.6.1 — PDFs na busca e nos filtros
 PDFs autorizados e aprovados passam a integrar o índice global e os filtros existentes da biblioteca, com identificador deduplicado e rota direta para o leitor. Busca por título, autoria, público, fonte, idioma e palavras-chave; rascunhos e materiais privados não são indexados. O catálogo público continua vazio durante a avaliação editorial do piloto. Nenhum áudio ou serviço remoto ativado.
+
+Hotfix V0.6.1: fechamento da expressão JSX no aviso da biblioteca; preserva a integração e os gates.
