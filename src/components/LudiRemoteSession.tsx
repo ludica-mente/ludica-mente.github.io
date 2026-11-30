@@ -1,15 +1,24 @@
 import React,{useEffect,useState} from 'react';
-import {remoteConfigured,signedIn,signIn,signOut,subscribeRemote,remoteStatus,type RemoteStatus} from '../utils/ludiRemote';
+import {remoteConfigured,signedIn,signIn,logout,subscribeRemote,remoteStatus,listTotpFactors,enrollTotp,verifyTotp,type RemoteStatus} from '../utils/ludiRemote';
 export function useRemoteSession(){
- const [authenticated,setAuthenticated]=useState(signedIn);
+ const [authenticated,setAuthenticated]=useState(signedIn);const [revision,setRevision]=useState(0);
  const [access,setAccess]=useState<RemoteStatus|null>(null);
- useEffect(()=>subscribeRemote(()=>{setAccess(null);setAuthenticated(signedIn());}),[]);
- useEffect(()=>{let active=true;if(authenticated)void remoteStatus().then(a=>{if(active)setAccess(a);}).catch(()=>{if(active)setAccess(null);});return()=>{active=false;};},[authenticated]);
+ useEffect(()=>subscribeRemote(()=>{setAccess(null);setAuthenticated(signedIn());setRevision(n=>n+1);}),[]);
+ useEffect(()=>{let active=true;if(authenticated)void remoteStatus().then(a=>{if(active)setAccess(a);}).catch(()=>{if(active)setAccess(null);});return()=>{active=false;};},[authenticated,revision]);
  return {authenticated,access};
 }
 export function LudiRemoteSession(){
  const {authenticated,access}=useRemoteSession();const [busy,setBusy]=useState(false);const [message,setMessage]=useState('');
  if(!remoteConfigured)return <p role="status">Servidor ainda não configurado. Nenhuma credencial será solicitada.</p>;
- if(authenticated)return <div><p role="status">{access?'Sessão autenticada.':'Verificando permissões…'}</p><button className="btn ghost" type="button" onClick={signOut}>Sair da sessão</button></div>;
+ if(authenticated)return <div><p role="status">{access?'Sessão autenticada.':'Verificando permissões…'}</p>{access?.mfaRequired&&<TotpStep/>}<button className="btn ghost" type="button" onClick={()=>void logout()}>Sair da sessão</button></div>;
  return <form className="ludi-remote-form" onSubmit={async e=>{e.preventDefault();const form=e.currentTarget;const data=new FormData(form);setBusy(true);setMessage('');try{await signIn(String(data.get('email')),String(data.get('password')));form.reset();}catch{setMessage('Não foi possível autenticar. Confira sua conta.');}finally{form.reset();setBusy(false);}}}><label>E-mail<input name="email" type="email" autoComplete="username" required maxLength={254}/></label><label>Senha<input name="password" type="password" autoComplete="current-password" required maxLength={256}/></label><button className="btn" disabled={busy} type="submit">{busy?'Entrando…':'Entrar'}</button><p role="status">{message}</p><small>Sessão apenas em memória; fechar ou recarregar exige novo acesso. Acesso por convite.</small></form>;
+}
+
+function TotpStep(){
+ const [factors,setFactors]=useState<{id:string;label:string}[]|null>(null),[setup,setSetup]=useState<{id:string;secret:string}|null>(null),[selected,setSelected]=useState(''),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
+ useEffect(()=>{let active=true;void listTotpFactors().then(items=>{if(active){setFactors(items);setSelected(items[0]?.id||'');}}).catch(()=>{if(active)setMessage('Não foi possível consultar os fatores.');});return()=>{active=false;};},[]);
+ return <div className="card"><h3>Confirmação de dois fatores</h3><p>Obrigatória para administrar o Ludicamente.</p>{factors?.length===0&&!setup&&<button type="button" className="btn" disabled={busy} onClick={async()=>{setBusy(true);try{const s=await enrollTotp();setSetup(s);setSelected(s.id);}catch{setMessage('Não foi possível cadastrar o fator.');}finally{setBusy(false);}}}>Configurar aplicativo autenticador</button>}
+ {setup&&<p>Insira esta chave de configuração no seu aplicativo autenticador (TOTP) e não compartilhe: <code>{setup.secret}</code></p>}
+ {!!factors?.length&&<label>Autenticador<select value={selected} onChange={e=>setSelected(e.target.value)}>{factors.map(f=><option key={f.id} value={f.id}>{f.label}</option>)}</select></label>}
+ {selected&&<form className="ludi-remote-form" onSubmit={async e=>{e.preventDefault();const form=e.currentTarget;const d=new FormData(form);setBusy(true);setMessage('');try{await verifyTotp(selected,String(d.get('code')));setSetup(null);}catch{setMessage('Código não confirmado. Tente novamente.');}finally{form.reset();setBusy(false);}}}><label>Código de 6 dígitos<input name="code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required/></label><button type="submit" className="btn" disabled={busy}>Confirmar segundo fator</button></form>}<p role="status">{message}</p></div>;
 }

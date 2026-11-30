@@ -38,13 +38,13 @@ export function createLudiHandler({origins,authenticate,storeFor,masterKey,gatew
    if(!b||!actions.has(b.action))return json(400,{error:'invalid_request',ref});
    const store=storeFor(user.id);
    const access=await store.access();
-   if(b.action==='status')return json(200,{admin:access?.admin===true,eligible:access?.eligible===true,aiEnabled:enabled&&access?.eligible===true&&access?.generationEnabled===true});
+   if(b.action==='status')return json(200,{admin:access?.admin===true&&user.aal==='aal2',mfaRequired:access?.admin===true&&user.aal!=='aal2',eligible:access?.eligible===true,aiEnabled:enabled&&access?.eligible===true&&access?.generationEnabled===true});
    if(b.action==='ask'){
     if(!enabled||access?.generationEnabled!==true||access?.eligible!==true||b.consent!==true||!string(b.question,300)||!uuid(b.id))return json(403,{error:'unavailable',ref});
     const result=await runGateway({...gatewayFor(store,user),request:{id:b.id,session:user.id,question:b.question.trim()}});
     return json(200,result);
    }
-   if(access?.admin!==true)return json(403,{error:'forbidden',ref});
+   if(access?.admin!==true||user.aal!=='aal2')return json(403,{error:'forbidden',ref});
    if(['providers','monitor','content_list'].includes(b.action))return json(200,{data:await store.admin(b.action,{})});
    if(b.action==='create_group'){
     const caps=b.caps;

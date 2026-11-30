@@ -1,4 +1,5 @@
 // Privileged REST client, server only. SQL RPCs have service_role-only EXECUTE.
+import {Buffer} from 'node:buffer';
 import {openCredential} from './credential-envelope.mjs';
 export function createSupabaseRuntime({url,publicKey,serviceKey,masterKey,fetcher=fetch}){
  const root=new URL(url);if(root.protocol!=='https:'||!/^([a-z0-9]+)\.supabase\.co$/.test(root.hostname)||root.username||root.password||root.port||root.pathname!=='/'||root.search||root.hash)throw Error('project url');
@@ -8,7 +9,13 @@ export function createSupabaseRuntime({url,publicKey,serviceKey,masterKey,fetche
   if(!res.ok)throw Error('upstream');
   return res.json();
  }
- const authenticate=async token=>{try{return await call('/auth/v1/user',{apikey:publicKey,Authorization:'Bearer '+token});}catch{return null;}};
+ const authenticate=async token=>{try{
+  const user=await call('/auth/v1/user',{apikey:publicKey,Authorization:'Bearer '+token});
+  // Auth validates this exact token before its claims are read. Never trust user_metadata.
+  const claims=JSON.parse(Buffer.from(token.split('.')[1],'base64url').toString('utf8'));
+  if(claims.sub!==user.id||claims.role!=='authenticated'||!Number.isFinite(claims.exp)||claims.exp*1000<=Date.now())return null;
+  return {id:user.id,aal:claims.aal==='aal2'?'aal2':'aal1'};
+ }catch{return null;}};
  const rpc=(action,actor,payload={})=>call('/rest/v1/rpc/ludi_server_rpc',{apikey:serviceKey,...(serviceKey.startsWith('sb_secret_')?{}:{Authorization:'Bearer '+serviceKey})},{p_action:action,p_actor:actor,p_data:payload});
  function storeFor(actor){
   return {

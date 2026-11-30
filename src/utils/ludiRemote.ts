@@ -1,6 +1,6 @@
 // Public build configuration only. Never accept a service-role or secret key.
 type Session={token:string;expires:number};
-export type RemoteStatus={admin:boolean;eligible:boolean;aiEnabled:boolean};
+export type RemoteStatus={admin:boolean;eligible:boolean;aiEnabled:boolean;mfaRequired:boolean};
 const url=String(import.meta.env.VITE_LUDI_SUPABASE_URL||'').replace(/\/$/,'');
 const key=String(import.meta.env.VITE_LUDI_SUPABASE_PUBLISHABLE_KEY||'');
 export const remoteConfigured=/^https:\/\/[a-z0-9]+\.supabase\.co$/.test(url)&&/^sb_publishable_[A-Za-z0-9_-]+$/.test(key);
@@ -10,9 +10,9 @@ const notify=()=>listeners.forEach(fn=>fn());
 export const subscribeRemote=(fn:()=>void)=>{listeners.add(fn);return()=>{listeners.delete(fn);};};
 export const signedIn=()=>!!session&&Date.now()<session.expires;
 export function signOut(){session=null;notify();}
-async function request(path:string,body:unknown,token?:string){
+async function request(path:string,body:unknown,token?:string,method='POST'){
  if(!remoteConfigured)throw Error('Serviço não configurado.');
- const res=await fetch(url+path,{method:'POST',headers:{apikey:key,'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:JSON.stringify(body),cache:'no-store',redirect:'error',credentials:'omit',signal:AbortSignal.timeout(25000)});
+ const res=await fetch(url+path,{method,headers:{apikey:key,'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:body===undefined?undefined:JSON.stringify(body),cache:'no-store',redirect:'error',credentials:'omit',signal:AbortSignal.timeout(25000)});
  const data=await res.json().catch(()=>null);
  if(!res.ok){if(res.status===401&&token)signOut();throw Error('Solicitação não concluída.'+(typeof data?.ref==='string'?' Ref. '+data.ref:''));}
  return data;
@@ -27,3 +27,16 @@ export async function remoteAction<T=unknown>(action:string,payload:Record<strin
  return request('/functions/v1/ludi-api',{...payload,action},session.token);
 }
 export const remoteStatus=()=>remoteAction<RemoteStatus>('status');
+
+const token=()=>{if(!signedIn()||!session)throw Error('Entre novamente.');return session.token;};
+export async function listTotpFactors(){const user=await request('/auth/v1/user',undefined,token(),'GET');return Array.isArray(user?.factors)?user.factors.filter((f:Record<string,unknown>)=>f.factor_type==='totp'&&f.status==='verified'&&typeof f.id==='string').map((f:Record<string,unknown>)=>({id:String(f.id),label:String(f.friendly_name||'Aplicativo autenticador')})):[];}
+export async function enrollTotp(){const result=await request('/auth/v1/factors',{factor_type:'totp',friendly_name:'Ludicamente'},token());if(typeof result?.id!=='string'||typeof result?.totp?.secret!=='string')throw Error('Não foi possível iniciar MFA.');return {id:result.id,secret:result.totp.secret};}
+export async function verifyTotp(factorId:string,code:string){
+ if(!/^[0-9a-f-]{36}$/i.test(factorId)||!/^\d{6}$/.test(code))throw Error('Código inválido.');
+ const challenge=await request('/auth/v1/factors/'+factorId+'/challenge',{},token());
+ if(typeof challenge?.id!=='string')throw Error('Desafio indisponível.');
+ const result=await request('/auth/v1/factors/'+factorId+'/verify',{challenge_id:challenge.id,code},token());
+ if(typeof result?.access_token!=='string'||!Number.isFinite(result.expires_in)||result.expires_in<=0)throw Error('Verificação inválida.');
+ session={token:result.access_token,expires:Date.now()+Math.min(result.expires_in,3600)*1000};notify();
+}
+export async function logout(){const old=session?.token;signOut();if(old)try{await request('/auth/v1/logout?scope=local',{},old);}catch{/* Local access already removed; token expires on server. */}}
