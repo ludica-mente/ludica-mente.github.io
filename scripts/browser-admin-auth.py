@@ -17,7 +17,7 @@ with tempfile.TemporaryDirectory() as temp:
             browser=p.chromium.launch(headless=True)
             for viewport in [{'width':1280,'height':800},{'width':390,'height':844}]:
                 context=browser.new_context(viewport=viewport,service_workers='block')
-                state={'mode':'mfa','attempts':0}
+                state={'mode':'mfa','attempts':0,'enrolled':False}
                 def intercept(route):
                     req=route.request
                     if req.url.startswith(base):
@@ -33,11 +33,14 @@ with tempfile.TemporaryDirectory() as temp:
                     if '/auth/v1/token?' in req.url:
                         data={'access_token':'fixture-session-token','expires_in':3600}
                     elif '/auth/v1/user' in req.url:
-                        data={'factors':[{'id':'11111111-1111-1111-1111-111111111111','factor_type':'totp','status':'verified','friendly_name':'Teste'}]}
+                        data={'factors':[] if not state['enrolled'] else [{'id':'11111111-1111-1111-1111-111111111111','factor_type':'totp','status':'verified','friendly_name':'Teste'}]}
+                    elif req.url.endswith('/auth/v1/factors'):
+                        data={'id':'11111111-1111-1111-1111-111111111111','totp':{'secret':'FIXTUREONLYNOTREAL','qr_code':'<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"><rect width="32" height="32" fill="black"/></svg>'}}
                     elif req.url.endswith('/challenge'):
                         data={'id':'fixture-challenge'}
                     elif req.url.endswith('/verify'):
                         state['mode']='admin'
+                        state['enrolled']=True
                         data={'access_token':'fixture-mfa-token','expires_in':3600}
                     elif '/auth/v1/logout' in req.url:
                         data={}
@@ -75,6 +78,14 @@ with tempfile.TemporaryDirectory() as temp:
                 password.fill('fixture-only-password')
                 gate.get_by_role('button',name='Entrar',exact=True).click()
                 expect(gate.get_by_role('heading',name='Confirmação de dois fatores')).to_be_visible()
+                closed()
+                gate.get_by_role('button',name='Configurar aplicativo autenticador').click()
+                qr=gate.locator('.admin-totp-qr')
+                expect(qr).to_be_visible()
+                assert qr.evaluate("el=>el.src.startsWith('data:image/svg+xml') && el.naturalWidth>0")
+                expect(gate.get_by_text('FIXTUREONLYNOTREAL',exact=True)).not_to_be_visible()
+                gate.get_by_text('Inserir chave manualmente',exact=True).click()
+                expect(gate.get_by_text('FIXTUREONLYNOTREAL',exact=True)).to_be_visible()
                 closed()
                 gate.locator('input[name=code]').fill('123456')
                 gate.get_by_role('button',name='Confirmar segundo fator').click()

@@ -6,3 +6,5 @@
 - Testes de navegador: build isolado, API fictícia interceptada, sem rede real ou dados pessoais; valida bloqueio, MFA, sessão autorizada, conta sem autorização, logout e recarga.
 - Backend Ludicamente exclusivo: projeto ykaqppdkhknslurwwpmx, organização xzqjmesgopkizhcrfybs. Edge ludi-api v2 ativa; diagnóstico de configuração sincronizado com código. Teste anônimo real HTTP 401 confirmado em 2026-11-30. GitHub Pages run 46530516220 concluiu com sucesso antes desta correção. MFA real e acesso administrativo ainda dependem de homologação pelo titular. Não registrar senhas, tokens ou chaves privadas.
 - Alpha e Ômega permanece separado; nenhuma alteração nesse projeto.
+
+- Configuração TOTP: QR SVG retornado pelo próprio Supabase, renderizado em img local (data URL), alternativa manual recolhida, sem serviço externo e sem persistência do segredo. Teste de enrolamento fictício adicionado.

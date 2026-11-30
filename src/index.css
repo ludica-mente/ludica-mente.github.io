@@ -3378,3 +3378,10 @@ nav.tabs.lud-navigation .pwa-menu-entry>span{display:inline;}
 .admin-login-card .admin-login-back{justify-self:center;}
 .admin-preview-head .admin-logout{margin-inline-start:auto;}
 @media(max-width:480px){.admin-login-card .admin-login-back{width:100%;}.admin-preview-head .admin-logout{margin-inline-start:0;}}
+
+/* QR code retains a white quiet zone in every theme, including high contrast. */
+.admin-totp-setup{display:grid;gap:12px;min-width:0;justify-items:center;}
+.admin-totp-setup>p{margin:0;}
+.admin-totp-setup .admin-totp-qr{display:block;width:min(100%,264px);height:auto;aspect-ratio:1;object-fit:contain;padding:12px;background:#fff;border:1px solid #778777;border-radius:12px;}
+.admin-totp-setup details{width:100%;min-width:0;}
+.admin-totp-setup code{overflow-wrap:anywhere;word-break:break-all;}

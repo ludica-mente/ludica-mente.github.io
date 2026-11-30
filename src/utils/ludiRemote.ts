@@ -30,7 +30,10 @@ export const remoteStatus=()=>remoteAction<RemoteStatus>('status');
 
 const token=()=>{if(!signedIn()||!session)throw Error('Entre novamente.');return session.token;};
 export async function listTotpFactors(){const user=await request('/auth/v1/user',undefined,token(),'GET');return Array.isArray(user?.factors)?user.factors.filter((f:Record<string,unknown>)=>f.factor_type==='totp'&&f.status==='verified'&&typeof f.id==='string').map((f:Record<string,unknown>)=>({id:String(f.id),label:String(f.friendly_name||'Aplicativo autenticador')})):[];}
-export async function enrollTotp(){const result=await request('/auth/v1/factors',{factor_type:'totp',friendly_name:'Ludicamente'},token());if(typeof result?.id!=='string'||typeof result?.totp?.secret!=='string')throw Error('Não foi possível iniciar MFA.');return {id:result.id,secret:result.totp.secret};}
+export async function enrollTotp(){const result=await request('/auth/v1/factors',{factor_type:'totp',friendly_name:'Ludicamente'},token());if(typeof result?.id!=='string'||typeof result?.totp?.secret!=='string')throw Error('Não foi possível iniciar MFA.');const svg=typeof result.totp.qr_code==='string'?result.totp.qr_code:'';
+ // Only render Supabase's SVG as an image, never inject markup into the DOM.
+ const qrCode=svg.length<=200000?(svg.startsWith('data:image/svg+xml,')||svg.startsWith('data:image/svg+xml;base64,')?svg:/^\s*(?:<\?xml[^?]*\?>\s*)?<svg\b/i.test(svg)?'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg):''):'';
+ return {id:String(result.id),secret:String(result.totp.secret),qrCode};}
 export async function verifyTotp(factorId:string,code:string){
  if(!/^[0-9a-f-]{36}$/i.test(factorId)||!/^\d{6}$/.test(code))throw Error('Código inválido.');
  const challenge=await request('/auth/v1/factors/'+factorId+'/challenge',{},token());
