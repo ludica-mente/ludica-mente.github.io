@@ -39,7 +39,7 @@ with tempfile.TemporaryDirectory() as temp:
                 def open_settings():
                     page.locator('.site-settings-entry').click();expect(page.locator('#portal-settings')).to_be_visible()
                 def close_settings():
-                    page.locator('.settings-close').click();expect(page.locator('#portal-settings')).not_to_be_visible()
+                    page.locator('#portal-settings .settings-close').click();expect(page.locator('#portal-settings')).not_to_be_visible()
                 for h in ['#inicio','#paginas','#aprender','#crianca','#familia','#sobre','#admin','#inexistente']:
                     go(h)
                 go('#admin');expect(page.locator('.admin-preview')).to_be_visible()
@@ -203,6 +203,11 @@ with tempfile.TemporaryDirectory() as temp:
                 rect=settings.locator('.preferences-heading h2').bounding_box()
                 page.mouse.move(rect['x']+5,rect['y']+5);page.mouse.down();page.mouse.move(2,2,steps=5);page.mouse.up()
                 expect(settings).to_be_visible()
+                brightness=settings.locator('#portal-brightness')
+                expect(brightness).to_have_value('100')
+                brightness.focus();brightness.press('Home');expect(brightness).to_have_value('50')
+                page.reload();open_settings();expect(brightness).to_have_value('50')
+                brightness.focus();brightness.press('End');expect(brightness).to_have_value('100')
                 transparency=settings.locator('#portal-transparency')
                 expect(transparency).to_have_value('50')
                 transparency.focus();transparency.press('End');expect(transparency).to_have_value('100')

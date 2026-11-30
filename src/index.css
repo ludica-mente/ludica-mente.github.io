@@ -3200,8 +3200,7 @@ nav.tabs.lud-navigation .pwa-menu-entry .portal-icon{width:20px;height:20px;flex
 @media(min-width:1001px) and (max-width:1450px){
  nav.tabs.lud-navigation .wrap{padding-inline:1.25vw;gap:3px;}
  nav.tabs.lud-navigation .lud-brand{width:clamp(145px,12vw,174px);}
- nav.tabs.lud-navigation .pwa-menu-entry{width:44px;min-width:44px;padding-inline:0;flex:none;}
- nav.tabs.lud-navigation .pwa-menu-entry span{display:none;}
+ nav.tabs.lud-navigation .pwa-menu-entry{width:auto;min-width:44px;padding-inline:5px;flex:none;}
 }
 
 /* Dedicated full-width app surface at the start of the footer. Solid colors,
@@ -3325,5 +3324,9 @@ nav.tabs.lud-navigation .site-settings-entry>span,nav.tabs.lud-navigation .pwa-m
 .app-preferences-dialog .pwa-install-panel :is(h3,h4,p,label){color:inherit;}
 .app-preferences-dialog .offline-pack .btns{display:grid;gap:8px;width:100%;}
 .app-preferences-dialog .pwa-install-panel .offline-pack{overflow-wrap:anywhere;}
-:root:not([data-contrast="high"]):not([data-reading-mode="true"]) .lud-home-page:not(.lud-reading-home){--home-wall-opacity:calc(var(--pastel-wall) * var(--portal-background-brightness,1));}
-:root:not([data-contrast="high"]):not([data-reading-mode="true"]) .lud-inner-shell{--inner-wall-opacity:calc(var(--pastel-wall) * var(--portal-background-brightness,1));}
+:root:not([data-contrast="high"]):not([data-reading-mode="true"]) :is(.lud-home-page:not(.lud-reading-home),.lud-inner-shell)::before{filter:brightness(var(--portal-background-brightness,1));}
+
+nav.tabs.lud-navigation .pwa-menu-entry>span{display:inline;}
+@media(min-width:1001px) and (max-width:1450px){nav.tabs.lud-navigation .tab{font-size:.85rem;gap:4px;padding-inline:4px;}nav.tabs.lud-navigation .tab>.portal-icon,nav.tabs.lud-navigation .tab .e .portal-icon{width:16px;height:16px;}nav.tabs.lud-navigation .quick-controls{padding-inline-start:4px;gap:1px;}}
+@media(max-width:760px){nav.tabs.lud-navigation .quick-controls{min-width:0;grid-column:1/-1;}}
+@media print{nav.tabs.lud-navigation .site-settings-entry{display:none!important;}}
