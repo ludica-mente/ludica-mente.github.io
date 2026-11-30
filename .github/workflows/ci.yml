@@ -25,7 +25,8 @@ jobs:
       - run: bun run check
       - run: python -m playwright install --with-deps chromium
       - run: python scripts/test-backup-contract.py
-      - run: bash -n scripts/backup-ludi-schema.sh scripts/verify-ludi-backup.sh scripts/restore-ludi-local.sh
+      - run: for f in scripts/backup-ludi-schema.sh scripts/verify-ludi-backup.sh scripts/restore-ludi-local.sh; do bash -n "$f"; done
+      - run: python -m py_compile scripts/backup-ludi-project.py scripts/verify-ludi-project.py scripts/stage-approved-materials.py
       - run: python scripts/accessibility-css.py
       - run: python scripts/test-mobile-wallpaper.py
       - run: python scripts/browser-smoke.py

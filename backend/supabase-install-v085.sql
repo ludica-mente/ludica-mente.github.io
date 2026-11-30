@@ -136,7 +136,7 @@ begin
  if p_action='access' then return jsonb_build_object('admin',coalesce(m.admin,false),'eligible',coalesce(m.eligible,false),'roles',coalesce(to_jsonb(m.roles),'[]'::jsonb),'generationEnabled',coalesce(cfg.generation_enabled,false)); end if;
  -- Serialize all administrative writes and reservations, including claim/settle.
  -- Read-only actions may also take the lock to return consistent snapshots.
- if p_action in ('report','certificate_list','certificate_issue','certificate_revoke','certificate_verify','editorial_list','editorial_approve','editorial_withdraw','file_list','file_prepare','file_complete','file_download','file_approve','file_withdraw','release_manifest','ai_review','ai_disable','ai_settings','group_review','roles_set','invite_reserve','invite_complete') then
+ if p_action in ('report','certificate_list','certificate_issue','certificate_revoke','certificate_verify','certificate_pdf','editorial_list','editorial_approve','editorial_withdraw','file_list','file_prepare','file_complete','file_download','file_approve','file_withdraw','release_manifest','ai_review','ai_disable','ai_settings','group_review','roles_set','invite_reserve','invite_complete') then
   if not coalesce(m.admin,false) and not coalesce((case
    when p_action='report' then 'reports'
    when p_action like 'certificate_%' then 'certificates'
@@ -152,6 +152,11 @@ begin
    'files',(select count(*) from ludi_v085.private_files where state='stored'));
   elsif p_action='certificate_list' then return coalesce((select jsonb_agg(to_jsonb(x)) from (select id,request_id,course_title,hours,participant_code,issued_at,revoked_at from ludi_v085.issued_certificates order by issued_at desc limit 100)x),'[]');
   elsif p_action='certificate_verify' then return coalesce((select jsonb_build_object('valid',revoked_at is null,'id',id,'course',course_title,'hours',hours,'issuedAt',issued_at) from ludi_v085.issued_certificates where id=id_v),'{"valid":false}');
+  elsif p_action='certificate_pdf' then
+   select to_jsonb(cert) into q from (select id,course_title,hours,participant_code,issued_at,revoked_at from ludi_v085.issued_certificates where id=id_v and revoked_at is null) cert;
+   if q is null then raise exception 'certificate unavailable'; end if;
+   insert into ludi_v085.audit(actor,action,target) values(p_actor,p_action,id_v);
+   return q;
   elsif p_action='certificate_issue' then
    insert into ludi_v085.issued_certificates(request_id,assessment_id,course_title,hours,participant_code)
    select r.id,assessment_row.id,course_row.title,(course_row.fields->>'hours')::integer,e.fields->>'participant'

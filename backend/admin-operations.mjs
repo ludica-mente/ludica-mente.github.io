@@ -3,7 +3,7 @@ const uuid=v=>typeof v==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f
 const text=(v,n)=>typeof v==='string'&&v.trim().length>0&&v.length<=n;
 const int=(v,min,max)=>Number.isSafeInteger(v)&&v>=min&&v<=max;
 export const permissions=['editorial','certificates','reports','ai'];
-export const operations={report:'reports',certificate_list:'certificates',certificate_issue:'certificates',certificate_revoke:'certificates',certificate_verify:'certificates',editorial_list:'editorial',editorial_approve:'editorial',editorial_withdraw:'editorial',file_list:'editorial',file_prepare:'editorial',file_complete:'editorial',file_download:'editorial',file_approve:'editorial',file_withdraw:'editorial',release_manifest:'editorial',ai_review:'ai',ai_disable:'ai',ai_settings:'ai',group_review:'ai',roles_set:'owner',member_invite:'owner',invite_reserve:'owner',invite_complete:'owner'};
+export const operations={report:'reports',certificate_list:'certificates',certificate_issue:'certificates',certificate_revoke:'certificates',certificate_verify:'certificates',certificate_pdf:'certificates',editorial_list:'editorial',editorial_approve:'editorial',editorial_withdraw:'editorial',file_list:'editorial',file_prepare:'editorial',file_complete:'editorial',file_download:'editorial',file_approve:'editorial',file_withdraw:'editorial',release_manifest:'editorial',ai_review:'ai',ai_disable:'ai',ai_settings:'ai',group_review:'ai',roles_set:'owner',member_invite:'owner',invite_reserve:'owner',invite_complete:'owner'};
 const capKeys=['minuteRequests','minuteTokens','dailyRequests','dailyTokens','monthlyRequests','monthlyTokens'];
 function caps(v){return v&&capKeys.every(k=>int(v[k],1,100000000))?Object.fromEntries(capKeys.map(k=>[k,v[k]])):null;}
 export function validateAdminOperation(action,b){
@@ -13,7 +13,7 @@ export function validateAdminOperation(action,b){
  if(action==='ai_settings'){const global=caps(b.global),session=caps(b.session);return global&&session&&typeof b.enabled==='boolean'&&['quota-aware','least-busy','latency'].includes(b.strategy)?{global,session,enabled:b.enabled,strategy:b.strategy}:null;}
  if(!uuid(b.id))return null;
  if(action==='roles_set')return Array.isArray(b.roles)&&b.roles.length<=permissions.length&&b.roles.every(x=>permissions.includes(x))?{id:b.id,roles:[...new Set(b.roles)]}:null;
- if(action==='certificate_verify'||action==='file_download')return {id:b.id};
+ if(action==='certificate_verify'||action==='certificate_pdf'||action==='file_download')return {id:b.id};
  if(action==='file_approve')return text(b.evidence,500)&&/^[0-9a-f]{64}$/.test(b.sha256)&&b.scanVerified===true&&b.rights===true&&b.professional===true?{id:b.id,evidence:b.evidence.trim(),sha256:b.sha256}:null;
  if(action==='file_withdraw')return text(b.evidence,500)?{id:b.id,evidence:b.evidence.trim()}:null;
  if(action==='certificate_issue')return int(b.revision,1,2147483646)?{id:b.id,revision:b.revision}:null;

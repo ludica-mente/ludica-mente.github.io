@@ -10,5 +10,5 @@ export PGHOST=127.0.0.1
 # No database write until Auth and roles are staged separately.
 # Restore schema-only application data requires matching Auth fixture and roles.
 # Inspect archive first; never execute untrusted backups.
-gpg --batch --decrypt "$1/schema.dump.gpg" | pg_restore --list
-printf '%s\n' "Integridade e índice verificados. Restauração integral requer Auth e roles correspondentes em ambiente isolado; não restaura produção."
+gpg --batch --decrypt "$1/schema.dump.gpg" | pg_restore --file=/dev/null
+printf '%s\n' "Integridade e leitura integral verificadas. Restauração integral requer Auth e roles correspondentes em ambiente isolado; não restaura produção."

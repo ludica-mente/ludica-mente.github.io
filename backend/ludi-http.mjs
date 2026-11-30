@@ -1,4 +1,5 @@
 // Runtime-independent HTTP boundary. No request bodies, credentials or prompts in logs.
+import {certificatePdf} from './certificate-pdf.mjs';
 import {operations,canOperate,validateAdminOperation} from './admin-operations.mjs';
 import {ADMIN_MODULES,validRecord,RECORD_STATES} from '../shared/admin-modules.mjs';
 import {AI_PRESETS} from '../shared/ai-provider-catalog.mjs';
@@ -66,6 +67,11 @@ export function createLudiHandler({origins,authenticate,storeFor,masterKey,gatew
     if(!canOperate(access,user.aal,b.action))return json(403,{error:'forbidden',ref});
     const payload=validateAdminOperation(b.action,b);
     if(!payload)return json(400,{error:'invalid_operation',ref});
+    if(b.action==='certificate_pdf'){
+     const row=await store.admin('certificate_pdf',payload);
+     const bytes=certificatePdf(row);
+     return new Response(new Uint8Array(bytes),{status:200,headers:{...headers,'Content-Type':'application/pdf','Content-Disposition':'attachment; filename="certificado-'+payload.id+'.pdf"','Content-Security-Policy':"sandbox"}});
+    }
     if(b.action==='file_download'){
      const meta=await store.admin('file_download',payload);
      const bytes=await store.downloadPrivatePdf(meta.path,meta.bytes);

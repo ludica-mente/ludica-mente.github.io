@@ -33,14 +33,14 @@ def verify(directory):
             raise ValueError('Plaintext integrity mismatch')
     dump=subprocess.Popen(['gpg','--batch','--decrypt',str(root/'database.dump.gpg')],stdout=subprocess.PIPE,stderr=subprocess.DEVNULL)
     try:
-        result=subprocess.run(['pg_restore','--list'],stdin=dump.stdout,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+        result=subprocess.run(['pg_restore','--file=/dev/null'],stdin=dump.stdout,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
         dump.stdout.close()
         if dump.wait() or result.returncode:
             raise ValueError('Database archive invalid')
     finally:
         if dump.poll() is None:
             dump.kill();dump.wait()
-    print('Checksums, objetos decifrados e índice do dump verificados. Sem restauração real.')
+    print('Checksums, objetos decifrados e leitura integral do dump verificados. Sem restauração real.')
 
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('directory')
