@@ -181,7 +181,13 @@ with tempfile.TemporaryDirectory() as temp:
                             page.evaluate("document.documentElement.dataset.contrast='high'")
                             assert nav.evaluate("el=>getComputedStyle(el).backdropFilter")=='none'
                             page.evaluate("document.documentElement.dataset.contrast='normal'")
-                            quick=page.locator('.quick-controls button');expect(quick.first).to_be_visible();assert quick.count()==6
+                            quick=page.locator('.quick-controls button')
+                            expect(quick).to_have_count(2)
+                            expect(nav.locator('.quick-search')).to_be_visible()
+                            expect(nav.locator('.quick-top')).to_be_visible()
+                            expect(nav.locator('.site-settings-entry')).to_be_visible()
+                            expect(nav.locator('.pwa-menu-entry')).to_be_visible()
+                            expect(nav.locator('.quick-font,.quick-settings')).to_have_count(0)
                             gear.click();expect(settings).to_be_visible();page.keyboard.press('Escape');expect(gear).to_be_focused()
                             page.locator('.quick-top').click();page.wait_for_function('scrollY<=2');expect(nav.locator('.tab[aria-current=page]')).to_be_focused()
                             page.evaluate('window.scrollTo({top:900,behavior:"instant"})')

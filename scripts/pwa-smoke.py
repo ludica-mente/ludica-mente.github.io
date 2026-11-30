@@ -156,7 +156,7 @@ with tempfile.TemporaryDirectory() as temp:
             expect(page.locator('meta[name="ludi-update-test"]')).to_have_count(1,timeout=45000)
             page.locator('.pwa-menu-entry').click()
             expect(page.locator('#portal-app-settings .offline-pack').get_by_role('switch',name='Usar Wi-Fi automaticamente')).to_be_checked()
-            expect(page.locator('footer .offline-pack').get_by_role('switch',name='Permitir dados móveis')).not_to_be_checked()
+            expect(page.locator('#portal-app-settings .offline-pack').get_by_role('switch',name='Permitir dados móveis')).not_to_be_checked()
             expect(page.locator('#portal-app-settings .offline-pack').get_by_role('button',name='Abrir offline',exact=True)).to_be_visible()
             browser.close()
             print('PWA: manifesto, elegibilidade Chromium, escopo, cache permitido e recarga offline OK.')
