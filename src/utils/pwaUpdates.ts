@@ -30,7 +30,7 @@ export function setupUpdates(){
   const watch=()=>{const w=r.installing;if(!w)return;publish('downloading');w.addEventListener('statechange',()=>{if(w.state==='installed')activate();if(w.state==='redundant')publish('paused');});};
   r.addEventListener('updatefound',watch);watch();activate();
   const auto=()=>{if(installed()&&document.visibilityState==='visible'){if(canAutoDownload(packMode(),navigator.onLine,networkInfo()))void checkUpdate();else if(!r.waiting&&!r.installing)publish('paused');}};
-  window.addEventListener('online',auto);window.addEventListener('appinstalled',auto);document.addEventListener('visibilitychange',auto);networkInfo()?.addEventListener('change',auto);window.addEventListener('ludi-pack-mode',auto);
+  window.addEventListener('online',auto);window.addEventListener('appinstalled',auto);document.addEventListener('visibilitychange',auto);networkInfo()?.addEventListener('change',auto);window.addEventListener('focus',auto);window.addEventListener('ludi-pack-mode',auto);
   auto();
  };
  const start=()=>{void navigator.serviceWorker.getRegistration().then(r=>r||navigator.serviceWorker.register(new URL('./sw.js',document.baseURI))).then(attach).catch(()=>publish('error'));};

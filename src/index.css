@@ -3245,3 +3245,10 @@ footer .offline-view iframe{height:60vh;border:1px solid currentColor;}
 .app-settings-block{grid-column:1/-1;}
 .journey-progress{display:grid;gap:8px;margin-block:12px;}
 .journey-progress progress{width:100%;max-width:440px;}
+
+.local-search-filters,.admin-catalog-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,175px),1fr));gap:12px;margin-block:12px;}
+.local-search-filters label,.admin-catalog-controls label{min-width:0;overflow-wrap:anywhere;}
+.local-search-filters select,.admin-catalog-controls :is(select,input){display:block;width:100%;min-height:44px;max-width:100%;}
+.admin-inventory{display:grid;gap:8px;max-height:360px;overflow:auto;overscroll-behavior:contain;}
+.admin-inventory>div{display:grid;gap:4px;padding:10px;border-bottom:1px solid var(--line);overflow-wrap:anywhere;}
+.admin-inventory span{color:var(--muted);font-size:.9em;}

@@ -46,6 +46,7 @@ export interface KnowledgeDoc {
   route: string;
   badge: string;
   language?: Locale;
+  audience?: string;
 }
 
 export interface DynamicPortalContent {
@@ -80,6 +81,7 @@ export function buildKnowledgeCatalog(dynamic?: DynamicPortalContent, pdfs: read
       area: a.area,
       summary: a.resumo,
       body: flattenBlocos(a.blocos),
+      audience: a.idade,
       route: `artigo:${a.id}`,
       badge: `${a.e} Artigo`,
     });
@@ -309,7 +311,7 @@ export function buildKnowledgeCatalog(dynamic?: DynamicPortalContent, pdfs: read
   for (const pdf of approvedPdfRecords(pdfs)) docs.push({
     id: pdf.id, kind: 'pdf', title: pdf.title, area: pdf.area,
     summary: `${pdf.author} · ${pdf.audience} · PDF (${pdf.pages} p.)`,
-    body: `${pdf.source} ${pdf.version} ${pdf.language} ${pdf.tags.join(' ')} PDF`,
+    body: `${pdf.source} ${pdf.version} ${pdf.language} ${pdf.tags.join(' ')} PDF`, audience:pdf.audience,
     route: `pdf:${pdf.id}`, badge: 'PDF',
   });
   return docs;
@@ -321,7 +323,7 @@ export function searchPortalContent(
   kindFilter?: KnowledgeItemKind | 'todos',
   maxResults = 8,
   locale: Locale = 'pt-BR',
-  options: {area?:string;allTerms?:boolean;expand?:boolean} = {}
+  options: {area?:string;allTerms?:boolean;expand?:boolean;audience?:string} = {}
 ): KnowledgeDoc[] {
   const q = normalizeText(queryText).replace(/[^a-z0-9-]+/g,' ').trim();
   const stop=new Set(['de','do','da','dos','das','um','uma','os','as','em','no','na','para','por','com','que','como','the','and','for','with','what','how','el','la','los','las','del','con']);
@@ -329,9 +331,10 @@ export function searchPortalContent(
   const filtered = kindFilter && kindFilter !== 'todos'
     ? catalog.filter((d) => d.kind === kindFilter)
     : catalog;
-  const scoped=options.area?filtered.filter(d=>d.area===options.area):filtered;
+  const seen=new Set<string>();
+  const scoped=filtered.filter(d=>{const key=d.kind+':'+d.id+':'+d.route;if(seen.has(key)||options.area&&d.area!==options.area||options.audience&&d.audience!==options.audience)return false;seen.add(key);return true;});
 
-  if (!terms.length) return scoped.slice(0, maxResults).map(d=>localizedSearchDoc(d,locale));
+  if (!terms.length) return (queryText.trim()?[]:scoped).slice(0, maxResults).map(d=>localizedSearchDoc(d,locale));
 
   const scored = scoped
     .map((doc) => {
@@ -342,9 +345,10 @@ export function searchPortalContent(
       let score = 0;let matched=0;
       for (const term of terms) {
         const before=score;
-        if (titleNorm.includes(term)) score += 6;
-        if (summaryNorm.includes(term)) score += 3;
-        if (bodyNorm.includes(term)) score += 1;
+        const match=(value:string)=>wordMatch(value,term)||(term.length>=5&&!term.includes('-')&&value.includes(term));
+        if (match(titleNorm)) score += wordMatch(titleNorm,term)?9:6;
+        if (match(summaryNorm)) score += wordMatch(summaryNorm,term)?4:3;
+        if (match(bodyNorm)) score += 1;
         if(locale!=='pt-BR')for(const [pt,en,es] of searchAliases){const alias=normalizeText(locale==='en'?en:es).split(/\s+/);if(alias.includes(term)){const keys=normalizeText(pt).split(/\s+/);if(keys.some(k=>titleNorm.includes(k)))score+=4;else if(keys.some(k=>summaryNorm.includes(k)))score+=2;else if(keys.some(k=>bodyNorm.includes(k)))score+=1;}}
 
         if(score===before&&options.expand){
@@ -363,12 +367,13 @@ export function searchPortalContent(
       const phrase=terms.join(' ');
       if(terms.length>1&&titleNorm.includes(phrase))score+=5;
       if(terms.length>1&&summaryNorm.includes(phrase))score+=2;
-      score+=matched/terms.length*2;
+      score+=matched/terms.length*4;
+      if(matched===terms.length)score+=2;
       if (doc.kind === 'estudo' || doc.kind === 'artigo') score += 0.2;
       return { doc, score };
     })
     .filter((item) => item.score >= 1)
-    .sort((a, b) => b.score - a.score);
+    .sort((a, b) => b.score - a.score||a.doc.title.localeCompare(b.doc.title,locale)||a.doc.id.localeCompare(b.doc.id));
 
   return scored.slice(0, maxResults).map((x) => localizedSearchDoc(x.doc,locale));
 }
