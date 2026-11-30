@@ -2,7 +2,7 @@ import {AppNetworkSettings} from './AppNetworkSettings';
 import React,{useCallback,useEffect,useRef,useState} from 'react';
 import type {Locale} from '../utils/locale';
 import {PortalIcon} from './PortalIcon';
-import {canAutoDownload,networkInfo,packMode,setPackMode,loadPack,savedPack,downloadEntry,cachedPackBlob,clearPack,removeObsolete,persistWorkerMode,registerBackground,type PackEntry} from '../utils/offlinePack';
+import {canAutoDownload,canContinueDownload,networkInfo,packMode,setPackMode,loadPack,savedPack,downloadEntry,cachedPackBlob,clearPack,removeObsolete,persistWorkerMode,registerBackground,type PackEntry} from '../utils/offlinePack';
 export function OfflinePackPanel({locale,installed}:{locale:Locale;installed:boolean}){
  const t=(pt:string,en:string,es:string)=>locale==='en'?en:locale==='es'?es:pt;
  const [mode,setMode]=useState(packMode);const [entries,setEntries]=useState<PackEntry[]|null>(null);const [saved,setSaved]=useState<PackEntry[]>([]);const [busy,setBusy]=useState(false);const [status,setStatus]=useState('');const [networkTick,setNetworkTick]=useState(0);
@@ -10,19 +10,22 @@ export function OfflinePackPanel({locale,installed}:{locale:Locale;installed:boo
  useEffect(()=>{const sync=()=>{const next=packMode();if(next!==mode){controller.current?.abort();attempted.current='';setMode(next);}};window.addEventListener('ludi-pack-mode',sync);window.addEventListener('storage',sync);return()=>{window.removeEventListener('ludi-pack-mode',sync);window.removeEventListener('storage',sync);};},[mode]);
  useEffect(()=>{if(!installed)return;void persistWorkerMode(mode);void registerBackground(mode).then(setBackground);},[installed,mode]);
  const [view,setView]=useState<{url:string;entry:PackEntry}|null>(null);
- const controller=useRef<AbortController|null>(null);const attempted=useRef('');const mounted=useRef(true);const viewUrl=useRef('');
+ const controller=useRef<AbortController|null>(null);const permitted=useRef<()=>boolean>(()=>false);const attempted=useRef('');const mounted=useRef(true);const viewUrl=useRef('');
  const load=useCallback(async()=>{try{const m=await loadPack();await removeObsolete(m.entries);const s=await savedPack(m.entries);if(mounted.current){setEntries(m.entries);setSaved(s);}}catch{if(mounted.current)setEntries(null);}},[]);
- useEffect(()=>{mounted.current=true;void load();const changed=()=>{setNetworkTick(n=>n+1);if(!navigator.onLine||(packMode()!=='any'&&networkInfo()?.type==='cellular')||networkInfo()?.saveData)controller.current?.abort();if(navigator.onLine&&!controller.current)void load();};const conn=networkInfo();const visible=()=>{if(document.visibilityState==='visible')void load();};document.addEventListener('visibilitychange',visible);window.addEventListener('online',changed);window.addEventListener('offline',changed);conn?.addEventListener('change',changed);return()=>{mounted.current=false;controller.current?.abort();document.removeEventListener('visibilitychange',visible);window.removeEventListener('online',changed);window.removeEventListener('offline',changed);conn?.removeEventListener('change',changed);if(viewUrl.current)URL.revokeObjectURL(viewUrl.current);};},[load]);
+ useEffect(()=>{mounted.current=true;void load();const changed=()=>{setNetworkTick(n=>n+1);if(controller.current&&!permitted.current())controller.current.abort();if(navigator.onLine&&!controller.current)void load();};const conn=networkInfo();const visible=()=>{if(document.visibilityState==='visible')void load();};document.addEventListener('visibilitychange',visible);window.addEventListener('online',changed);window.addEventListener('offline',changed);conn?.addEventListener('change',changed);return()=>{mounted.current=false;controller.current?.abort();document.removeEventListener('visibilitychange',visible);window.removeEventListener('online',changed);window.removeEventListener('offline',changed);conn?.removeEventListener('change',changed);if(viewUrl.current)URL.revokeObjectURL(viewUrl.current);};},[load]);
  const run=async(auto:boolean)=>{
   if(!entries||!entries.length||controller.current||!navigator.onLine)return;
   if(!auto&&(networkInfo()?.saveData||(mode!=='any'&&networkInfo()?.type==='cellular'))){setStatus('paused');return;}
   if(!auto&&mode!=='any'&&!canAutoDownload('wifi',navigator.onLine,networkInfo())&&!window.confirm(t('Confirme que você está conectado ao Wi-Fi. O navegador não consegue verificar a rede.','Confirm that you are connected to Wi-Fi. The browser cannot verify the network.','Confirma que estás conectado a Wi-Fi. El navegador no puede verificar la red.')))return;
+  const confirmed=!auto&&mode!=='any'&&!canAutoDownload('wifi',navigator.onLine,networkInfo());
+  const allowed=()=>canContinueDownload(packMode(),navigator.onLine,networkInfo(),auto,confirmed);permitted.current=allowed;
+  if(!allowed()){setStatus('paused');return;}
   const abort=new AbortController();controller.current=abort;setBusy(true);setStatus('');
   try{
    const current=await savedPack(entries);const have=new Set(current.map(x=>x.path));const missing=entries.filter(x=>!have.has(x.path));
    const estimate=await navigator.storage?.estimate?.().catch(()=>undefined);
    if(estimate?.quota!==undefined&&estimate.usage!==undefined&&missing.reduce((n,e)=>n+e.bytes,0)>estimate.quota-estimate.usage){setStatus('space');return;}
-   for(const entry of missing){if(abort.signal.aborted||(auto&&!canAutoDownload(mode,navigator.onLine,networkInfo()))){setStatus('paused');return;}await downloadEntry(entry,abort.signal);if(mounted.current)setSaved(await savedPack(entries));}
+   for(const entry of missing){if(abort.signal.aborted||!allowed()){setStatus('paused');return;}await downloadEntry(entry,abort.signal,document.baseURI,allowed);if(mounted.current)setSaved(await savedPack(entries));}
    if(mounted.current)setStatus('ready');
   }catch{if(mounted.current)setStatus(abort.signal.aborted?'paused':'error');}
   finally{controller.current=null;if(mounted.current){setBusy(false);try{setSaved(await savedPack(entries));}catch{}}}

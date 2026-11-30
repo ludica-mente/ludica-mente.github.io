@@ -199,6 +199,7 @@ export const CriancaPage: React.FC<CriancaPageProps> = ({
     return DEFAULT_ROTINA;
   });
   const [customRotText, setCustomRotText] = useState('');
+  const [routineStored,setRoutineStored]=useState(true);
 
   // Emoções
   const [selectedEmoIdx, setSelectedEmoIdx] = useState(0);
@@ -295,9 +296,9 @@ export const CriancaPage: React.FC<CriancaPageProps> = ({
   // Persist rotina
   useEffect(() => {
     try {
-      localStorage.setItem(ROTINA_KEY, JSON.stringify(rotina));
+      localStorage.setItem(ROTINA_KEY, JSON.stringify(rotina));setRoutineStored(true);
     } catch {
-      // ignore
+      setRoutineStored(false);
     }
   }, [rotina]);
 
@@ -458,7 +459,7 @@ export const CriancaPage: React.FC<CriancaPageProps> = ({
     ctx.fillRect(0, 0, c.width, c.height);
     ctx.fillStyle = '#2D2A4A';
     ctx.font = 'bold 44px sans-serif';
-    ctx.fillText('Minha Rotina do Dia — Ludicamente', 60, 88);
+    ctx.fillText(tx(['Minha rotina do dia · Ludicamente','My daily routine · Ludicamente','Mi rutina del día · Ludicamente']), 60, 88, 840);
     rotina.forEach((step, idx) => {
       const col = idx % 2;
       const row = Math.floor(idx / 2);
@@ -473,7 +474,8 @@ export const CriancaPage: React.FC<CriancaPageProps> = ({
       ctx.font = 'bold 54px sans-serif';
       ctx.fillText(step.e, x + 28, y + 95);
       ctx.font = 'bold 28px sans-serif';
-      ctx.fillText(`${idx + 1}. ${step.t}`, x + 108, y + 92, 270);
+      ctx.fillText(`${idx + 1}. ${controlText(locale,step.t)}`, x + 108, y + 92, 270);
+      if(step.done){ctx.font='bold 26px sans-serif';ctx.fillText('✓',x+340,y+150);}
     });
     const a = document.createElement('a');
     a.href = c.toDataURL('image/png');
@@ -495,17 +497,17 @@ export const CriancaPage: React.FC<CriancaPageProps> = ({
     ctx.fillRect(40, 40, c.width - 80, 160);
     ctx.fillStyle = '#2D2A4A';
     ctx.font = 'bold 50px sans-serif';
-    ctx.fillText(title, 80, 120);
+    ctx.fillText(title, 80, 120,1080);
     ctx.font = '28px sans-serif';
     ctx.fillStyle = '#6B6785';
-    ctx.fillText('Ludicamente, Orientação Parental — Material educativo para famílias', 80, 168);
+    ctx.fillText(tx(['Ludicamente · Material educativo para famílias','Ludicamente · Educational resource for families','Ludicamente · Material educativo para familias']),80,168,1080);
 
     if (id === 'emocoes') {
       EMOCOES.forEach((em, idx) => {
         const col = idx % 2;
         const row = Math.floor(idx / 2);
         const x = 60 + col * 570;
-        const y = 250 + row * 470;
+        const y = 230 + row * 470;
         ctx.strokeStyle = '#2D2A4A';
         ctx.lineWidth = 5;
         ctx.strokeRect(x, y, 540, 430);
@@ -513,7 +515,7 @@ export const CriancaPage: React.FC<CriancaPageProps> = ({
         ctx.fillText(em.e, x + 190, y + 200);
         ctx.fillStyle = '#2D2A4A';
         ctx.font = 'bold 46px sans-serif';
-        ctx.fillText(em.nome, x + 170, y + 300);
+        ctx.fillText(controlText(locale,em.nome), x + 36, y + 300,468);
         ctx.font = '26px sans-serif';
         ctx.fillStyle = '#6B6785';
         ctx.fillText(em.frase, x + 36, y + 370, 468);
@@ -923,7 +925,7 @@ export const CriancaPage: React.FC<CriancaPageProps> = ({
                     }}
                   />
                 </svg>
-                <div className="miolo">
+                <div className="miolo" role="timer" aria-label={tx(['Tempo restante','Remaining time','Tiempo restante'])}>
                   <b>
                     {String(Math.floor(timerLeft / 60)).padStart(2, '0')}:
                     {String(timerLeft % 60).padStart(2, '0')}
@@ -1064,7 +1066,7 @@ export const CriancaPage: React.FC<CriancaPageProps> = ({
                 if (!customRotText.trim()||rotina.length>=40) return;
                 setRotina((prev) => [
                   ...prev,
-                  { id: `rc-${Date.now()}`, e: '⭐', t: customRotText.trim(), done: false },
+                  { id: `rc-${crypto.randomUUID()}`, e: '⭐', t: customRotText.trim(), done: false },
                 ]);
                 setCustomRotText('');
               }}
@@ -1072,6 +1074,7 @@ export const CriancaPage: React.FC<CriancaPageProps> = ({
               <span lang={locale}>{tx(["+ Adicionar","+ Add","+ Añadir"])}</span></button>
           </div>
 
+          <p role="status">{rotina.filter(r=>r.done).length}/{rotina.length} {tx(['etapas concluídas','steps completed','pasos completados'])}{!routineStored?' · '+tx(['Não foi possível salvar neste dispositivo.','Unable to save on this device.','No se pudo guardar en este dispositivo.']):''}</p>
           <div className="rot-lista">
             {rotina.map((item, idx) => (
               <div key={item.id} className={`rot-item ${item.done ? 'ok' : ''}`}>
@@ -1159,6 +1162,7 @@ export const CriancaPage: React.FC<CriancaPageProps> = ({
                   ? tx(['Cheire a flor 🌸 (Puxe o ar)','Smell the flower 🌸 (Breathe in)','Huele la flor 🌸 (Inhala)'])
                   : tx(['Sopre a vela 🕯️ (Solte o ar)','Blow out the candle 🕯️ (Breathe out)','Sopla la vela 🕯️ (Exhala)'])}
             </div>
+            {respRunning&&<p>{tx(['Respire naturalmente. Pare se sentir desconforto.','Breathe naturally. Stop if uncomfortable.','Respira con naturalidad. Detente si sientes molestias.'])}</p>}
             {respRunning ? (
               <span className="tag"><span lang={locale}>{tx(["Ciclo","Cycle","Ciclo"])}</span>{respCycle} <span lang={locale}>{tx(["de 5","of 5","de 5"])}</span></span>
             ) : null}

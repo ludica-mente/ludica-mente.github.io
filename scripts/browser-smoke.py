@@ -150,7 +150,7 @@ with tempfile.TemporaryDirectory() as temp:
                 expect(page.locator('.lud-brand svg')).to_be_visible()
                 expect(page.locator('.brand-ludi-face')).to_have_attribute('href',__import__('re').compile(r'ludi-face\.webp$'))
                 expect(page.locator('footer .footer-ludi-face')).to_have_count(1)
-                expect(page.locator('link[rel=icon]')).to_have_attribute('href',__import__('re').compile(r'ludi-face\.webp$'))
+                expect(page.locator('link[rel=icon]')).to_have_attribute('href',__import__('re').compile(r'pwa-icon-192\.png$'))
                 page.wait_for_function("()=>{const image=document.querySelector('footer .footer-ludi-face');return image.complete && image.naturalWidth>0}")
                 expect(page.locator('nav.tabs a.tab')).to_have_count(5)
                 expect(page.locator('nav.tabs a.tab .n-longo')).to_have_text(['Início','Descobrir','Brincar juntos','Vida em família','Nossa equipe'])

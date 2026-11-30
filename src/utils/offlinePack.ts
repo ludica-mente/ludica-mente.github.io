@@ -8,6 +8,14 @@ export function networkInfo():Network|undefined{return (navigator as Navigator &
 export function canAutoDownload(mode:PackMode,online:boolean,connection?:Pick<Network,'type'|'saveData'>){
  return online&&!connection?.saveData&&(mode==='any'||(mode==='wifi'&&['wifi','ethernet'].includes(connection?.type||'')));
 }
+// A manual action in an unidentified network requires explicit Wi-Fi confirmation.
+export function canContinueDownload(mode:PackMode,online:boolean,connection:Pick<Network,'type'|'saveData'>|undefined,automatic:boolean,confirmed:boolean){
+ if(!online||connection?.saveData)return false;
+ if(automatic)return canAutoDownload(mode,online,connection);
+ if(mode==='any')return true;
+ if(connection?.type==='cellular')return false;
+ return ['wifi','ethernet'].includes(connection?.type||'')||(confirmed&&(!connection?.type||connection.type==='unknown'));
+}
 export function packMode():PackMode{try{const v=localStorage.getItem(MODE_KEY);return v==='manual'||v==='any'?v:'wifi';}catch{return 'wifi';}}
 export function setPackMode(mode:PackMode){try{localStorage.setItem(MODE_KEY,mode);}catch{return;}void persistWorkerMode(mode);window.dispatchEvent(new Event('ludi-pack-mode'));}
 export async function persistWorkerMode(mode:PackMode){
@@ -53,19 +61,19 @@ export async function cachedPackBlob(entry:PackEntry,base=document.baseURI){
 export async function cachedPdf(asset:string){
  try{const manifest=await loadPack();const entry=manifest.entries.find(e=>e.kind==='pdf'&&e.path===asset);return entry?await cachedPackBlob(entry):null;}catch{return null;}
 }
-export async function downloadEntry(entry:PackEntry,signal:AbortSignal,base=document.baseURI){
- if(!isPackEntry(entry))throw Error('invalid entry');
+export async function downloadEntry(entry:PackEntry,signal:AbortSignal,base=document.baseURI,allowed:()=>boolean=()=>true){
+ if(!isPackEntry(entry)||!allowed()||signal.aborted)throw Error('invalid entry or network');
  const url=packURL(entry,base);if(new URL(url).origin!==location.origin)throw Error('origin');
  const cache=await caches.open(packCache(base));const key=packKey(entry,base);
  if(await cache.match(key))return;
  const res=await fetch(url,{signal,credentials:'omit',redirect:'error',cache:'no-store'});
  if(!res.ok||res.status!==200||res.type==='opaque'||!res.body)throw Error('download');
  const reader=res.body.getReader();const chunks:Uint8Array<ArrayBuffer>[]=[];let size=0;
- try{while(true){const {done,value}=await reader.read();if(done)break;if(signal.aborted)throw Error('cancelled');size+=value.byteLength;if(size>entry.bytes)throw Error('size');chunks.push(new Uint8Array(value));}}finally{await reader.cancel().catch(()=>{});}
- if(size!==entry.bytes||signal.aborted)throw Error('size');
+ try{while(true){const {done,value}=await reader.read();if(done)break;if(signal.aborted||!allowed())throw Error('cancelled');size+=value.byteLength;if(size>entry.bytes)throw Error('size');chunks.push(new Uint8Array(value));}}finally{await reader.cancel().catch(()=>{});}
+ if(size!==entry.bytes||signal.aborted||!allowed())throw Error('size');
  const bytes=new Uint8Array(size);let offset=0;for(const c of chunks){bytes.set(c,offset);offset+=c.byteLength;}
  const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
- if(digest!==entry.sha256||signal.aborted)throw Error('integrity');
+ if(digest!==entry.sha256||signal.aborted||!allowed())throw Error('integrity');
  await cache.put(key,new Response(bytes,{headers:{'Content-Type':entry.mime,'Content-Length':String(size)}}));
 }
 export async function clearPack(base=document.baseURI){await caches.delete(packCache(base));}

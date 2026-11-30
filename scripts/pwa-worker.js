@@ -60,7 +60,7 @@ self.addEventListener('fetch', event => {
 });
 
 // Activation is requested explicitly by the user; the entire core is already cached.
-self.addEventListener('message', event => {if(event.data?.type==='LUDI_ACTIVATE_UPDATE')event.waitUntil(self.skipWaiting());});
+self.addEventListener('message', event => {if(event.data?.type==='LUDI_ACTIVATE_UPDATE')event.waitUntil((async()=>{if(await updateAllowed())await self.skipWaiting();})());});
 
 async function backgroundAllowed(){
  const mode=await (await caches.open(policyCache)).match(new URL('network-policy',root)).then(r=>r?.text());
@@ -77,7 +77,7 @@ async function syncPack(){
   if(!/^(materiais\/[a-z0-9][a-z0-9-]*\.pdf|midia\/[a-z0-9][a-z0-9-]*\.(mp3|ogg|wav|mp4|webm))$/.test(entry.path)||!Number.isSafeInteger(entry.bytes)||entry.bytes<1||entry.bytes>64*1024*1024||!/^[a-f0-9]{64}$/.test(entry.sha256))continue;
   const url=new URL(entry.path,root);const key=new URL(url);key.searchParams.set('offline-sha256',entry.sha256);
   if(await cache.match(key))continue;
-  const abort=new AbortController();const changed=()=>{if(self.navigator.connection?.saveData||self.navigator.connection?.type==='cellular')abort.abort();};
+  const abort=new AbortController();const changed=()=>{void backgroundAllowed().then(ok=>{if(!ok)abort.abort();});};
   self.navigator.connection?.addEventListener('change',changed);
   try{
    const res=await fetch(url,{signal:abort.signal,credentials:'omit',redirect:'error',cache:'no-store'});
