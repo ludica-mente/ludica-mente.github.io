@@ -1,0 +1,80 @@
+// Runtime-independent HTTP boundary. No request bodies, credentials or prompts in logs.
+import {AI_PRESETS} from '../shared/ai-provider-catalog.mjs';
+import {sealCredential} from './credential-envelope.mjs';
+import {runGateway} from './ai-gateway-service.mjs';
+import {Buffer} from 'node:buffer';
+const uuid=v=>typeof v==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
+const integer=(v,min,max)=>Number.isSafeInteger(v)&&v>=min&&v<=max;
+const string=(v,max)=>typeof v==='string'&&v.trim().length>0&&v.length<=max;
+const families=new Set(AI_PRESETS.map(p=>p.id));
+const actions=new Set(['status','providers','create_provider','edit_provider','rotate_provider','revoke_provider','monitor','content_list','content_save','content_archive','ask']);
+export function providerDraft(b){
+ if(!b||!families.has(b.family)||!string(b.label,120)||!string(b.model,200)||!uuid(b.groupId)||!integer(b.maxOutputTokens,1,512)||!integer(b.priority,1,1000))return null;
+ if(!['minuteRequests','minuteTokens','dailyRequests','dailyTokens','monthlyRequests','monthlyTokens','maxConcurrent'].every(k=>integer(b[k],1,k==='maxConcurrent'?20:100000000)))return null;
+ return Object.fromEntries(['family','label','model','groupId','maxOutputTokens','priority','minuteRequests','minuteTokens','dailyRequests','dailyTokens','monthlyRequests','monthlyTokens','maxConcurrent'].map(k=>[k,b[k]]));
+}
+async function readJson(req){
+ if(!req.headers.get('content-type')?.toLowerCase().startsWith('application/json')||!req.body)throw Error('body');
+ const reader=req.body.getReader();let n=0;const chunks=[];
+ try{while(true){const {done,value}=await reader.read();if(done)break;n+=value.byteLength;if(n>32768){await reader.cancel();throw Error('size');}chunks.push(value);}return JSON.parse(Buffer.concat(chunks).toString('utf8'));}finally{reader.releaseLock();}
+}
+export function createLudiHandler({origins,authenticate,storeFor,masterKey,gatewayFor,enabled=false}){
+ const allowed=new Set(origins);
+ return async req=>{
+  const origin=req.headers.get('origin')||'';
+  const headers={'Content-Type':'application/json;charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Vary':'Origin'};
+  if(allowed.has(origin))Object.assign(headers,{'Access-Control-Allow-Origin':origin,'Access-Control-Allow-Headers':'authorization,apikey,content-type','Access-Control-Allow-Methods':'POST,OPTIONS','Access-Control-Max-Age':'600'});
+  const json=(status,body)=>new Response(JSON.stringify(body),{status,headers});
+  if(!allowed.has(origin))return json(403,{error:'origin'});
+  if(req.method==='OPTIONS')return new Response(null,{status:204,headers});
+  if(req.method!=='POST')return json(405,{error:'method'});
+  const ref=crypto.randomUUID();
+  try{
+   const token=req.headers.get('authorization')?.match(/^Bearer ([A-Za-z0-9_.-]{20,8192})$/)?.[1];
+   if(!token)return json(401,{error:'authentication',ref});
+   const user=await authenticate(token);
+   if(!uuid(user?.id))return json(401,{error:'authentication',ref});
+   const b=await readJson(req).catch(()=>null);
+   if(!b||!actions.has(b.action))return json(400,{error:'invalid_request',ref});
+   const store=storeFor(user.id);
+   const access=await store.access();
+   if(b.action==='status')return json(200,{admin:access?.admin===true,eligible:access?.eligible===true,aiEnabled:enabled&&access?.eligible===true});
+   if(b.action==='ask'){
+    if(!enabled||access?.eligible!==true||b.consent!==true||!string(b.question,300)||!uuid(b.id))return json(403,{error:'unavailable',ref});
+    const result=await runGateway({...gatewayFor(store,user),request:{id:b.id,session:user.id,question:b.question.trim()}});
+    return json(200,result);
+   }
+   if(access?.admin!==true)return json(403,{error:'forbidden',ref});
+   if(['providers','monitor','content_list'].includes(b.action))return json(200,{data:await store.admin(b.action,{})});
+   if(['create_provider','edit_provider'].includes(b.action)){
+    const draft=providerDraft(b.provider);
+    const id=b.action==='create_provider'?crypto.randomUUID():b.id;
+    if(!draft||!uuid(id)||(b.action==='edit_provider'&&!integer(b.revision,1,2147483646)))return json(400,{error:'invalid_provider',ref});
+    const payload={id,revision:b.revision??null,provider:draft};
+    if(b.action==='create_provider'){
+     if(!string(b.secret,4096)||b.secret.length<8||/[\r\n]/.test(b.secret)||!masterKey)return json(400,{error:'invalid_credential',ref});
+     payload.envelope=sealCredential(b.secret,masterKey,id);
+    }
+    return json(200,{data:await store.admin(b.action,payload)});
+   }
+   if(['rotate_provider','revoke_provider'].includes(b.action)){
+    if(!uuid(b.id)||!integer(b.revision,1,2147483646))return json(400,{error:'invalid_provider',ref});
+    const payload={id:b.id,revision:b.revision};
+    if(b.action==='rotate_provider'){
+     if(!string(b.secret,4096)||b.secret.length<8||/[\r\n]/.test(b.secret)||!masterKey)return json(400,{error:'invalid_credential',ref});
+     payload.envelope=sealCredential(b.secret,masterKey,b.id);
+    }
+    return json(200,{data:await store.admin(b.action,payload)});
+   }
+   if(b.action==='content_save'){
+    if(!string(b.title,200)||!string(b.text,12000)||!string(b.source,500)||(b.id&&!uuid(b.id)))return json(400,{error:'invalid_content',ref});
+    return json(200,{data:await store.admin(b.action,{id:b.id||crypto.randomUUID(),title:b.title.trim(),text:b.text.trim(),source:b.source.trim(),revision:b.revision??null})});
+   }
+   if(b.action==='content_archive'){
+    if(!uuid(b.id)||!integer(b.revision,1,2147483646))return json(400,{error:'invalid_content',ref});
+    return json(200,{data:await store.admin(b.action,{id:b.id,revision:b.revision})});
+   }
+   return json(400,{error:'invalid_request',ref});
+  }catch{return json(503,{error:'unavailable',ref});}
+ };
+}

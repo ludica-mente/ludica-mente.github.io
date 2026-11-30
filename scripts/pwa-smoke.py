@@ -100,7 +100,10 @@ with tempfile.TemporaryDirectory() as temp:
             expect(pack_panel.get_by_role('switch',name='Usar Wi-Fi automaticamente')).to_be_checked()
             expect(pack_panel.get_by_role('switch',name='Permitir dados móveis')).not_to_be_checked()
             page.on('dialog',lambda dialog:dialog.accept())
-            pack_panel.get_by_role('button',name='Baixar tudo',exact=True).click()
+            # Confirm the automatic or manual path, never click a completed download.
+            if pack_panel.get_by_role('button',name='Abrir offline',exact=True).count()==0:
+                if pack_panel.get_by_role('button',name='Baixar tudo',exact=True).is_enabled():
+                    pack_panel.get_by_role('button',name='Baixar tudo',exact=True).click()
             expect(pack_panel.get_by_role('button',name='Abrir offline',exact=True)).to_be_visible(timeout=20000)
             assert page.evaluate("""async()=>{const cache=await caches.open('ludicamente-offline-pack:v1:/ludicamente/');const keys=await cache.keys();return keys.length===1&&(await (await cache.match(keys[0])).text()).startsWith('%PDF-');}""")
             cached = page.evaluate('''async () => {
