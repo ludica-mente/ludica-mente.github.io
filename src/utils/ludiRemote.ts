@@ -44,7 +44,7 @@ export async function enrollTotp(){
   }
  }
  if(token()!==current)throw Error('Sessão alterada.');
- const result=await request('/auth/v1/factors',{factor_type:'totp',friendly_name:'Ludicamente'},current);if(typeof result?.id!=='string'||typeof result?.totp?.secret!=='string')throw Error('Não foi possível iniciar MFA.');const qrCode=totpQrImage(result.totp.qr_code);
+ const result=await request('/auth/v1/factors',{factor_type:'totp',friendly_name:'Ludicamente',issuer:'Ludicamente'},current);if(typeof result?.id!=='string'||typeof result?.totp?.secret!=='string')throw Error('Não foi possível iniciar MFA.');const qrCode=totpQrImage(result.totp.qr_code);
  return {id:String(result.id),secret:String(result.totp.secret),qrCode};}
 export async function verifyTotp(factorId:string,code:string){
  if(!/^[0-9a-f-]{36}$/i.test(factorId)||!/^\d{6}$/.test(code))throw Error('Código inválido.');

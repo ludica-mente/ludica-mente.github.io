@@ -12,3 +12,5 @@
 - Corrigido conflito de nome TOTP HTTP 422 após cadastro interrompido: ao solicitar uma nova configuração, a sessão autenticada consulta seus próprios fatores e usa a API Auth para remover somente fatores TOTP não verificados com nome Ludicamente. Fatores confirmados não são removidos. O teste simula cadastro pendente, exclusão restrita e novo QR. Nenhum segredo é registrado.
 
 - QR de cadastro: logs reais confirmaram DELETE 200 do fator pendente e POST 200 do novo fator. Normalização de SVG ampliada para XML/DOCTYPE, data URLs UTF-8 e Base64, com teste unitário e casos distintos no navegador. Caso a imagem não carregue, mensagem explícita e chave manual. Sem leitura ou persistência de segredo.
+
+- Cadastro TOTP: emissor (`issuer`) explicitamente Ludicamente, além de `friendly_name`, para identificar novos registros no aplicativo autenticador e evitar o nome padrão localhost:3000. Teste de navegador verifica o payload de cadastro. Fatores já verificados permanecem intactos; entradas existentes no autenticador não são renomeadas remotamente.
