@@ -3257,3 +3257,8 @@ footer .offline-view iframe{height:60vh;border:1px solid currentColor;}
 .preferences-dialog .app-settings-block .app-switch{display:flex;align-items:center;justify-content:space-between;}
 .preferences-dialog .app-settings-block .app-switch input{display:inline-block!important;width:48px!important;height:28px!important;min-height:28px;}
 .app-revision{font-size:.9em;font-weight:650;}
+
+.ludi-remote-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;margin-block:14px;align-items:end;}
+.ludi-remote-form label{min-width:0;display:grid;gap:4px;}
+.ludi-remote-form :is(input,select,textarea){width:100%;max-width:100%;min-width:0;min-height:44px;font:inherit;}
+.admin-connected{margin-block:16px;overflow-wrap:anywhere;}.admin-connected details{padding:12px;border:1px solid var(--line);margin-block:10px;border-radius:10px;}.admin-connected summary{cursor:pointer;font-weight:750;min-height:32px;}.admin-audit-json{white-space:pre-wrap;overflow-wrap:anywhere;max-height:320px;overflow:auto;}
