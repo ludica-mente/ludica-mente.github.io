@@ -37,7 +37,7 @@ with tempfile.TemporaryDirectory() as temp:
                     page.goto(base+hash);expect(page.locator('main')).to_be_visible();expect(page.locator('[data-loading=page]')).to_have_count(0);expect(page.get_by_text('Ops! Algo saiu do previsto')).to_have_count(0)
                     expect(page.locator('main section, main h1, main h2').first).to_be_visible()
                 def open_settings():
-                    page.locator('.quick-settings').click();expect(page.locator('#portal-settings')).to_be_visible()
+                    page.locator('.site-settings-entry').click();expect(page.locator('#portal-settings')).to_be_visible()
                 def close_settings():
                     page.locator('.settings-close').click();expect(page.locator('#portal-settings')).not_to_be_visible()
                 for h in ['#inicio','#paginas','#aprender','#crianca','#familia','#sobre','#admin','#inexistente']:
@@ -180,16 +180,19 @@ with tempfile.TemporaryDirectory() as temp:
                 page.wait_for_function("()=>{const image=document.querySelector('footer .footer-ludi-face');return image.complete && image.naturalWidth>0}")
                 expect(page.locator('nav.tabs a.tab')).to_have_count(5)
                 expect(page.locator('nav.tabs a.tab .n-longo')).to_have_text(['Início','Descobrir','Brincar juntos','Vida em família','Nossa equipe'])
+                expect(page.locator('nav.tabs .quick-font')).to_have_count(0)
+                expect(page.locator('nav.tabs .quick-settings')).to_have_count(0)
+                expect(page.locator('nav.tabs a.tab .e svg:visible')).to_have_count(5)
+                open_settings()
                 expect(page.locator('.quick-font output')).to_have_text('100%')
                 initial_font=page.locator('.lud-hero h1').evaluate('el=>parseFloat(getComputedStyle(el).fontSize)')
                 page.locator('.quick-font button').last.click();expect(page.locator('.quick-font output')).to_have_text('106%')
                 assert page.locator('.lud-hero h1').evaluate('el=>parseFloat(getComputedStyle(el).fontSize)')>initial_font
                 page.locator('.quick-font button').first.click();expect(page.locator('.quick-font output')).to_have_text('100%')
                 expect(page.get_by_role('button',name='Diminuir fonte',exact=True)).to_be_visible();expect(page.get_by_role('button',name='Aumentar fonte',exact=True)).to_be_visible()
-                open_settings()
                 expect(page.locator('#portal-theme')).to_be_visible();expect(page.locator('#portal-language')).to_be_visible();expect(page.locator('#portal-voice')).to_be_visible()
                 # Real pointer dismissal, not a synthetic click on the dialog node.
-                settings=page.locator('#portal-settings');gear=page.locator('.quick-settings')
+                settings=page.locator('#portal-settings');gear=page.locator('.site-settings-entry')
                 # Ordinary browser pages never expose app-only controls.
                 expect(settings.locator('.app-network-settings')).to_have_count(0)
                 expect(page.locator('footer .app-network-settings')).to_have_count(0)
@@ -246,7 +249,7 @@ with tempfile.TemporaryDirectory() as temp:
                 close_settings()
                 page.reload();open_settings();expect(voice).to_have_value('device');close_settings()
                 go('#orientacoes/autismo');expect(page.locator('.breadcrumbs')).to_contain_text('Autismo')
-                go('#inicio');open_settings();expect(page.locator('#portal-theme')).to_be_visible();expect(page.locator('#portal-language')).to_be_visible();close_settings();expect(page.get_by_role('button',name='Aumentar fonte',exact=True)).to_be_visible()
+                go('#inicio');open_settings();expect(page.locator('#portal-theme')).to_be_visible();expect(page.locator('#portal-language')).to_be_visible();expect(page.get_by_role('button',name='Aumentar fonte',exact=True)).to_be_visible();close_settings()
                 expect(page.locator('.lud-path')).to_have_count(4)
                 expect(page.locator('.lud-mascot-button img')).to_be_visible()
                 tip=page.locator('#lud-tip')

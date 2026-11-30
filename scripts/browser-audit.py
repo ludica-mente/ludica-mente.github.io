@@ -117,8 +117,10 @@ with tempfile.TemporaryDirectory() as temp:
                         nav=page.locator('nav.tabs');expect(page.locator('header.top')).to_have_count(0)
                         expect(nav.locator('a.tab')).to_have_count(5)
                         expect(nav.locator('.pwa-menu-entry')).to_be_visible()
-                        expect(page.locator('footer #pwa-install-panel')).to_have_count(1)
-                        expect(nav.locator('.quick-font output')).to_be_visible()
+                        expect(page.locator('footer #pwa-install-panel')).to_have_count(0)
+                        expect(page.locator('#portal-app-settings #pwa-install-panel')).to_have_count(1)
+                        expect(nav.locator('.quick-font')).to_have_count(0)
+                        expect(nav.locator('a.tab .e svg:visible')).to_have_count(5)
                         assert nav.locator('.quick-controls').evaluate("el=>parseFloat(getComputedStyle(el).borderInlineStartWidth)>0 || parseFloat(getComputedStyle(el).borderTopWidth)>0"), 'navigation separator'
                         expect(page.locator('footer .back-to-top')).to_have_count(1)
                         if theme=='dark':
@@ -132,10 +134,10 @@ with tempfile.TemporaryDirectory() as temp:
                         assert page.locator('.home-panel .sub').first.evaluate('el=>parseFloat(getComputedStyle(el).fontSize)>=parseFloat(getComputedStyle(document.documentElement).fontSize)*1.125-.1'), 'lower home readable text'
 
 
-                        settings=page.locator('#portal-settings');gear=page.locator('.quick-settings')
+                        settings=page.locator('#portal-settings');gear=page.locator('.site-settings-entry')
                         expect(settings).not_to_be_visible();gear.click();expect(settings).to_be_visible()
                         expect(settings.locator('.settings-close')).to_be_focused()
-                        for selector in ('#portal-theme','#portal-language','#portal-voice'):
+                        for selector in ('#portal-theme','#portal-language','#portal-voice','#portal-brightness','#portal-volume','.quick-font output'):
                             expect(settings.locator(selector)).to_be_visible()
                         rect=settings.bounding_box();assert rect['x']>=-1 and rect['x']+rect['width']<=width+1,rect
                         assert settings.evaluate('el=>el.scrollWidth<=el.clientWidth+2'),(width,font,locale,'settings overflow')

@@ -7,7 +7,7 @@ import type {Locale} from '../utils/locale';
 import {PortalIcon} from './PortalIcon';
 import {localNews} from '../data/novidades';
 
-export function PwaInstallPanel({locale}:{locale:Locale}){
+export function PwaInstallPanel({locale,onNavigate}:{locale:Locale;onNavigate?:()=>void}){
  const t=(pt:string,en:string,es:string)=>locale==='en'?en:locale==='es'?es:pt;
  const [installState,setInstallState]=useState(installationState);
  const standalone=installState==='standalone';
@@ -40,7 +40,7 @@ export function PwaInstallPanel({locale}:{locale:Locale}){
  {waiting&&<p role="status">{t('Nova versão preparada. A atualização recarrega o aplicativo quando autorizada.','New version ready. The app reloads when the update is authorized.','Nueva versión lista. La aplicación se recarga cuando se autoriza.')}</p>}
  <OfflinePackPanel locale={locale} installed={standalone}/>
  <label className="pwa-install-news"><input type="checkbox" checked={news} onChange={e=>{const next=e.target.checked;setNews(next);if(next)markSeen();try{localStorage.setItem('ludicamente.pwa.news',String(next));}catch{}}}/> {t('Mostrar avisos locais de atualização e novidades','Show local update and news notices','Mostrar avisos locales de actualización y novedades')}</label>
- {news&&seen!==editorialId&&<div role="status"><p>{t('Há novidades no acervo.','New resources in the library.','Hay novedades en la biblioteca.')}</p><a className="btn ghost sm" href="#aprender" onClick={markSeen}>{t('Ver acervo','View library','Ver biblioteca')}</a> <button className="btn ghost sm" type="button" onClick={markSeen}>{t('Dispensar aviso','Dismiss notice','Descartar aviso')}</button></div>}
+ {news&&seen!==editorialId&&<div role="status"><p>{t('Há novidades no acervo.','New resources in the library.','Hay novedades en la biblioteca.')}</p><a className="btn ghost sm" href="#aprender" onClick={()=>{markSeen();onNavigate?.();}}>{t('Ver acervo','View library','Ver biblioteca')}</a> <button className="btn ghost sm" type="button" onClick={markSeen}>{t('Dispensar aviso','Dismiss notice','Descartar aviso')}</button></div>}
  {news&&waiting&&<p>{t('Atualização disponível para instalação.','Update available.','Actualización disponible.')}</p>}
  <p>{t('Sem notificações push nesta versão. Não solicitamos permissão nem coletamos dados.','No push notifications yet. No permission or data collection.','Sin notificaciones push ni recogida de datos.')}</p></>}
  </section>;

@@ -3206,28 +3206,28 @@ nav.tabs.lud-navigation .pwa-menu-entry .portal-icon{width:20px;height:20px;flex
 
 /* Dedicated full-width app surface at the start of the footer. Solid colors,
    independent from the footer/card theme, prevent white text on light cards. */
-footer .pwa-install-panel{grid-column:1/-1;min-width:0;padding:clamp(16px,3vw,30px);border:2px solid #B9D9AF;border-radius:20px;background:#173B25;color:#FFFFFF;display:grid;gap:12px;justify-items:start;overflow-wrap:anywhere;}
-footer .pwa-install-panel h3{font-size:clamp(1.5rem,2.4vw,2rem);font-weight:850;line-height:1.25;margin:0;}
-footer .pwa-install-panel :is(h3,p,label){color:inherit;text-shadow:none;}
-footer .pwa-install-panel p{margin:0;}
-footer .pwa-install-panel .pwa-install-status{font-weight:750;}
-footer .pwa-install-panel .pwa-install-primary{display:inline-flex;align-items:center;justify-content:center;gap:10px;max-width:100%;min-height:52px;min-width:44px;padding:12px 22px;background:#E0F7D5;color:#142C1B;border:2px solid #E0F7D5;font-size:1.125rem;font-weight:850;white-space:normal;line-height:1.4;text-align:center;}
-footer .pwa-install-panel .pwa-install-news{display:flex;align-items:center;gap:10px;min-height:44px;font-size:1rem;line-height:1.5;}
-footer .pwa-install-panel .pwa-install-news input{width:24px;height:24px;flex:none;accent-color:#B9D9AF;}
-footer .pwa-install-panel .pwa-install-help{display:grid;gap:12px;justify-items:start;max-width:100%;}
-:root[data-contrast="high"] footer .pwa-install-panel{background:var(--card);color:var(--ink);border-color:var(--ink);}
-:root[data-contrast="high"] footer .pwa-install-panel .pwa-install-primary{background:var(--ink);color:var(--on-ink);border-color:var(--ink);}
-@media(max-width:760px){footer .pwa-install-panel .pwa-install-primary{width:100%;}}
+.app-preferences-dialog .pwa-install-panel{grid-column:1/-1;min-width:0;padding:clamp(16px,3vw,30px);border:2px solid #B9D9AF;border-radius:20px;background:#173B25;color:#FFFFFF;display:grid;gap:12px;justify-items:start;overflow-wrap:anywhere;}
+.app-preferences-dialog .pwa-install-panel h3{font-size:clamp(1.5rem,2.4vw,2rem);font-weight:850;line-height:1.25;margin:0;}
+.app-preferences-dialog .pwa-install-panel :is(h3,p,label){color:inherit;text-shadow:none;}
+.app-preferences-dialog .pwa-install-panel p{margin:0;}
+.app-preferences-dialog .pwa-install-panel .pwa-install-status{font-weight:750;}
+.app-preferences-dialog .pwa-install-panel .pwa-install-primary{display:inline-flex;align-items:center;justify-content:center;gap:10px;max-width:100%;min-height:52px;min-width:44px;padding:12px 22px;background:#E0F7D5;color:#142C1B;border:2px solid #E0F7D5;font-size:1.125rem;font-weight:850;white-space:normal;line-height:1.4;text-align:center;}
+.app-preferences-dialog .pwa-install-panel .pwa-install-news{display:flex;align-items:center;gap:10px;min-height:44px;font-size:1rem;line-height:1.5;}
+.app-preferences-dialog .pwa-install-panel .pwa-install-news input{width:24px;height:24px;flex:none;accent-color:#B9D9AF;}
+.app-preferences-dialog .pwa-install-panel .pwa-install-help{display:grid;gap:12px;justify-items:start;max-width:100%;}
+:root[data-contrast="high"] .app-preferences-dialog .pwa-install-panel{background:var(--card);color:var(--ink);border-color:var(--ink);}
+:root[data-contrast="high"] .app-preferences-dialog .pwa-install-panel .pwa-install-primary{background:var(--ink);color:var(--on-ink);border-color:var(--ink);}
+@media(max-width:760px){.app-preferences-dialog .pwa-install-panel .pwa-install-primary{width:100%;}}
 
-footer .offline-pack{width:100%;min-width:0;display:grid;gap:12px;border-top:1px solid currentColor;padding-top:16px;}
-footer .offline-pack select{display:block;max-width:100%;width:100%;min-height:44px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;font:inherit;padding:8px;}
-footer .offline-pack label{max-width:100%;font-weight:750;}
-footer .offline-pack :is(ul,li,.btns,.offline-view){min-width:0;max-width:100%;overflow-wrap:anywhere;}
-footer .offline-pack li{margin-block:8px;}
-footer .offline-pack progress{width:100%;max-width:500px;}
-footer .offline-view{width:100%;display:grid;gap:8px;}
-footer .offline-view :is(video,audio,iframe){width:100%;max-width:100%;}
-footer .offline-view iframe{height:60vh;border:1px solid currentColor;}
+.app-preferences-dialog .offline-pack{width:100%;min-width:0;display:grid;gap:12px;border-top:1px solid currentColor;padding-top:16px;}
+.app-preferences-dialog .offline-pack select{display:block;max-width:100%;width:100%;min-height:44px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;font:inherit;padding:8px;}
+.app-preferences-dialog .offline-pack label{max-width:100%;font-weight:750;}
+.app-preferences-dialog .offline-pack :is(ul,li,.btns,.offline-view){min-width:0;max-width:100%;overflow-wrap:anywhere;}
+.app-preferences-dialog .offline-pack li{margin-block:8px;}
+.app-preferences-dialog .offline-pack progress{width:100%;max-width:500px;}
+.app-preferences-dialog .offline-view{width:100%;display:grid;gap:8px;}
+.app-preferences-dialog .offline-view :is(video,audio,iframe){width:100%;max-width:100%;}
+.app-preferences-dialog .offline-view iframe{height:60vh;border:1px solid currentColor;}
 
 .pwa-global-progress{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;padding:8px 16px;background:var(--card);color:var(--ink);border-bottom:1px solid var(--line);font-weight:750;}
 .pwa-global-progress progress{width:min(220px,100%);}
@@ -3305,3 +3305,25 @@ footer .offline-view iframe{height:60vh;border:1px solid currentColor;}
  .admin-module-folders{grid-template-columns:minmax(0,1fr);}
 }
 @media print{.admin-preview-layout>.admin-preview-body{display:grid!important;}.admin-folder-detail{display:grid!important;}.admin-back-modules,.admin-back-folders,.admin-folder-list{display:none!important;}}
+
+/* Site preferences and installed-app controls are separate accessible menus. */
+nav.tabs.lud-navigation .tab .e{display:inline-flex;flex:none;}
+nav.tabs.lud-navigation .tab>.portal-icon,nav.tabs.lud-navigation .tab .e .portal-icon{width:18px;height:18px;flex:none;stroke-width:1.9;}
+nav.tabs.lud-navigation .site-settings-entry,nav.tabs.lud-navigation .pwa-menu-entry{display:flex;align-items:center;gap:6px;white-space:normal;}
+nav.tabs.lud-navigation .tab{gap:5px;}
+nav.tabs.lud-navigation .site-settings-entry>span,nav.tabs.lud-navigation .pwa-menu-entry>span{min-width:0;overflow-wrap:anywhere;}
+@media(min-width:761px) and (max-width:1450px){nav.tabs.lud-navigation .wrap{padding-inline:1vw;gap:3px;}nav.tabs.lud-navigation .tab{padding-inline:5px;font-size:.9rem;}nav.tabs.lud-navigation .lud-brand{width:clamp(150px,13vw,200px);}}
+@media(max-width:760px){nav.tabs.lud-navigation .tab{min-width:0;justify-content:center;gap:5px;}.site-settings-entry{grid-column:auto;}nav.tabs.lud-navigation .quick-controls{grid-column:auto;border:0;justify-content:center;flex-wrap:wrap;}}
+.preferences-dialog .quick-font{display:flex;justify-content:space-between;align-items:center;gap:10px;border:0;padding:6px 0;}
+.preferences-dialog .quick-font button{min-width:48px;min-height:44px;border:1px solid var(--prefs-line);border-radius:10px;background:var(--prefs-surface);color:var(--prefs-ink);font-size:1.1rem;}
+.preferences-dialog .quick-font output{font-size:1rem;}
+.app-preferences-dialog{width:min(540px,100%);}
+.app-preferences-dialog .pwa-install-panel{padding:14px;gap:14px;margin-top:10px;}
+.app-preferences-dialog .pwa-install-panel .pwa-install-primary{background:#E0F7D5;color:#142C1B;border-color:#E0F7D5;width:100%;}
+.app-preferences-dialog .pwa-install-panel .btn.ghost{color:var(--ink);background:var(--card);}
+.app-preferences-dialog .pwa-install-panel .app-switch input{display:inline-block!important;width:48px;height:28px;min-height:28px;}
+.app-preferences-dialog .pwa-install-panel :is(h3,h4,p,label){color:inherit;}
+.app-preferences-dialog .offline-pack .btns{display:grid;gap:8px;width:100%;}
+.app-preferences-dialog .pwa-install-panel .offline-pack{overflow-wrap:anywhere;}
+:root:not([data-contrast="high"]):not([data-reading-mode="true"]) .lud-home-page:not(.lud-reading-home){--home-wall-opacity:calc(var(--pastel-wall) * var(--portal-background-brightness,1));}
+:root:not([data-contrast="high"]):not([data-reading-mode="true"]) .lud-inner-shell{--inner-wall-opacity:calc(var(--pastel-wall) * var(--portal-background-brightness,1));}
