@@ -33,6 +33,11 @@ jobs:
       - run: python scripts/browser-smoke.py
       - run: python scripts/browser-audit.py
       - run: python scripts/pwa-smoke.py
+      - name: Configuração pública da integração (opcional)
+        env:
+          VITE_LUDI_SUPABASE_URL: ${{ vars.LUDI_SUPABASE_URL }}
+          VITE_LUDI_SUPABASE_PUBLISHABLE_KEY: ${{ vars.LUDI_SUPABASE_PUBLISHABLE_KEY }}
+        run: bun run build && node scripts/verify-preview.mjs --dist
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

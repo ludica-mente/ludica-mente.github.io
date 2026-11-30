@@ -65,3 +65,16 @@ jobs:
         env:
           PGPASSWORD: ludi_test_only
         run: psql -h localhost -U postgres -d ludi_fixture -v ON_ERROR_STOP=1 -f backend/sql-test-fixture.sql
+
+  edge-contract:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: 'v2.x'
+      - run: node scripts/stage-edge.mjs "$RUNNER_TEMP/ludi-edge-stage"
+      - run: deno check "$RUNNER_TEMP/ludi-edge-stage/supabase/functions/ludi-api/index.ts"

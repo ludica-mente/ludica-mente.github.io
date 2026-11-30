@@ -1,0 +1,14 @@
+// Creates a disposable Supabase CLI project directory, never deploys.
+import {mkdirSync,copyFileSync,readFileSync,writeFileSync,existsSync} from 'node:fs';
+import {resolve,join,dirname} from 'node:path';
+const dest=process.argv[2];if(!dest)throw Error('Informe diretório novo de staging.');const root=resolve(dest);
+if(existsSync(root))throw Error('Diretório já existe; não sobrescrever.');
+const copy=(from,to)=>{mkdirSync(dirname(to),{recursive:true});copyFileSync(from,to);};
+const shared=join(root,'supabase','functions','_shared','ludi');
+for(const name of ['ludi-http.mjs','supabase-rest-store.mjs','credential-envelope.mjs','ai-gateway-service.mjs','ai-gateway-policy.mjs','ludi-router.mjs','provider-adapters.mjs'])copy(join('backend',name),join(shared,'backend',name));
+copy('shared/ai-provider-catalog.mjs',join(shared,'shared','ai-provider-catalog.mjs'));
+const entry=join(root,'supabase','functions','ludi-api','index.ts');mkdirSync(dirname(entry),{recursive:true});
+writeFileSync(entry,readFileSync('supabase/functions/ludi-api/index.ts','utf8').replaceAll('../../../backend/','../_shared/ludi/backend/'));
+writeFileSync(join(root,'supabase','config.toml'),'project_id = "ludicamente"\n[functions.ludi-api]\nverify_jwt = false\n');
+// The endpoint independently verifies the user JWT via Auth before any RPC.
+console.log('Pacote de implantação preparado sem segredos.');
