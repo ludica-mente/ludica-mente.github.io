@@ -1,4 +1,5 @@
 // Runtime-independent HTTP boundary. No request bodies, credentials or prompts in logs.
+import {operations,canOperate,validateAdminOperation} from './admin-operations.mjs';
 import {ADMIN_MODULES,validRecord,RECORD_STATES} from '../shared/admin-modules.mjs';
 import {AI_PRESETS} from '../shared/ai-provider-catalog.mjs';
 import {sealCredential} from './credential-envelope.mjs';
@@ -14,12 +15,17 @@ export function providerDraft(b){
  if(!['minuteRequests','minuteTokens','dailyRequests','dailyTokens','monthlyRequests','monthlyTokens','maxConcurrent'].every(k=>integer(b[k],1,k==='maxConcurrent'?20:100000000)))return null;
  return Object.fromEntries(['family','label','model','groupId','maxOutputTokens','priority','minuteRequests','minuteTokens','dailyRequests','dailyTokens','monthlyRequests','monthlyTokens','maxConcurrent'].map(k=>[k,b[k]]));
 }
+async function readBytes(req,max){
+ if(!req.body)throw Error('body');
+ const reader=req.body.getReader();let n=0;const chunks=[];
+ try{while(true){const {done,value}=await reader.read();if(done)break;n+=value.byteLength;if(n>max){await reader.cancel();throw Error('size');}chunks.push(value);}return Buffer.concat(chunks);}finally{reader.releaseLock();}
+}
 async function readJson(req){
  if(!req.headers.get('content-type')?.toLowerCase().startsWith('application/json')||!req.body)throw Error('body');
  const reader=req.body.getReader();let n=0;const chunks=[];
  try{while(true){const {done,value}=await reader.read();if(done)break;n+=value.byteLength;if(n>32768){await reader.cancel();throw Error('size');}chunks.push(value);}return JSON.parse(Buffer.concat(chunks).toString('utf8'));}finally{reader.releaseLock();}
 }
-export function createLudiHandler({origins,authenticate,storeFor,masterKey,gatewayFor,enabled=false}){
+export function createLudiHandler({origins,authenticate,storeFor,masterKey,gatewayFor,enabled=false,uploadsEnabled=false,invitesEnabled=false}){
  const allowed=new Set(origins);
  return async req=>{
   const origin=req.headers.get('origin')||'';
@@ -35,15 +41,38 @@ export function createLudiHandler({origins,authenticate,storeFor,masterKey,gatew
    if(!token)return json(401,{error:'authentication',ref});
    const user=await authenticate(token);
    if(!uuid(user?.id))return json(401,{error:'authentication',ref});
-   const b=await readJson(req).catch(()=>null);
-   if(!b||!actions.has(b.action))return json(400,{error:'invalid_request',ref});
    const store=storeFor(user.id);
    const access=await store.access();
-   if(b.action==='status')return json(200,{admin:access?.admin===true&&user.aal==='aal2',mfaRequired:access?.admin===true&&user.aal!=='aal2',eligible:access?.eligible===true,aiEnabled:enabled&&access?.eligible===true&&access?.generationEnabled===true});
+   if(req.headers.get('content-type')==='application/pdf'){
+    if(!uploadsEnabled||!canOperate(access,user.aal,'file_prepare'))return json(403,{error:'forbidden',ref});
+    const params=new URL(req.url).searchParams,id=params.get('material'),revision=Number(params.get('revision'));
+    if(!uuid(id)||!integer(revision,1,2147483646))return json(400,{error:'invalid_material',ref});
+    const bytes=await readBytes(req,5*1024*1024).catch(()=>null);
+    if(!bytes||bytes.length<16||bytes.subarray(0,5).toString()!=='%PDF-')return json(400,{error:'invalid_pdf',ref});
+    const hash=Buffer.from(await crypto.subtle.digest('SHA-256',new Uint8Array(bytes))).toString('hex');
+    const reservation=await store.admin('file_prepare',{id,revision,bytes:bytes.length,hash});
+    await store.uploadPrivatePdf(reservation.objectPath,bytes);
+    return json(200,{data:await store.admin('file_complete',{id:reservation.id})});
+   }
+   const b=await readJson(req).catch(()=>null);
+   if(!b||(!actions.has(b.action)&&!Object.hasOwn(operations,b.action)))return json(400,{error:'invalid_request',ref});
+   if(b.action==='status')return json(200,{admin:access?.admin===true&&user.aal==='aal2',roles:user.aal==='aal2'?(access?.roles??[]):[],mfaRequired:(access?.admin===true||(access?.roles?.length??0)>0)&&user.aal!=='aal2',eligible:access?.eligible===true,aiEnabled:enabled&&access?.eligible===true&&access?.generationEnabled===true});
    if(b.action==='ask'){
     if(!enabled||access?.generationEnabled!==true||access?.eligible!==true||b.consent!==true||!string(b.question,300)||!uuid(b.id))return json(403,{error:'unavailable',ref});
     const result=await runGateway({...gatewayFor(store,user),request:{id:b.id,session:user.id,question:b.question.trim()}});
     return json(200,result);
+   }
+   if(Object.hasOwn(operations,b.action)){
+    if(!canOperate(access,user.aal,b.action))return json(403,{error:'forbidden',ref});
+    const payload=validateAdminOperation(b.action,b);
+    if(!payload)return json(400,{error:'invalid_operation',ref});
+    if(b.action==='member_invite'){
+     if(!invitesEnabled)return json(403,{error:'invites_disabled',ref});
+     const ticket=await store.admin('invite_reserve',{});
+     const invited=await store.invite(payload.email);
+     return json(200,{data:await store.admin('invite_complete',{id:invited,ticket:ticket.id})});
+    }
+    return json(200,{data:await store.admin(b.action,payload)});
    }
    if(access?.admin!==true||user.aal!=='aal2')return json(403,{error:'forbidden',ref});
    if(['providers','monitor','content_list'].includes(b.action))return json(200,{data:await store.admin(b.action,{})});

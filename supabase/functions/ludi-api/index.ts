@@ -8,4 +8,4 @@ const url=env("SUPABASE_URL");
 const project=env("LUDI_PROJECT_REF");
 if(!project||url.replace(/\/$/,"")!=="https://"+project+".supabase.co"||master.length!==32)throw Error("Ludicamente deployment not configured");
 const runtime=createSupabaseRuntime({url,publicKey:env("LUDI_AUTH_PUBLIC_KEY")||env("SUPABASE_ANON_KEY"),serviceKey:env("LUDI_SERVER_KEY")||env("SUPABASE_SERVICE_ROLE_KEY"),masterKey:master});
-Deno.serve(createLudiHandler({...runtime,masterKey:master,origins:["https://ludica-mente.github.io"],enabled:env("LUDI_AI_ENABLED")==="true"}));
+Deno.serve(createLudiHandler({...runtime,masterKey:master,origins:["https://ludica-mente.github.io"],enabled:env("LUDI_AI_ENABLED")==="true",uploadsEnabled:env("LUDI_UPLOAD_ENABLED")==="true",invitesEnabled:env("LUDI_INVITES_ENABLED")==="true"}));

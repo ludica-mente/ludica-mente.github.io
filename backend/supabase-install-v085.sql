@@ -7,6 +7,7 @@ grant usage on schema ludi_v085 to service_role;
 create table ludi_v085.members (
   user_id uuid primary key references auth.users(id) on delete cascade,
   admin boolean not null default false,
+  roles text[] not null default '{}' check(roles <@ array['editorial','certificates','reports','ai']::text[]),
   eligible boolean not null default false,
   active boolean not null default true
 );
@@ -62,6 +63,29 @@ create table ludi_v085.admin_records (
  updated_at timestamptz not null default now()
 );
 create index on ludi_v085.admin_records(kind,updated_at desc,id);
+create table ludi_v085.issued_certificates (
+ id uuid primary key default gen_random_uuid(), request_id uuid not null unique references ludi_v085.admin_records(id),
+ assessment_id uuid not null unique references ludi_v085.admin_records(id),
+ course_title text not null, hours integer not null check(hours between 1 and 10000), participant_code text not null,
+ issued_at timestamptz not null default now(), revoked_at timestamptz, reason text
+);
+create table ludi_v085.editorial_reviews (
+ id uuid primary key default gen_random_uuid(), content_id uuid not null references ludi_v085.content(id),
+ revision integer not null, actor uuid not null, decision text not null check(decision in ('approved','withdrawn')),
+ evidence text not null check(length(evidence) between 1 and 500), created_at timestamptz not null default now()
+);
+create table ludi_v085.private_files (
+ id uuid primary key default gen_random_uuid(), material_id uuid not null references ludi_v085.admin_records(id), material_revision integer not null,
+ object_path text not null unique, bytes integer not null check(bytes between 16 and 5242880), sha256 text not null check(sha256 ~ '^[0-9a-f]{64}$'),
+ state text not null default 'pending' check(state in ('pending','stored')), created_at timestamptz not null default now()
+);
+create table ludi_v085.integration_reviews (
+ id uuid primary key default gen_random_uuid(), target uuid not null, actor uuid not null, evidence text not null,
+ expires_at timestamptz not null, created_at timestamptz not null default now()
+);
+create table ludi_v085.invite_tickets (
+ id uuid primary key default gen_random_uuid(), actor uuid not null, created_at timestamptz not null default now(), completed boolean not null default false
+);
 create table ludi_v085.audit (
  id bigint generated always as identity primary key, actor uuid not null,
  action text not null, target uuid, created_at timestamptz not null default now()
@@ -70,7 +94,7 @@ create table ludi_v085.audit (
 do $$
 declare t text;
 begin
- foreach t in array array['members','settings','groups','providers','content','requests','attempts','admin_records','audit'] loop
+ foreach t in array array['members','settings','groups','providers','content','requests','attempts','admin_records','issued_certificates','editorial_reviews','private_files','integration_reviews','invite_tickets','audit'] loop
   execute format('alter table ludi_v085.%I enable row level security',t);
   execute format('revoke all on ludi_v085.%I from public, anon, authenticated',t);
   execute format('grant select,insert,update on ludi_v085.%I to service_role',t);
@@ -109,13 +133,88 @@ begin
  now_v:=clock_timestamp();
  select * into m from ludi_v085.members where user_id=p_actor and active;
  select * into cfg from ludi_v085.settings where singleton;
- if p_action='access' then return jsonb_build_object('admin',coalesce(m.admin,false),'eligible',coalesce(m.eligible,false),'generationEnabled',coalesce(cfg.generation_enabled,false)); end if;
+ if p_action='access' then return jsonb_build_object('admin',coalesce(m.admin,false),'eligible',coalesce(m.eligible,false),'roles',coalesce(to_jsonb(m.roles),'[]'::jsonb),'generationEnabled',coalesce(cfg.generation_enabled,false)); end if;
  -- Serialize all administrative writes and reservations, including claim/settle.
  -- Read-only actions may also take the lock to return consistent snapshots.
+ if p_action in ('report','certificate_list','certificate_issue','certificate_revoke','certificate_verify','editorial_list','editorial_approve','editorial_withdraw','file_list','file_prepare','file_complete','ai_review','ai_disable','ai_settings','group_review','roles_set','invite_reserve','invite_complete') then
+  if not coalesce(m.admin,false) and not coalesce((case
+   when p_action='report' then 'reports'
+   when p_action like 'certificate_%' then 'certificates'
+   when p_action like 'editorial_%' or p_action like 'file_%' then 'editorial'
+   when p_action like 'ai_%' or p_action='group_review' then 'ai'
+   else 'owner' end)=any(m.roles),false) then raise exception 'forbidden'; end if;
+  id_v:=(p_data->>'id')::uuid; rev:=(p_data->>'revision')::integer;
+  if p_action='report' then return jsonb_build_object(
+   'records',coalesce((select jsonb_agg(to_jsonb(x)) from (select kind,status,count(*) as total from ludi_v085.admin_records group by kind,status order by kind,status)x),'[]'),
+   'members',(select count(*) from ludi_v085.members where active),
+   'certificates',(select count(*) from ludi_v085.issued_certificates where revoked_at is null),
+   'requests',coalesce((select jsonb_agg(to_jsonb(x)) from (select status,count(*) as total from ludi_v085.requests where created_at>=now_v-interval '30 days' group by status)x),'[]'),
+   'files',(select count(*) from ludi_v085.private_files where state='stored'));
+  elsif p_action='certificate_list' then return coalesce((select jsonb_agg(to_jsonb(x)) from (select id,request_id,course_title,hours,participant_code,issued_at,revoked_at from ludi_v085.issued_certificates order by issued_at desc limit 100)x),'[]');
+  elsif p_action='certificate_verify' then return coalesce((select jsonb_build_object('valid',revoked_at is null,'id',id,'course',course_title,'hours',hours,'issuedAt',issued_at) from ludi_v085.issued_certificates where id=id_v),'{"valid":false}');
+  elsif p_action='certificate_issue' then
+   insert into ludi_v085.issued_certificates(request_id,assessment_id,course_title,hours,participant_code)
+   select r.id,a.id,c.title,(c.fields->>'hours')::integer,e.fields->>'participant'
+   from ludi_v085.admin_records r join ludi_v085.admin_records a on a.id=(r.fields->>'assessment')::uuid
+    join ludi_v085.admin_records e on e.id=(a.fields->>'enrollment')::uuid join ludi_v085.admin_records c on c.id=(e.fields->>'course')::uuid
+   where r.id=id_v and r.kind='certificates' and r.status='active' and r.revision=rev and a.kind='assessments' and a.status='active' and a.fields->>'result'='Aprovado' and e.kind='enrollments' and e.status='active' and c.kind='courses' and c.status='active'
+   returning id into id_v;
+   if id_v is null then raise exception 'certificate prerequisites'; end if;
+  elsif p_action='certificate_revoke' then
+   update ludi_v085.issued_certificates set revoked_at=now_v,reason=p_data->>'reason' where id=id_v and revoked_at is null;
+   get diagnostics changed=row_count; if changed<>1 then raise exception 'invalid certificate'; end if;
+  elsif p_action='editorial_list' then return coalesce((select jsonb_agg(to_jsonb(x)) from (select id,title,revision,status from ludi_v085.content order by title limit 200)x),'[]');
+  elsif p_action in ('editorial_approve','editorial_withdraw') then
+   update ludi_v085.content set status=case when p_action='editorial_approve' then 'approved' else 'draft' end,revision=revision+1
+    where id=id_v and revision=rev and status=case when p_action='editorial_approve' then 'draft' else 'approved' end;
+   get diagnostics changed=row_count; if changed<>1 then raise exception 'stale content'; end if;
+   insert into ludi_v085.editorial_reviews(content_id,revision,actor,decision,evidence) values(id_v,rev,p_actor,case when p_action='editorial_approve' then 'approved' else 'withdrawn' end,p_data->>'evidence');
+  elsif p_action='file_list' then return coalesce((select jsonb_agg(to_jsonb(x)) from (select id,material_id,material_revision,bytes,sha256,state,created_at from ludi_v085.private_files order by created_at desc limit 100)x),'[]');
+  elsif p_action='file_prepare' then
+   if not exists(select 1 from ludi_v085.admin_records where id=id_v and kind='materials' and revision=rev and status<>'archived') then raise exception 'material unavailable'; end if;
+   if (select count(*) from ludi_v085.private_files where material_id=id_v and created_at>now_v-interval '1 day')>=10 then raise exception 'upload limit'; end if;
+   insert into ludi_v085.private_files(material_id,material_revision,object_path,bytes,sha256) values(id_v,rev,id_v::text||'/'||gen_random_uuid()::text||'.pdf',(p_data->>'bytes')::integer,p_data->>'hash') returning id,object_path into id_v,outcome_v;
+   insert into ludi_v085.audit(actor,action,target) values(p_actor,p_action,id_v);
+   return jsonb_build_object('id',id_v,'objectPath',outcome_v);
+  elsif p_action='file_complete' then
+   update ludi_v085.private_files set state='stored' where id=id_v and state='pending';
+   get diagnostics changed=row_count; if changed<>1 then raise exception 'invalid file'; end if;
+  elsif p_action='roles_set' then
+   if not coalesce(m.admin,false) or id_v=p_actor then raise exception 'forbidden'; end if;
+   update ludi_v085.members set roles=array(select jsonb_array_elements_text(p_data->'roles')) where user_id=id_v and not admin;
+   get diagnostics changed=row_count; if changed<>1 then raise exception 'member unavailable'; end if;
+  elsif p_action='invite_reserve' then
+   if (select count(*) from ludi_v085.invite_tickets where actor=p_actor and created_at>now_v-interval '1 hour')>=5 then raise exception 'invite limit'; end if;
+   insert into ludi_v085.invite_tickets(actor) values(p_actor) returning id into id_v;
+   return jsonb_build_object('id',id_v);
+  elsif p_action='invite_complete' then
+   update ludi_v085.invite_tickets set completed=true where id=(p_data->>'ticket')::uuid and actor=p_actor and not completed;
+   get diagnostics changed=row_count; if changed<>1 then raise exception 'invalid invite'; end if;
+   insert into ludi_v085.members(user_id,active,eligible,admin) values(id_v,false,false,false) on conflict do nothing;
+  elsif p_action='ai_disable' then
+   update ludi_v085.settings set generation_enabled=false where singleton;
+  elsif p_action='ai_settings' then
+   -- Global gate remains separate from the Edge environment gate.
+   update ludi_v085.settings set generation_enabled=(p_data->>'enabled')::boolean,global_caps=p_data->'global',session_caps=p_data->'session',strategy=p_data->>'strategy' where singleton;
+  elsif p_action='group_review' then
+   update ludi_v085.groups set enabled=true,verified_until=now_v+make_interval(days=>(p_data->>'days')::integer) where id=id_v;
+   get diagnostics changed=row_count; if changed<>1 then raise exception 'group missing'; end if;
+   insert into ludi_v085.integration_reviews(target,actor,evidence,expires_at) values(id_v,p_actor,p_data->>'evidence',now_v+make_interval(days=>(p_data->>'days')::integer));
+  elsif p_action='ai_review' then
+   update ludi_v085.providers p set enabled=true,model_approved=true,zero_charge_verified=true,verified_until=now_v+make_interval(days=>(p_data->>'days')::integer),verified_reservation_tokens=(p_data->>'reservation')::integer,revision=revision+1
+    where p.id=id_v and p.revision=rev and not p.revoked and p.envelope is not null and (p_data->>'reservation')::integer >= (p.config->>'maxOutputTokens')::integer
+    and exists(select 1 from ludi_v085.groups g where g.id=p.group_id and g.enabled and g.verified_until>now_v)
+    and not exists(select 1 from ludi_v085.attempts a where a.provider_id=p.id and not a.settled);
+   get diagnostics changed=row_count; if changed<>1 then raise exception 'provider not eligible'; end if;
+   insert into ludi_v085.integration_reviews(target,actor,evidence,expires_at) values(id_v,p_actor,p_data->>'evidence',now_v+make_interval(days=>(p_data->>'days')::integer));
+  end if;
+  insert into ludi_v085.audit(actor,action,target) values(p_actor,p_action,id_v);
+  return jsonb_build_object('ok',true,'id',id_v);
+ end if;
  if p_action in ('providers','monitor','create_provider','edit_provider','rotate_provider','revoke_provider','content_list','content_save','content_archive','create_group','module_list','module_save','module_state','member_list','member_update') then
   if not coalesce(m.admin,false) then raise exception 'forbidden'; end if;
   if p_action='member_list' then
-   return coalesce((select jsonb_agg(to_jsonb(x)) from (select user_id,admin,eligible,active from ludi_v085.members order by user_id limit 200)x),'[]');
+   return coalesce((select jsonb_agg(to_jsonb(x)) from (select user_id,admin,eligible,active,roles from ludi_v085.members order by user_id limit 200)x),'[]');
   elsif p_action='member_update' then
    id_v:=(p_data->>'id')::uuid;
    if id_v=p_actor or ((p_data->>'eligible')::boolean and not (p_data->>'active')::boolean) then raise exception 'invalid member'; end if;

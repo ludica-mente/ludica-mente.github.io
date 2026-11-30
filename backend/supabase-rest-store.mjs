@@ -16,11 +16,18 @@ export function createSupabaseRuntime({url,publicKey,serviceKey,masterKey,fetche
   if(claims.sub!==user.id||claims.role!=='authenticated'||!Number.isFinite(claims.exp)||claims.exp*1000<=Date.now())return null;
   return {id:user.id,aal:claims.aal==='aal2'?'aal2':'aal1'};
  }catch{return null;}};
+ const serverHeaders={apikey:serviceKey,...(serviceKey.startsWith('sb_secret_')?{}:{Authorization:'Bearer '+serviceKey})};
  const rpc=(action,actor,payload={})=>call('/rest/v1/rpc/ludi_server_rpc',{apikey:serviceKey,...(serviceKey.startsWith('sb_secret_')?{}:{Authorization:'Bearer '+serviceKey})},{p_action:action,p_actor:actor,p_data:payload});
  function storeFor(actor){
   return {
    access:()=>rpc('access',actor),
    admin:(action,payload)=>rpc(action,actor,payload),
+   invite:async email=>{const r=await call('/auth/v1/invite',serverHeaders,{email});const id=r?.id??r?.user?.id;if(typeof id!=='string'||!/^[0-9a-f-]{36}$/i.test(id))throw Error('invite uncertain');return id;},
+   uploadPrivatePdf:async(path,bytes)=>{
+    if(!/^[0-9a-f-]{36}\/[0-9a-f-]{36}\.pdf$/i.test(path))throw Error('path');
+    const r=await fetcher(new URL('/storage/v1/object/ludi-private-materials/'+path,root),{method:'POST',headers:{...serverHeaders,'Content-Type':'application/pdf','x-upsert':'false'},body:bytes,redirect:'error',cache:'no-store',signal:AbortSignal.timeout(30000)});
+    if(!r.ok)throw Error('storage unavailable');
+   },
    authorize:async session=>{if(session!==actor)return null;const a=await rpc('access',actor);return {eligible:a.eligible===true,sessionId:actor,consentVerified:a.eligible===true};},
    beginRequest:({id})=>rpc('begin',actor,{id}),
    finishRequest:(id,status)=>rpc('finish',actor,{id,status}),
