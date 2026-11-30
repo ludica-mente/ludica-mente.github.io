@@ -225,3 +225,6 @@ Modelo editorial de catálogo com autorização de direitos, revisão e metadado
 PDFs autorizados e aprovados passam a integrar o índice global e os filtros existentes da biblioteca, com identificador deduplicado e rota direta para o leitor. Busca por título, autoria, público, fonte, idioma e palavras-chave; rascunhos e materiais privados não são indexados. O catálogo público continua vazio durante a avaliação editorial do piloto. Nenhum áudio ou serviço remoto ativado.
 
 Hotfix V0.6.1: fechamento da expressão JSX no aviso da biblioteca; preserva a integração e os gates.
+
+### Build PWA
+Antes de `bun run check`, instale o gerador de ícones PNG com `python3 -m pip install -r requirements-build.txt` em um ambiente virtual. Use `PYTHON` se precisar indicar outro interpretador. Não são necessários serviços externos de imagem.

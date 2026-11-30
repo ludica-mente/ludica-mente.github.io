@@ -22,11 +22,11 @@ jobs:
         with:
           bun-version: '1.4.5'
       - run: bun install --frozen-lockfile
-      - run: bun run check
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m pip install playwright==1.57.0
+      - run: python -m pip install -r requirements-build.txt playwright==1.57.0
+      - run: bun run check
       - run: python -m playwright install --with-deps chromium
       - run: python scripts/accessibility-css.py
       - run: python scripts/test-mobile-wallpaper.py

@@ -31,6 +31,15 @@ with tempfile.TemporaryDirectory() as temp:
             cdp = context.new_cdp_session(page)
             errors = cdp.send('Page.getInstallabilityErrors')['installabilityErrors']
             assert not errors, errors
+            # Raster icon checks, including transparent ordinary corners and opaque adaptive icon.
+            from PIL import Image
+            for icon in manifest['icons']:
+                assert icon['type']=='image/png'
+                img=Image.open(Path(temp)/'ludicamente'/icon['src']).convert('RGBA')
+                size=int(icon['sizes'].split('x')[0])
+                assert img.size==(size,size)
+                expected_alpha=255 if icon['purpose']=='maskable' else 0
+                assert all(img.getpixel(pt)[3]==expected_alpha for pt in [(0,0),(size-1,0),(0,size-1),(size-1,size-1)])
             # Both entry points must be visible, and the menu must reach the same install panel.
             # Clear the deferred browser event through a synthetic appinstalled event only
             # in this isolated test, so the browser-independent help path is deterministic.
@@ -42,14 +51,18 @@ with tempfile.TemporaryDirectory() as temp:
                 expect(menu).to_be_visible()
                 expect(panel.get_by_role('heading',name='Aplicativo Ludicamente')).to_be_visible()
                 assert panel.evaluate("el=>el===el.parentElement.firstElementChild"), 'App panel must be the first footer section'
-                expect(panel.get_by_role('button',name='Instalar aplicativo',exact=True)).to_be_visible()
-                primary=panel.get_by_role('button',name='Instalar aplicativo',exact=True)
+                expect(panel.get_by_role('button',name='Ajuda do aplicativo',exact=True)).to_be_visible()
+                primary=panel.get_by_role('button',name='Ajuda do aplicativo',exact=True)
                 assert primary.bounding_box()['height']>=52
                 contrast=panel.evaluate("""el=>{const rgb=s=>s.match(/[\\d.]+/g).slice(0,3).map(Number);const lum=a=>a.map(v=>v/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0);const ratio=(x,y)=>(Math.max(x,y)+.05)/(Math.min(x,y)+.05);const c=getComputedStyle(el),p=getComputedStyle(el.querySelector('h3')),b=getComputedStyle(el.querySelector('[data-pwa-install-action]'));return [ratio(lum(rgb(p.color)),lum(rgb(c.backgroundColor))),ratio(lum(rgb(b.color)),lum(rgb(b.backgroundColor)))];}""")
                 assert min(contrast)>=7, contrast
+                expect(menu).to_have_accessible_name('Meu aplicativo')
                 menu.click()
-                expect(panel.get_by_text('Android: menu do navegador',exact=False)).to_be_visible()
-                expect(panel.get_by_role('button',name='Instalar aplicativo',exact=True)).to_be_focused()
+                expect(primary).to_be_focused()
+                primary.click()
+                expect(panel.get_by_text('Seu aplicativo já está instalado.',exact=False)).to_be_visible()
+                panel.get_by_role('button',name='Fechar instruções',exact=True).click()
+                expect(panel.get_by_role('button',name='Atualizar aplicativo agora',exact=True)).to_be_visible()
                 assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 2')
                 page.evaluate("window.scrollTo(0,0)")
             installed=context.new_page()
@@ -57,6 +70,14 @@ with tempfile.TemporaryDirectory() as temp:
             installed.goto(base+'#inicio')
             installed_panel=installed.locator('footer #pwa-install-panel')
             expect(installed_panel.get_by_text('Você está usando o aplicativo instalado.',exact=True)).to_be_visible()
+            expect(installed.locator('.pwa-menu-entry')).to_have_accessible_name('Meu aplicativo')
+            expect(installed_panel.get_by_role('button',name='Instalar aplicativo',exact=True)).to_have_count(0)
+            installed.locator('.quick-settings').click()
+            settings=installed.locator('#portal-settings')
+            expect(settings.get_by_role('switch',name='Usar Wi-Fi automaticamente')).to_be_checked()
+            expect(settings.get_by_role('switch',name='Permitir dados móveis')).not_to_be_checked()
+            expect(settings.get_by_role('button',name='Atualizar aplicativo agora',exact=True)).to_be_visible()
+            settings.get_by_role('button',name='Fechar configurações').click()
             installed_panel.get_by_role('button',name='Ajuda do aplicativo',exact=True).click()
             expect(installed_panel.get_by_text('Seu aplicativo já está instalado.',exact=False)).to_be_visible()
             installed.close()
@@ -72,7 +93,7 @@ with tempfile.TemporaryDirectory() as temp:
                 return (await (await caches.open(name)).keys()).map(r => r.url);
             }''')
             assert any(url.endswith('/index.html') for url in cached)
-            assert all(url.startswith(base) and ('/assets/' in url or url.rsplit('/', 1)[-1] in {'index.html','manifest.webmanifest','ludi-face.webp','pwa-icon.svg','pwa-icon-192.svg','pwa-maskable.svg','offline-pack.json','dino.svg','equipe-marcos.webp','equipe-thaynara.webp'}) for url in cached)
+            assert all(url.startswith(base) and ('/assets/' in url or url.rsplit('/', 1)[-1] in {'index.html','manifest.webmanifest','ludi-face.webp','pwa-icon.svg','pwa-icon-192.svg','pwa-maskable.svg','pwa-icon-192.png','pwa-icon-512.png','pwa-maskable-512.png','offline-pack.json','dino.svg','equipe-marcos.webp','equipe-thaynara.webp'}) for url in cached)
             assert not any('/api/' in url or '.pdf' in url for url in cached)
             page.evaluate("fetch('./private-test?secret=fixture').catch(() => {})")
             context.set_offline(True)
