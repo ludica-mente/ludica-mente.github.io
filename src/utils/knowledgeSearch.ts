@@ -1,3 +1,4 @@
+import {aliasesFor,oneEdit,wordMatch} from './localSearchTerms';
 import type { Locale } from './locale';
 import { PDF_CATALOG } from '../data/pdfCatalog';
 import { approvedPdfRecords, type PdfCatalogRecord } from './pdfLibrary';
@@ -320,7 +321,7 @@ export function searchPortalContent(
   kindFilter?: KnowledgeItemKind | 'todos',
   maxResults = 8,
   locale: Locale = 'pt-BR',
-  options: {area?:string;allTerms?:boolean} = {}
+  options: {area?:string;allTerms?:boolean;expand?:boolean} = {}
 ): KnowledgeDoc[] {
   const q = normalizeText(queryText).replace(/[^a-z0-9-]+/g,' ').trim();
   const stop=new Set(['de','do','da','dos','das','um','uma','os','as','em','no','na','para','por','com','que','como','the','and','for','with','what','how','el','la','los','las','del','con']);
@@ -346,6 +347,16 @@ export function searchPortalContent(
         if (bodyNorm.includes(term)) score += 1;
         if(locale!=='pt-BR')for(const [pt,en,es] of searchAliases){const alias=normalizeText(locale==='en'?en:es).split(/\s+/);if(alias.includes(term)){const keys=normalizeText(pt).split(/\s+/);if(keys.some(k=>titleNorm.includes(k)))score+=4;else if(keys.some(k=>summaryNorm.includes(k)))score+=2;else if(keys.some(k=>bodyNorm.includes(k)))score+=1;}}
 
+        if(score===before&&options.expand){
+          const aliases=aliasesFor(term);
+          if(aliases.some(a=>wordMatch(titleNorm,a)))score+=4;
+          else if(aliases.some(a=>wordMatch(summaryNorm,a)))score+=2;
+          else if(aliases.some(a=>wordMatch(bodyNorm,a)))score+=1;
+          else if(!term.includes('-')&&term.length>=5){
+            const words=[...new Set(titleNorm.split(/[^a-z0-9]+/))];
+            if(words.some(w=>oneEdit(term,w)))score+=2;
+          }
+        }
         if(score>before)matched++;
       }
       if(!matched||(options.allTerms&&matched!==terms.length))return {doc,score:0};

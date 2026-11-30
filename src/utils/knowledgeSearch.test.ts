@@ -67,3 +67,5 @@ test('local search filters area, format and all terms and ignores question punct
 });
 
 test('hyphenated unmatched input does not create broad unrelated hits',()=>{assert.equal(searchPortalContent('zzzz-sem-resultado-ludicamente',buildKnowledgeCatalog()).length,0);});
+
+test('optional local expansion handles aliases and single-character typos without replacing original ranking',()=>{const docs=[{id:'a',kind:'artigo' as const,title:'Autismo e comunicação',summary:'Orientação',body:'',route:'artigo:a',badge:'Artigo'},{id:'b',kind:'artigo' as const,title:'Sono',summary:'Descanso',body:'',route:'artigo:b',badge:'Artigo'}];assert.equal(searchPortalContent('tea',docs,'todos',5,'pt-BR',{expand:true})[0]?.id,'a');assert.equal(searchPortalContent('autizmo',docs,'todos',5,'pt-BR',{expand:true})[0]?.id,'a');assert.equal(searchPortalContent('zzzz-sem-resultado-ludicamente',docs,'todos',5,'pt-BR',{expand:true}).length,0);});

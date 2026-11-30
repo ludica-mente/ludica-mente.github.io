@@ -1,3 +1,4 @@
+import {journeyProgress} from '../utils/journey';
 import { PortalIcon, SectionIcon } from './PortalIcon';
 import {controlText} from "../utils/controlLocale";
 import { familyText } from '../utils/interfaceText';
@@ -71,6 +72,8 @@ export const FamiliaPage: React.FC<FamiliaPageProps> = ({
     }
   });
   const [newMeta, setNewMeta] = useState('');
+  const journey=journeyProgress(readIds,metas);
+  const [goalSaved,setGoalSaved]=useState(true);
 
   // Checklist da consulta permanece desativado na prévia; não carregar notas antigas.
   const [checkedItems, setCheckedItems] = useState<Record<number, boolean>>({});
@@ -131,9 +134,9 @@ export const FamiliaPage: React.FC<FamiliaPageProps> = ({
   const saveMetas = (next: Array<{ id: string; text: string; done: boolean }>) => {
     setMetas(next);
     try {
-      localStorage.setItem(GOALS_KEY, JSON.stringify(next));
+      localStorage.setItem(GOALS_KEY, JSON.stringify(next));setGoalSaved(true);
     } catch {
-      // ignore
+      setGoalSaved(false);
     }
   };
 
@@ -280,27 +283,29 @@ export const FamiliaPage: React.FC<FamiliaPageProps> = ({
           <p className="sub"><span lang={locale}>{tx(["Acompanhe leituras concluídas e metas práticas da sua família (salvas só no seu aparelho).","Track your family’s completed readings and practical goals (stored only on your device).","Sigue las lecturas completadas y metas prácticas de tu familia (guardadas solo en tu dispositivo)."])}</span></p>
 
           <div className="selos" style={{ marginBottom: 16 }}>
-            <span>⭐ {readIds.length} <span lang={locale}>{tx(["artigos lidos","articles read","artículos leídos"])}</span></span>
-            <span>🎯 {metas.filter((m) => m.done).length} <span lang={locale}>{tx(["metas concluídas","goals completed","metas completadas"])}</span></span>
+            <span>⭐ {journey.readings} <span lang={locale}>{tx(["artigos lidos","articles read","artículos leídos"])}</span></span>
+            <span>🎯 {journey.completed} <span lang={locale}>{tx(["metas concluídas","goals completed","metas completadas"])}</span></span>
           </div>
 
+          <div className="journey-progress"><h4>{tx(['Estrelas da família','Family stars','Estrellas de la familia'])}: {journey.stars}</h4><p>{tx(['Uma estrela por leitura e meta concluída. Não é uma avaliação clínica.','One star for each completed reading and goal. Not a clinical assessment.','Una estrella por lectura y meta completada. No es una evaluación clínica.'])}</p><progress max={100} value={journey.percent} aria-label={tx(['Progresso das metas','Goal progress','Progreso de las metas'])}/><p>{journey.completed}/{journey.total} · {journey.percent}%</p>{!goalSaved&&<p role="status">{tx(['Não foi possível salvar neste dispositivo.','Unable to save on this device.','No se pudo guardar en este dispositivo.'])}</p>}</div>
+          <p>{tx(['Use metas gerais, sem nomes ou dados de saúde.','Use general goals, without names or health data.','Usa metas generales, sin nombres ni datos de salud.'])}</p>
           <form
             className="form"
             onSubmit={(e) => {
               e.preventDefault();
-              if (!newMeta.trim()) return;
-              saveMetas([...metas, { id: `m-${Date.now()}`, text: newMeta.trim(), done: false }]);
+              if (!newMeta.trim()||metas.length>=100) return;
+              saveMetas([...metas, { id: `m-${crypto.randomUUID()}`, text: newMeta.trim().slice(0,160), done: false }]);
               setNewMeta('');
             }}
           >
             <div style={{ display: 'flex', gap: 8 }}>
               <input
                 type="text"
-                value={newMeta}
+                value={newMeta} maxLength={160}
                 onChange={(e) => setNewMeta(e.target.value)}
                 aria-label={tx(["Nova meta","New goal","Nueva meta"])} placeholder={tx(["Ex.: Testar o timer visual antes de desligar a TV...","E.g. Try the visual timer before turning off the TV...","Ej.: Probar el temporizador visual antes de apagar la TV..."])}
               />
-              <button type="submit" className="btn pink sm">
+              <button type="submit" className="btn pink sm" disabled={!newMeta.trim()||metas.length>=100}>
                 <span lang={locale}>{tx(["+ Meta","+ Goal","+ Meta"])}</span></button>
             </div>
           </form>

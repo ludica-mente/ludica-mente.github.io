@@ -36,8 +36,9 @@ export async function runGateway({request,store,retrieveApproved,estimateTokens,
   // Filter with each candidate's own estimate; sort only already eligible deployments.
   const eligible=candidates.filter(p=>chooseProviders([p],p.estimate,clock()).length===1);
   const selected=chooseProviders(eligible,1,clock(),snapshot.strategy).slice(0,3);
-  let attempted=false;
+  let attempted=false;const rateLimitedGroups=new Set();
   for(const provider of selected){
+   if(provider.quotaGroupId&&rateLimitedGroups.has(provider.quotaGroupId))continue;
    // Atomic reserve must re-read all scopes under lock, grant one-time dispatch,
    // validate immutable deployment revision and reserve concurrency.
    const reservation=await store.reserve({requestId:request.id,actor,providerId:provider.id,revision:provider.revision,estimate:provider.estimate});
@@ -55,7 +56,7 @@ export async function runGateway({request,store,retrieveApproved,estimateTokens,
    if(outcome.status==='ready')return final=result('ready',{answer:outcome.answer,sourceIds:docs.slice(0,5).map(d=>d.id)});
    if(outcome.status!=='rate_limited')return final=result('unavailable');
    // Other keys sharing the same account must not bypass a rate limit.
-   if(provider.quotaGroupId)break;
+   if(provider.quotaGroupId)rateLimitedGroups.add(provider.quotaGroupId);else break;
   }
   return final=result(attempted?'unavailable':'quota');
  }catch{return final=result('unavailable');}

@@ -1,0 +1,2 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {journeyProgress} from './journey';
+test('journey counts distinct completed actions and reversible progress',()=>{assert.deepEqual(journeyProgress(['a','a','b'],[{id:'x',done:true},{id:'y',done:false}]),{readings:2,completed:1,total:2,stars:3,percent:50});assert.equal(journeyProgress([],[]).percent,0);assert.equal(journeyProgress([],[{id:'x',done:true},{id:'x',done:false}]).stars,0);});

@@ -182,6 +182,7 @@ export const CriancaPage: React.FC<CriancaPageProps> = ({
   const [timerLeft, setTimerLeft] = useState(300);
   const [timerRunning, setTimerRunning] = useState(false);
   const [timerDone, setTimerDone] = useState(false);
+  const timerDeadline=useRef(0);
 
   // Histórias sociais
   const [openHistId, setOpenHistId] = useState<string>(HISTORIAS[0].id);
@@ -220,12 +221,14 @@ export const CriancaPage: React.FC<CriancaPageProps> = ({
   const [ageFilter, setAgeFilter] = useState<'todas' | '2-5' | '6-9' | '10+'>('todas');
   const [roletaIdx, setRoletaIdx] = useState(0);
   const [spinning, setSpinning] = useState(false);
+  const eligibleWheel=useMemo(()=>BRINCADEIRAS.map((b,i)=>({b,i})).filter(({b})=>ageFilter==='todas'||b.idades.includes(ageFilter)).map(({i})=>i),[ageFilter]);
+  useEffect(()=>{setSpinning(false);setRoletaIdx(eligibleWheel[0]??0);},[eligibleWheel]);
   useEffect(()=>{
-    if(!spinning || activeTool!=='brincadeiras')return;
+    if(!spinning || activeTool!=='brincadeiras'||!eligibleWheel.length)return;
     let count=0;
-    const id=window.setInterval(()=>{setRoletaIdx(Math.floor(Math.random()*BRINCADEIRAS.length));if(++count>=10){window.clearInterval(id);setSpinning(false);}},80);
+    const id=window.setInterval(()=>{setRoletaIdx(eligibleWheel[Math.floor(Math.random()*eligibleWheel.length)]);if(++count>=10){window.clearInterval(id);setSpinning(false);}},80);
     return()=>window.clearInterval(id);
-  },[spinning,activeTool]);
+  },[spinning,activeTool,eligibleWheel]);
   useEffect(()=>{setSpinning(false);},[activeTool]);
 
   // Joguinhos state
@@ -301,8 +304,9 @@ export const CriancaPage: React.FC<CriancaPageProps> = ({
   // Timer tick
   useEffect(() => {
     if (!timerRunning) return;
-    const id = window.setInterval(() => setTimerLeft(prev=>Math.max(0,prev-1)), 1000);
-    return () => window.clearInterval(id);
+    const tick=()=>setTimerLeft(Math.max(0,Math.ceil((timerDeadline.current-Date.now())/1000)));
+    tick();const id=window.setInterval(tick,200);document.addEventListener('visibilitychange',tick);
+    return ()=>{window.clearInterval(id);document.removeEventListener('visibilitychange',tick);};
   }, [timerRunning]);
   // Keep the updater pure; audio and state changes happen after commit.
   const timerSignal=useRef<number|null>(null);
@@ -447,7 +451,7 @@ export const CriancaPage: React.FC<CriancaPageProps> = ({
   const baixarRotinaPng = () => {
     const c = document.createElement('canvas');
     c.width = 960;
-    c.height = 1280;
+    c.height = Math.max(1280,180+Math.ceil(rotina.length/2)*210);
     const ctx = c.getContext('2d');
     if (!ctx) return;
     ctx.fillStyle = '#FFF8EF';
@@ -455,7 +459,7 @@ export const CriancaPage: React.FC<CriancaPageProps> = ({
     ctx.fillStyle = '#2D2A4A';
     ctx.font = 'bold 44px sans-serif';
     ctx.fillText('Minha Rotina do Dia — Ludicamente', 60, 88);
-    rotina.slice(0, 10).forEach((step, idx) => {
+    rotina.forEach((step, idx) => {
       const col = idx % 2;
       const row = Math.floor(idx / 2);
       const x = 60 + col * 430;
@@ -469,7 +473,7 @@ export const CriancaPage: React.FC<CriancaPageProps> = ({
       ctx.font = 'bold 54px sans-serif';
       ctx.fillText(step.e, x + 28, y + 95);
       ctx.font = 'bold 28px sans-serif';
-      ctx.fillText(`${idx + 1}. ${step.t}`, x + 108, y + 92);
+      ctx.fillText(`${idx + 1}. ${step.t}`, x + 108, y + 92, 270);
     });
     const a = document.createElement('a');
     a.href = c.toDataURL('image/png');
@@ -931,7 +935,7 @@ export const CriancaPage: React.FC<CriancaPageProps> = ({
                 <button
                   type="button"
                   className={`btn ${timerRunning ? 'sun' : 'mint'}`}
-                  onClick={() => setTimerRunning((r) => !r)}
+                  onClick={() => {if(timerRunning){setTimerLeft(Math.max(0,Math.ceil((timerDeadline.current-Date.now())/1000)));setTimerRunning(false);}else{timerDeadline.current=Date.now()+timerLeft*1000;setTimerRunning(true);}}}
                 >
                   <span lang={locale}>{timerRunning?tx(['⏸ Pausar','⏸ Pause','⏸ Pausar']):tx(['▶ Iniciar','▶ Start','▶ Iniciar'])}</span>
                 </button>
@@ -1032,6 +1036,7 @@ export const CriancaPage: React.FC<CriancaPageProps> = ({
                 key={label}
                 type="button"
                 className="passo"
+                disabled={rotina.length>=40}
                 onClick={() =>
                   setRotina((prev) => [
                     ...prev,
@@ -1048,7 +1053,7 @@ export const CriancaPage: React.FC<CriancaPageProps> = ({
           <div style={{ display: 'flex', gap: 8, marginTop: 12 }}>
             <input
               type="text"
-              value={customRotText}
+              value={customRotText} maxLength={100}
               onChange={(e) => setCustomRotText(e.target.value)}
               aria-label={tx(["Passo personalizado da rotina","Custom routine step","Paso personalizado de la rutina"])} placeholder={tx(["Ou digite um passo personalizado...","Or enter a custom step...","O escribe un paso personalizado..."])}
             />
@@ -1056,7 +1061,7 @@ export const CriancaPage: React.FC<CriancaPageProps> = ({
               type="button"
               className="btn sun sm"
               onClick={() => {
-                if (!customRotText.trim()) return;
+                if (!customRotText.trim()||rotina.length>=40) return;
                 setRotina((prev) => [
                   ...prev,
                   { id: `rc-${Date.now()}`, e: '⭐', t: customRotText.trim(), done: false },
@@ -1645,7 +1650,7 @@ export const CriancaPage: React.FC<CriancaPageProps> = ({
             <button
               type="button"
               className="btn coral"
-              disabled={spinning}
+              disabled={spinning||!eligibleWheel.length}
               onClick={() => setSpinning(true)}
             >
               <span lang={locale}>{tx(["🎲 Sortear brincadeira","🎲 Pick an activity","🎲 Elegir un juego"])}</span></button>
