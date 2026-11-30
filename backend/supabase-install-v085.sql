@@ -154,10 +154,10 @@ begin
   elsif p_action='certificate_verify' then return coalesce((select jsonb_build_object('valid',revoked_at is null,'id',id,'course',course_title,'hours',hours,'issuedAt',issued_at) from ludi_v085.issued_certificates where id=id_v),'{"valid":false}');
   elsif p_action='certificate_issue' then
    insert into ludi_v085.issued_certificates(request_id,assessment_id,course_title,hours,participant_code)
-   select r.id,a.id,c.title,(c.fields->>'hours')::integer,e.fields->>'participant'
-   from ludi_v085.admin_records r join ludi_v085.admin_records a on a.id=(r.fields->>'assessment')::uuid
-    join ludi_v085.admin_records e on e.id=(a.fields->>'enrollment')::uuid join ludi_v085.admin_records c on c.id=(e.fields->>'course')::uuid
-   where r.id=id_v and r.kind='certificates' and r.status='active' and r.revision=rev and a.kind='assessments' and a.status='active' and a.fields->>'result'='Aprovado' and e.kind='enrollments' and e.status='active' and c.kind='courses' and c.status='active'
+   select r.id,assessment_row.id,course_row.title,(course_row.fields->>'hours')::integer,e.fields->>'participant'
+   from ludi_v085.admin_records r join ludi_v085.admin_records assessment_row on assessment_row.id=(r.fields->>'assessment')::uuid
+    join ludi_v085.admin_records e on e.id=(assessment_row.fields->>'enrollment')::uuid join ludi_v085.admin_records course_row on course_row.id=(e.fields->>'course')::uuid
+   where r.id=id_v and r.kind='certificates' and r.status='active' and r.revision=rev and assessment_row.kind='assessments' and assessment_row.status='active' and assessment_row.fields->>'result'='Aprovado' and e.kind='enrollments' and e.status='active' and course_row.kind='courses' and course_row.status='active'
    returning id into id_v;
    if id_v is null then raise exception 'certificate prerequisites'; end if;
   elsif p_action='certificate_revoke' then
@@ -204,7 +204,7 @@ begin
    update ludi_v085.providers p set enabled=true,model_approved=true,zero_charge_verified=true,verified_until=now_v+make_interval(days=>(p_data->>'days')::integer),verified_reservation_tokens=(p_data->>'reservation')::integer,revision=revision+1
     where p.id=id_v and p.revision=rev and not p.revoked and p.envelope is not null and (p_data->>'reservation')::integer >= (p.config->>'maxOutputTokens')::integer
     and exists(select 1 from ludi_v085.groups g where g.id=p.group_id and g.enabled and g.verified_until>now_v)
-    and not exists(select 1 from ludi_v085.attempts a where a.provider_id=p.id and not a.settled);
+    and not exists(select 1 from ludi_v085.attempts pending_attempt where pending_attempt.provider_id=p.id and not pending_attempt.settled);
    get diagnostics changed=row_count; if changed<>1 then raise exception 'provider not eligible'; end if;
    insert into ludi_v085.integration_reviews(target,actor,evidence,expires_at) values(id_v,p_actor,p_data->>'evidence',now_v+make_interval(days=>(p_data->>'days')::integer));
   end if;
