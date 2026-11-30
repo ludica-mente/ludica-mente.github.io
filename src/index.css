@@ -3312,7 +3312,7 @@ nav.tabs.lud-navigation .site-settings-entry,nav.tabs.lud-navigation .pwa-menu-e
 nav.tabs.lud-navigation .tab{gap:5px;}
 nav.tabs.lud-navigation .site-settings-entry>span,nav.tabs.lud-navigation .pwa-menu-entry>span{min-width:0;overflow-wrap:anywhere;}
 @media(min-width:761px) and (max-width:1450px){nav.tabs.lud-navigation .wrap{padding-inline:1vw;gap:3px;}nav.tabs.lud-navigation .tab{padding-inline:5px;font-size:.9rem;}nav.tabs.lud-navigation .lud-brand{width:clamp(150px,13vw,200px);}}
-@media(max-width:760px){nav.tabs.lud-navigation .tab{min-width:0;justify-content:center;gap:5px;}.site-settings-entry{grid-column:auto;}nav.tabs.lud-navigation .quick-controls{grid-column:auto;border:0;justify-content:center;flex-wrap:wrap;}}
+@media(max-width:760px){nav.tabs.lud-navigation .tab{min-width:0;justify-content:center;gap:5px;}.site-settings-entry{grid-column:auto;}nav.tabs.lud-navigation .quick-controls{grid-column:auto;border-inline-start:0;border-top:1px solid currentColor;justify-content:center;flex-wrap:wrap;}}
 .preferences-dialog .quick-font{display:flex;justify-content:space-between;align-items:center;gap:10px;border:0;padding:6px 0;}
 .preferences-dialog .quick-font button{min-width:48px;min-height:44px;border:1px solid var(--prefs-line);border-radius:10px;background:var(--prefs-surface);color:var(--prefs-ink);font-size:1.1rem;}
 .preferences-dialog .quick-font output{font-size:1rem;}
@@ -3330,3 +3330,5 @@ nav.tabs.lud-navigation .pwa-menu-entry>span{display:inline;}
 @media(min-width:1001px) and (max-width:1450px){nav.tabs.lud-navigation .tab{font-size:.85rem;gap:4px;padding-inline:4px;}nav.tabs.lud-navigation .tab>.portal-icon,nav.tabs.lud-navigation .tab .e .portal-icon{width:16px;height:16px;}nav.tabs.lud-navigation .quick-controls{padding-inline-start:4px;gap:1px;}}
 @media(max-width:760px){nav.tabs.lud-navigation .quick-controls{min-width:0;grid-column:1/-1;}}
 @media print{nav.tabs.lud-navigation .site-settings-entry{display:none!important;}}
+
+@media(min-width:1001px) and (max-width:1450px){nav.tabs.lud-navigation .wrap{gap:2px;padding-inline:10px;}nav.tabs.lud-navigation .lud-brand{width:clamp(140px,12vw,174px);}nav.tabs.lud-navigation .tab{font-size:.8rem;padding-inline:4px;gap:3px;}nav.tabs.lud-navigation .quick-search span{display:none;}nav.tabs.lud-navigation .quick-controls button{min-width:44px;}}

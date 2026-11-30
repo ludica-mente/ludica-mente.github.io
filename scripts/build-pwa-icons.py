@@ -15,8 +15,14 @@ if scene.size != (1672,595):
     raise ValueError('Approved scene dimensions changed; review icon framing')
 # Square crop includes the original silhouette and both complete paws.
 # Landmark positions are measured in the approved source image.
-left,top,side=694,0,595
-portrait=scene.crop((left,top,left+side,top+side))
+left,top,side=646,-48,690
+# Extend the original top/bottom edge instead of introducing a border.
+strip=scene.crop((left,0,left+side,scene.height))
+portrait=Image.new('RGB',(side,side))
+portrait.paste(strip,(0,-top))
+portrait.paste(strip.crop((0,0,side,1)).resize((side,-top)),(0,0))
+bottom=side+top-scene.height
+portrait.paste(strip.crop((0,scene.height-1,side,scene.height)).resize((side,bottom)),(0,side-bottom))
 landmarks=[(1070,55),(1207,135),(843,521),(919,527),(1120,530),(1162,494),(759,508),(845,220),(1204,346)]
 def render(size,maskable=False):
     n=size*3
