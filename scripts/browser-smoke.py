@@ -164,14 +164,10 @@ with tempfile.TemporaryDirectory() as temp:
                 expect(page.locator('#portal-theme')).to_be_visible();expect(page.locator('#portal-language')).to_be_visible();expect(page.locator('#portal-voice')).to_be_visible()
                 # Real pointer dismissal, not a synthetic click on the dialog node.
                 settings=page.locator('#portal-settings');gear=page.locator('.quick-settings')
-                wifi=settings.get_by_role('switch',name='Usar Wi-Fi automaticamente')
-                mobile=settings.get_by_role('switch',name='Permitir dados móveis')
-                expect(wifi).to_be_checked();expect(mobile).not_to_be_checked()
-                mobile.check();expect(mobile).to_be_checked()
-                mobile.uncheck();expect(mobile).not_to_be_checked()
-                wifi.uncheck();expect(mobile).to_be_disabled()
-                wifi.check();expect(mobile).to_be_enabled()
-                expect(page.locator('footer').get_by_role('switch',name='Usar Wi-Fi automaticamente')).to_be_checked()
+                # Ordinary browser pages never expose app-only controls.
+                expect(settings.locator('.app-network-settings')).to_have_count(0)
+                expect(page.locator('footer .app-network-settings')).to_have_count(0)
+                expect(page.locator('footer .offline-pack')).to_have_count(0)
                 settings.locator('.preferences-heading h2').click();expect(settings).to_be_visible()
                 page.mouse.click(2,2);expect(settings).not_to_be_visible();expect(gear).to_be_focused()
                 open_settings()

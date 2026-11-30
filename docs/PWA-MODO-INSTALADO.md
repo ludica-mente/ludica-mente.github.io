@@ -1,0 +1,2 @@
+# PWA: separação de site e aplicativo
+Revisão V0.8.4 da interface. Controles de rede, acervo offline, atualização manual, avisos locais e progresso do PWA aparecem somente no modo standalone detectado. O evento appinstalled não transforma uma aba do navegador em aplicativo. No site, instalação/ajuda orientam a abertura pela tela inicial. O service worker e preferências locais permanecem intactos. Testes distinguem navegador comum, instalação reconhecida na sessão e modo instalado simulado, preservando download offline e atualização in-place. Não altera Supabase nem IA.
