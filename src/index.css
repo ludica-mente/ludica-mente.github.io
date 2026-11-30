@@ -3338,3 +3338,17 @@ nav.tabs.lud-navigation .pwa-menu-entry>span{display:inline;}
 
 /* Legacy decorative labels use the same vector system as the portal navigation. */
 .portal-icon-text{display:inline-flex;align-items:center;gap:.4em;max-width:100%;vertical-align:middle;min-width:0;}.portal-icon-text>.portal-icon{flex:none;width:1.1em;height:1.1em;}.portal-icon-text>span{min-width:0;overflow-wrap:anywhere;} :is(h2,h3,h4,.chip,.meta-inline)>.portal-icon{vertical-align:-.15em;width:1.1em;height:1.1em;flex:none;}
+
+/* Seletor de acervos: superfícies opacas, escolha explícita e reflow sem corte. */
+.library-view-picker{display:grid;gap:8px;padding:12px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);min-width:0;}
+.library-view-label{font-weight:750;margin:0;color:var(--ink);}
+.library-view-nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px;}
+.library-view-nav .library-view-option{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:.5em;min-height:56px;min-width:0;width:100%;padding:12px;border:2px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);box-shadow:none;text-align:start;white-space:normal;overflow-wrap:anywhere;font-weight:750;line-height:1.35;}
+.library-view-nav .library-view-option[aria-pressed=true]{background:var(--ink);color:var(--on-ink);border-color:var(--ink);outline:none;font-weight:800;}
+.library-view-nav .library-view-option .portal-icon{width:1.2em;height:1.2em;flex:none;}
+.library-view-indicator{display:inline-flex;align-items:center;}
+.pdf-library-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px;align-items:start;min-width:0;}
+.pdf-library-actions .btn{display:flex;align-items:center;justify-content:center;gap:.5em;min-height:48px;white-space:normal;overflow-wrap:anywhere;max-width:100%;box-shadow:none;background:var(--ink);color:var(--on-ink);border:2px solid var(--ink);border-radius:12px;}
+.pdf-file-field{display:grid;gap:6px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);min-width:0;overflow-wrap:anywhere;}
+.pdf-file-field input{font:inherit;width:100%;max-width:100%;min-width:0;}
+.pdf-file-field input::file-selector-button{font:inherit;white-space:normal;max-width:100%;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);padding:6px;cursor:pointer;}

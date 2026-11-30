@@ -1709,7 +1709,7 @@ export const CriancaPage: React.FC<CriancaPageProps> = ({
           <div className="grid">
             {IMPRIMIVEIS.map((item) => (
               <div key={item.id} className="card">
-                <span className="ico" style={{ background: 'var(--sky-l)' }}>{item.e}</span>
+                <span className="ico" style={{ background: 'var(--sky-l)' }}><SectionIcon symbol={item.e}/></span>
                 <h3>{item.t}</h3>
                 <p>{item.d}</p>
                 <div className="btns" style={{ marginTop: 10 }}>

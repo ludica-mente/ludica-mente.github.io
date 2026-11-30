@@ -153,13 +153,13 @@ export default function App() {
   const backgroundRef=useRef<HTMLDivElement>(null);
   useEffect(()=>{if(backgroundRef.current)backgroundRef.current.inert=!!modalTarget;},[modalTarget]);
   const lastPage=useRef('');
-  const pageKey=[activeTab,activePageId,route.pdfId,activeTool,activeFamSec,activeFamItem,apTipo].join('/');
+  const pageKey=[activeTab,activePageId,route.pdfId,route.libraryView,activeTool,activeFamSec,activeFamItem,apTipo].join('/');
   useEffect(()=>{if(lastPage.current && lastPage.current!==pageKey && !modalTarget) mainRef.current?.focus({preventScroll:true});lastPage.current=pageKey;},[pageKey,modalTarget]);
   const wasModal=useRef(false);
   useEffect(()=>{if(wasModal.current && !modalTarget){const opener=overlayOpener.current;overlayOpener.current=null;requestAnimationFrame(()=>{if(opener?.isConnected&&!opener.closest('[inert]'))opener.focus();else mainRef.current?.focus();});}wasModal.current=!!modalTarget;},[modalTarget]);
   const ownerTab=activeTab==='paginas' && activePageId ? pageOwner(activePageId) : activeTab;
   const visibleTab=ownerTab==='paginas'?'aprender':ownerTab;
-  const learningSection=activeTab==='aprender'?(apTipo==='favoritos'?'favorites':'materials'):activeTab==='paginas'&&activePageId==='biblioteca-digital'?'catalog':'guidance';
+  const learningSection=activeTab==='aprender'?(apTipo==='favoritos'?'favorites':'materials'):activeTab==='paginas'&&activePageId==='biblioteca-digital'?(route.libraryView==='videos'?'videos':'catalog'):'guidance';
   const tabLabels:Record<MainTab,string>={inicio:t.home,paginas:t.pages,aprender:t.learn,crianca:t.child,familia:t.family,sobre:t.responsible,admin:t.admin};
   useEffect(() => {
     document.documentElement.lang = locale;
@@ -300,7 +300,7 @@ export default function App() {
         <div className={visibleTab==='aprender'?'learning-layout':undefined}>
         {visibleTab==='aprender' && <nav className="learning-sidebar" lang={locale} aria-label={tx(['Menu de aprendizagem','Learning menu','Menú de aprendizaje'])}>
           <h2>{tx(['Seu espaço de descobertas','Your discovery space','Tu espacio de descubrimiento'])}</h2>
-          {([['materials','#aprender','book', ['Biblioteca digital','Digital library','Biblioteca digital']],['favorites','#aprender/favoritos','star',['Favoritos','Favorites','Favoritos']],['guidance','#paginas','compass',['Orientações','Guidance','Orientaciones']],['catalog','#paginas/biblioteca-digital','search',['Pesquisar no catálogo','Search the catalog','Buscar en el catálogo']]] as const).map(([key,hash,icon,label])=><a key={key} href={hash} aria-current={learningSection===key?'page':undefined} onClick={e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();navigate(hash);}}><span className="learning-nav-icon" aria-hidden="true"><PortalIcon name={icon}/></span><span>{tx(label)}</span>{key==='favorites'&&<span className="favorite-count" aria-hidden="true">{favorites.length}</span>}</a>)}
+          {([['materials','#aprender','book', ['Biblioteca digital','Digital library','Biblioteca digital']],['favorites','#aprender/favoritos','star',['Favoritos','Favorites','Favoritos']],['guidance','#paginas','compass',['Orientações','Guidance','Orientaciones']],['catalog','#paginas/biblioteca-digital','search',['Pesquisar no catálogo','Search the catalog','Buscar en el catálogo']],['videos','#paginas/biblioteca-digital/videos','video',['Videoteca','Video library','Videoteca']]] as const).map(([key,hash,icon,label])=><a key={key} href={hash} aria-current={learningSection===key?'page':undefined} onClick={e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();navigate(hash);}}><span className="learning-nav-icon" aria-hidden="true"><PortalIcon name={icon}/></span><span>{tx(label)}</span>{key==='favorites'&&<span className="favorite-count" aria-hidden="true">{favorites.length}</span>}</a>)}
           <p>{tx(['Explore materiais, temas e orientações para a família.','Explore materials, topics and guidance for families.','Explora materiales, temas y orientaciones para las familias.'])}</p>
         </nav>}
         <div className={visibleTab==='aprender'?'learning-content':undefined}>
@@ -333,6 +333,7 @@ export default function App() {
           <PortalPagesHub
             activePageId={activePageId}
             pdfId={route.pdfId}
+            libraryView={route.libraryView}
             onSelectPage={(pageId) => openPage(pageId)}
             user={user}
             isAdmin={isAdmin}

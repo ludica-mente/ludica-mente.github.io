@@ -1,4 +1,4 @@
-import {IconText,SectionIcon} from '../PortalIcon';
+import {IconText,SectionIcon,PortalIcon} from '../PortalIcon';
 import {filterText} from "../../utils/interfaceText";
 import {controlText} from "../../utils/controlLocale";
 import {useText,usePortal} from '../PortalPreferences';
@@ -37,6 +37,7 @@ import {
 interface LibrarySupportPagesProps {
   pageId: PortalPageId;
   pdfId?: string;
+  libraryView?: 'materials'|'videos';
   remoteArtigos: RemoteArtigo[];
   remoteEstudos: RemoteEstudo[];
   remoteCartilhas: RemoteCartilha[];
@@ -55,6 +56,7 @@ const OFICINAS_KEY = 'ludicamente.oficinas';
 export const LibrarySupportPages: React.FC<LibrarySupportPagesProps> = ({
   pageId,
   pdfId,
+  libraryView = 'materials',
   remoteArtigos,
   remoteEstudos,
   remoteCartilhas,
@@ -71,7 +73,6 @@ export const LibrarySupportPages: React.FC<LibrarySupportPagesProps> = ({
   const [libKind, setLibKind] = useState<LibraryDisplayItem['kind'] | 'todos'>('todos');
   const [libArea, setLibArea] = useState<AreaId | 'todos'>('todos');
   const [libQuery, setLibQuery] = useState('');
-  const [libraryView,setLibraryView]=useState<'materials'|'videos'>('materials');
 
   // Formação familiar local enrollment
   const [enrolledIds, setEnrolledIds] = useState<string[]>(() => {
@@ -143,7 +144,13 @@ export const LibrarySupportPages: React.FC<LibrarySupportPagesProps> = ({
 
   if (pageId === 'biblioteca-digital') {
     const view=pdfId?'materials':libraryView;
-    const libraryNav=<div className="library-view-nav" role="group" aria-label={tx(['Seções da biblioteca','Library sections','Secciones de la biblioteca'])}><button type="button" className="btn ghost" aria-pressed={view==='materials'} onClick={()=>{setLibraryView('materials');if(pdfId)onOpenRoute('pagina:biblioteca-digital');}}>{tx(['Materiais e PDFs','Materials and PDFs','Materiales y PDF'])}</button><button type="button" className="btn ghost" aria-pressed={view==='videos'} onClick={()=>{setLibraryView('videos');if(pdfId)onOpenRoute('pagina:biblioteca-digital');}}>{tx(['Vídeos e playlists','Videos and playlists','Vídeos y listas'])}</button></div>;
+    const libraryNav=<section className="library-view-picker" aria-label={tx(['Escolha o acervo','Choose a collection','Elige la colección'])}>
+      <p className="library-view-label">{tx(['Escolha o acervo','Choose a collection','Elige la colección'])}</p>
+      <div className="library-view-nav" role="group" aria-label={tx(['Seções da biblioteca','Library sections','Secciones de la biblioteca'])}>
+        <button type="button" className="btn library-view-option" aria-pressed={view==='materials'} onClick={()=>{setLibKind('todos');onOpenRoute('pagina:biblioteca-digital');}}><PortalIcon name="book"/><span>{tx(['Materiais e PDFs','Materials and PDFs','Materiales y PDF'])}</span><span className="library-view-indicator" aria-hidden="true">{view==='materials'?<PortalIcon name="check"/>:<PortalIcon name="chevronRight"/>}</span></button>
+        <button type="button" className="btn library-view-option" aria-pressed={view==='videos'} onClick={()=>onOpenRoute('pagina:biblioteca-digital:videos')}><PortalIcon name="video"/><span>{tx(['Vídeos e playlists','Videos and playlists','Vídeos y listas'])}</span><span className="library-view-indicator" aria-hidden="true">{view==='videos'?<PortalIcon name="check"/>:<PortalIcon name="chevronRight"/>}</span></button>
+      </div>
+    </section>;
     if(view==='videos')return <div className="library-sections">{libraryNav}<VideoLibrary/></div>;
     const kindLabels: Array<[LibraryDisplayItem['kind'] | 'todos', string]> = [
       ['todos', 'Todos'],
@@ -175,11 +182,12 @@ export const LibrarySupportPages: React.FC<LibrarySupportPagesProps> = ({
                 className="chip"
                 aria-pressed={libKind === id}
                 onClick={() => {
-                  setLibKind(id);
+                  if(id==='video'){setLibKind('todos');onOpenRoute('pagina:biblioteca-digital:videos');}
+                  else setLibKind(id);
                   onRecordInteraction('biblioteca-digital');
                 }}
               >
-                <span lang={locale}><IconText text={controlText(locale,label)}/></span>
+                <span lang={locale}>{id==='pdf'?<><PortalIcon name="document"/> {controlText(locale,label)}</>:<IconText text={controlText(locale,label)}/>}</span>
               </button>
             ))}
           </div>

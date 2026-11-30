@@ -20,3 +20,6 @@ test('search and article overlays preserve the Home or inner-page background',()
 test('responsaveis aliases the existing institutional page and preserves overlay return',()=>{assert.equal(parseHash('#responsaveis').tab,'sobre');const h=overlayHash('#busca','#responsaveis');assert.equal(parseHash(h).tab,'sobre');assert.equal(parseHash(h).returnHash,'#responsaveis');});
 
 test('favorites is an independent learning route with overlay return',()=>{assert.equal(parseHash('#aprender/favoritos').filter,'favoritos');assert.equal(catalogRouteToHash('aprender:favoritos'),'#aprender/favoritos');const r=parseHash(overlayHash('#conteudo/artigo/crise','#aprender/favoritos'));assert.equal(r.filter,'favoritos');assert.equal(r.returnHash,'#aprender/favoritos');});
+
+
+test('videoteca has a direct route, including reload and overlay return',()=>{const h=catalogRouteToHash('pagina:biblioteca-digital:videos');assert.equal(h,'#paginas/biblioteca-digital/videos');assert.equal(parseHash(h!).page,'biblioteca-digital');assert.equal(parseHash(h!).libraryView,'videos');assert.equal(parseHash('#paginas/biblioteca-digital').libraryView,undefined);assert.equal(parseHash(overlayHash('#busca',h!)).libraryView,'videos');});

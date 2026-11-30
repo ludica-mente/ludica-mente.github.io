@@ -11,6 +11,7 @@ ROUTES = ['inicio','paginas','aprender','aprender/favoritos','crianca','familia'
 ] + ['crianca/'+x for x in 'prancha timer historias rotina emocoes respirar sons jogos mitos brincadeiras imprimir'.split()] + [
     'familia/'+x for x in 'jornada trilhas direitos agenda checklist duvidas glossario quiz mensagem contato'.split()
 ] + ['conteudo/artigo/crise','busca','busca?from=%23inicio','busca?from=%23aprender','conteudo/artigo/crise?from=%23inicio']
+ROUTES.append('paginas/biblioteca-digital/videos')
 SCENARIOS = [(320,32,'light','pt-BR'),(390,16,'dark','en'),(1280,16,'light','es')]
 assert Path('dist/index.html').is_file(), 'Build Vite necessário.'
 class QuietHandler(SimpleHTTPRequestHandler):
@@ -219,6 +220,12 @@ with tempfile.TemporaryDirectory() as temp:
                             assert nav.evaluate("el=>getComputedStyle(el).backdropFilter")=='none'
                             assert float(nav.evaluate("el=>getComputedStyle(el,'::after').opacity"))>=.99
                             page.evaluate("document.documentElement.dataset.reduceMotion='false';window.scrollTo({top:0,behavior:'instant'})")
+                    # Theme chrome must never render legacy emoji directly.
+                    if route.startswith('paginas/') and page.locator('.pages-nav').count():
+                        import re
+                        for chrome in page.locator('.voltar-bar .meta-inline, .pages-nav .chip').all():
+                            assert not re.search(r'[\U0001F300-\U0001FAFF]',chrome.inner_text()), (route,locale,chrome.inner_text())
+                            expect(chrome.locator('svg.portal-icon').first).to_be_visible()
                     assert not errors,(route,theme,locale,width,'page errors',errors)
                     assert not bad,(route,theme,locale,width,'HTTP errors',bad)
                     count+=1

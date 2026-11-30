@@ -26,6 +26,7 @@ import { ThematicPages } from './pages/ThematicPages';
 interface PortalPagesHubProps {
   activePageId: PortalPageId | null;
   pdfId?: string;
+  libraryView?: 'materials'|'videos';
   onSelectPage: (pageId: PortalPageId | null) => void;
   user: null;
   isAdmin: boolean;
@@ -51,6 +52,7 @@ interface PortalPagesHubProps {
 export const PortalPagesHub: React.FC<PortalPagesHubProps> = ({
   activePageId,
   pdfId,
+  libraryView,
   onSelectPage,
   user,
   isAdmin,
@@ -89,7 +91,7 @@ export const PortalPagesHub: React.FC<PortalPagesHubProps> = ({
           {t(["← Voltar à seção","← Back to section","← Volver a la sección"])}
         </button>
         <div className="meta-inline" style={{ marginTop: 0, paddingTop: 0 }}>
-          <span>{currentPage.e} <span lang={locale}>{t(pageNames[currentPage.id])}</span></span>
+          <span><SectionIcon symbol={currentPage.e}/> <span lang={locale}>{t(pageNames[currentPage.id])}</span></span>
           <span aria-hidden="true">·</span>
           <span>{currentPage.subtitulo}</span>
         </div>
@@ -105,7 +107,7 @@ export const PortalPagesHub: React.FC<PortalPagesHubProps> = ({
             aria-pressed={pg.id === currentPage.id}
             onClick={() => onSelectPage(pg.id)}
           >
-            {pg.e} {t(pageNames[pg.id])}
+            <SectionIcon symbol={pg.e}/> {t(pageNames[pg.id])}
           </button>
         ))}
       </div>
@@ -138,6 +140,7 @@ export const PortalPagesHub: React.FC<PortalPagesHubProps> = ({
         <LibrarySupportPages
           pageId={currentPage.id}
           pdfId={pdfId}
+          libraryView={libraryView}
           remoteArtigos={remoteArtigos}
           remoteEstudos={remoteEstudos}
           remoteCartilhas={remoteCartilhas}
