@@ -101,6 +101,7 @@ function PortalApp() {
   const mainRef=useRef<HTMLElement>(null);
   const navRef=useRef<HTMLElement>(null);
   const aiDialogRef=useRef<HTMLDialogElement>(null);
+  const [aiOpen,setAiOpen]=useState(false);
   const appRef=useRef<HTMLDialogElement>(null);
   const appOpener=useRef<HTMLButtonElement|null>(null);
   const appBackdrop=useMemo(()=>createBackdropDismiss(()=>appRef.current?.close()),[]);
@@ -447,7 +448,7 @@ function PortalApp() {
         </div>
       </footer>
 
-      <button type="button" className="ia-fab" aria-haspopup="dialog" title={tx(['Converse com a Ludi (em preparação)','Chat with Ludi (coming soon)','Conversa con Ludi (en preparación)'])} onClick={()=>aiDialogRef.current?.showModal()} aria-label={tx(['Converse com a Ludi (em preparação)','Chat with Ludi (coming soon)','Conversa con Ludi (en preparación)'])}>
+      <button type="button" className="ia-fab" aria-haspopup="dialog" title={tx(['Converse com a Ludi (em preparação)','Chat with Ludi (coming soon)','Conversa con Ludi (en preparación)'])} onClick={()=>{setAiOpen(true);aiDialogRef.current?.showModal();}} aria-label={tx(['Converse com a Ludi (em preparação)','Chat with Ludi (coming soon)','Conversa con Ludi (en preparación)'])}>
         <span aria-hidden="true"><PortalIcon name="chat"/></span><span aria-hidden="true">{tx(['Converse com a Ludi','Chat with Ludi','Conversa con Ludi'])}</span>
       </button>
       <dialog id="portal-app-settings" ref={appRef} className="preferences-dialog app-preferences-dialog" {...appBackdrop} aria-labelledby="app-settings-title" onClose={()=>{const opener=appOpener.current;appOpener.current=null;if(opener?.isConnected)opener.focus({preventScroll:true});}}>
@@ -480,10 +481,10 @@ function PortalApp() {
           <div><button type="button" className="btn ghost" onClick={()=>{setFontSize(16);setTheme('system');setContrast(false);setReduceMotion(false);setReadingMode(false);setTransparency(DEFAULT_TRANSPARENCY);setBrightness(100);}}><PortalIcon name="reset"/>{tx(['Restaurar aparência padrão','Reset appearance','Restablecer apariencia'])}</button></div>
         </div>
       </dialog>
-      <dialog ref={aiDialogRef} className="ai-preview-dialog" {...aiBackdrop} aria-labelledby="ai-preview-title">
+      <dialog ref={aiDialogRef} onClose={()=>setAiOpen(false)} className="ai-preview-dialog" {...aiBackdrop} aria-labelledby="ai-preview-title">
         <div className="chat-preview-heading"><h2 id="ai-preview-title"><PortalIcon name="chat"/> {tx(['Converse com a Ludi','Chat with Ludi','Conversa con Ludi'])}</h2><button type="button" autoFocus className="btn ghost chat-close" aria-label={tx(['Fechar','Close','Cerrar'])} onClick={()=>aiDialogRef.current?.close()}><PortalIcon name="close"/></button></div>
         <LocalLudiGuide catalog={catalog} locale={locale} onSelect={route=>{aiDialogRef.current?.close();handleOpenRoute(route);}}/>
-        <LudiOnline locale={locale}/>
+        {aiOpen&&<LudiOnline locale={locale}/>}
       </dialog>
       </div>
       <div lang="pt-BR">

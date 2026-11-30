@@ -116,9 +116,41 @@ with tempfile.TemporaryDirectory() as temp:
                 menu.get_by_role('button',name='Biblioteca e conteúdos',exact=True).click()
                 expect(page.locator('#admin-preview-section')).to_have_text('Biblioteca e conteúdos')
                 expect(page.locator('.admin-module-folders')).to_be_visible()
-                expect(page.locator('.admin-connected')).to_be_visible()
+                expect(page.locator('.admin-module-screen')).to_be_visible()
+                expect(page.locator('.admin-connected')).to_have_count(0)
                 assert state['status_calls']==2, state['status_calls'] # login + MFA, no per-module status calls
                 assert 'providers' not in state['actions'], state['actions']
+                # Exercise all sections and each working pane on both viewport sizes.
+                titles=['Visão geral','Biblioteca e conteúdos','Brincar e vida em família','Equipe e atendimento','Ludi e integrações','Usuários e segurança','Indicadores e histórico','Projetos e parcerias','Formações e participantes','Atualizações e manutenção','Diagnóstico e problemas']
+                for idx,title in enumerate(titles):
+                    if not menu.is_visible():
+                        page.get_by_role('button',name='Voltar aos módulos',exact=True).click()
+                    button=menu.locator(f'[data-admin-section="{idx}"]')
+                    expect(button).to_be_visible()
+                    assert button.evaluate("e=>getComputedStyle(e.querySelector('.admin-nav-label')).overflowWrap==='normal'")
+                    button.click()
+                    expect(page.locator('#admin-preview-section')).to_contain_text(title)
+                    pane=page.locator('.admin-active-pane')
+                    expect(pane).to_be_visible()
+                    expect(pane).to_have_count(1)
+                    expect(page.get_by_role('heading',name='Administração conectada',exact=True)).to_have_count(0)
+                    expect(page.locator('.admin-provider-dialog')).to_have_count(0)
+                    choices=page.locator('[data-admin-pane]')
+                    for n in range(choices.count()):
+                        choice=choices.nth(n)
+                        target=choice.get_attribute('data-admin-pane')
+                        choice.click()
+                        expect(pane).to_have_attribute('data-active-pane',target)
+                        assert pane.locator('.admin-module-screen,.admin-connected,.admin-operations-screen,.video-admin').count()<=1
+                        if target.startswith('record:'):
+                            expect(pane.get_by_role('button',name='Salvar rascunho')).to_be_enabled()
+                        elif target=='videos':
+                            expect(pane.get_by_role('button',name='Salvar link como rascunho')).to_be_enabled()
+                        elif target=='providers':
+                            expect(pane.get_by_role('button',name='Cadastrar grupo')).to_be_enabled()
+                        elif target=='texts':
+                            expect(pane.get_by_role('button',name='Salvar para revisão')).to_be_enabled()
+                assert state['status_calls']==2,state['status_calls']
                 page.get_by_role('button',name='Sair da sessão',exact=True).click()
                 expect(gate).to_be_visible()
                 closed()

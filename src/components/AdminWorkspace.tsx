@@ -1,21 +1,21 @@
+import React,{useMemo,useRef,useState} from 'react';
+import {PortalIcon,type PortalIconName} from './PortalIcon';
 import {revealAdminView} from './admin/navigation';
+import {ModuleScreen} from './admin/ModuleScreen';
+import {AccessScreen} from './admin/AccessScreen';
 import {VideoAdmin} from './admin/VideoAdmin';
 import {OperationsScreen} from './admin/OperationsScreen';
-import {ModuleDirectory} from './admin/ModuleDirectory';
 import {AdminConnected} from './AdminConnected';
-import {remoteConfigured,logout} from '../utils/ludiRemote';
-import React, {useMemo,useRef,useState} from 'react';
-import {createPortal} from 'react-dom';
-import {PortalIcon, type PortalIconName} from './PortalIcon';
+import {useRemoteSession} from './LudiRemoteSession';
+import {logout} from '../utils/ludiRemote';
+import {ADMIN_MODULES} from '../../shared/admin-modules.mjs';
+import {AI_PRESETS} from '../../shared/ai-provider-catalog.mjs';
 import {buildKnowledgeCatalog} from '../utils/knowledgeSearch';
-import {FERRAMENTAS,SECOES_FAM} from '../data/portalData';
+import {FERRAMENTAS,SECOES_FAM,ARTIGOS,ESTUDOS_BASE,CARTILHAS} from '../data/portalData';
 import {OFFLINE_MEDIA,approvedOfflineMedia} from '../data/offlineMedia';
 import {loadPack,savedPack,packMode} from '../utils/offlinePack';
 import {approvedPdfRecords} from '../utils/pdfLibrary';
 import {PDF_CATALOG} from '../data/pdfCatalog';
-import {ARTIGOS,ESTUDOS_BASE,CARTILHAS} from '../data/portalData';
-import {createBackdropDismiss} from '../utils/dialogDismiss';
-import {AI_PRESETS,AI_PROTOCOL_LABELS} from '../../shared/ai-provider-catalog.mjs';
 const sections: {title:string;icon:PortalIconName;description:string;items:string[]}[] = [
  {title:'Visão geral',icon:'dashboard',description:'Acompanhe a plataforma, o acervo e os serviços.',items:['Acervo educativo','Estado das integrações','Publicações e revisão','Ações rápidas']},
  {title:'Biblioteca e conteúdos',icon:'folder',description:'Gerencie materiais e sua revisão profissional.',items:['Artigos e estudos','Cartilhas, PDFs e capas','Vídeos, áudios e links','Publicação e revisão','Catálogo geral e traduções','Lixeira e restauração']},
@@ -29,50 +29,73 @@ const sections: {title:string;icon:PortalIconName;description:string;items:strin
  {title:'Atualizações e manutenção',icon:'settings',description:'Acompanhe versões, sincronização e distribuição web.',items:['Versão do site e PWA','Integrações e sincronização','Publicação e atualização do backend','Tarefas administrativas']},
  {title:'Diagnóstico e problemas',icon:'activity',description:'Verificações de leitura e relatórios sem informações sensíveis.',items:['Estado do backend','Disponibilidade das integrações','Logs sanitizados e referências de erro','Exportação de diagnóstico']},
 ];
+type Pane={id:string;title:string;role:string;description:string};
+const extra=(id:string,title:string,role:string,description:string):Pane=>({id,title,role,description});
+const custom:Record<number,Pane[]>={
+ 0:[extra('overview','Resumo do portal','any','Indicadores do acervo e atalhos.')],
+ 1:[extra('videos','Vídeos e playlists','editorial','Cadastrar, editar, revisar e arquivar links.'),extra('texts','Textos educativos','owner','Criar e editar textos para revisão.'),extra('editorial','Revisão editorial e PDFs','editorial','Aprovação, arquivos privados e manifesto.'),extra('inventory','Catálogo publicado','owner','Inventário do código, somente leitura.')],
+ 2:[extra('family-inventory','Ferramentas publicadas','owner','Consultar ferramentas e áreas familiares existentes.')],
+ 3:[],
+ 4:[extra('providers','Provedores e grupos de cotas','owner','Cadastrar, editar e rotacionar integrações.'),extra('ai-operations','Revisões e configuração global','ai','Cotas, estratégia e verificação de cobrança.'),extra('ai-monitor','Consumo e monitoramento','owner','Consultar consumo real e geração.')],
+ 5:[extra('accounts','Contas e acessos','owner','Consultar membros e alterar elegibilidade.'),extra('permissions','Convites e permissões','owner','Convites e papéis delegados.')],
+ 6:[extra('reports','Indicadores agregados','reports','Consultar e exportar os indicadores do servidor.')],
+ 7:[],
+ 8:[extra('certificates-ops','Emissão e verificação','certificates','Emitir, verificar, baixar e revogar certificados.')],
+ 9:[extra('cache','Aplicativo e cache','owner','Diagnóstico do aplicativo instalado.')],
+ 10:[extra('diagnosis','Diagnóstico do dispositivo','owner','Verificar conexão, cache e exportar relatório local.'),extra('server-monitor','Monitoramento do servidor','owner','Consultar consumo e eventos registrados.')],
+};
+function panesFor(section:number):Pane[]{
+ const modules=ADMIN_MODULES.filter(m=>m.section===section).map(m=>extra('record:'+m.id,m.title,'owner',m.description));
+ return section===6?[...custom[section],...modules]:[...modules,...(custom[section]||[])];
+}
+const normalize=(s:string)=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
 export function AdminWorkspace(){
- const [providerId,setProviderId]=useState('gemini'); const [strategy,setStrategy]=useState('quota-aware'); const preset=AI_PRESETS.find(p=>p.id===providerId);
- const [active,setActive]=useState(0);const [detailOpen,setDetailOpen]=useState(false);const sectionHeading=useRef<HTMLHeadingElement>(null);const menuHeading=useRef<HTMLHeadingElement>(null);const menuRef=useRef<HTMLElement>(null);
- const openSection=(i:number)=>{setActive(i);setDetailOpen(true);requestAnimationFrame(()=>revealAdminView(sectionHeading.current));};
- const backToMenu=()=>{setDetailOpen(false);requestAnimationFrame(()=>{const selected=menuRef.current?.querySelector<HTMLElement>('[data-admin-section="'+active+'"]');revealAdminView(selected||menuHeading.current);});};const [catalogQuery,setCatalogQuery]=useState('');const [catalogKind,setCatalogKind]=useState('todos');const [diagnosis,setDiagnosis]=useState<string[]>([]);const [diagnosing,setDiagnosing]=useState(false);const catalog=useMemo(()=>buildKnowledgeCatalog(),[]);const visibleCatalog=catalog.filter(d=>(catalogKind==='todos'||d.kind===catalogKind)&&[d.title,d.area,d.kind].join(' ').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().includes(catalogQuery.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()));
- const diagnose=async()=>{setDiagnosing(true);const lines=['Backend: sessão autorizada','Provedores: consultar monitoramento do servidor','Rede: '+(navigator.onLine?'online':'offline'),'Política de download: '+packMode()];try{const m=await loadPack();const s=await savedPack(m.entries);lines.push('Acervo autorizado: '+m.entries.length+' · armazenado: '+s.length);}catch{lines.push('Manifesto/cache indisponível');}try{const e=await navigator.storage?.estimate?.();if(e?.quota!==undefined&&e.usage!==undefined)lines.push('Armazenamento do navegador: '+Math.round(e.usage/1048576)+' MB utilizados; cota estimada '+Math.round(e.quota/1048576)+' MB');}catch{lines.push('Cota de armazenamento indisponível');}lines.push('Service worker: '+(navigator.serviceWorker?.controller?'controlando esta página':'não controla esta página'));setDiagnosis(lines);setDiagnosing(false);}; const [query,setQuery]=useState(''); const dialog=useRef<HTMLDialogElement>(null);
- const dismiss=useMemo(()=>createBackdropDismiss(()=>dialog.current?.close()),[]); const section=sections[active];
+ const {access}=useRemoteSession();
+ const permitted=(p:Pane)=>p.role==='any'||access?.admin===true||(access?.roles||[]).includes(p.role);
+ const allowedSections=sections.map((s,i)=>({s,i})).filter(({i})=>panesFor(i).some(permitted));
+ const [active,setActive]=useState(0),[selected,setSelected]=useState(''),[detailOpen,setDetailOpen]=useState(false),[query,setQuery]=useState('');
+ const sectionHeading=useRef<HTMLHeadingElement>(null),menuHeading=useRef<HTMLHeadingElement>(null),menuRef=useRef<HTMLElement>(null),paneHeading=useRef<HTMLDivElement>(null);
+ const available=panesFor(active).filter(permitted),current=available.find(p=>p.id===selected)||available[0];
+ const openSection=(i:number)=>{if(!panesFor(i).some(permitted))return;setActive(i);setSelected('');setDetailOpen(true);requestAnimationFrame(()=>revealAdminView(sectionHeading.current));};
+ const backToMenu=()=>{setDetailOpen(false);requestAnimationFrame(()=>revealAdminView(menuRef.current?.querySelector<HTMLElement>('[data-admin-section="'+active+'"]')||menuHeading.current));};
+ const openPane=(id:string)=>{setSelected(id);requestAnimationFrame(()=>revealAdminView(paneHeading.current));};
+ const [catalogQuery,setCatalogQuery]=useState(''),[catalogKind,setCatalogKind]=useState('todos');
+ const catalog=useMemo(()=>buildKnowledgeCatalog(),[]);
+ const visibleCatalog=catalog.filter(d=>(catalogKind==='todos'||d.kind===catalogKind)&&normalize([d.title,d.area,d.kind].join(' ')).includes(normalize(catalogQuery)));
+ const [diagnosis,setDiagnosis]=useState<string[]>([]),[diagnosing,setDiagnosing]=useState(false);
+  const diagnose=async()=>{setDiagnosing(true);const lines=['Backend: sessão autorizada','Provedores: consultar monitoramento do servidor','Rede: '+(navigator.onLine?'online':'offline'),'Política de download: '+packMode()];try{const m=await loadPack();const s=await savedPack(m.entries);lines.push('Acervo autorizado: '+m.entries.length+' · armazenado: '+s.length);}catch{lines.push('Manifesto/cache indisponível');}try{const e=await navigator.storage?.estimate?.();if(e?.quota!==undefined&&e.usage!==undefined)lines.push('Armazenamento do navegador: '+Math.round(e.usage/1048576)+' MB utilizados; cota estimada '+Math.round(e.quota/1048576)+' MB');}catch{lines.push('Cota de armazenamento indisponível');}lines.push('Service worker: '+(navigator.serviceWorker?.controller?'controlando esta página':'não controla esta página'));setDiagnosis(lines);setDiagnosing(false);};
+ const section=sections[active],record=ADMIN_MODULES.find(m=>'record:'+m.id===current?.id);
  return <section className="admin-preview inner-hub" lang="pt-BR" aria-labelledby="admin-preview-title">
-  <div className="inner-panel admin-preview-head"><img src={`${import.meta.env.BASE_URL}ludi-face.webp`} alt="" width={52} height={52}/><div><h1 id="admin-preview-title">Administração do Ludicamente</h1><p role="status">Sessão administrativa autorizada.</p></div><button className="btn ghost admin-logout" type="button" onClick={()=>void logout()}>Sair da sessão</button></div>
-  <div className="admin-preview-layout" data-detail-open={detailOpen}><nav ref={menuRef} className="inner-panel admin-preview-menu" aria-label="Menu administrativo"><h2 ref={menuHeading} tabIndex={-1} className="admin-nav-title">Módulos administrativos</h2><p className="admin-nav-intro">Escolha uma área para abrir sua tela.</p><label><span className="admin-search-label"><PortalIcon name="search"/>Buscar módulos</span><input type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Nome ou recurso"/></label>{sections.map((s,i)=>({s,i})).filter(({s})=>[s.title,...s.items].join(" ").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().includes(query.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim())).map(({s,i})=><button key={s.title} data-admin-section={i} type="button" aria-pressed={active===i} className="btn ghost admin-nav-item" onClick={()=>openSection(i)}><span className="admin-icon-tile"><PortalIcon name={s.icon}/></span><span className="admin-nav-label">{s.title}</span><span className="admin-nav-arrow"><PortalIcon name="chevronRight"/></span></button>)}</nav>
-   <section className="inner-panel admin-preview-body" aria-labelledby="admin-preview-section"><div className="admin-section-heading"><button className="btn ghost admin-back-modules" type="button" onClick={backToMenu}><PortalIcon name="arrowLeft"/> Voltar aos módulos</button><div className="admin-breadcrumb">Administração <PortalIcon name="chevronRight"/> {section.title}</div><h2 ref={sectionHeading} tabIndex={-1} id="admin-preview-section"><span className="admin-icon-tile"><PortalIcon name={section.icon}/></span>{section.title}</h2><p>{section.description}</p></div>
-    {remoteConfigured&&<AdminConnected key={active} section={active}/>}
-    <ModuleDirectory key={active} section={active}/>
-    {active===1&&<VideoAdmin/>}
-    <OperationsScreen key={'ops-'+active} section={active}/>
-    {active===0&&<div className="admin-preview-metrics">{[[ARTIGOS.length,'Artigos'],[ESTUDOS_BASE.length,'Estudos'],[CARTILHAS.length,'Cartilhas'],[approvedPdfRecords(PDF_CATALOG).length,'PDFs aprovados'],[approvedOfflineMedia(OFFLINE_MEDIA).length,'Mídias autorizadas'],[FERRAMENTAS.length,'Ferramentas infantis'],[SECOES_FAM.length,'Áreas familiares'],[AI_PRESETS.length,'Integrações de IA previstas']].map(([n,label])=><article className="card" key={label}><strong>{n}</strong><span>{label}</span></article>)}</div>}
-    {active===0&&<div className="admin-preview-metrics">{[1,4,9,10].map(i=><button className="btn ghost" key={i} type="button" onClick={()=>openSection(i)}><PortalIcon name={sections[i].icon}/>Abrir {sections[i].title}</button>)}</div>}
-    {(active===9||active===10)&&<article className="card"><h3>Verificação do aplicativo e cache</h3><button className="btn ghost" type="button" disabled={diagnosing} onClick={()=>void diagnose()}>{diagnosing?'Verificando…':'Verificar agora'}</button>{diagnosis.length>0&&<ul>{diagnosis.map(line=><li key={line}>{line}</li>)}</ul>}</article>}
-    {active===1&&<article className="card"><h3>Inventário do catálogo público</h3><p>Leitura local, sem dados privados. Edição e publicação aguardam autenticação.</p><div className="admin-catalog-controls"><label>Filtrar catálogo<input type="search" value={catalogQuery} onChange={e=>setCatalogQuery(e.target.value)}/></label><label>Tipo<select value={catalogKind} onChange={e=>setCatalogKind(e.target.value)}><option value="todos">Todos</option>{[...new Set(catalog.map(d=>d.kind))].sort().map(k=><option key={k}>{k}</option>)}</select></label></div><p role="status">{visibleCatalog.length} registros · exibindo até 50</p><div className="admin-inventory">{visibleCatalog.slice(0,50).map(d=><div key={d.kind+':'+d.id+':'+d.route}><strong>{d.title}</strong><span>{d.badge}{d.area?' · '+d.area:''}</span></div>)}</div></article>}
-    {active===2&&<article className="card"><h3>Inventário das ferramentas</h3><ul>{FERRAMENTAS.map(t=><li key={t.id}><strong>{t.t}</strong> · {t.d}</li>)}</ul><h3>Áreas de apoio familiar</h3><ul>{SECOES_FAM.map(t=><li key={t.id}>{t.t}</li>)}</ul></article>}
-    {active===10&&<article className="card"><h3>Diagnóstico local (sem rede)</h3><p>Conexão Supabase: sessão autorizada.</p><p>APIs: operações sujeitas às permissões do servidor.</p><p>Conectividade do dispositivo: {navigator.onLine?'online':'offline'}.</p><button type="button" className="btn ghost" onClick={()=>{const url=URL.createObjectURL(new Blob([JSON.stringify({backend:'sessão autorizada',providers:'consultar servidor',online:navigator.onLine,timestamp:new Date().toISOString()},null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='ludicamente-diagnostico-local.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}}>Baixar relatório local</button></article>}
-    {active===4&&<><article className="card"><h3>Provedores de inteligência artificial</h3><p>Nenhum provedor conectado. Cadastro, edição e exclusão dependem de sessão administrativa e armazenamento seguro no servidor.</p><p>{AI_PRESETS.length} modelos de integração no catálogo, nenhum ativado.</p><button className="btn" type="button" onClick={()=>dialog.current?.showModal()}>Visualizar cadastro de API</button><button className="btn ghost" type="button" onClick={()=>dialog.current?.showModal()} aria-label="Adicionar provedor de IA"><PortalIcon name="spark"/> + Adicionar provedor</button></article><article className="card"><h3>Cotas e consumo</h3><p>Mensagens restantes: indisponível</p><p>Requisições e tokens: aguardando conexão. Nenhum saldo é estimado sem dados do servidor.</p></article><article className="card"><h3>Roteamento e balanceamento</h3><p>Seleção por prioridade, saldo proporcional, concorrência ou latência; bloqueio por falha e renovação conforme política. As estratégias dependem de métricas persistidas e verificação do plano.</p><p>Tráfego real, disponibilidade e latência: indisponíveis.</p></article></>}
-    <details className="admin-section-scope"><summary><PortalIcon name="list"/> Escopo e recursos desta área</summary><ul>{section.items.map(item=><li key={item}>{item}</li>)}</ul><p>Os recursos disponíveis estão nas telas acima. Os demais aguardam integração ou desenvolvimento complementar.</p></details>
+  <div className="inner-panel admin-preview-head"><img src={`${import.meta.env.BASE_URL}ludi-face.webp`} alt="" width={64} height={64}/><div><h1 id="admin-preview-title">Administração do Ludicamente</h1><p role="status">Sessão autorizada · MFA confirmado</p></div><button className="btn ghost admin-logout" type="button" onClick={()=>void logout()}>Sair da sessão</button></div>
+  <div className="admin-preview-layout" data-detail-open={detailOpen}>
+   <nav ref={menuRef} className="inner-panel admin-preview-menu" aria-label="Menu administrativo"><h2 ref={menuHeading} tabIndex={-1} className="admin-nav-title">Módulos administrativos</h2><p className="admin-nav-intro">Escolha a área que deseja gerenciar.</p><label><span className="admin-search-label"><PortalIcon name="search"/>Buscar módulos</span><input type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Nome ou recurso"/></label>
+   {allowedSections.filter(({s,i})=>normalize([s.title,...s.items,...panesFor(i).map(p=>p.title)].join(' ')).includes(normalize(query))).map(({s,i})=><button key={s.title} data-admin-section={i} type="button" aria-pressed={active===i} className="btn ghost admin-nav-item" onClick={()=>openSection(i)}><span className="admin-icon-tile"><PortalIcon name={s.icon}/></span><span className="admin-nav-label">{s.title}</span><span className="admin-nav-arrow" aria-hidden="true"><PortalIcon name="chevronRight"/></span></button>)}
+   {!allowedSections.some(({s,i})=>normalize([s.title,...s.items,...panesFor(i).map(p=>p.title)].join(' ')).includes(normalize(query)))&&<p>Nenhum módulo encontrado.</p>}
+   </nav>
+   <section className="inner-panel admin-preview-body" aria-labelledby="admin-preview-section">
+    <div className="admin-section-heading"><button className="btn ghost admin-back-modules" type="button" onClick={backToMenu}><PortalIcon name="arrowLeft"/> Voltar aos módulos</button><div className="admin-breadcrumb">Administração <PortalIcon name="chevronRight"/> {section.title}</div><h2 ref={sectionHeading} tabIndex={-1} id="admin-preview-section"><span className="admin-icon-tile"><PortalIcon name={section.icon}/></span>{section.title}</h2><p>{section.description}</p></div>
+    {available.length>1&&<nav className="admin-module-folders admin-pane-selector" aria-label="Recursos da área">{available.map(p=><button className="btn ghost" type="button" key={p.id} aria-pressed={current?.id===p.id} data-admin-pane={p.id} onClick={()=>openPane(p.id)}>{p.title}</button>)}</nav>}
+    <div ref={paneHeading} tabIndex={-1} className="admin-active-pane" data-active-pane={current?.id||''}>
+    {current&&current.id!=='overview'&&<p className="admin-pane-intro">{current.description}</p>}
+    {!current&&<p role="status">Não há recursos autorizados para esta conta.</p>}
+    {record&&<ModuleScreen key={record.id} module={record}/>}
+    {current?.id==='overview'&&<><h3>Acervo disponível no código do portal</h3>{true&&<div className="admin-preview-metrics">{[[ARTIGOS.length,'Artigos'],[ESTUDOS_BASE.length,'Estudos'],[CARTILHAS.length,'Cartilhas'],[approvedPdfRecords(PDF_CATALOG).length,'PDFs aprovados'],[approvedOfflineMedia(OFFLINE_MEDIA).length,'Mídias autorizadas'],[FERRAMENTAS.length,'Ferramentas infantis'],[SECOES_FAM.length,'Áreas familiares'],[AI_PRESETS.length,'Integrações de IA previstas']].map(([n,label])=><article className="card" key={label}><strong>{n}</strong><span>{label}</span></article>)}</div>}{true&&<div className="admin-preview-metrics">{[1,4,9,10].filter(i=>panesFor(i).some(permitted)).map(i=><button className="btn ghost" key={i} type="button" onClick={()=>openSection(i)}><PortalIcon name={sections[i].icon}/>Abrir {sections[i].title}</button>)}</div>}</>}
+    {current?.id==='videos'&&<VideoAdmin/>}
+    {current?.id==='texts'&&<AdminConnected key="texts" section={1}/>}
+    {current?.id==='editorial'&&<OperationsScreen key="editorial" section={1}/>}
+    {current?.id==='inventory'&&<>{true&&<article className="card"><h3>Inventário do catálogo público</h3><p>Somente leitura: conteúdo incluído no código. Cadastros privados não alteram automaticamente o catálogo publicado.</p><div className="admin-catalog-controls"><label>Filtrar catálogo<input type="search" value={catalogQuery} onChange={e=>setCatalogQuery(e.target.value)}/></label><label>Tipo<select value={catalogKind} onChange={e=>setCatalogKind(e.target.value)}><option value="todos">Todos</option>{[...new Set(catalog.map(d=>d.kind))].sort().map(k=><option key={k}>{k}</option>)}</select></label></div><p role="status">{visibleCatalog.length} registros · exibindo até 50</p><div className="admin-inventory">{visibleCatalog.slice(0,50).map(d=><div key={d.kind+':'+d.id+':'+d.route}><strong>{d.title}</strong><span>{d.badge}{d.area?' · '+d.area:''}</span></div>)}</div></article>}</>}
+    {current?.id==='family-inventory'&&<>{true&&<article className="card"><h3>Inventário das ferramentas</h3><ul>{FERRAMENTAS.map(t=><li key={t.id}><strong>{t.t}</strong> · {t.d}</li>)}</ul><h3>Áreas de apoio familiar</h3><ul>{SECOES_FAM.map(t=><li key={t.id}>{t.t}</li>)}</ul></article>}</>}
+    {current?.id==='providers'&&<AdminConnected key="providers" section={4}/>}
+    {current?.id==='ai-operations'&&<OperationsScreen key="ai" section={4}/>}
+    {(current?.id==='ai-monitor'||current?.id==='server-monitor')&&<AdminConnected key={current.id} section={4} monitorOnly/>}
+    {current?.id==='accounts'&&<AccessScreen/>}
+    {current?.id==='permissions'&&<OperationsScreen key="permissions" section={5}/>}
+    {current?.id==='reports'&&<OperationsScreen key="reports" section={6}/>}
+    {current?.id==='certificates-ops'&&<OperationsScreen key="certificates" section={8}/>}
+    {current?.id==='cache'&&<>{true&&<article className="card"><h3>Verificação do aplicativo e cache</h3><button className="btn ghost" type="button" disabled={diagnosing} onClick={()=>void diagnose()}>{diagnosing?'Verificando…':'Verificar agora'}</button>{diagnosis.length>0&&<ul>{diagnosis.map(line=><li key={line}>{line}</li>)}</ul>}</article>}</>}
+    {current?.id==='diagnosis'&&<>{true&&<article className="card"><h3>Verificação do aplicativo e cache</h3><button className="btn ghost" type="button" disabled={diagnosing} onClick={()=>void diagnose()}>{diagnosing?'Verificando…':'Verificar agora'}</button>{diagnosis.length>0&&<ul>{diagnosis.map(line=><li key={line}>{line}</li>)}</ul>}</article>}{true&&<article className="card"><h3>Diagnóstico local (sem rede)</h3><p>Conexão Supabase: sessão autorizada.</p><p>APIs: operações sujeitas às permissões do servidor.</p><p>Conectividade do dispositivo: {navigator.onLine?'online':'offline'}.</p><button type="button" className="btn ghost" onClick={()=>{const url=URL.createObjectURL(new Blob([JSON.stringify({backend:'sessão autorizada',providers:'consultar servidor',online:navigator.onLine,timestamp:new Date().toISOString()},null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='ludicamente-diagnostico-local.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}}>Baixar relatório local</button></article>}</>}
+    </div>
    </section>
   </div>
-  {createPortal(<dialog ref={dialog} className="admin-provider-dialog preferences-dialog" aria-labelledby="admin-provider-title" {...dismiss}>
-   <div className="preferences-heading"><h2 id="admin-provider-title">Cadastro de provedor de IA</h2><button className="btn ghost" type="button" autoFocus aria-label="Fechar cadastro" onClick={()=>dialog.current?.close()}><PortalIcon name="close"/></button></div>
-   <p>Prévia do formulário. Cadastro disponível após autenticação e conexão ao backend.</p>
-   <label>Escolher modelo de integração<select value={providerId} onChange={e=>setProviderId(e.target.value)}>{AI_PRESETS.map(p=><option key={p.id} value={p.id}>{p.mark} · {p.name}</option>)}<option value="custom-compatible">+ Outro provedor compatível</option></select></label>
-   <article className="card" style={{overflowWrap:'anywhere'}}><h3><span aria-hidden="true" style={{display:'inline-block',border:'1px solid currentColor',borderRadius:8,padding:'4px 8px',marginRight:8}}>{preset?.mark??'API'}</span>{preset?.name??'Provedor personalizado'}</h3><p>{preset?AI_PROTOCOL_LABELS[preset.protocol as keyof typeof AI_PROTOCOL_LABELS]:'OpenAI Chat Completions'} · {preset?.auth??'Autenticação conforme registro seguro'}</p>{preset?<><p>{preset.endpoint}</p><a href={preset.docs} target="_blank" rel="noopener noreferrer">Documentação oficial</a></>:<p>Selecione um destino previamente aprovado no servidor. Não são aceitas URLs livres, IPs privados ou serviços locais pelo gateway público.</p>}<p>Plano e cotas: confirmar no painel do fornecedor. Nenhum serviço é considerado gratuito automaticamente.</p></article>
-   <label>Estratégia (simulação de configuração)<select value={strategy} onChange={e=>setStrategy(e.target.value)}><option value="quota-aware">Saldo proporcional</option><option value="least-busy">Menos ocupado</option><option value="latency">Menor latência</option></select></label>
-   <fieldset className="admin-provider-fields" disabled><legend>Configuração do provedor</legend>
-    <label>Nome da integração<input type="text" placeholder="Nome para identificar a integração"/></label>
-    {!preset&&<label>Identificador do destino aprovado<input type="text" placeholder="Registro do servidor"/></label>}
-    <label>Grupo de cota da conta<input type="text" placeholder="Mesmo grupo para chaves da mesma conta"/></label>
-    <label>Modelo<input type="text" placeholder="Identificador do modelo"/></label>
-    <label>{preset?.auth==='basic'?'Usuário e senha':'Chave de API / token'}<input type="password" placeholder="Campo seguro, somente gravação" autoComplete="off"/></label>{providerId==='anthropic'&&<label>Versão da API<input type="text" value="2023-06-01" readOnly/></label>}
-    <label>Limite diário de requisições<input type="number" min="1" placeholder="Limite do provedor"/></label>
-    <label>Limite diário de tokens<input type="number" min="1" placeholder="Limite do provedor"/></label>
-    <label>Limite por minuto<input type="number" min="1"/></label>
-    <label>Tokens por minuto<input type="number" min="1"/></label><label>Requisições por mês<input type="number" min="1"/></label><label>Tokens por mês<input type="number" min="1"/></label><label>Máximo de chamadas simultâneas<input type="number" min="1"/></label><label>Máximo de tokens de saída<input type="number" min="1" max="512"/></label><label>Prioridade<input type="number" min="1" max="1000"/></label><label>Tipo de janela<select><option>Calendário diário</option><option>Calendário mensal</option><option>Janela fixa verificada</option><option>Janela móvel (integração futura)</option></select></label>
-    <label>Fuso IANA<input type="text" placeholder="Ex.: America/Cuiaba, somente se confirmado"/></label><label>Horário de renovação<input type="time"/></label><label><input type="checkbox"/> Plano gratuito e cobrança desabilitada, verificados</label>
-   </fieldset>
-   <p>As credenciais serão gravadas exclusivamente no servidor e nunca exibidas novamente.</p><button type="button" className="btn" disabled>Salvar provedor</button> <button type="button" className="btn ghost" disabled>Testar conexão</button>
-  </dialog>,document.body)}
  </section>;
 }
