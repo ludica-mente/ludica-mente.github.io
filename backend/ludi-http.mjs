@@ -7,7 +7,7 @@ const uuid=v=>typeof v==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f
 const integer=(v,min,max)=>Number.isSafeInteger(v)&&v>=min&&v<=max;
 const string=(v,max)=>typeof v==='string'&&v.trim().length>0&&v.length<=max;
 const families=new Set(AI_PRESETS.map(p=>p.id));
-const actions=new Set(['status','providers','create_provider','edit_provider','rotate_provider','revoke_provider','monitor','content_list','content_save','content_archive','ask']);
+const actions=new Set(['status','providers','create_provider','edit_provider','rotate_provider','revoke_provider','monitor','content_list','content_save','content_archive','create_group','ask']);
 export function providerDraft(b){
  if(!b||!families.has(b.family)||!string(b.label,120)||!string(b.model,200)||!uuid(b.groupId)||!integer(b.maxOutputTokens,1,512)||!integer(b.priority,1,1000))return null;
  if(!['minuteRequests','minuteTokens','dailyRequests','dailyTokens','monthlyRequests','monthlyTokens','maxConcurrent'].every(k=>integer(b[k],1,k==='maxConcurrent'?20:100000000)))return null;
@@ -46,6 +46,11 @@ export function createLudiHandler({origins,authenticate,storeFor,masterKey,gatew
    }
    if(access?.admin!==true)return json(403,{error:'forbidden',ref});
    if(['providers','monitor','content_list'].includes(b.action))return json(200,{data:await store.admin(b.action,{})});
+   if(b.action==='create_group'){
+    const caps=b.caps;
+    if(!string(b.label,120)||!caps||!['minuteRequests','minuteTokens','dailyRequests','dailyTokens','monthlyRequests','monthlyTokens'].every(k=>integer(caps[k],1,100000000)))return json(400,{error:'invalid_group',ref});
+    return json(200,{data:await store.admin(b.action,{id:crypto.randomUUID(),label:b.label.trim(),caps:Object.fromEntries(['minuteRequests','minuteTokens','dailyRequests','dailyTokens','monthlyRequests','monthlyTokens'].map(k=>[k,caps[k]]))})});
+   }
    if(['create_provider','edit_provider'].includes(b.action)){
     const draft=providerDraft(b.provider);
     const id=b.action==='create_provider'?crypto.randomUUID():b.id;

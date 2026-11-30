@@ -1,0 +1,211 @@
+-- STAGED INSTALLATION SQL. Not applied. Do not run in Alpha e Ômega.
+-- Fresh dedicated Supabase project only; validate in local PostgreSQL/Supabase first.
+begin;
+create schema ludi_v085;
+revoke all on schema ludi_v085 from public, anon, authenticated;
+grant usage on schema ludi_v085 to service_role;
+create table ludi_v085.members (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  admin boolean not null default false,
+  eligible boolean not null default false,
+  active boolean not null default true
+);
+create table ludi_v085.settings (
+  singleton boolean primary key default true check(singleton),
+  generation_enabled boolean not null default false,
+  global_caps jsonb not null default '{}',
+  session_caps jsonb not null default '{}',
+  strategy text not null default 'quota-aware' check(strategy in ('quota-aware','least-busy','latency'))
+);
+insert into ludi_v085.settings(singleton) values(true);
+create table ludi_v085.groups (
+ id uuid primary key, label text not null check(length(label) between 1 and 120),
+ caps jsonb not null, enabled boolean not null default false,
+ verified_until timestamptz, cooldown_until timestamptz
+);
+create table ludi_v085.providers (
+ id uuid primary key, group_id uuid not null references ludi_v085.groups(id),
+ config jsonb not null, envelope jsonb, revision integer not null default 1 check(revision>0),
+ enabled boolean not null default false, model_approved boolean not null default false,
+ zero_charge_verified boolean not null default false, verified_until timestamptz,
+ verified_reservation_tokens integer check(verified_reservation_tokens between 1 and 1000000),
+ revoked boolean not null default false, cooldown_until timestamptz, failures integer not null default 0
+);
+create table ludi_v085.content (
+ id uuid primary key, title text not null check(length(title) between 1 and 200),
+ body text not null check(length(body) between 1 and 12000),
+ source text not null check(length(source) between 1 and 500), revision integer not null default 1,
+ status text not null default 'draft' check(status in ('draft','approved','archived'))
+);
+create table ludi_v085.requests (
+ id uuid primary key, actor uuid not null, created_at timestamptz not null default now(),
+ status text not null default 'running' check(status in ('running','ready','quota','no_context','unavailable'))
+);
+create table ludi_v085.attempts (
+ id uuid primary key default gen_random_uuid(), request_id uuid not null references ludi_v085.requests(id),
+ actor uuid not null, provider_id uuid not null references ludi_v085.providers(id), group_id uuid not null references ludi_v085.groups(id),
+ revision integer not null, estimate integer not null check(estimate between 1 and 1000000),
+ charged integer not null check(charged>=estimate), created_at timestamptz not null default now(),
+ claimed boolean not null default false, settled boolean not null default false,
+ outcome text, unique(request_id,provider_id)
+);
+create index on ludi_v085.attempts(created_at);
+create index on ludi_v085.attempts(actor,created_at);
+create index on ludi_v085.attempts(group_id,created_at);
+create index on ludi_v085.attempts(provider_id,created_at);
+create table ludi_v085.audit (
+ id bigint generated always as identity primary key, actor uuid not null,
+ action text not null, target uuid, created_at timestamptz not null default now()
+);
+-- No browser policies; all tables are private. Even authenticated users have no direct access.
+do $$
+declare t text;
+begin
+ foreach t in array array['members','settings','groups','providers','content','requests','attempts','audit'] loop
+  execute format('alter table ludi_v085.%I enable row level security',t);
+  execute format('revoke all on ludi_v085.%I from public, anon, authenticated',t);
+  execute format('grant select,insert,update on ludi_v085.%I to service_role',t);
+ end loop;
+end $$;
+grant usage on all sequences in schema ludi_v085 to service_role;
+-- UTC fixed calendar windows. Reservations count conservatively even on rejection or uncertain outcome.
+create function ludi_v085.scope_snapshot(p_scope text,p_actor uuid,p_group uuid,p_provider uuid,p_caps jsonb,p_now timestamptz)
+returns jsonb language plpgsql security invoker set search_path='' as $$
+declare w text; s timestamptz; e timestamptz; cap_r bigint; cap_t bigint; used_r bigint; used_t bigint; limits jsonb:='[]'; counters jsonb:='[]'; ident text;
+begin
+ foreach w in array array['minute','daily','monthly'] loop
+  s:=case w when 'minute' then date_trunc('minute',p_now,'UTC') when 'daily' then date_trunc('day',p_now,'UTC') else date_trunc('month',p_now,'UTC') end;
+  e:=case w when 'minute' then s+interval '1 minute' when 'daily' then s+interval '1 day' else ((s at time zone 'UTC')+interval '1 month') at time zone 'UTC' end;
+  cap_r:=(p_caps->>(w||'Requests'))::bigint; cap_t:=(p_caps->>(w||'Tokens'))::bigint;
+  if cap_r is null or cap_t is null or cap_r<1 or cap_t<1 or cap_r>100000000 or cap_t>100000000 then return null; end if;
+  select count(*),coalesce(sum(charged),0) into used_r,used_t from ludi_v085.attempts
+   where created_at>=s and created_at<e and (p_scope='global' or (p_scope='session' and actor=p_actor) or (p_scope='account' and group_id=p_group) or (p_scope='model' and provider_id=p_provider));
+  ident:=p_scope||':'||w;
+  limits:=limits||jsonb_build_array(jsonb_build_object('id',ident,'requests',cap_r,'tokens',cap_t,'startsAt',(extract(epoch from s)*1000)::bigint,'endsAt',(extract(epoch from e)*1000)::bigint));
+  counters:=counters||jsonb_build_array(jsonb_build_object('id',ident,'requests',used_r,'tokens',used_t,'startsAt',(extract(epoch from s)*1000)::bigint));
+ end loop;
+ return jsonb_build_object('limits',limits,'counters',counters);
+exception when invalid_text_representation or numeric_value_out_of_range then return null;
+end $$;
+revoke all on function ludi_v085.scope_snapshot(text,uuid,uuid,uuid,jsonb,timestamptz) from public,anon,authenticated;
+grant execute on function ludi_v085.scope_snapshot(text,uuid,uuid,uuid,jsonb,timestamptz) to service_role;
+create function public.ludi_server_rpc(p_action text,p_actor uuid,p_data jsonb default '{}')
+returns jsonb language plpgsql security invoker set search_path='' as $$
+declare m ludi_v085.members%rowtype; cfg ludi_v085.settings%rowtype; row_p record; a ludi_v085.attempts%rowtype;
+ id_v uuid; rev integer; estimate_v integer; q jsonb; scopes jsonb; candidates jsonb:='[]'; c jsonb; lim jsonb; counter jsonb;
+ now_v timestamptz:=clock_timestamp(); changed integer; active_count integer; config_v jsonb; outcome_v text;
+begin
+ select * into m from ludi_v085.members where user_id=p_actor and active;
+ select * into cfg from ludi_v085.settings where singleton;
+ if p_action='access' then return jsonb_build_object('admin',coalesce(m.admin,false),'eligible',coalesce(m.eligible,false)); end if;
+ -- Serialize all administrative writes and reservations, including claim/settle.
+ -- Read-only actions may also take the lock to return consistent snapshots.
+ perform pg_advisory_xact_lock(8145085);
+ if p_action in ('providers','monitor','create_provider','edit_provider','rotate_provider','revoke_provider','content_list','content_save','content_archive','create_group') then
+  if not coalesce(m.admin,false) then raise exception 'forbidden'; end if;
+  if p_action='providers' then return jsonb_build_object(
+   'providers',coalesce((select jsonb_agg(jsonb_build_object('id',p.id,'revision',p.revision,'provider',p.config,'enabled',p.enabled,'revoked',p.revoked,'credentialStored',p.envelope is not null,'verifiedUntil',p.verified_until,'failures',p.failures) order by p.id) from ludi_v085.providers p),'[]'),
+   'groups',coalesce((select jsonb_agg(jsonb_build_object('id',g.id,'label',g.label,'enabled',g.enabled,'caps',g.caps) order by g.label) from ludi_v085.groups g),'[]'));
+  elsif p_action='monitor' then return jsonb_build_object('generationEnabled',cfg.generation_enabled,'requestsToday',(select count(*) from ludi_v085.attempts where created_at>=date_trunc('day',now_v,'UTC')),'reservedTokensToday',(select coalesce(sum(charged),0) from ludi_v085.attempts where created_at>=date_trunc('day',now_v,'UTC')),'unsettled',(select count(*) from ludi_v085.attempts where not settled),'events',coalesce((select jsonb_agg(to_jsonb(x)) from (select action,target,created_at from ludi_v085.audit order by id desc limit 50) x),'[]'));
+  elsif p_action='content_list' then return coalesce((select jsonb_agg(to_jsonb(x)) from (select id,title,body,source,revision,status from ludi_v085.content order by title limit 200)x),'[]');
+  end if;
+  id_v:=(p_data->>'id')::uuid; rev:=(p_data->>'revision')::integer;
+  if p_action='create_group' then
+   insert into ludi_v085.groups(id,label,caps) values(id_v,p_data->>'label',p_data->'caps');
+  elsif p_action='create_provider' then
+   config_v:=p_data->'provider';
+   insert into ludi_v085.providers(id,group_id,config,envelope) values(id_v,(config_v->>'groupId')::uuid,config_v,p_data->'envelope');
+  elsif p_action in ('edit_provider','rotate_provider','revoke_provider') then
+   -- A live reservation prevents key changes; uncertain calls remain held until reconciliation.
+   if exists(select 1 from ludi_v085.attempts where provider_id=id_v and not settled) then raise exception 'pending reservation'; end if;
+   update ludi_v085.providers set
+    config=case when p_action='edit_provider' then p_data->'provider' else config end,
+    group_id=case when p_action='edit_provider' then (p_data->'provider'->>'groupId')::uuid else group_id end,
+    envelope=case when p_action='revoke_provider' then null when p_action='rotate_provider' then p_data->'envelope' else envelope end,
+    enabled=false,model_approved=false,zero_charge_verified=false,verified_until=null,verified_reservation_tokens=null,
+    revoked=(p_action='revoke_provider'),revision=revision+1
+   where id=id_v and revision=rev and not revoked;
+   get diagnostics changed=row_count; if changed<>1 then raise exception 'stale revision'; end if;
+  elsif p_action='content_save' then
+   if rev is null then insert into ludi_v085.content(id,title,body,source) values(id_v,p_data->>'title',p_data->>'text',p_data->>'source');
+   else update ludi_v085.content set title=p_data->>'title',body=p_data->>'text',source=p_data->>'source',status='draft',revision=revision+1 where id=id_v and revision=rev and status<>'archived';
+    get diagnostics changed=row_count; if changed<>1 then raise exception 'stale revision'; end if;
+   end if;
+  elsif p_action='content_archive' then
+   update ludi_v085.content set status='archived',revision=revision+1 where id=id_v and revision=rev;
+   get diagnostics changed=row_count; if changed<>1 then raise exception 'stale revision'; end if;
+  end if;
+  insert into ludi_v085.audit(actor,action,target) values(p_actor,p_action,id_v);
+  return jsonb_build_object('ok',true,'id',id_v);
+ end if;
+ if not coalesce(m.eligible,false) then raise exception 'forbidden'; end if;
+ -- Settlement remains possible even after generation is disabled.
+ if p_action='finish' then
+  update ludi_v085.requests set status=case when p_data->>'status' in ('ready','quota','no_context','unavailable') then p_data->>'status' else 'unavailable' end where id=(p_data->>'id')::uuid and actor=p_actor and status='running';
+  return 'true'::jsonb;
+ elsif p_action='settle' then
+  select * into a from ludi_v085.attempts where id=(p_data->>'id')::uuid and actor=p_actor and not settled for update;
+  if not found then return 'false'::jsonb; end if;
+  outcome_v:=p_data->>'status';
+  if outcome_v not in ('ready','rate_limited','uncertain','auth_error','rejected','not_configured') or outcome_v is null then outcome_v:='uncertain'; end if;
+  -- Missing usage never lowers the reserved estimate; unexpectedly higher usage is charged and disables the model.
+  update ludi_v085.attempts set settled=true,outcome=outcome_v,charged=greatest(estimate,coalesce((p_data->>'actualTokens')::integer,estimate)) where id=a.id;
+  update ludi_v085.providers set failures=case when outcome_v='ready' then 0 else least(failures+1,1000000) end,
+   enabled=enabled and outcome_v not in ('auth_error','not_configured','uncertain') and coalesce((p_data->>'actualTokens')::integer,0)<=a.estimate,
+   cooldown_until=case when outcome_v='rate_limited' then now_v+interval '1 hour' else cooldown_until end where id=a.provider_id;
+  if outcome_v='rate_limited' then update ludi_v085.groups set cooldown_until=greatest(coalesce(cooldown_until,now_v),now_v+interval '1 hour') where id=a.group_id; end if;
+  return 'true'::jsonb;
+ end if;
+ if not cfg.generation_enabled then raise exception 'generation disabled'; end if;
+ if p_action='begin' then
+  -- Bound even requests that do not find context. Idempotent by request UUID.
+  if (select count(*) from ludi_v085.requests where actor=p_actor and created_at>now_v-interval '1 minute')>=5 then return '{"accepted":false}'; end if;
+  insert into ludi_v085.requests(id,actor) values((p_data->>'id')::uuid,p_actor) on conflict do nothing;
+  get diagnostics changed=row_count; return jsonb_build_object('accepted',changed=1);
+ elsif p_action='retrieve' then
+  -- Only operator-approved public educational text. No personal records or unapproved PDFs.
+  return coalesce((select jsonb_agg(to_jsonb(x)) from (select id::text, left(body,900) as text,true as approved from ludi_v085.content where status='approved' and to_tsvector('pg_catalog.simple',title||' '||body) @@ plainto_tsquery('pg_catalog.simple',left(p_data->>'question',300)) order by ts_rank(to_tsvector('pg_catalog.simple',title||' '||body),plainto_tsquery('pg_catalog.simple',left(p_data->>'question',300))) desc,id limit 5)x),'[]');
+ elsif p_action='candidates' then
+  for row_p in select p.*,g.caps group_caps from ludi_v085.providers p join ludi_v085.groups g on g.id=p.group_id
+   where p.enabled and p.model_approved and p.zero_charge_verified and not p.revoked and p.envelope is not null and p.verified_until>now_v and p.verified_reservation_tokens is not null and coalesce(p.cooldown_until,'-infinity')<=now_v and g.enabled and g.verified_until>now_v and coalesce(g.cooldown_until,'-infinity')<=now_v order by (p.config->>'priority')::integer,p.id limit 100
+  loop
+   scopes:=jsonb_build_object('global',ludi_v085.scope_snapshot('global',p_actor,row_p.group_id,row_p.id,cfg.global_caps,now_v),'session',ludi_v085.scope_snapshot('session',p_actor,row_p.group_id,row_p.id,cfg.session_caps,now_v),'account',ludi_v085.scope_snapshot('account',p_actor,row_p.group_id,row_p.id,row_p.group_caps,now_v),'model',ludi_v085.scope_snapshot('model',p_actor,row_p.group_id,row_p.id,row_p.config,now_v));
+   if exists(select 1 from jsonb_each(scopes) where value='null'::jsonb) then continue; end if;
+   select count(*) into active_count from ludi_v085.attempts where provider_id=row_p.id and not settled;
+   candidates:=candidates||jsonb_build_array(row_p.config||jsonb_build_object('id',row_p.id,'quotaGroupId',row_p.group_id,'revision',row_p.revision,'enabled',true,'zeroChargeVerified',true,'modelApproved',true,'circuitOpen',false,'verifiedReservationTokens',row_p.verified_reservation_tokens,'inFlight',active_count,'usedRequests',scopes->'model'->'counters'->1->'requests','usedTokens',scopes->'model'->'counters'->1->'tokens','usedMinute',scopes->'model'->'counters'->0->'requests','scopes',scopes));
+  end loop;
+  return jsonb_build_object('providers',candidates,'strategy',cfg.strategy);
+ elsif p_action='reserve' then
+  if not exists(select 1 from ludi_v085.requests where id=(p_data->>'requestId')::uuid and actor=p_actor and status='running') then return null; end if;
+  if (select count(*) from ludi_v085.attempts where request_id=(p_data->>'requestId')::uuid)>=3 then return null; end if;
+  q:=public.ludi_server_rpc('candidates',p_actor,'{}');
+  select value into c from jsonb_array_elements(q->'providers') where value->>'id'=p_data->>'providerId';
+  if c is null or (c->>'revision')::integer<>(p_data->>'revision')::integer or (c->>'inFlight')::integer>=(c->>'maxConcurrent')::integer then return null; end if;
+  estimate_v:=(p_data->>'estimate')::integer;
+  if estimate_v is null or estimate_v<>(c->>'verifiedReservationTokens')::integer or estimate_v<(c->>'maxOutputTokens')::integer then return null; end if;
+  for scopes in select value from jsonb_each(c->'scopes') loop
+   for lim in select value from jsonb_array_elements(scopes->'limits') loop
+    select value into counter from jsonb_array_elements(scopes->'counters') where value->>'id'=lim->>'id';
+    if counter is null or (counter->>'requests')::bigint>=(lim->>'requests')::bigint or (counter->>'tokens')::bigint+estimate_v>(lim->>'tokens')::bigint then return null; end if;
+   end loop;
+  end loop;
+  -- No fallback to another key in a group already rate limited by this request.
+  if exists(select 1 from ludi_v085.attempts where request_id=(p_data->>'requestId')::uuid and group_id=(c->>'quotaGroupId')::uuid and outcome='rate_limited') then return null; end if;
+  insert into ludi_v085.attempts(request_id,actor,provider_id,group_id,revision,estimate,charged)
+   values((p_data->>'requestId')::uuid,p_actor,(c->>'id')::uuid,(c->>'quotaGroupId')::uuid,(c->>'revision')::integer,estimate_v,estimate_v)
+   on conflict do nothing returning id into id_v;
+  if id_v is null then return null; end if;
+  return jsonb_build_object('authorized',true,'id',id_v,'providerId',c->>'id','estimate',estimate_v);
+ elsif p_action='claim_secret' then
+  select * into a from ludi_v085.attempts where id=(p_data->>'id')::uuid and actor=p_actor and not settled and not claimed for update;
+  if not found then return null; end if;
+  select p.envelope into q from ludi_v085.providers p join ludi_v085.groups g on g.id=p.group_id where p.id=a.provider_id and p.revision=a.revision and p.enabled and p.model_approved and p.zero_charge_verified and p.verified_until>now_v and g.enabled and g.verified_until>now_v and coalesce(g.cooldown_until,'-infinity')<=now_v;
+  if q is null then return null; end if;
+  update ludi_v085.attempts set claimed=true where id=a.id;
+  return jsonb_build_object('envelope',q);
+ end if;
+ raise exception 'invalid operation';
+end $$;
+revoke all on function public.ludi_server_rpc(text,uuid,jsonb) from public,anon,authenticated;
+grant execute on function public.ludi_server_rpc(text,uuid,jsonb) to service_role;
+commit;
