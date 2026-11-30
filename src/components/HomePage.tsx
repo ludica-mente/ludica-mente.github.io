@@ -23,7 +23,7 @@ import { useText,usePortal } from './PortalPreferences';
 import { toolText } from '../utils/interfaceText';
 import { ReadingActions } from './ReadingActions';
 import { LUD_HERO, LUD_SCENE } from '../data/ludArt';
-import { PortalIcon, SectionIcon } from './PortalIcon';
+import { IconText, PortalIcon, SectionIcon } from './PortalIcon';
 
 const FALAS_MASCOTE = [
   ['Oi, eu sou a Ludi! Toque em mim para descobrir novas dicas.','Hi, I’m Ludi! Tap me to discover new tips!','¡Hola, soy Ludi! ¡Tócame para descubrir nuevos consejos!'],
@@ -158,7 +158,7 @@ export const HomePage: React.FC<HomePageProps> = ({
     <section className={`page lud-home-page${readingMode?' lud-reading-home':''}`} aria-label={tx(["Início","Home","Inicio"])}>
       {config?.aviso ? (
         <div className="aviso" role="status">
-          <span>📣</span>
+          <span><PortalIcon name="chat"/></span>
           <span>{config.aviso}</span>
         </div>
       ) : null}
@@ -325,7 +325,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                     ) : item.kind === 'video' ? (
                       <div className="btns" style={{ marginTop: 8 }}>
                         {item.link && /^https:\/\//i.test(item.link) ? (
-                          <a className="btn sky sm" href={item.link} target="_blank" rel="noopener noreferrer"><span lang={locale}>{tx(["▶ Assistir","▶ Watch","▶ Ver"])}</span></a>
+                          <a className="btn sky sm" href={item.link} target="_blank" rel="noopener noreferrer"><span lang={locale}><IconText text={tx(["▶ Assistir","▶ Watch","▶ Ver"])}/></span></a>
                         ) : <button type="button" className="btn sky sm" onClick={() => onNavigateTab('aprender')}><span lang={locale}>{tx(["Ver em Aprender","See in Learn","Ver en Aprender"])}</span></button>}
                       </div>
                     ) : <p className="nota"><span lang={locale}>{tx(["Material indisponível nesta prévia.","Material unavailable in this preview.","Material no disponible en esta versión preliminar."])}</span></p>}
@@ -400,7 +400,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               className="btn mint sm"
               onClick={() => setConviteIdx((prev) => (prev + 1) % BRINCADEIRAS.length)}
             >
-              <span lang={locale}>{tx(["🎲 Sortear outra brincadeira","🎲 Pick another activity","🎲 Elegir otro juego"])}</span></button>
+              <span lang={locale}><IconText text={tx(["🎲 Sortear outra brincadeira","🎲 Pick another activity","🎲 Elegir otro juego"])}/></span></button>
             <button
               type="button"
               className="btn ghost sm"
@@ -426,8 +426,8 @@ export const HomePage: React.FC<HomePageProps> = ({
                   </div>
                   <div style={{ flex: 1 }}>
                     <h3>{ev.titulo}</h3>
-                    {ev.hora ? <p>🕘 {ev.hora}</p> : null}
-                    {ev.local ? <p>📍 {ev.local}</p> : null}
+                    {ev.hora ? <p><PortalIcon name="clock"/> {ev.hora}</p> : null}
+                    {ev.local ? <p><PortalIcon name="pin"/> {ev.local}</p> : null}
                     {ev.descricao ? <p style={{ color: 'var(--ink)' }}>{ev.descricao}</p> : null}
                   </div>
                 </div>

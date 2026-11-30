@@ -1,5 +1,5 @@
 import {journeyProgress} from '../utils/journey';
-import { PortalIcon, SectionIcon } from './PortalIcon';
+import { IconText, PortalIcon, SectionIcon } from './PortalIcon';
 import {controlText} from "../utils/controlLocale";
 import { familyText } from '../utils/interfaceText';
 import { useText,usePortal } from './PortalPreferences';
@@ -271,7 +271,7 @@ export const FamiliaPage: React.FC<FamiliaPageProps> = ({
           <span lang={locale}>{tx(["← Tudo de Para a família","← All family resources","← Todos los recursos familiares"])}</span></button>
         {currentMeta ? (
           <span className="tag" style={{ background: `var(--${currentMeta.cor}-l)`, color: 'var(--ink)' }}>
-            {currentMeta.e} <span lang={locale}>{tx(familyText[currentMeta.id].title)}</span>
+            <SectionIcon symbol={currentMeta.e}/> <span lang={locale}>{tx(familyText[currentMeta.id].title)}</span>
           </span>
         ) : null}
       </div>
@@ -283,8 +283,8 @@ export const FamiliaPage: React.FC<FamiliaPageProps> = ({
           <p className="sub"><span lang={locale}>{tx(["Acompanhe leituras concluídas e metas práticas da sua família (salvas só no seu aparelho).","Track your family’s completed readings and practical goals (stored only on your device).","Sigue las lecturas completadas y metas prácticas de tu familia (guardadas solo en tu dispositivo)."])}</span></p>
 
           <div className="selos" style={{ marginBottom: 16 }}>
-            <span>⭐ {journey.readings} <span lang={locale}>{tx(["artigos lidos","articles read","artículos leídos"])}</span></span>
-            <span>🎯 {journey.completed} <span lang={locale}>{tx(["metas concluídas","goals completed","metas completadas"])}</span></span>
+            <span><PortalIcon name="star"/> {journey.readings} <span lang={locale}>{tx(["artigos lidos","articles read","artículos leídos"])}</span></span>
+            <span><PortalIcon name="compass"/> {journey.completed} <span lang={locale}>{tx(["metas concluídas","goals completed","metas completadas"])}</span></span>
           </div>
 
           <div className="journey-progress"><h4>{tx(['Estrelas da família','Family stars','Estrellas de la familia'])}: {journey.stars}</h4><p>{tx(['Uma estrela por leitura e meta concluída. Não é uma avaliação clínica.','One star for each completed reading and goal. Not a clinical assessment.','Una estrella por lectura y meta completada. No es una evaluación clínica.'])}</p><progress max={100} value={journey.percent} aria-label={tx(['Progresso das metas','Goal progress','Progreso de las metas'])}/><p>{journey.completed}/{journey.total} · {journey.percent}%</p>{!goalSaved&&<p role="status">{tx(['Não foi possível salvar neste dispositivo.','Unable to save on this device.','No se pudo guardar en este dispositivo.'])}</p>}</div>
@@ -359,7 +359,7 @@ export const FamiliaPage: React.FC<FamiliaPageProps> = ({
             return (
               <div key={tr.id} className="widget">
                 <span className="tag" style={{ background: `var(--${tr.cor}-l)` }}>
-                  {tr.e} <span lang={locale}>{tx(["Trilha guiada","Guided path","Ruta guiada"])}</span></span>
+                  <SectionIcon symbol={tr.e}/> <span lang={locale}>{tx(["Trilha guiada","Guided path","Ruta guiada"])}</span></span>
                 <h3 style={{ marginTop: 8 }}>{tr.nome}</h3>
                 <p className="sub">{tr.desc}</p>
                 <div style={{ display: 'grid', gap: 8 }}>
@@ -396,7 +396,7 @@ export const FamiliaPage: React.FC<FamiliaPageProps> = ({
         <div className="grid">
           {DIREITOS.map((d) => (
             <div key={d.id} className="widget">
-              <div style={{ fontSize: '2rem' }}>{d.e}</div>
+              <div style={{ fontSize: '2rem' }}><SectionIcon symbol={d.e}/></div>
               <h3>{d.titulo}</h3>
               <span className="tag" style={{ background: 'var(--sky-l)', marginBottom: 8 }}>
                 {d.lei}
@@ -427,7 +427,7 @@ export const FamiliaPage: React.FC<FamiliaPageProps> = ({
         <div style={{ display: 'grid', gap: 18 }}>
           <div className="two">
             <div className="widget">
-              <h3>📅 Agendar atendimento</h3>
+              <h3><PortalIcon name="calendar"/> Agendar atendimento</h3>
               <p className="sub">
                 Reserve um horário diretamente no portal ou converse com o{' '}
                 <button
@@ -530,13 +530,13 @@ export const FamiliaPage: React.FC<FamiliaPageProps> = ({
                   className="btn coral"
                   disabled={agSubmitting || availableSlots.length === 0}
                 >
-                  {agSubmitting ? 'Reservando...' : '✅ Confirmar solicitação de agendamento'}
+                  <IconText text={agSubmitting ? 'Reservando...' : '✅ Confirmar solicitação de agendamento'}/>
                 </button>
               </form>
 
               {agResult ? (
                 <div className="dica" style={{ background: 'var(--mint-l)', marginBottom: 0 }}>
-                  🎉 Agendamento registrado! Guarde seu código: <b>{agResult.codigo}</b>
+                  <PortalIcon name="check"/> Agendamento registrado! Guarde seu código: <b>{agResult.codigo}</b>
                   <br />
                   <small>
                     {agResult.servico} · {agResult.data} às {agResult.hora} · Status: {agResult.status}
@@ -546,7 +546,7 @@ export const FamiliaPage: React.FC<FamiliaPageProps> = ({
             </div>
 
             <div className="widget">
-              <h3>🔎 Consultar, remarcar ou cancelar</h3>
+              <h3><PortalIcon name="search"/> Consultar, remarcar ou cancelar</h3>
               <p className="sub">Informe o código LUD-XXXXXX recebido ao agendar.</p>
               <form className="form" onSubmit={handleLookup}>
                 <div style={{ display: 'flex', gap: 8 }}>
@@ -603,7 +603,7 @@ export const FamiliaPage: React.FC<FamiliaPageProps> = ({
                           disabled={lookupLoading || reschedSlots.length === 0}
                           onClick={handleReschedule}
                         >
-                          🔄 Remarcar
+                          Remarcar
                         </button>
                         <button
                           type="button"
@@ -611,7 +611,7 @@ export const FamiliaPage: React.FC<FamiliaPageProps> = ({
                           disabled={lookupLoading}
                           onClick={handleCancelAppointment}
                         >
-                          ✖ Cancelar horário
+                          Cancelar horário
                         </button>
                       </div>
                     </div>
@@ -622,7 +622,7 @@ export const FamiliaPage: React.FC<FamiliaPageProps> = ({
           </div>
 
           <div className="widget">
-            <h3>🗓️ Próximos grupos e eventos do portal</h3>
+            <h3><PortalIcon name="calendar"/> Próximos grupos e eventos do portal</h3>
             {sortedEventos.length === 0 ? (
               <div className="vazio" style={{ marginTop: 10 }}>
                 Nenhum encontro coletivo publicado no momento. Você pode solicitar atendimento individual acima.
@@ -639,8 +639,8 @@ export const FamiliaPage: React.FC<FamiliaPageProps> = ({
                       </div>
                       <div>
                         <h3>{ev.titulo}</h3>
-                        {ev.hora ? <p>🕘 {ev.hora}</p> : null}
-                        {ev.local ? <p>📍 {ev.local}</p> : null}
+                        {ev.hora ? <p><PortalIcon name="clock"/> {ev.hora}</p> : null}
+                        {ev.local ? <p><PortalIcon name="pin"/> {ev.local}</p> : null}
                         {ev.descricao ? <p>{ev.descricao}</p> : null}
                       </div>
                     </div>
@@ -655,7 +655,7 @@ export const FamiliaPage: React.FC<FamiliaPageProps> = ({
       {/* 5. Checklist da consulta */}
       {activeSec === 'checklist' && (
         <div className="widget">
-          <h3>📋 Checklist da consulta</h3>
+          <h3><PortalIcon name="list"/> Checklist da consulta</h3>
           <p className="sub">Marque o que já separou e anote suas perguntas antes da consulta.</p>
           <div style={{ display: 'grid', gap: 8 }}>
             {CHECK_ITENS.map((item, idx) => (
@@ -701,7 +701,7 @@ export const FamiliaPage: React.FC<FamiliaPageProps> = ({
       {/* 6. Dúvidas frequentes */}
       {activeSec === 'duvidas' && (
         <div className="widget">
-          <h3><span lang={locale}>{tx(["💬 Dúvidas frequentes","💬 Frequently asked questions","💬 Preguntas frecuentes"])}</span></h3>
+          <h3><span lang={locale}><IconText text={tx(["💬 Dúvidas frequentes","💬 Frequently asked questions","💬 Preguntas frecuentes"])}/></span></h3>
           <p className="sub"><span lang={locale}>{tx(["Respostas diretas para as perguntas mais comuns das famílias.","Direct answers to common family questions.","Respuestas directas a las preguntas más comunes de las familias."])}</span></p>
           {FAQ.map(([q, r], idx) => (
             <details key={idx} className="faq" open={activeItem === idx ? true : undefined}>
@@ -715,7 +715,7 @@ export const FamiliaPage: React.FC<FamiliaPageProps> = ({
       {/* 7. Glossário */}
       {activeSec === 'glossario' && (
         <div className="widget">
-          <h3><span lang={locale}>{tx(["📘 Glossário","📘 Glossary","📘 Glosario"])}</span></h3>
+          <h3><span lang={locale}><IconText text={tx(["📘 Glossário","📘 Glossary","📘 Glosario"])}/></span></h3>
           <p className="sub"><span lang={locale}>{tx(["Termos técnicos explicados em linguagem simples.","Technical terms explained in plain language.","Términos técnicos explicados en lenguaje sencillo."])}</span></p>
           {activeItem != null && GLOSSARIO[activeItem] && <div className="card"><h3>{GLOSSARIO[activeItem][0]}</h3><p>{GLOSSARIO[activeItem][1]}</p></div>}
           <input
@@ -744,10 +744,10 @@ export const FamiliaPage: React.FC<FamiliaPageProps> = ({
       {/* 8. Quiz para os pais */}
       {activeSec === 'quiz' && (
         <div className="widget">
-          <h3><span lang={locale}>{tx(["🧠 Quiz para os pais","🧠 Parent quiz","🧠 Cuestionario para familias"])}</span></h3>
+          <h3><span lang={locale}><IconText text={tx(["🧠 Quiz para os pais","🧠 Parent quiz","🧠 Cuestionario para familias"])}/></span></h3>
           {quizFinished ? (
             <div style={{ textAlign: 'center', padding: 18 }}>
-              <h2><span lang={locale}>{tx(["🎉 Você acertou","🎉 You got","🎉 Acertaste"])}</span>{quizScore} <span lang={locale}>{tx(["de","of","de"])}</span>{QUIZ.length}!</h2>
+              <h2><span lang={locale}><IconText text={tx(["🎉 Você acertou","🎉 You got","🎉 Acertaste"])}/></span>{quizScore} <span lang={locale}>{tx(["de","of","de"])}</span>{QUIZ.length}!</h2>
               <p className="sub"><span lang={locale}>{tx(["Cada situação cotidiana é uma chance de aprender com afeto e segurança.","Every everyday situation is a chance to learn with care and safety.","Cada situación cotidiana es una oportunidad para aprender con afecto y seguridad."])}</span></p>
               <button
                 type="button"
@@ -840,7 +840,7 @@ export const FamiliaPage: React.FC<FamiliaPageProps> = ({
       {/* 9. Mande sua dúvida ou sugestão */}
       {activeSec === 'mensagem' && (
         <div className="widget">
-          <h3>💌 Mande sua dúvida ou sugestão</h3>
+          <h3><PortalIcon name="chat"/> Mande sua dúvida ou sugestão</h3>
           <p className="sub">Mensagem anônima para a equipe preparar novos artigos ou responder nos grupos.</p>
           <form
             className="form"
@@ -881,7 +881,7 @@ export const FamiliaPage: React.FC<FamiliaPageProps> = ({
               />
             </label>
             <button type="submit" className="btn pink" disabled={sugSending}>
-              {sugSending ? 'Enviando...' : '📨 Enviar mensagem anônima'}
+              <IconText text={sugSending ? 'Enviando...' : '📨 Enviar mensagem anônima'}/>
             </button>
           </form>
         </div>
@@ -911,7 +911,7 @@ export const FamiliaPage: React.FC<FamiliaPageProps> = ({
             </li>
             {config?.whatsapp ? (
               <li>
-                <span className="i" style={{ background: 'var(--mint-l)' }}>💬</span>
+                <span className="i" style={{ background: 'var(--mint-l)' }}><PortalIcon name="chat"/></span>
                 <span>
                   <b>WhatsApp</b>
                   <br />
@@ -921,7 +921,7 @@ export const FamiliaPage: React.FC<FamiliaPageProps> = ({
             ) : null}
             {config?.instagram ? (
               <li>
-                <span className="i" style={{ background: 'var(--pink-l)' }}>📱</span>
+                <span className="i" style={{ background: 'var(--pink-l)' }}><PortalIcon name="device"/></span>
                 <span>
                   <b>Instagram</b>
                   <br />
@@ -932,14 +932,14 @@ export const FamiliaPage: React.FC<FamiliaPageProps> = ({
           </ul>
           <div className="btns" style={{ marginTop: 16 }}>
             <button type="button" className="btn coral sm" onClick={() => onSelectSec('agenda')}>
-              📅 Agendar horário online
+              Agendar horário online
             </button>
             <button
               type="button"
               className="btn lav sm"
               onClick={() => onOpenAiChat('Quero agendar um horário de orientação parental.')}
             >
-              🤖 Falar com Ludi IA
+              Falar com Ludi IA
             </button>
           </div>
         </div>

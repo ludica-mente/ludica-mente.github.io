@@ -1,3 +1,4 @@
+import {IconText} from './components/PortalIcon';
 import {createBackdropDismiss} from './utils/dialogDismiss';
 import {controlText} from "./utils/controlLocale";
 import React, { useCallback, useEffect, useMemo, useState, useRef, lazy, Suspense } from 'react';
@@ -431,7 +432,7 @@ export default function App() {
               <PortalIcon name="pin"/> {config?.local || t.locations}
             </p>
             <p><PortalIcon name="clock"/> {config?.horario || t.hours}</p>
-            {config?.whatsapp ? <p>💬 WhatsApp: {config.whatsapp}</p> : null}
+            {config?.whatsapp ? <p><PortalIcon name="chat"/> WhatsApp: {config.whatsapp}</p> : null}
             <p><PortalIcon name="instagram"/> <a href="https://www.instagram.com/ludiicamente/" target="_blank" rel="noopener noreferrer">{tx(['Instagram oficial','Official Instagram','Instagram oficial'])}: @ludiicamente</a></p>
           </div>
 
@@ -498,7 +499,7 @@ export default function App() {
 
       {toastMsg ? (
         <div className="toast" lang={locale} role="status" aria-live="polite">
-          {toastMsg}
+          <IconText text={toastMsg}/>
         </div>
       ) : null}
       </PortalPreferences.Provider>

@@ -1,3 +1,4 @@
+import {IconText,SectionIcon} from '../PortalIcon';
 import {filterText} from "../../utils/interfaceText";
 import {controlText} from "../../utils/controlLocale";
 import {useText,usePortal} from '../PortalPreferences';
@@ -178,7 +179,7 @@ export const LibrarySupportPages: React.FC<LibrarySupportPagesProps> = ({
                   onRecordInteraction('biblioteca-digital');
                 }}
               >
-                <span lang={locale}>{controlText(locale,label)}</span>
+                <span lang={locale}><IconText text={controlText(locale,label)}/></span>
               </button>
             ))}
           </div>
@@ -199,7 +200,7 @@ export const LibrarySupportPages: React.FC<LibrarySupportPagesProps> = ({
                 aria-pressed={libArea === k}
                 onClick={() => setLibArea(k)}
               >
-                {v.e} <span lang={locale}>{tx(filterText[k] || filterText.todos)}</span>
+                <SectionIcon symbol={v.e}/> <span lang={locale}>{tx(filterText[k] || filterText.todos)}</span>
               </button>
             ))}
           </div>
@@ -219,7 +220,7 @@ export const LibrarySupportPages: React.FC<LibrarySupportPagesProps> = ({
               return (
                 <div key={`${item.kind}-${item.id}`} className="card" style={{ background: 'var(--card)' }}>
                   <div className="meta-inline" style={{ marginTop: 0, paddingTop: 0 }}>
-                    <span>{ar.e} {ar.nome}</span>
+                    <span><SectionIcon symbol={ar.e}/> {ar.nome}</span>
                     <span aria-hidden="true">·</span>
                     <span>{item.meta}</span>
                   </div>
@@ -255,7 +256,7 @@ export const LibrarySupportPages: React.FC<LibrarySupportPagesProps> = ({
                           )
                         }
                       >
-                        <span lang={locale}>{tx(["🤖 IA em preparação","🤖 AI in preparation","🤖 IA en preparación"])}</span></button>
+                        <span lang={locale}><IconText text={tx(["🤖 IA em preparação","🤖 AI in preparation","🤖 IA en preparación"])}/></span></button>
                     )}
                   </div>
                 </div>
@@ -314,7 +315,7 @@ export const LibrarySupportPages: React.FC<LibrarySupportPagesProps> = ({
                     className={`btn sm ${isEnrolled ? 'mint' : 'lav'}`}
                     onClick={() => toggleEnroll(of.id)}
                   >
-                    <span lang={locale}>{controlText(locale,isEnrolled ? '✔ Salva no meu plano' : '🎓 Participar deste roteiro')}</span>
+                    <span lang={locale}><IconText text={controlText(locale,isEnrolled ? '✔ Salva no meu plano' : '🎓 Participar deste roteiro')}/></span>
                   </button>
                   <button
                     type="button"
@@ -329,7 +330,7 @@ export const LibrarySupportPages: React.FC<LibrarySupportPagesProps> = ({
         </div>
 
         <div className="widget">
-          <h3><span lang={locale}>{tx(["📅 Encontros ao vivo e agenda de oficinas","📅 Live meetings and workshop schedule","📅 Encuentros en directo y agenda de talleres"])}</span></h3>
+          <h3><span lang={locale}><IconText text={tx(["📅 Encontros ao vivo e agenda de oficinas","📅 Live meetings and workshop schedule","📅 Encuentros en directo y agenda de talleres"])}/></span></h3>
           {eventos.length === 0 ? (
             <p className="sub">
               <span lang={locale}>{tx(["Os próximos encontros presenciais ou online aparecerão aqui assim que publicados pela equipe. Você também pode solicitar vaga na agenda individual.","Upcoming in-person and online meetings will appear here when published by the team. Individual appointment requests are also planned.","Los próximos encuentros presenciales o virtuales aparecerán aquí cuando el equipo los publique. También se prevén solicitudes de citas individuales."])}</span></p>
@@ -348,7 +349,7 @@ export const LibrarySupportPages: React.FC<LibrarySupportPagesProps> = ({
           )}
           <div className="btns" style={{ marginTop: 12 }}>
             <button type="button" className="btn coral sm" onClick={() => onOpenRoute('familia:agenda')}>
-              <span lang={locale}>{tx(["📅 Agendar orientação ou grupo","📅 Schedule guidance or group session","📅 Reservar orientación o sesión grupal"])}</span></button>
+              <span lang={locale}><IconText text={tx(["📅 Agendar orientação ou grupo","📅 Schedule guidance or group session","📅 Reservar orientación o sesión grupal"])}/></span></button>
           </div>
         </div>
       </div>
@@ -398,7 +399,7 @@ export const LibrarySupportPages: React.FC<LibrarySupportPagesProps> = ({
                 aria-pressed={pratIdade === val}
                 onClick={() => setPratIdade(val)}
               >
-                <span lang={locale}>{controlText(locale,label)}</span>
+                <span lang={locale}><IconText text={controlText(locale,label)}/></span>
               </button>
             ))}
           </div>
@@ -439,7 +440,7 @@ export const LibrarySupportPages: React.FC<LibrarySupportPagesProps> = ({
                     className={`btn sm ${done ? 'mint' : 'coral'}`}
                     onClick={() => togglePractice(at.id)}
                   >
-                    <span lang={locale}>{controlText(locale,done ? '✔ Praticado em casa' : 'Marcar como praticado')}</span>
+                    <span lang={locale}><IconText text={controlText(locale,done ? '✔ Praticado em casa' : 'Marcar como praticado')}/></span>
                   </button>
                 </div>
               </div>
@@ -486,7 +487,7 @@ export const LibrarySupportPages: React.FC<LibrarySupportPagesProps> = ({
                   onRecordInteraction('rede-de-apoio');
                 }}
               >
-                <span lang={locale}>{controlText(locale,label)}</span>
+                <span lang={locale}><IconText text={controlText(locale,label)}/></span>
               </button>
             ))}
           </div>
@@ -580,18 +581,18 @@ export const LibrarySupportPages: React.FC<LibrarySupportPagesProps> = ({
       </div>
 
       <div className="widget" style={{ background: 'var(--pink-l)' }}>
-        <h3><span lang={locale}>{tx(["💌 Não encontrou sua resposta?","💌 Didn't find an answer?","💌 ¿No encontraste la respuesta?"])}</span></h3>
+        <h3><span lang={locale}><IconText text={tx(["💌 Não encontrou sua resposta?","💌 Didn't find an answer?","💌 ¿No encontraste la respuesta?"])}/></span></h3>
         <p className="sub" style={{ color: 'var(--ink)' }}>
           <span lang={locale}>{tx(["O assistente e o envio de mensagens estão em preparação. Consulte os materiais educativos disponíveis.","The assistant and messaging are in preparation. Browse the available educational materials.","El asistente y el envío de mensajes están en preparación. Consulta los materiales educativos disponibles."])}</span></p>
         <div className="btns">
           <button type="button" className="btn coral sm" disabled onClick={() => onOpenAiChat()}>
-            <span lang={locale}>{tx(["🤖 IA em preparação","🤖 AI in preparation","🤖 IA en preparación"])}</span></button>
+            <span lang={locale}><IconText text={tx(["🤖 IA em preparação","🤖 AI in preparation","🤖 IA en preparación"])}/></span></button>
           <button
             type="button"
             className="btn light sm"
             disabled onClick={() => onOpenRoute('familia:mensagem')}
           >
-            <span lang={locale}>{tx(["💌 Mensagens em preparação","💌 Messaging in preparation","💌 Mensajes en preparación"])}</span></button>
+            <span lang={locale}><IconText text={tx(["💌 Mensagens em preparação","💌 Messaging in preparation","💌 Mensajes en preparación"])}/></span></button>
         </div>
       </div>
     </div>

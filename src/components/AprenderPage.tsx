@@ -1,4 +1,4 @@
-import { PortalIcon, SectionIcon, type PortalIconName } from './PortalIcon';
+import { IconText, PortalIcon, SectionIcon, type PortalIconName } from './PortalIcon';
 import {controlText,ageText} from "../utils/controlLocale";
 import { filterText } from '../utils/interfaceText';
 import { useText,usePortal } from './PortalPreferences';
@@ -228,7 +228,7 @@ export const AprenderPage: React.FC<AprenderPageProps> = ({
                 aria-pressed={m.id === marcoAtual.id}
                 onClick={() => setIdadeSel(m.id)}
               >
-                {m.e} <span lang={locale}>{ageText(locale,m.nome)}</span>
+                <SectionIcon symbol={m.e}/> <span lang={locale}>{ageText(locale,m.nome)}</span>
               </button>
             ))}
           </div>
@@ -236,12 +236,12 @@ export const AprenderPage: React.FC<AprenderPageProps> = ({
           <div className="two">
             <div className="idade-card">
               <h2 style={{ fontSize: '1.7rem' }}>
-                {marcoAtual.e} <span lang={locale}>{tx(["Até","By","Hasta"])}</span> <span lang={locale}>{ageText(locale,marcoAtual.nome)}</span>
+                <SectionIcon symbol={marcoAtual.e}/> <span lang={locale}>{tx(["Até","By","Hasta"])}</span> <span lang={locale}>{ageText(locale,marcoAtual.nome)}</span>
               </h2>
               {(Object.entries(marcoAtual.itens) as Array<[string, string[]]>).map(([grupo, lista]) => (
                 <div key={grupo}>
                   <h3>
-                    {ICONES_MARCOS[grupo] || '⭐'} <span lang={locale}>{controlText(locale,grupo)}</span>
+                    <SectionIcon symbol={ICONES_MARCOS[grupo] || '⭐'}/> <span lang={locale}>{controlText(locale,grupo)}</span>
                   </h3>
                   <ul>
                     {lista.map((item: string) => (
@@ -277,14 +277,14 @@ export const AprenderPage: React.FC<AprenderPageProps> = ({
       ) : tema === 'idade' ? (
         <div className="secao">
           <div className="vazio" style={{ padding: 26 }}>
-            <span lang={locale}>{tx(["Use o filtro 📝 Ler para visualizar os marcos por idade.","Use the 📝 Read filter to view age milestones.","Usa el filtro 📝 Leer para ver los hitos por edad."])}</span><br />
+            <span lang={locale}>{tx(["Use o filtro Ler para visualizar os marcos por idade.","Use the Read filter to view age milestones.","Usa el filtro Leer para ver los hitos por edad."])}</span><br />
             <button
               type="button"
               className="btn sun sm"
               style={{ marginTop: 10 }}
               onClick={() => onChangeTipo('ler')}
             >
-              <span lang={locale}>{tx(["📝 Ver os marcos por idade","📝 View milestones by age","📝 Ver hitos por edad"])}</span></button>
+              <span lang={locale}><IconText text={tx(["📝 Ver os marcos por idade","📝 View milestones by age","📝 Ver hitos por edad"])}/></span></button>
           </div>
         </div>
       ) : (
@@ -362,7 +362,7 @@ export const AprenderPage: React.FC<AprenderPageProps> = ({
 
             {filtered.length === 0 && !mostraCardMarcos ? (
               <div className="vazio" style={{ padding: 26 }}>
-                <span lang={locale}>{tx(["Ainda não há conteúdos com esses filtros. Tente outro tema ou tipo. 🌱","No content matches these filters yet. Try another topic or type. 🌱","Aún no hay contenido con estos filtros. Prueba otro tema o tipo. 🌱"])}</span></div>
+                <span lang={locale}>{tx(["Ainda não há conteúdos com esses filtros. Tente outro tema ou tipo.","No content matches these filters yet. Try another topic or type.","Aún no hay contenido con estos filtros. Prueba otro tema o tipo."])}</span></div>
             ) : null}
           </div>
         </section>
@@ -371,7 +371,7 @@ export const AprenderPage: React.FC<AprenderPageProps> = ({
       {tipo === 'baixar' ? (
         <div className="secao">
           <div className="widget" style={{ display: 'flex', gap: 14, alignItems: 'center', flexWrap: 'wrap' }}>
-            <span style={{ fontSize: '2rem' }}>🖍️</span>
+            <span style={{ fontSize: '2rem' }}><PortalIcon name="document"/></span>
             <div style={{ flex: 1, minWidth: 0 }}>
               <h3><span lang={locale}>{tx(["Materiais para imprimir","Printable materials","Materiales para imprimir"])}</span></h3>
               <p style={{ margin: 0, color: 'var(--muted)' }}>

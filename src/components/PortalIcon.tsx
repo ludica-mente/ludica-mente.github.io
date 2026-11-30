@@ -61,6 +61,14 @@ export function PortalIcon({name}:{name:PortalIconName}) {return <svg className=
 
 /** Decorative navigation illustrations only. Learning pictograms retain their original meaning. */
 export function SectionIcon({symbol}:{symbol:string}) {
- const match: [RegExp,PortalIconName][] = [[/📚|📖|📘|📙|📗|📕/u,'book'],[/🕒|⏱|⏰|⌛|📅|🗓/u,'clock'],[/💬|🗣|❓|💭/u,'chat'],[/💛|❤️|💚|🤍|💗|🫶/u,'heart'],[/🧭|🗺/u,'compass'],[/♾/u,'infinity'],[/🧩/u,'puzzle'],[/🧸|🎲|🎮|🎨/u,'play'],[/👪|👨|👩|👶|🤝/u,'people'],[/⚖|🛡|✅/u,'shield'],[/💡/u,'bulb'],[/✨|⭐|🌱|🌋/u,'spark'],[/📄|📝|📥|📋/u,'document'],[/🎬|🎥/u,'video'],[/📍/u,'pin'],[/🔒/u,'lock'],[/🏫/u,'school']];
+ const match: [RegExp,PortalIconName][] = [[/🌱|🌼|🌸/u,'spark'],[/⚠|🛡|⚖/u,'shield'],[/✔|✅|🎉|🌟/u,'check'],[/✖|⏹/u,'close'],[/🔄/u,'reset'],[/🔎|🔍/u,'search'],[/📥/u,'download'],[/📅|🗓/u,'calendar'],[/🎓/u,'graduation'],[/💌|📨|🤖/u,'chat'],[/📱/u,'device'],[/🎧|🔊|🔉/u,'voice'],[/🌙/u,'moon'],[/🌤|☀/u,'sun'],[/🌬/u,'motion'],[/🌡|🧠|🏥/u,'activity'],[/🎯/u,'compass'],[/🖍|🧹|🧰|🪪|🏷/u,'document'],[/📣/u,'chat'],[/🎡|🫧|🐮|🍎|🚗|🖐|🔥|❄|🔴|🔵|🔢|🔤|🎵|🎹|👥/u,'play'],[/🏃|🙌/u,'activity'],[/⚡/u,'bolt'],[/▶|⏸/u,'video'],[/📚|📖|📘|📙|📗|📕/u,'book'],[/🕒|⏱|⏰|⌛|📅|🗓/u,'clock'],[/💬|🗣|❓|💭/u,'chat'],[/💛|❤️|💚|🤍|💗|🫶/u,'heart'],[/🧭|🗺/u,'compass'],[/♾/u,'infinity'],[/🧩/u,'puzzle'],[/🧸|🎲|🎮|🎨/u,'play'],[/👪|👨|👩|👶|🤝/u,'people'],[/⚖|🛡|✅/u,'shield'],[/💡/u,'bulb'],[/✨|⭐|🌱|🌋/u,'spark'],[/📄|📝|📥|📋/u,'document'],[/🎬|🎥/u,'video'],[/📍/u,'pin'],[/🔒/u,'lock'],[/🏫/u,'school']];
  return <PortalIcon name={match.find(([pattern])=>pattern.test(symbol))?.[1]||'book'}/>;
+}
+
+/** Converts a legacy decorative prefix into a vector icon. Retains the original
+ * localized strings for lookup keys; does not touch educational pictograms. */
+export function IconText({text}:{text:string}) {
+ const prefix=text.match(/^((?:\p{Extended_Pictographic}|\uFE0F|\u200D|\u{1F3FB}|\u{1F3FC}|\u{1F3FD}|\u{1F3FE}|\u{1F3FF}|[✔✖▶⏸⏹])+)\s*/u);
+ if(!prefix)return <>{text}</>;
+ return <span className="portal-icon-text"><SectionIcon symbol={prefix[1]}/><span>{text.slice(prefix[0].length)}</span></span>;
 }

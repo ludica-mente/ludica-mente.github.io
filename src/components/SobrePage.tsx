@@ -71,7 +71,7 @@ export const SobrePage: React.FC<SobrePageProps> = ({ config }) => {
         </div>
         <article className="card team-mission" lang="pt-BR" aria-labelledby="thaynara-message-title" style={{marginTop:20}}>
           <h3 id="thaynara-message-title"><span className="icon-label"><PortalIcon name="heart"/> Uma mensagem da Thaynara</span></h3>
-          <p><strong>Olá! Que bom ter você aqui! 💛</strong></p>
+          <p><strong>Olá! Que bom ter você aqui!</strong></p>
           <p>Meu nome é Thaynara, sou psicóloga clínica e escolar, neuropsicóloga, neurocientista e aplicadora ABA. Atuo no município de Nova Bandeirantes - MT através da Secretaria Municipal de Educação e Secretaria Municipal de Saúde. Minha trajetória profissional é marcada pelo compromisso com o desenvolvimento infantil, pela compreensão das diferentes formas de aprender, sentir, comunicar e perceber o mundo, e, sobretudo, pelo respeito à singularidade de cada pessoa.</p>
           <p>Ao longo da minha caminhada, acompanhando pessoas atípicas e suas famílias, percebi que, muitas vezes, os pais também precisam de acolhimento, informação e orientação. Afinal, ninguém nasce sabendo como lidar com todos os desafios da neurodiversidade, e cada família constrói sua própria história, com suas descobertas, dúvidas, conquistas e dificuldades.</p>
           <p>Foi desse olhar que nasceu este projeto: o desejo de aproximar o conhecimento científico da realidade das famílias, oferecendo orientações acessíveis, práticas e respeitosas, que possam fazer sentido no cotidiano.</p>
