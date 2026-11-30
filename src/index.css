@@ -3352,3 +3352,6 @@ nav.tabs.lud-navigation .pwa-menu-entry>span{display:inline;}
 .pdf-file-field{display:grid;gap:6px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);min-width:0;overflow-wrap:anywhere;}
 .pdf-file-field input{font:inherit;width:100%;max-width:100%;min-width:0;}
 .pdf-file-field input::file-selector-button{font:inherit;white-space:normal;max-width:100%;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);padding:6px;cursor:pointer;}
+
+@media(min-width:1051px){.lud-inner-main:not([data-large-text="true"]) .learning-sidebar{grid-template-columns:repeat(5,minmax(0,1fr));}}
+.library-view-nav .library-view-option:focus-visible{outline:3px solid var(--focus);outline-offset:3px;}

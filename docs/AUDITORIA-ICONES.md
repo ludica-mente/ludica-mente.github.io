@@ -8,3 +8,5 @@ Revisão dos componentes de navegação, páginas temáticas, biblioteca, aprend
 - [x] Acesso Videoteca no menu de aprendizagem, leitor PDF com ações distintas, campo de arquivo sem aparência de botão gigante.
 - [x] Testes de regressão adicionados ao smoke e à auditoria de rotas (SVG, ausência de emoji no cabeçalho, navegação, recarga, estados selecionados).
 - [ ] Confirmar CI/Pages do novo commit e homologação visual em dispositivo real; não confundir testes automáticos com auditoria visual integral.
+
+- Auditoria do menu: cinco destinos explícitos, videoteca ativa na rota direta, uma linha desktop, foco visível no seletor. A contagem antiga de quatro links bloqueou o primeiro CI da revisão; corrigida sem remover o teste.
