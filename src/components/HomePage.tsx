@@ -191,7 +191,7 @@ export const HomePage: React.FC<HomePageProps> = ({
       <section className="secao home-panel home-discover" aria-labelledby="discover-title" lang={locale}>
         <h2 id="discover-title"><span className="home-section-icon"><PortalIcon name="compass"/></span>{tx(['Explore o seu caminho','Explore your path','Explora tu camino'])}</h2>
         <div className="grid discovery-grid">{([
-          ['aprender','book',['Descobrir','Discover','Descubrir'],['Explore a biblioteca e salve materiais.','Explore the library and save materials.','Explora la biblioteca y guarda materiales.']],
+          ['aprender','book',['Aprender','Learn','Aprender'],['Explore a biblioteca e salve materiais.','Explore the library and save materials.','Explora la biblioteca y guarda materiales.']],
           ['crianca','play',['Brincar juntos','Play together','Jugar juntos'],['Atividades, jogos e recursos visuais.','Activities, games and visual tools.','Actividades, juegos y recursos visuales.']],
           ['familia','heart',['Vida em família','Family life','Vida en familia'],['Orientações para o cotidiano.','Guidance for everyday life.','Orientaciones para el día a día.']]
         ] as const).map(([tab,icon,title,copy])=><button className="card" type="button" key={tab} onClick={()=>onNavigateTab(tab)}><span className="ico"><PortalIcon name={icon}/></span><h3>{tx(title)}</h3><p>{tx(copy)}</p></button>)}</div>
@@ -337,7 +337,7 @@ export const HomePage: React.FC<HomePageProps> = ({
           {remoteVideos.length === 0 && <p className="sub"><span className="icon-label" lang={locale}><PortalIcon name="video"/>{tx(["Vídeos: ainda não há vídeos cadastrados nesta prévia.", "Videos: no videos have been added to this preview yet.", "Vídeos: aún no hay vídeos registrados en esta versión preliminar."])}</span></p>}
           <div className="btns">
             <button type="button" className="btn lav sm" onClick={() => onNavigateTab('aprender')}>
-              <span className="icon-label" lang={locale}><PortalIcon name="book"/>{tx(["Ver tudo em Descobrir", "See everything in Discover", "Ver todo en Descubrir"])}</span></button>
+              <span className="icon-label" lang={locale}><PortalIcon name="book"/>{tx(["Ver todos os materiais", "See all materials", "Ver todos los materiales"])}</span></button>
           </div>
         </section>
       )}

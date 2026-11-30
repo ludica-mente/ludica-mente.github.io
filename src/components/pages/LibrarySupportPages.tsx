@@ -7,6 +7,7 @@ import { readingTargetFromRoute, resolveReading } from '../../utils/readingMater
 import { ReadingActions } from '../ReadingActions';
 import { PdfLibrary } from '../PdfLibrary';
 import {VideoLibrary} from '../VideoLibrary';
+import {LibraryCollectionPicker} from '../LibraryCollectionPicker';
 import { isString, parseStoredArray } from '../../utils/localStorage';
 import {
   ATIVIDADES_PRATICAS,
@@ -144,13 +145,7 @@ export const LibrarySupportPages: React.FC<LibrarySupportPagesProps> = ({
 
   if (pageId === 'biblioteca-digital') {
     const view=pdfId?'materials':libraryView;
-    const libraryNav=<section className="library-view-picker" aria-label={tx(['Escolha o acervo','Choose a collection','Elige la colección'])}>
-      <p className="library-view-label">{tx(['Escolha o acervo','Choose a collection','Elige la colección'])}</p>
-      <div className="library-view-nav" role="group" aria-label={tx(['Seções da biblioteca','Library sections','Secciones de la biblioteca'])}>
-        <button type="button" className="btn library-view-option" aria-pressed={view==='materials'} onClick={()=>{setLibKind('todos');onOpenRoute('pagina:biblioteca-digital');}}><PortalIcon name="book"/><span>{tx(['Materiais e PDFs','Materials and PDFs','Materiales y PDF'])}</span><span className="library-view-indicator" aria-hidden="true">{view==='materials'?<PortalIcon name="check"/>:<PortalIcon name="chevronRight"/>}</span></button>
-        <button type="button" className="btn library-view-option" aria-pressed={view==='videos'} onClick={()=>onOpenRoute('pagina:biblioteca-digital:videos')}><PortalIcon name="video"/><span>{tx(['Vídeos e playlists','Videos and playlists','Vídeos y listas'])}</span><span className="library-view-indicator" aria-hidden="true">{view==='videos'?<PortalIcon name="check"/>:<PortalIcon name="chevronRight"/>}</span></button>
-      </div>
-    </section>;
+    const libraryNav=<LibraryCollectionPicker view={view} onSelect={next=>{if(next==='materials')setLibKind('todos');onOpenRoute(next==='videos'?'pagina:biblioteca-digital:videos':'pagina:biblioteca-digital');}}/>;
     if(view==='videos')return <div className="library-sections">{libraryNav}<VideoLibrary/></div>;
     const kindLabels: Array<[LibraryDisplayItem['kind'] | 'todos', string]> = [
       ['todos', 'Todos'],

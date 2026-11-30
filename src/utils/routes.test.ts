@@ -23,3 +23,6 @@ test('favorites is an independent learning route with overlay return',()=>{asser
 
 
 test('videoteca has a direct route, including reload and overlay return',()=>{const h=catalogRouteToHash('pagina:biblioteca-digital:videos');assert.equal(h,'#paginas/biblioteca-digital/videos');assert.equal(parseHash(h!).page,'biblioteca-digital');assert.equal(parseHash(h!).libraryView,'videos');assert.equal(parseHash('#paginas/biblioteca-digital').libraryView,undefined);assert.equal(parseHash(overlayHash('#busca',h!)).libraryView,'videos');});
+
+
+test('legacy watch routes and catalog shortcuts open the same thematic video collection',()=>{const legacy=parseHash('#aprender/assistir');assert.equal(legacy.tab,'paginas');assert.equal(legacy.page,'biblioteca-digital');assert.equal(legacy.libraryView,'videos');assert.equal(catalogRouteToHash('aprender:assistir'),'#paginas/biblioteca-digital/videos');assert.equal(parseHash(overlayHash('#busca','#aprender/assistir')).libraryView,'videos');});

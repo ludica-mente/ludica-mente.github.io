@@ -5,6 +5,7 @@ import { useText,usePortal } from './PortalPreferences';
 import React, { useState } from 'react';
 import { resolveReading } from '../utils/readingMaterial';
 import { ReadingActions } from './ReadingActions';
+import { LibraryCollectionPicker } from './LibraryCollectionPicker';
 import {
   AREAS,
   ARTIGOS,
@@ -36,6 +37,7 @@ interface AprenderPageProps {
     id: string
   ) => void;
   onOpenTool: (toolId: string) => void;
+  onOpenCollection: (view: 'materials'|'videos') => void;
 }
 
 const filterIcons:Record<string,PortalIconName>={todos:'list',psicologia:'heart',psicopedagogia:'school',neurodiversidade:'infinity',brincar:'play',idade:'people',ler:'notebook',estudo:'document',assistir:'video',baixar:'download'};
@@ -60,6 +62,7 @@ export const AprenderPage: React.FC<AprenderPageProps> = ({
   readIds,
   onOpenModalItem,
   onOpenTool,
+  onOpenCollection,
 }) => {
   const tx=useText(); const {locale}=usePortal();
   const [idadeSel, setIdadeSel] = useState(MARCOS[0].id);
@@ -161,6 +164,7 @@ export const AprenderPage: React.FC<AprenderPageProps> = ({
 
   return (
     <section className="page inner-hub learn-hub" aria-label={tx(["Aprender","Learn","Aprender"])}>
+      <LibraryCollectionPicker onSelect={onOpenCollection}/>
       <div
         className="banner"
         style={{
@@ -173,10 +177,10 @@ export const AprenderPage: React.FC<AprenderPageProps> = ({
       >
         <span className="big"><PortalIcon name="book"/></span>
         <div>
-          <h1 lang={locale}>{tx(["Biblioteca digital","Digital library","Biblioteca digital"])}</h1>
+          <h1 lang={locale}>{tx(["Explore e aprenda","Explore and learn","Explora y aprende"])}</h1>
           <p>
             {tema === 'todos'
-              ? tx(['Artigos, estudos, documentos, vídeos e cartilhas num lugar só. Use os filtros para achar o que procura.','Articles, studies, documents, videos and guides in one place. Use filters to find what you need.','Artículos, estudios, documentos, vídeos y guías en un solo lugar. Usa los filtros para encontrar lo que buscas.'])
+              ? tx(['Encontre materiais educativos, estudos e orientações. Escolha o acervo para ler PDFs ou assistir a vídeos e playlists.','Find educational materials, studies and guidance. Choose a collection to read PDFs or watch videos and playlists.','Encuentra materiales educativos, estudios y orientaciones. Elige una colección para leer PDF o ver vídeos y listas.'])
               : `${nomeTema}${areaObj ? ' — ' + areaObj.desc : ''}`}
           </p>
         </div>

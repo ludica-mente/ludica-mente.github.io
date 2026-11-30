@@ -95,7 +95,7 @@ export const PLATFORM_PAGES: PlatformPageMeta[] = [
   },
   {
     id: 'biblioteca-digital',
-    titulo: 'Biblioteca digital',
+    titulo: 'Acervo de aprendizagem',
     subtitulo: 'Artigos, livros e materiais educativos',
     grupo: 'acervo',
     e: '📚',

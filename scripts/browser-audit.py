@@ -11,7 +11,7 @@ ROUTES = ['inicio','paginas','aprender','aprender/favoritos','crianca','familia'
 ] + ['crianca/'+x for x in 'prancha timer historias rotina emocoes respirar sons jogos mitos brincadeiras imprimir'.split()] + [
     'familia/'+x for x in 'jornada trilhas direitos agenda checklist duvidas glossario quiz mensagem contato'.split()
 ] + ['conteudo/artigo/crise','busca','busca?from=%23inicio','busca?from=%23aprender','conteudo/artigo/crise?from=%23inicio']
-ROUTES.append('paginas/biblioteca-digital/videos')
+ROUTES.extend(['paginas/biblioteca-digital/videos','aprender/assistir'])
 SCENARIOS = [(320,32,'light','pt-BR'),(390,16,'dark','en'),(1280,16,'light','es')]
 assert Path('dist/index.html').is_file(), 'Build Vite necessário.'
 class QuietHandler(SimpleHTTPRequestHandler):
@@ -198,18 +198,25 @@ with tempfile.TemporaryDirectory() as temp:
                         page.evaluate('window.scrollTo({top:0,behavior:"instant"})')
                         print('Sticky header, floating AI and dialog OK:',width,font,locale)
 
-                    if route in ('aprender','aprender/favoritos','paginas','paginas/autismo','paginas/biblioteca-digital','paginas/biblioteca-digital/videos'):
+                    if route in ('aprender','aprender/favoritos','paginas','paginas/autismo','paginas/biblioteca-digital','paginas/biblioteca-digital/videos','aprender/assistir'):
                         expect(page.locator('nav.tabs .tab[aria-current=page]')).to_have_attribute('href','#aprender')
                         expect(page.locator('.learning-sidebar')).to_be_visible()
                         sidebar=page.locator('.learning-sidebar');assert sidebar.bounding_box()['width'] <= width
                         expect(sidebar.locator('a')).to_have_count(5)
                         assert sidebar.locator('a').evaluate_all("els=>els.map(e=>e.getAttribute('href'))")==['#aprender','#aprender/favoritos','#paginas','#paginas/biblioteca-digital','#paginas/biblioteca-digital/videos']
-                        if route=='paginas/biblioteca-digital/videos':
+                        if route in ('paginas/biblioteca-digital/videos','aprender/assistir'):
                             expect(sidebar.locator('a[aria-current=page]')).to_have_attribute('href','#paginas/biblioteca-digital/videos')
                         if width>=1280 and font==16:
                             assert sidebar.bounding_box()['height']<=130, ('compact discovery menu',sidebar.bounding_box())
                             assert sidebar.locator('a').evaluate_all('els=>els.every(e=>Math.abs(e.getBoundingClientRect().top-els[0].getBoundingClientRect().top)<1)'), 'discovery horizontal row'
                         assert page.locator('.learning-sidebar').evaluate("el=>getComputedStyle(el).backdropFilter==='blur(6px)'"), 'learning glass'
+                        if route=='aprender':
+                            picker=page.locator('.learn-hub .library-view-picker')
+                            expect(picker).to_be_visible()
+                            expect(picker.get_by_role('button')).to_have_count(2)
+                            expect(picker.locator('svg[data-icon=book]')).to_be_visible()
+                            expect(picker.locator('svg[data-icon=video]')).to_be_visible()
+                            assert picker.evaluate("el=>el.scrollWidth<=el.clientWidth+2"), 'collection picker reflow'
                         if route=='aprender/favoritos':
                             expect(page.locator('.favorites')).to_be_visible()
                             expect(page.locator('.library-grid')).to_have_count(0)

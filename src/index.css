@@ -3355,3 +3355,5 @@ nav.tabs.lud-navigation .pwa-menu-entry>span{display:inline;}
 
 @media(min-width:1051px){.lud-inner-main:not([data-large-text="true"]) .learning-sidebar{grid-template-columns:repeat(5,minmax(0,1fr));}}
 .library-view-nav .library-view-option:focus-visible{outline:3px solid var(--focus);outline-offset:3px;}
+
+.learn-hub>.library-view-picker{margin-block:0 16px;}

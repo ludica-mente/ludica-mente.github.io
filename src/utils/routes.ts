@@ -36,6 +36,8 @@ export function parseHash(hash: string, pdfs: readonly PdfCatalogRecord[] = PDF_
     if (/^\d+$/.test(id||'') && Number(id)<max) result.item=Number(id);
   }
   if (tab==='aprender' && parts.length===2 && (sub==='favoritos'||TIPOS_AP.some(x=>x[0]===sub))) result.filter=sub;
+  // Legacy audiovisual URLs now resolve to the same thematic video collection.
+  if (tab==='aprender' && parts.length===2 && sub==='assistir') {result.tab='paginas';result.page='biblioteca-digital';result.libraryView='videos';}
   return result;
 }
 export function catalogRouteToHash(route: string, pdfs: readonly PdfCatalogRecord[] = PDF_CATALOG): string | null {
@@ -46,6 +48,7 @@ export function catalogRouteToHash(route: string, pdfs: readonly PdfCatalogRecor
   if (Object.hasOwn(contents,kind)) return contents[kind as ContentKind].some(x=>x.id===id)?`#conteudo/${kind}/${id}`:null;
   if (kind==='crianca' && FERRAMENTAS.some(x=>x.id===id)) return `#crianca/${id}`;
   if (kind==='familia' && SECOES_FAM.some(x=>x.id===id)) return `#familia/${id}${(id==='duvidas'||id==='glossario')&&/^\d+$/.test(detail||'')?`/${detail}`:''}`;
+  if (kind==='aprender' && id==='assistir' && route.split(':').length===2) return '#paginas/biblioteca-digital/videos';
   if (kind==='aprender' && (id==='favoritos'||TIPOS_AP.some(x=>x[0]===id))) return `#aprender/${id}`;
   return null;
 }

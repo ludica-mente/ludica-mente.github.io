@@ -5,3 +5,6 @@ Referências: https://developers.google.com/youtube/player_parameters e https://
 
 ## Navegação e acessibilidade (30/11/2026)
 Acesso direto pelo menu Videoteca e pela rota `#paginas/biblioteca-digital/videos`, independente de existirem vídeos aprovados. O filtro Vídeos do catálogo de materiais encaminha para a mesma seção. As duas opções Materiais e PDFs / Vídeos e playlists têm ícones e estado selecionado de alto contraste. A rota preserva a seção em recarga e retorno de busca. Nenhuma playlist real ou material editorial foi liberado.
+
+## Entrada Aprender (30/11/2026)
+O menu principal passa a se chamar Aprender, com o título Explore e aprenda e seletor compartilhado de Materiais e PDFs / Vídeos e playlists antes dos filtros na entrada `#aprender`. O filtro Assistir e os links antigos `#aprender/assistir` levam ao acervo audiovisual real. A escolha é acessível também no catálogo, inclusive vazio. Nomes internos e links históricos preservados. Testes verificam entrada principal, ida e volta, rotas antigas, recarga, estado vazio e reflow nos três idiomas. Não publicar vídeos ou PDFs sem aprovação editorial.
