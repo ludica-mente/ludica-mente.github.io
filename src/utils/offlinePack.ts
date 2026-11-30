@@ -9,7 +9,7 @@ export function canAutoDownload(mode:PackMode,online:boolean,connection?:Pick<Ne
  return online&&!connection?.saveData&&(mode==='any'||(mode==='wifi'&&['wifi','ethernet'].includes(connection?.type||'')));
 }
 export function packMode():PackMode{try{const v=localStorage.getItem(MODE_KEY);return v==='manual'||v==='any'?v:'wifi';}catch{return 'wifi';}}
-export function setPackMode(mode:PackMode){try{localStorage.setItem(MODE_KEY,mode);}catch{}window.dispatchEvent(new Event('ludi-pack-mode'));void persistWorkerMode(mode);}
+export function setPackMode(mode:PackMode){try{localStorage.setItem(MODE_KEY,mode);}catch{return;}void persistWorkerMode(mode);window.dispatchEvent(new Event('ludi-pack-mode'));}
 export async function persistWorkerMode(mode:PackMode){
  try{const cache=await caches.open('ludicamente-network-policy:'+new URL('.',document.baseURI).pathname);await cache.put(new URL('network-policy',document.baseURI),new Response(mode));}catch{}
 }
