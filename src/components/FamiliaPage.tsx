@@ -377,7 +377,7 @@ export const FamiliaPage: React.FC<FamiliaPageProps> = ({
                           else if (kind === 'tab') onSelectSec(targetId);
                         }}
                       >
-                        <span>{isRead ? '✔' : `${i + 1}.`}</span>
+                        <span>{isRead ? <PortalIcon name="check"/> : `${i + 1}.`}</span>
                         <span>{label}</span>
                       </button>
                     );

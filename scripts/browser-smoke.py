@@ -388,6 +388,15 @@ with tempfile.TemporaryDirectory() as temp:
                 page.get_by_role('button',name='Fechar busca',exact=True).click();expect(page).to_have_url(base+'#paginas');expect(page.get_by_role('dialog')).to_have_count(0)
                 go('#conteudo/artigo/crise');expect(page.get_by_role('dialog')).to_be_visible();page.reload();expect(page.get_by_role('dialog')).to_be_visible()
                 expect(page.get_by_role('dialog').get_by_role('button',name='Imprimir')).to_be_visible()
+                # Regression: the empty audiovisual filter must not display the old sprout emoji.
+                go('#aprender/assistir')
+                empty=page.locator('.learn-results-panel .vazio')
+                expect(empty).to_be_visible()
+                expect(empty).to_contain_text('Ainda não há conteúdos com esses filtros.')
+                assert '🌱' not in empty.inner_text()
+                go('#paginas/tdah')
+                expect(page.get_by_role('heading',name='Guias e ferramentas para foco',exact=True)).to_be_visible()
+                expect(page.get_by_role('heading',name='Guias e ferramentas para foco',exact=True).locator('svg')).to_have_count(1)
                 go('#aprender/baixar')
                 card=page.locator('main .card').filter(has=page.get_by_role('button',name='Imprimir',exact=True)).first
                 expect(card.get_by_role('button',name='Abrir',exact=True)).to_be_visible()

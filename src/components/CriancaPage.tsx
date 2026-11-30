@@ -781,7 +781,7 @@ export const CriancaPage: React.FC<CriancaPageProps> = ({
         <button type="button" className="btn sm" onClick={() => onSelectTool(null)}>
           {tx(["← Todas as ferramentas","← All tools","← Todas las herramientas"])}
         </button>
-        <button type="button" className="btn ghost sm" lang={locale} aria-pressed={expanded} onClick={toggleExpanded}>{expanded?tx(["↙ Sair da tela cheia","↙ Exit full screen","↙ Salir de pantalla completa"]):tx(["⛶ Tela cheia","⛶ Full screen","⛶ Pantalla completa"])}</button>
+        <button type="button" className="btn ghost sm" lang={locale} aria-pressed={expanded} onClick={toggleExpanded}><PortalIcon name={expanded?'arrowLeft':'device'}/> {expanded?tx(["Sair da tela cheia","Exit full screen","Salir de pantalla completa"]):tx(["Tela cheia","Full screen","Pantalla completa"])}</button>
         {currentMeta ? (
           <span className="tag" style={{ background: `var(--${currentMeta.cor}-l)`, color: 'var(--ink)' }}>
             <SectionIcon symbol={currentMeta.e}/> {tx(toolText[currentMeta.id].title)}
@@ -838,7 +838,7 @@ export const CriancaPage: React.FC<CriancaPageProps> = ({
 
           {lastSpoken ? (
             <div className="dica" role="status" style={{ marginTop: 0 }}>
-              {tx(["🔊 Última frase:","🔊 Last phrase:","🔊 Última frase:"])} &quot;{lastSpoken}&quot;
+              <IconText text={tx(["🔊 Última frase:","🔊 Last phrase:","🔊 Última frase:"])}/> &quot;{lastSpoken}&quot;
             </div>
           ) : null}
 
