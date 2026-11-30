@@ -10,3 +10,5 @@
 - Configuração TOTP: QR SVG retornado pelo próprio Supabase, renderizado em img local (data URL), alternativa manual recolhida, sem serviço externo e sem persistência do segredo. Teste de enrolamento fictício adicionado.
 
 - Corrigido conflito de nome TOTP HTTP 422 após cadastro interrompido: ao solicitar uma nova configuração, a sessão autenticada consulta seus próprios fatores e usa a API Auth para remover somente fatores TOTP não verificados com nome Ludicamente. Fatores confirmados não são removidos. O teste simula cadastro pendente, exclusão restrita e novo QR. Nenhum segredo é registrado.
+
+- QR de cadastro: logs reais confirmaram DELETE 200 do fator pendente e POST 200 do novo fator. Normalização de SVG ampliada para XML/DOCTYPE, data URLs UTF-8 e Base64, com teste unitário e casos distintos no navegador. Caso a imagem não carregue, mensagem explícita e chave manual. Sem leitura ou persistência de segredo.

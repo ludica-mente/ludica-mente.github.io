@@ -1,4 +1,5 @@
 // Public build configuration only. Never accept a service-role or secret key.
+import {totpQrImage} from './totpQr';
 type Session={token:string;expires:number};
 export type RemoteStatus={admin:boolean;eligible:boolean;aiEnabled:boolean;mfaRequired:boolean;roles?:string[]};
 const url=String(import.meta.env.VITE_LUDI_SUPABASE_URL||'').replace(/\/$/,'');
@@ -43,9 +44,7 @@ export async function enrollTotp(){
   }
  }
  if(token()!==current)throw Error('Sessão alterada.');
- const result=await request('/auth/v1/factors',{factor_type:'totp',friendly_name:'Ludicamente'},current);if(typeof result?.id!=='string'||typeof result?.totp?.secret!=='string')throw Error('Não foi possível iniciar MFA.');const svg=typeof result.totp.qr_code==='string'?result.totp.qr_code:'';
- // Only render Supabase's SVG as an image, never inject markup into the DOM.
- const qrCode=svg.length<=200000?(svg.startsWith('data:image/svg+xml,')||svg.startsWith('data:image/svg+xml;base64,')?svg:/^\s*(?:<\?xml[^?]*\?>\s*)?<svg\b/i.test(svg)?'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg):''):'';
+ const result=await request('/auth/v1/factors',{factor_type:'totp',friendly_name:'Ludicamente'},current);if(typeof result?.id!=='string'||typeof result?.totp?.secret!=='string')throw Error('Não foi possível iniciar MFA.');const qrCode=totpQrImage(result.totp.qr_code);
  return {id:String(result.id),secret:String(result.totp.secret),qrCode};}
 export async function verifyTotp(factorId:string,code:string){
  if(!/^[0-9a-f-]{36}$/i.test(factorId)||!/^\d{6}$/.test(code))throw Error('Código inválido.');

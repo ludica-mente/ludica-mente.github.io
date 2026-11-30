@@ -42,7 +42,7 @@ with tempfile.TemporaryDirectory() as temp:
                     elif req.url.endswith('/auth/v1/factors'):
                         assert not state['pending'] and not state['enrolled']
                         state['pending']=True
-                        data={'id':'11111111-1111-1111-1111-111111111111','totp':{'secret':'FIXTUREONLYNOTREAL','qr_code':'<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"><rect width="32" height="32" fill="black"/></svg>'}}
+                        data={'id':'11111111-1111-1111-1111-111111111111','totp':{'secret':'FIXTUREONLYNOTREAL','qr_code':('data:image/svg+xml;utf-8,' if viewport['width']==390 else '<?xml version="1.0"?>\n<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">\n')+'<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"><rect width="32" height="32" fill="black"/></svg>'}}
                     elif req.url.endswith('/challenge'):
                         data={'id':'fixture-challenge'}
                     elif req.url.endswith('/verify'):
@@ -91,6 +91,7 @@ with tempfile.TemporaryDirectory() as temp:
                 qr=gate.locator('.admin-totp-qr')
                 expect(qr).to_be_visible()
                 assert state['deleted']==1
+                qr.evaluate("el=>el.decode()")
                 assert qr.evaluate("el=>el.src.startsWith('data:image/svg+xml') && el.naturalWidth>0")
                 expect(gate.get_by_text('FIXTUREONLYNOTREAL',exact=True)).not_to_be_visible()
                 gate.get_by_text('Inserir chave manualmente',exact=True).click()
