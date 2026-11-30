@@ -1,6 +1,6 @@
 // Public build configuration only. Never accept a service-role or secret key.
 type Session={token:string;expires:number};
-export type RemoteStatus={admin:boolean;eligible:boolean;aiEnabled:boolean;mfaRequired:boolean};
+export type RemoteStatus={admin:boolean;eligible:boolean;aiEnabled:boolean;mfaRequired:boolean;roles?:string[]};
 const url=String(import.meta.env.VITE_LUDI_SUPABASE_URL||'').replace(/\/$/,'');
 const key=String(import.meta.env.VITE_LUDI_SUPABASE_PUBLISHABLE_KEY||'');
 export const remoteConfigured=/^https:\/\/[a-z0-9]+\.supabase\.co$/.test(url)&&/^sb_publishable_[A-Za-z0-9_-]+$/.test(key);
@@ -40,3 +40,18 @@ export async function verifyTotp(factorId:string,code:string){
  session={token:result.access_token,expires:Date.now()+Math.min(result.expires_in,3600)*1000};notify();
 }
 export async function logout(){const old=session?.token;signOut();if(old)try{await request('/auth/v1/logout?scope=local',{},old);}catch{/* Local access already removed; token expires on server. */}}
+
+export async function uploadPrivatePdf(material:string,revision:number,file:File){
+ if(!remoteConfigured||!signedIn()||!session)throw Error('Entre novamente.');
+ const params=new URLSearchParams({material,revision:String(revision)});
+ const res=await fetch(url+'/functions/v1/ludi-api?'+params.toString(),{method:'POST',headers:{apikey:key,Authorization:'Bearer '+session.token,'Content-Type':'application/pdf'},body:file,cache:'no-store',redirect:'error',credentials:'omit',signal:AbortSignal.timeout(45000)});
+ if(!res.ok)throw Error('Upload indisponível.');return res.json();
+}
+export async function requestRecovery(email:string){await request('/auth/v1/recover',{email});}
+export async function completeAuthCode(email:string,code:string,type:'invite'|'recovery',password:string){
+ const data=await request('/auth/v1/verify',{email,token:code,type});
+ if(typeof data?.access_token!=='string')throw Error('Código não confirmado.');
+ await request('/auth/v1/user',{password},data.access_token,'PUT');
+ // Do not persist the temporary session. Log in with the new password.
+ try{await request('/auth/v1/logout?scope=local',{},data.access_token);}catch{}
+}
