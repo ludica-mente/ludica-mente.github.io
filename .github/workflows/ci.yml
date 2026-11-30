@@ -75,6 +75,6 @@ jobs:
           node-version: 22
       - uses: denoland/setup-deno@v2
         with:
-          deno-version: 'v2.x'
+          deno-version: '2.9.8'
       - run: node scripts/stage-edge.mjs "$RUNNER_TEMP/ludi-edge-stage"
-      - run: deno check "$RUNNER_TEMP/ludi-edge-stage/supabase/functions/ludi-api/index.ts"
+      - run: cd "$RUNNER_TEMP/ludi-edge-stage" && deno check --config deno.json --node-modules-dir=auto supabase/functions/ludi-api/index.ts

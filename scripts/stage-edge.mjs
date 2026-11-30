@@ -11,4 +11,5 @@ const entry=join(root,'supabase','functions','ludi-api','index.ts');mkdirSync(di
 writeFileSync(entry,readFileSync('supabase/functions/ludi-api/index.ts','utf8').replaceAll('../../../backend/','../_shared/ludi/backend/'));
 writeFileSync(join(root,'supabase','config.toml'),'project_id = "ludicamente"\n[functions.ludi-api]\nverify_jwt = false\n');
 // The endpoint independently verifies the user JWT via Auth before any RPC.
+writeFileSync(join(root,'deno.json'),JSON.stringify({nodeModulesDir:'auto',compilerOptions:{types:['npm:@types/node@22.20.7']}},null,2));
 console.log('Pacote de implantação preparado sem segredos.');
