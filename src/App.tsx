@@ -13,6 +13,7 @@ import { AprenderPage } from './components/AprenderPage';
 import { FamiliaPage } from './components/FamiliaPage';
 import { SobrePage } from './components/SobrePage';
 import { AdminPreview } from './components/AdminPreview';
+import {RemoteSessionProvider} from './components/LudiRemoteSession';
 import {installationState,subscribeInstall} from './utils/pwaInstall';
 import {subscribeUpdates,updateState} from './utils/pwaUpdates';
 import { PwaInstallPanel } from './components/PwaInstallPanel';
@@ -38,7 +39,8 @@ import { resolveReading, readingTargetFromRoute } from './utils/readingMaterial'
 const READ_KEY = 'ludicamente.lidos';
 const FONT_KEY = 'ludicamente.fs';
 
-export default function App() {
+export default function App(){return <RemoteSessionProvider><PortalApp/></RemoteSessionProvider>;}
+function PortalApp() {
   const [route, setRoute] = useState(() => parseHash(window.location.hash));
   const { tab: activeTab, page: activePageId, tool: activeTool, section: activeFamSec, item: activeFamItem, filter: apTipo, modal: modalTarget } = route;
   const overlayOpener = useRef<HTMLElement|null>(null);

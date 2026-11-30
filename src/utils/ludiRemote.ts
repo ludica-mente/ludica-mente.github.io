@@ -6,11 +6,13 @@ const url=String(import.meta.env.VITE_LUDI_SUPABASE_URL||'').replace(/\/$/,'');
 const key=String(import.meta.env.VITE_LUDI_SUPABASE_PUBLISHABLE_KEY||'');
 export const remoteConfigured=/^https:\/\/[a-z0-9]+\.supabase\.co$/.test(url)&&/^sb_publishable_[A-Za-z0-9_-]+$/.test(key);
 let session:Session|null=null;
+type TotpFactor={id:string;label:string};
+let primedFactors:{token:string;expires:number;promise:Promise<TotpFactor[]>}|null=null;
 const listeners=new Set<()=>void>();
 const notify=()=>listeners.forEach(fn=>fn());
 export const subscribeRemote=(fn:()=>void)=>{listeners.add(fn);return()=>{listeners.delete(fn);};};
 export const signedIn=()=>!!session&&Date.now()<session.expires;
-export function signOut(){session=null;notify();}
+export function signOut(){session=null;primedFactors=null;notify();}
 async function request(path:string,body:unknown,token?:string,method='POST'){
  if(!remoteConfigured)throw Error('Serviço não configurado.');
  const res=await fetch(url+path,{method,headers:{apikey:key,'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:body===undefined?undefined:JSON.stringify(body),cache:'no-store',redirect:'error',credentials:'omit',signal:AbortSignal.timeout(25000)});
@@ -18,10 +20,13 @@ async function request(path:string,body:unknown,token?:string,method='POST'){
  if(!res.ok){if(res.status===401&&token)signOut();throw Error('Solicitação não concluída.'+(typeof data?.ref==='string'?' Ref. '+data.ref:''));}
  return data;
 }
-export async function signIn(email:string,password:string){
+export async function signIn(email:string,password:string,prepareMfa=false){
  const data=await request('/auth/v1/token?grant_type=password',{email,password});
  if(typeof data?.access_token!=='string'||typeof data.expires_in!=='number'||data.expires_in<=0)throw Error('Sessão inválida.');
- session={token:data.access_token,expires:Date.now()+Math.min(data.expires_in,3600)*1000};notify();
+ session={token:data.access_token,expires:Date.now()+Math.min(data.expires_in,3600)*1000};primedFactors=null;
+ // Read-only prefetch overlaps the authorization RPC. Never use it for enrollment or permission decisions.
+ if(prepareMfa){const current=session.token;const promise=fetchVerifiedTotp(current);void promise.catch(()=>{});primedFactors={token:current,expires:Date.now()+15000,promise};}
+ notify();
 }
 export async function remoteAction<T=unknown>(action:string,payload:Record<string,unknown>={}):Promise<T>{
  if(!signedIn()||!session){signOut();throw Error('Entre novamente.');}
@@ -30,7 +35,8 @@ export async function remoteAction<T=unknown>(action:string,payload:Record<strin
 export const remoteStatus=()=>remoteAction<RemoteStatus>('status');
 
 const token=()=>{if(!signedIn()||!session)throw Error('Entre novamente.');return session.token;};
-export async function listTotpFactors(){const user=await request('/auth/v1/user',undefined,token(),'GET');return Array.isArray(user?.factors)?user.factors.filter((f:Record<string,unknown>)=>f.factor_type==='totp'&&f.status==='verified'&&typeof f.id==='string').map((f:Record<string,unknown>)=>({id:String(f.id),label:String(f.friendly_name||'Aplicativo autenticador')})):[];}
+async function fetchVerifiedTotp(current:string):Promise<TotpFactor[]>{const user=await request('/auth/v1/user',undefined,current,'GET');return Array.isArray(user?.factors)?user.factors.filter((f:Record<string,unknown>)=>f.factor_type==='totp'&&f.status==='verified'&&typeof f.id==='string').map((f:Record<string,unknown>)=>({id:String(f.id),label:String(f.friendly_name||'Aplicativo autenticador')})):[];}
+export async function listTotpFactors(){const current=token();const prefetched=primedFactors;primedFactors=null;if(prefetched?.token===current&&prefetched.expires>Date.now()){try{return await prefetched.promise;}catch{/* Retry read if prefetch failed. */}}return fetchVerifiedTotp(current);}
 export async function enrollTotp(){
  // Replace only this signed-in user's incomplete Ludicamente TOTP enrollment on explicit setup.
  const current=token();
@@ -52,7 +58,7 @@ export async function verifyTotp(factorId:string,code:string){
  if(typeof challenge?.id!=='string')throw Error('Desafio indisponível.');
  const result=await request('/auth/v1/factors/'+factorId+'/verify',{challenge_id:challenge.id,code},token());
  if(typeof result?.access_token!=='string'||!Number.isFinite(result.expires_in)||result.expires_in<=0)throw Error('Verificação inválida.');
- session={token:result.access_token,expires:Date.now()+Math.min(result.expires_in,3600)*1000};notify();
+ session={token:result.access_token,expires:Date.now()+Math.min(result.expires_in,3600)*1000};primedFactors=null;notify();
 }
 export async function logout(){const old=session?.token;signOut();if(old)try{await request('/auth/v1/logout?scope=local',{},old);}catch{/* Local access already removed; token expires on server. */}}
 

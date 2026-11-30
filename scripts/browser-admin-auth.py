@@ -17,7 +17,7 @@ with tempfile.TemporaryDirectory() as temp:
             browser=p.chromium.launch(headless=True)
             for viewport in [{'width':1280,'height':800},{'width':390,'height':844}]:
                 context=browser.new_context(viewport=viewport,service_workers='block')
-                state={'mode':'mfa','attempts':0,'enrolled':False,'pending':True,'deleted':0}
+                state={'mode':'mfa','attempts':0,'enrolled':False,'pending':True,'deleted':0,'status_calls':0,'user_calls':0,'actions':[]}
                 def intercept(route):
                     req=route.request
                     if req.url.startswith(base):
@@ -33,6 +33,7 @@ with tempfile.TemporaryDirectory() as temp:
                     if '/auth/v1/token?' in req.url:
                         data={'access_token':'fixture-session-token','expires_in':3600}
                     elif '/auth/v1/user' in req.url:
+                        state['user_calls']+=1
                         data={'factors':[{'id':'11111111-1111-1111-1111-111111111111','factor_type':'totp','status':'verified' if state['enrolled'] else 'unverified','friendly_name':'Ludicamente'}] if state['enrolled'] or state['pending'] else []}
                     elif req.method=='DELETE' and req.url.endswith('/auth/v1/factors/11111111-1111-1111-1111-111111111111'):
                         assert state['pending'] and not state['enrolled']
@@ -56,7 +57,9 @@ with tempfile.TemporaryDirectory() as temp:
                     elif '/functions/v1/ludi-api' in req.url:
                         body=req.post_data_json or {}
                         action=body.get('action')
+                        state['actions'].append(action)
                         if action=='status':
+                            state['status_calls']+=1
                             data={'admin':state['mode']=='admin','mfaRequired':state['mode']=='mfa','roles':[],'eligible':False,'aiEnabled':False}
                         elif action=='providers':
                             data={'data':{'providers':[],'groups':[]}}
@@ -92,6 +95,8 @@ with tempfile.TemporaryDirectory() as temp:
                 qr=gate.locator('.admin-totp-qr')
                 expect(qr).to_be_visible()
                 assert state['deleted']==1
+                assert state['user_calls']==2, state['user_calls'] # prefetch + fresh enrollment check
+                assert state['status_calls']==1, state['status_calls']
                 qr.evaluate("el=>el.decode()")
                 assert qr.evaluate("el=>el.src.startsWith('data:image/svg+xml') && el.naturalWidth>0")
                 expect(gate.get_by_text('FIXTUREONLYNOTREAL',exact=True)).not_to_be_visible()
@@ -111,6 +116,9 @@ with tempfile.TemporaryDirectory() as temp:
                 menu.get_by_role('button',name='Biblioteca e conteúdos',exact=True).click()
                 expect(page.locator('#admin-preview-section')).to_have_text('Biblioteca e conteúdos')
                 expect(page.locator('.admin-module-folders')).to_be_visible()
+                expect(page.locator('.admin-connected')).to_be_visible()
+                assert state['status_calls']==2, state['status_calls'] # login + MFA, no per-module status calls
+                assert 'providers' not in state['actions'], state['actions']
                 page.get_by_role('button',name='Sair da sessão',exact=True).click()
                 expect(gate).to_be_visible()
                 closed()
