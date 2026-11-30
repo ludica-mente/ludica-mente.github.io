@@ -1,6 +1,16 @@
 import React from 'react';
-export type PortalIconName = 'search'|'top'|'settings'|'sun'|'moon'|'close'|'language'|'contrast'|'motion'|'book'|'voice'|'reset'|'home'|'play'|'heart'|'compass'|'document'|'clock'|'spark'|'chat'|'people'|'shield'|'puzzle'|'bolt'|'eye'|'printer'|'download'|'notebook'|'star'|'dino'|'personFemale'|'personMale'|'device'|'hand'|'smile'|'check'|'infinity'|'lock'|'pin'|'calendar'|'school'|'video'|'list'|'bulb'|'instagram';
+export type PortalIconName = 'search'|'top'|'settings'|'sun'|'moon'|'close'|'language'|'contrast'|'motion'|'book'|'voice'|'reset'|'home'|'play'|'heart'|'compass'|'document'|'clock'|'spark'|'chat'|'people'|'shield'|'puzzle'|'bolt'|'eye'|'printer'|'download'|'notebook'|'star'|'dino'|'personFemale'|'personMale'|'device'|'hand'|'smile'|'check'|'infinity'|'lock'|'pin'|'calendar'|'school'|'video'|'list'|'bulb'|'instagram'|'dashboard'|'folder'|'chart'|'handshake'|'graduation'|'activity'|'award'|'database'|'chevronRight'|'arrowLeft';
 const paths: Record<PortalIconName, React.ReactNode> = {
+ dashboard:<><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="5" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="10" width="8" height="11" rx="1.5"/></>,
+ folder:<path d="M3 6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>,
+ chart:<><path d="M3 3v18h18M7 17v-5m5 5V7m5 10v-8"/><path d="m6 8 5-5 6 2 4-3"/></>,
+ handshake:<><path d="m3 7 4-3 5 3 3-2 6 4-4 9-4 3-7-5-3-9Z"/><path d="m8 8 3 3 3-2 5 5m-11 2 3 3m0-6 5 5"/></>,
+ graduation:<><path d="m2 9 10-5 10 5-10 5-10-5Zm4 2v6c3 3 9 3 12 0v-6m4-2v7"/></>,
+ activity:<><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M5 12h4l2-5 3 10 2-5h3"/></>,
+ award:<><circle cx="12" cy="8" r="5"/><path d="m8 12-2 9 6-3 6 3-2-9m-6-4 1 1 3-3"/></>,
+ database:<><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/></>,
+ chevronRight:<path d="m9 6 6 6-6 6"/>,
+ arrowLeft:<path d="M20 12H4m7-7-7 7 7 7"/>,
  instagram:<><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".7" fill="currentColor" stroke="none"/></>,
  bulb:<><path d="M8 16c0-3-4-4-4-8a8 8 0 0 1 16 0c0 4-4 5-4 8M9 19h6m-5 3h4"/><path d="M10 13l2 2 2-2"/></>,
  dino:<><path d="M4 18c-2-1-2-5-1-7l3 3 2-3V8a5 5 0 0 1 5-5h3a5 5 0 0 1 5 5v2c0 2-2 3-5 3h-2v6h2v2h-5v-3H8l-1 3H3l1-3Z" fill="currentColor" stroke="none"/><circle cx="16" cy="7" r="1.1" fill="var(--dino-eye,#F1F8EA)" stroke="none"/><path d="M15 10h4" stroke="var(--dino-eye,#F1F8EA)" strokeWidth="1.2"/></>,
