@@ -223,10 +223,11 @@ with tempfile.TemporaryDirectory() as temp:
                     assert not bad,(route,theme,locale,width,'HTTP errors',bad)
                     count+=1
                 # Verify actual localized controls and language-dependent game answers.
+                # Decorative SVGs are aria-hidden; accessible names contain only the localized label.
                 cases={
-                    'pt-BR':('🔤 Letras','Banana','B','Gato','G','Próxima pergunta','Muito bem!','Tipo de material','Todas as áreas','Todas as categorias'),
-                    'en':('🔤 Letters','Banana','B','Cat','C','Next question','Well done!','Material type','All areas','All categories'),
-                    'es':('🔤 Letras','Plátano','P','Gato','G','Siguiente pregunta','¡Muy bien!','Tipo de material','Todas las áreas','Todas las categorías'),
+                    'pt-BR':('Letras','Banana','B','Gato','G','Próxima pergunta','Muito bem!','Tipo de material','Todas as áreas','Todas as categorias'),
+                    'en':('Letters','Banana','B','Cat','C','Next question','Well done!','Material type','All areas','All categories'),
+                    'es':('Letras','Plátano','P','Gato','G','Siguiente pregunta','¡Muy bien!','Tipo de material','Todas las áreas','Todas las categorías'),
                 }
                 game,first,letter,second,second_letter,next_btn,feedback,library,area,faq=cases[locale]
                 page.goto(base+'#crianca/jogos');page.reload()
