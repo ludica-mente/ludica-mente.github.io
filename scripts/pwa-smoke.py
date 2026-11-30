@@ -40,6 +40,10 @@ with tempfile.TemporaryDirectory() as temp:
                 assert img.size==(size,size)
                 expected_alpha=255 if icon['purpose']=='maskable' else 0
                 assert all(img.getpixel(pt)[3]==expected_alpha for pt in [(0,0),(size-1,0),(0,size-1),(size-1,size-1)])
+            # SVG fallbacks must use the same framing, not the old close-up.
+            import base64
+            for svg,png in [('pwa-icon.svg','pwa-icon-512.png'),('pwa-icon-192.svg','pwa-icon-192.png'),('pwa-maskable.svg','pwa-maskable-512.png')]:
+                assert base64.b64encode((source/png).read_bytes()).decode() in (source/svg).read_text()
             # A regular browser remains an installation surface even after appinstalled.
             expect(page.locator('footer .offline-pack')).to_have_count(0)
             page.locator('.site-settings-entry').click()

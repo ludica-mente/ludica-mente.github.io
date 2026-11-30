@@ -6,11 +6,11 @@ import { join } from 'node:path';
 
 const dist = process.argv[2] || 'dist';
 execFileSync(process.env.PYTHON || 'python3',[fileURLToPath(new URL('./build-pwa-icons.py',import.meta.url)),dist],{stdio:'inherit'});
-const face = readFileSync(join(dist, 'ludi-face.webp')).toString('base64');
-const icon = (size,maskable=false) => `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 512 512"><defs><clipPath id="circle"><circle cx="256" cy="256" r="${maskable?166:246}"/></clipPath></defs>${maskable?'<rect width="512" height="512" fill="#D8F8C9"/>':''}<circle cx="256" cy="256" r="${maskable?166:246}" fill="#D8F8C9"/><image x="${maskable?90:10}" y="${maskable?90:10}" width="${maskable?332:492}" height="${maskable?332:492}" clip-path="url(#circle)" href="data:image/webp;base64,${face}"/></svg>`;
-writeFileSync(join(dist,'pwa-icon.svg'),icon(512));
-writeFileSync(join(dist,'pwa-icon-192.svg'),icon(192));
-writeFileSync(join(dist,'pwa-maskable.svg'),icon(512,true));
+// SVG fallbacks use exactly the same raster framing as the manifest icons.
+for (const [svg,png,size] of [['pwa-icon.svg','pwa-icon-512.png',512],['pwa-icon-192.svg','pwa-icon-192.png',192],['pwa-maskable.svg','pwa-maskable-512.png',512]]) {
+  const data=readFileSync(join(dist,png)).toString('base64');
+  writeFileSync(join(dist,svg),`<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}"><image width="${size}" height="${size}" href="data:image/png;base64,${data}"/></svg>`);
+}
 const assets = readdirSync(join(dist, 'assets'), { withFileTypes: true })
   .filter(entry => entry.isFile() && /-[\w-]{6,}\.(?:js|css|webp|png|svg|woff2?|jpg|jpeg|mp3|ogg|wav)$/.test(entry.name))
   .map(entry => `assets/${entry.name}`).sort();
