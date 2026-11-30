@@ -1,16 +1,18 @@
+import {AppNetworkSettings} from './AppNetworkSettings';
 import React,{useCallback,useEffect,useRef,useState} from 'react';
 import type {Locale} from '../utils/locale';
 import {PortalIcon} from './PortalIcon';
-import {canAutoDownload,networkInfo,packMode,setPackMode,loadPack,savedPack,downloadEntry,cachedPackBlob,clearPack,removeObsolete,persistWorkerMode,registerBackground,type PackMode,type PackEntry} from '../utils/offlinePack';
+import {canAutoDownload,networkInfo,packMode,setPackMode,loadPack,savedPack,downloadEntry,cachedPackBlob,clearPack,removeObsolete,persistWorkerMode,registerBackground,type PackEntry} from '../utils/offlinePack';
 export function OfflinePackPanel({locale,installed}:{locale:Locale;installed:boolean}){
  const t=(pt:string,en:string,es:string)=>locale==='en'?en:locale==='es'?es:pt;
  const [mode,setMode]=useState(packMode);const [entries,setEntries]=useState<PackEntry[]|null>(null);const [saved,setSaved]=useState<PackEntry[]>([]);const [busy,setBusy]=useState(false);const [status,setStatus]=useState('');const [networkTick,setNetworkTick]=useState(0);
  const [background,setBackground]=useState(false);
+ useEffect(()=>{const sync=()=>{const next=packMode();if(next!==mode){controller.current?.abort();attempted.current='';setMode(next);}};window.addEventListener('ludi-pack-mode',sync);window.addEventListener('storage',sync);return()=>{window.removeEventListener('ludi-pack-mode',sync);window.removeEventListener('storage',sync);};},[mode]);
  useEffect(()=>{if(!installed)return;void persistWorkerMode(mode);void registerBackground(mode).then(setBackground);},[installed,mode]);
  const [view,setView]=useState<{url:string;entry:PackEntry}|null>(null);
  const controller=useRef<AbortController|null>(null);const attempted=useRef('');const mounted=useRef(true);const viewUrl=useRef('');
  const load=useCallback(async()=>{try{const m=await loadPack();await removeObsolete(m.entries);const s=await savedPack(m.entries);if(mounted.current){setEntries(m.entries);setSaved(s);}}catch{if(mounted.current)setEntries(null);}},[]);
- useEffect(()=>{mounted.current=true;void load();const changed=()=>{setNetworkTick(n=>n+1);if(!navigator.onLine||(packMode()!=='any'&&networkInfo()?.type==='cellular')||networkInfo()?.saveData)controller.current?.abort();};const conn=networkInfo();const visible=()=>{if(document.visibilityState==='visible')void load();};document.addEventListener('visibilitychange',visible);window.addEventListener('online',changed);window.addEventListener('offline',changed);conn?.addEventListener('change',changed);return()=>{mounted.current=false;controller.current?.abort();document.removeEventListener('visibilitychange',visible);window.removeEventListener('online',changed);window.removeEventListener('offline',changed);conn?.removeEventListener('change',changed);if(viewUrl.current)URL.revokeObjectURL(viewUrl.current);};},[load]);
+ useEffect(()=>{mounted.current=true;void load();const changed=()=>{setNetworkTick(n=>n+1);if(!navigator.onLine||(packMode()!=='any'&&networkInfo()?.type==='cellular')||networkInfo()?.saveData)controller.current?.abort();if(navigator.onLine&&!controller.current)void load();};const conn=networkInfo();const visible=()=>{if(document.visibilityState==='visible')void load();};document.addEventListener('visibilitychange',visible);window.addEventListener('online',changed);window.addEventListener('offline',changed);conn?.addEventListener('change',changed);return()=>{mounted.current=false;controller.current?.abort();document.removeEventListener('visibilitychange',visible);window.removeEventListener('online',changed);window.removeEventListener('offline',changed);conn?.removeEventListener('change',changed);if(viewUrl.current)URL.revokeObjectURL(viewUrl.current);};},[load]);
  const run=async(auto:boolean)=>{
   if(!entries||!entries.length||controller.current||!navigator.onLine)return;
   if(!auto&&(networkInfo()?.saveData||(mode!=='any'&&networkInfo()?.type==='cellular'))){setStatus('paused');return;}
@@ -25,18 +27,14 @@ export function OfflinePackPanel({locale,installed}:{locale:Locale;installed:boo
   }catch{if(mounted.current)setStatus(abort.signal.aborted?'paused':'error');}
   finally{controller.current=null;if(mounted.current){setBusy(false);try{setSaved(await savedPack(entries));}catch{}}}
  };
- useEffect(()=>{if(!entries||!installed||mode==='manual'||!canAutoDownload(mode,navigator.onLine,networkInfo()))return;const key=mode+':'+networkTick+':'+entries.map(e=>e.sha256).join(',');if(attempted.current===key)return;attempted.current=key;void run(true);},[entries,installed,mode,networkTick]);
- const change=(value:PackMode)=>{controller.current?.abort();setPackMode(value);setMode(value);attempted.current='';};
+ useEffect(()=>{if(busy||!entries||!installed||mode==='manual'||!canAutoDownload(mode,navigator.onLine,networkInfo()))return;const key=mode+':'+networkTick+':'+entries.map(e=>e.sha256).join(',');if(attempted.current===key)return;attempted.current=key;void run(true);},[entries,installed,mode,networkTick,busy]);
  const total=entries?.reduce((n,e)=>n+e.bytes,0)||0;const local=saved.reduce((n,e)=>n+e.bytes,0);const mb=(n:number)=>(n/1048576).toLocaleString(locale,{maximumFractionDigits:1})+' MB';
  const open=async(entry:PackEntry)=>{try{const blob=await cachedPackBlob(entry);if(!blob){setStatus('error');return;}if(viewUrl.current)URL.revokeObjectURL(viewUrl.current);viewUrl.current=URL.createObjectURL(blob);setView({entry,url:viewUrl.current});}catch{setStatus('error');}};
  const close=()=>{if(viewUrl.current)URL.revokeObjectURL(viewUrl.current);viewUrl.current='';setView(null);};
  return <section className="offline-pack" aria-labelledby="offline-pack-title">
  <h3 id="offline-pack-title"><PortalIcon name="download"/>{t('Acervo offline','Offline library','Biblioteca sin conexión')}</h3>
  <p>{t('Baixe os materiais autorizados para usar sem internet. O download automático ocorre com o aplicativo aberto.','Download authorized materials for offline use. Automatic downloads run while the app is open.','Descarga materiales autorizados. Las descargas automáticas se realizan con la aplicación abierta.')}</p>
- <label>{t('Download automático','Automatic download','Descarga automática')}<select value={mode} onChange={e=>change(e.target.value as PackMode)} disabled={busy}>
- <option value="wifi">{t('Somente Wi-Fi confirmado','Confirmed Wi-Fi only','Solo Wi-Fi confirmado')}</option>
- <option value="any">{t('Qualquer conexão (inclui dados móveis)','Any connection (includes mobile data)','Cualquier conexión (incluye datos móviles)')}</option>
- <option value="manual">{t('Não baixar automaticamente','Do not download automatically','No descargar automáticamente')}</option></select></label>
+ <AppNetworkSettings locale={locale}/>
  {mode==='wifi'&&!canAutoDownload('wifi',true,networkInfo())&&<p>{t('O navegador não confirma Wi-Fi. Conecte-se ao Wi-Fi e use Baixar tudo manualmente.','Browser cannot confirm Wi-Fi. Connect to Wi-Fi and use Download all manually.','El navegador no confirma Wi-Fi. Conéctate al Wi-Fi y usa Descargar todo manualmente.')}</p>}
  <p role="status">{entries===null?t('Acervo ainda indisponível neste dispositivo.','Library not yet available on this device.','Biblioteca aún no disponible en este dispositivo.'):entries.length===0?t('Nenhum arquivo liberado para download no momento.','No files released for download yet.','No hay archivos disponibles para descargar aún.'):saved.length+' / '+entries.length+' · '+mb(local)+' / '+mb(total)}</p>
  {entries!==null&&entries.length>0&&<progress aria-label={t('Progresso do acervo','Library progress','Progreso de la biblioteca')} max={entries.length} value={saved.length}/>}

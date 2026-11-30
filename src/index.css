@@ -3231,3 +3231,17 @@ footer .offline-view iframe{height:60vh;border:1px solid currentColor;}
 
 .pwa-global-progress{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;padding:8px 16px;background:var(--card);color:var(--ink);border-bottom:1px solid var(--line);font-weight:750;}
 .pwa-global-progress progress{width:min(220px,100%);}
+
+.app-network-settings{display:grid;gap:10px;min-width:0;width:100%;}
+.app-network-settings .app-switch{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;}
+.app-switch span{min-width:0;flex:1;overflow-wrap:anywhere;}
+.app-switch input[role=switch]{appearance:none;position:relative;flex:none;width:48px;height:28px;border:2px solid currentColor;border-radius:20px;background:#68716c;color:white;cursor:pointer;}
+.app-switch input[role=switch]::before{content:'';position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;}
+.app-switch input[role=switch]:checked{background:#176c3d;}
+.app-switch input[role=switch]:checked::before{transform:translateX(20px);}
+.app-switch input[role=switch]:disabled{opacity:.55;cursor:not-allowed;}
+.app-switch input[role=switch]:focus-visible{outline:3px solid currentColor;outline-offset:4px;}
+.app-network-settings p{font-size:.95em;line-height:1.5;}
+.app-settings-block{grid-column:1/-1;}
+.journey-progress{display:grid;gap:8px;margin-block:12px;}
+.journey-progress progress{width:100%;max-width:440px;}
