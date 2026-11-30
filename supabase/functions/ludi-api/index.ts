@@ -6,6 +6,12 @@ const env=(name:string)=>Deno.env.get(name)||"";
 const master=Buffer.from(env("LUDI_MASTER_KEY"),"base64");
 const url=env("SUPABASE_URL");
 const project=env("LUDI_PROJECT_REF");
-if(!project||url.replace(/\/$/,"")!=="https://"+project+".supabase.co"||master.length!==32)throw Error("Ludicamente deployment not configured");
+// Fail closed; log configuration names only, never secret values.
+const issues:string[]=[];
+if(!project)issues.push("LUDI_PROJECT_REF_MISSING");
+else if(project!=="ykaqppdkhknslurwwpmx")issues.push("LUDI_PROJECT_REF_MISMATCH");
+if(url.replace(/\/$/,"")!=="https://"+project+".supabase.co")issues.push("SUPABASE_URL_PROJECT_MISMATCH");
+if(master.length!==32)issues.push("LUDI_MASTER_KEY_INVALID_LENGTH");
+if(issues.length)throw Error("Ludicamente configuration: "+issues.join(", "));
 const runtime=createSupabaseRuntime({url,publicKey:env("LUDI_AUTH_PUBLIC_KEY")||env("SUPABASE_ANON_KEY"),serviceKey:env("LUDI_SERVER_KEY")||env("SUPABASE_SERVICE_ROLE_KEY"),masterKey:master});
 Deno.serve(createLudiHandler({...runtime,masterKey:master,origins:["https://ludica-mente.github.io"],enabled:env("LUDI_AI_ENABLED")==="true",uploadsEnabled:env("LUDI_UPLOAD_ENABLED")==="true",invitesEnabled:env("LUDI_INVITES_ENABLED")==="true",videosEnabled:env("LUDI_VIDEO_LIBRARY_ENABLED")==="true"}));

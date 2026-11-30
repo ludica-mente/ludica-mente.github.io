@@ -1,0 +1,109 @@
+"""Authentication gate regression, isolated fixture build; no real backend calls."""
+from functools import partial
+from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
+from pathlib import Path
+import os, subprocess, tempfile, threading
+from playwright.sync_api import sync_playwright, expect
+
+with tempfile.TemporaryDirectory() as temp:
+    root=Path(temp)/'site'
+    env={**os.environ,'VITE_LUDI_SUPABASE_URL':'https://fixture.supabase.co','VITE_LUDI_SUPABASE_PUBLISHABLE_KEY':'sb_publishable_fixture'}
+    subprocess.run(['bun','x','vite','build','--outDir',str(root),'--emptyOutDir'],env=env,check=True)
+    server=ThreadingHTTPServer(('127.0.0.1',0),partial(SimpleHTTPRequestHandler,directory=str(root)))
+    threading.Thread(target=server.serve_forever,daemon=True).start()
+    base=f'http://127.0.0.1:{server.server_port}/'
+    try:
+        with sync_playwright() as p:
+            browser=p.chromium.launch(headless=True)
+            for viewport in [{'width':1280,'height':800},{'width':390,'height':844}]:
+                context=browser.new_context(viewport=viewport,service_workers='block')
+                state={'mode':'mfa','attempts':0}
+                def intercept(route):
+                    req=route.request
+                    if req.url.startswith(base):
+                        route.continue_()
+                        return
+                    if not req.url.startswith('https://fixture.supabase.co/'):
+                        route.abort()
+                        return
+                    headers={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'apikey,authorization,content-type','Access-Control-Allow-Methods':'GET,POST,OPTIONS'}
+                    if req.method=='OPTIONS':
+                        route.fulfill(status=204,headers=headers)
+                        return
+                    if '/auth/v1/token?' in req.url:
+                        data={'access_token':'fixture-session-token','expires_in':3600}
+                    elif '/auth/v1/user' in req.url:
+                        data={'factors':[{'id':'11111111-1111-1111-1111-111111111111','factor_type':'totp','status':'verified','friendly_name':'Teste'}]}
+                    elif req.url.endswith('/challenge'):
+                        data={'id':'fixture-challenge'}
+                    elif req.url.endswith('/verify'):
+                        state['mode']='admin'
+                        data={'access_token':'fixture-mfa-token','expires_in':3600}
+                    elif '/auth/v1/logout' in req.url:
+                        data={}
+                    elif '/functions/v1/ludi-api' in req.url:
+                        body=req.post_data_json or {}
+                        action=body.get('action')
+                        if action=='status':
+                            data={'admin':state['mode']=='admin','mfaRequired':state['mode']=='mfa','roles':[],'eligible':False,'aiEnabled':False}
+                        elif action=='providers':
+                            data={'data':{'providers':[],'groups':[]}}
+                        elif action=='monitor':
+                            data={'data':{}}
+                        else:
+                            data={'data':[]}
+                    else:
+                        route.fulfill(status=404,headers=headers,json={})
+                        return
+                    route.fulfill(status=200,headers=headers,json=data)
+                context.route('**/*',intercept)
+                page=context.new_page()
+                page.goto(base+'#admin')
+                gate=page.locator('.admin-login')
+                expect(gate).to_be_visible()
+                expect(gate.locator('input[name=email]')).to_have_count(3) # login + hidden recovery forms
+                email=gate.locator('input[name=email]').first
+                password=gate.locator('input[name=password]').first
+                expect(email).to_be_visible()
+                expect(password).to_be_visible()
+                for field in [email,password]:
+                    assert field.evaluate("el=>{const s=getComputedStyle(el);return parseFloat(s.borderTopWidth)>=2&&s.backgroundColor!=='rgba(0, 0, 0, 0)'&&el.getBoundingClientRect().height>=44;}")
+                def closed():
+                    expect(page.locator('.admin-preview-menu,.admin-preview-metrics,.admin-connected,.admin-module-screen,.admin-provider-dialog')).to_have_count(0)
+                closed()
+                email.fill('fixture@example.invalid')
+                password.fill('fixture-only-password')
+                gate.get_by_role('button',name='Entrar',exact=True).click()
+                expect(gate.get_by_role('heading',name='Confirmação de dois fatores')).to_be_visible()
+                closed()
+                gate.locator('input[name=code]').fill('123456')
+                gate.get_by_role('button',name='Confirmar segundo fator').click()
+                expect(page.locator('.admin-preview')).to_be_visible()
+                expect(gate).to_have_count(0)
+                expect(page.locator('input[autocomplete=current-password]')).to_have_count(0)
+                menu=page.get_by_role('navigation',name='Menu administrativo')
+                expect(menu).to_be_visible()
+                menu.get_by_role('searchbox',name='Buscar módulos').fill('diagnostico')
+                expect(menu.get_by_role('button',name='Diagnóstico e problemas',exact=True)).to_be_visible()
+                menu.get_by_role('searchbox',name='Buscar módulos').fill('')
+                menu.get_by_role('button',name='Biblioteca e conteúdos',exact=True).click()
+                expect(page.locator('#admin-preview-section')).to_have_text('Biblioteca e conteúdos')
+                expect(page.locator('.admin-module-folders')).to_be_visible()
+                page.get_by_role('button',name='Sair da sessão',exact=True).click()
+                expect(gate).to_be_visible()
+                closed()
+                state['mode']='denied'
+                gate.locator('input[name=email]').first.fill('fixture@example.invalid')
+                gate.locator('input[name=password]').first.fill('fixture-only-password')
+                gate.get_by_role('button',name='Entrar',exact=True).click()
+                expect(gate.get_by_role('status')).to_contain_text('não possui autorização administrativa')
+                closed()
+                page.reload()
+                expect(gate.get_by_role('button',name='Entrar',exact=True)).to_be_visible()
+                closed()
+                context.close()
+            browser.close()
+    finally:
+        server.shutdown()
+        server.server_close()
+print('Admin: bloqueio anônimo, MFA, autorização, logout, recarga e campos visíveis verificados em desktop e celular.')

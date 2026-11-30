@@ -3357,3 +3357,24 @@ nav.tabs.lud-navigation .pwa-menu-entry>span{display:inline;}
 .library-view-nav .library-view-option:focus-visible{outline:3px solid var(--focus);outline-offset:3px;}
 
 .learn-hub>.library-view-picker{margin-block:0 16px;}
+
+/* Dedicated authentication screen. Opaque surfaces even when the portal uses glass. */
+.admin-login{display:grid;justify-items:center;align-items:center;min-height:min(620px,70vh);padding:clamp(16px,4vw,42px) 0;}
+.admin-login .admin-login-card{width:min(100%,490px);min-width:0;display:grid;gap:16px;padding:clamp(18px,4vw,36px);border:2px solid var(--line);border-radius:24px;background:var(--card);color:var(--ink);box-shadow:var(--shadow);overflow-wrap:anywhere;}
+.admin-login-card>img{justify-self:center;border-radius:50%;object-fit:contain;}
+.admin-login-card>h1,.admin-login-card>p{text-align:center;margin:0;}
+.admin-login-card>h1{font-size:clamp(1.4rem,3vw,1.9rem);}
+.admin-login-kicker{display:flex;align-items:center;justify-content:center;gap:8px;font-weight:800;color:var(--muted);}
+.admin-login-card .ludi-remote-form{grid-template-columns:minmax(0,1fr);align-items:stretch;gap:12px;margin:0;}
+.admin-login-card label{display:grid;gap:6px;font-weight:700;min-width:0;}
+.admin-login-card :is(input,select,textarea),.admin-preview .ludi-remote-form :is(input,select,textarea){appearance:auto;box-sizing:border-box;min-height:48px;width:100%;min-width:0;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);opacity:1;font:inherit;}
+.admin-login-card :is(input,textarea)::placeholder{color:var(--muted);opacity:1;}
+.admin-login-card :is(input,select,textarea):focus-visible{outline:3px solid var(--focus);outline-offset:3px;}
+.admin-login-card details{border:1px solid var(--line);border-radius:12px;padding:12px;}
+.admin-login-card details[open]>.ludi-remote-form{margin-top:12px;}
+.admin-login-card summary{cursor:pointer;font-weight:700;}
+.admin-login-card .admin-session-state{display:grid;gap:12px;min-width:0;}
+.admin-login-card .admin-session-state .card{min-width:0;overflow-wrap:anywhere;}
+.admin-login-card .admin-login-back{justify-self:center;}
+.admin-preview-head .admin-logout{margin-inline-start:auto;}
+@media(max-width:480px){.admin-login-card .admin-login-back{width:100%;}.admin-preview-head .admin-logout{margin-inline-start:0;}}

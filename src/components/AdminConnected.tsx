@@ -1,7 +1,7 @@
 import React,{useEffect,useState} from 'react';
 import {AI_PRESETS} from '../../shared/ai-provider-catalog.mjs';
 import {remoteAction} from '../utils/ludiRemote';
-import {LudiRemoteSession,useRemoteSession} from './LudiRemoteSession';
+import {useRemoteSession} from './LudiRemoteSession';
 type Caps=Record<string,number>;
 type Group={id:string;label:string;enabled:boolean;caps:Caps};
 type Provider={id:string;revision:number;enabled:boolean;revoked:boolean;credentialStored:boolean;provider:Record<string,string|number>};
@@ -10,14 +10,14 @@ const fields=[['minuteRequests','Requisições por minuto'],['minuteTokens','Tok
 const caps=(form:FormData)=>Object.fromEntries(fields.map(([key])=>[key,Number(form.get(key))]));
 function CapsFields({values={}}:{values?:Record<string,string|number>}){return <>{fields.map(([key,label])=><label key={key}>{label}<input type="number" name={key} min={1} max={100000000} defaultValue={values[key]??''} required/></label>)}</>;}
 export function AdminConnected({section=4}:{section?:number}){
- const {authenticated,access}=useRemoteSession();
+ const {access}=useRemoteSession();
  const [groups,setGroups]=useState<Group[]>([]),[providers,setProviders]=useState<Provider[]>([]),[content,setContent]=useState<Content[]>([]);
  const [monitor,setMonitor]=useState<Record<string,unknown>|null>(null),[message,setMessage]=useState(''),[busy,setBusy]=useState(false);
  const [edit,setEdit]=useState<Provider|null>(null),[editContent,setEditContent]=useState<Content|null>(null),[rotate,setRotate]=useState<Provider|null>(null);
  const reload=async()=>{const [p,c,m]=await Promise.all([remoteAction<{data:{providers:Provider[];groups:Group[]}}>('providers'),remoteAction<{data:Content[]}>('content_list'),remoteAction<{data:Record<string,unknown>}>('monitor')]);setProviders(p.data.providers);setGroups(p.data.groups);setContent(c.data);setMonitor(m.data);};
  useEffect(()=>{if(!access?.admin){setGroups([]);setProviders([]);setContent([]);setMonitor(null);setEdit(null);setEditContent(null);setRotate(null);return;}void reload().catch(()=>setMessage('Não foi possível carregar os dados.'));},[access?.admin]);
  const run=async(action:string,payload:Record<string,unknown>={})=>{setBusy(true);setMessage('');try{await remoteAction(action,payload);await reload();setMessage('Operação concluída.');return true;}catch(e){setMessage(e instanceof Error?e.message:'Operação não concluída.');return false;}finally{setBusy(false);}};
- return <article className="inner-panel admin-connected"><h2>Administração conectada</h2><LudiRemoteSession/>{authenticated&&access&&!access.admin&&!access.mfaRequired&&!(access.roles?.length)&&<p role="status">Esta conta não possui autorização administrativa.</p>}
+ return <article className="inner-panel admin-connected"><h2>Administração conectada</h2>
  {access?.admin&&<><p>{section===4?'Provedores novos, editados ou com chave rotacionada permanecem desativados até verificação do operador. Nenhuma chave é exibida.':'Sessão administrativa autorizada para os cadastros disponíveis.'}</p><button className="btn ghost" disabled={busy} onClick={()=>void run('monitor')}>Atualizar dados do servidor</button><p role="status">{message}</p>
  {section===4&&<><details open><summary>Grupos de cotas</summary><ul>{groups.map(g=><li key={g.id}>{g.label} · {g.enabled?'Verificado':'Aguardando verificação'}</li>)}</ul><form className="ludi-remote-form" onSubmit={async e=>{e.preventDefault();const form=e.currentTarget;const d=new FormData(form);if(await run('create_group',{label:d.get('label'),caps:caps(d)}))form.reset();}}><label>Nome do grupo de cotas<input name="label" required maxLength={120}/></label><CapsFields/><button type="submit" className="btn" disabled={busy}>Cadastrar grupo</button></form></details>
  <details open><summary>Provedores de IA</summary><div className="admin-inventory">{providers.map(p=><div key={p.id}><strong>{p.provider.label} · {p.provider.family}</strong><span>{p.revoked?'Revogado':p.enabled?'Ativo':'Desativado'} · revisão {p.revision} · {p.credentialStored?'Chave armazenada':'Sem chave'}</span>{!p.revoked&&<div className="btns"><button className="btn ghost" disabled={busy} onClick={()=>setEdit(p)}>Editar</button><button className="btn ghost" disabled={busy} onClick={()=>setRotate(p)}>Rotacionar chave</button><button className="btn ghost" disabled={busy} onClick={()=>{if(window.confirm('Revogar a integração e apagar a credencial armazenada?'))void run('revoke_provider',{id:p.id,revision:p.revision});}}>Revogar</button></div>}</div>)}</div>

@@ -31,6 +31,7 @@ jobs:
       - run: python scripts/accessibility-css.py
       - run: python scripts/test-mobile-wallpaper.py
       - run: python scripts/browser-smoke.py
+      - run: python scripts/browser-admin-auth.py
       - run: python scripts/browser-audit.py
       - run: python scripts/pwa-smoke.py
       - name: Configuração pública da integração (opcional)

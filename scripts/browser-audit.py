@@ -51,13 +51,10 @@ with tempfile.TemporaryDirectory() as temp:
                         assert shell.evaluate("el=>{const s=getComputedStyle(el,'::before');return s.position==='fixed' && s.pointerEvents==='none' && s.backgroundImage.includes('lud-home-background');}"), (route,'internal wallpaper')
                         assert shell.evaluate("el=>{const s=getComputedStyle(el,'::before');return s.backgroundSize==='cover' && s.maskImage==='none' && s.backgroundImage.includes('lud-home-background-mobile')===(innerWidth<=760 && innerHeight>=innerWidth);}"), (route,'responsive internal artwork')
                         if route=='admin':
-                            expect(page.locator('main [role=status]')).to_be_visible()
-                            expect(page.locator('main input[type=search]')).to_have_count(1)
-                            expect(page.locator('main input:not([type=search]), main textarea, main form')).to_have_count(0)
-                            # Only the local module filter is allowed; the credentials form remains disabled.
-                            expect(page.locator('fieldset.admin-provider-fields[disabled]')).to_have_count(1)
-                            assert page.locator('.admin-provider-fields input:not(:disabled), .admin-provider-fields select:not(:disabled), .admin-provider-fields textarea:not(:disabled)').count() == 0
-                            expect(page.get_by_role('button',name='Salvar provedor',exact=True,include_hidden=True)).to_be_disabled()
+                            expect(page.locator('.admin-login')).to_be_visible()
+                            expect(page.locator('.admin-login [role=status]')).to_be_visible()
+                            expect(page.locator('main input, main textarea, main form')).to_have_count(0)
+                            expect(page.locator('.admin-preview-menu, .admin-preview-metrics, .admin-module-screen, .admin-provider-dialog, .admin-connected')).to_have_count(0)
                             page.evaluate("document.documentElement.dataset.readingMode='true'")
                             assert shell.evaluate("el=>getComputedStyle(el,'::before').content")=='none'
                             page.evaluate("document.documentElement.dataset.readingMode='false'")

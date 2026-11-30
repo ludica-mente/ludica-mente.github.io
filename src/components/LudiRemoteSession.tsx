@@ -1,17 +1,21 @@
 import React,{useEffect,useState} from 'react';
-import {requestRecovery,completeAuthCode,remoteConfigured,signedIn,signIn,logout,subscribeRemote,remoteStatus,listTotpFactors,enrollTotp,verifyTotp,type RemoteStatus} from '../utils/ludiRemote';
+import {requestRecovery,completeAuthCode,remoteConfigured,signedIn,signIn,logout,signOut,subscribeRemote,remoteStatus,listTotpFactors,enrollTotp,verifyTotp,type RemoteStatus} from '../utils/ludiRemote';
 export function useRemoteSession(){
  const [authenticated,setAuthenticated]=useState(signedIn);const [revision,setRevision]=useState(0);
  const [access,setAccess]=useState<RemoteStatus|null>(null);
- useEffect(()=>subscribeRemote(()=>{setAccess(null);setAuthenticated(signedIn());setRevision(n=>n+1);}),[]);
- useEffect(()=>{let active=true;if(authenticated)void remoteStatus().then(a=>{if(active)setAccess(a);}).catch(()=>{if(active)setAccess(null);});return()=>{active=false;};},[authenticated,revision]);
- return {authenticated,access};
+ const [error,setError]=useState(false);
+ const refresh=()=>{setAccess(null);setError(false);setAuthenticated(signedIn());setRevision(n=>n+1);};
+ useEffect(()=>subscribeRemote(refresh),[]);
+ useEffect(()=>{let active=true;if(authenticated)void remoteStatus().then(a=>{if(active)setAccess(a);}).catch(()=>{if(active){setAccess(null);setError(true);}});return()=>{active=false;};},[authenticated,revision]);
+ useEffect(()=>{if(!authenticated)return;const id=window.setInterval(()=>{if(!signedIn())signOut();},1000);return()=>window.clearInterval(id);},[authenticated]);
+ return {authenticated:authenticated&&signedIn(),access,error,retry:refresh};
 }
-export function LudiRemoteSession(){
- const {authenticated,access}=useRemoteSession();const [busy,setBusy]=useState(false);const [message,setMessage]=useState('');
+export function LudiRemoteSession(){return <LudiRemoteSessionView session={useRemoteSession()}/>;}
+export function LudiRemoteSessionView({session,restricted=false}:{session:ReturnType<typeof useRemoteSession>;restricted?:boolean}){
+ const {authenticated,access,error,retry}=session;const [busy,setBusy]=useState(false);const [message,setMessage]=useState('');
  if(!remoteConfigured)return <p role="status">Servidor ainda não configurado. Nenhuma credencial será solicitada.</p>;
- if(authenticated)return <div><p role="status">{access?'Sessão autenticada.':'Verificando permissões…'}</p>{access?.mfaRequired&&<TotpStep/>}<button className="btn ghost" type="button" onClick={()=>void logout()}>Sair da sessão</button></div>;
- return <><form className="ludi-remote-form" onSubmit={async e=>{e.preventDefault();const form=e.currentTarget;const data=new FormData(form);setBusy(true);setMessage('');try{await signIn(String(data.get('email')),String(data.get('password')));form.reset();}catch{setMessage('Não foi possível autenticar. Confira sua conta.');}finally{form.reset();setBusy(false);}}}><label>E-mail<input name="email" type="email" autoComplete="username" required maxLength={254}/></label><label>Senha<input name="password" type="password" autoComplete="current-password" required maxLength={256}/></label><button className="btn" disabled={busy} type="submit">{busy?'Entrando…':'Entrar'}</button><p role="status">{message}</p><small>Sessão apenas em memória; fechar ou recarregar exige novo acesso. Acesso por convite.</small></form><AuthCodeForm/></>;
+ if(authenticated)return <div className="admin-session-state"><p role="status">{error?'Não foi possível verificar as permissões.':!access?'Verificando permissões…':restricted&&!access.admin&&!access.mfaRequired&&!access.roles?.length?'Esta conta não possui autorização administrativa.':'Sessão autenticada.'}</p>{error&&<button className="btn" type="button" onClick={retry}>Tentar novamente</button>}{access?.mfaRequired&&<TotpStep/>}<button className="btn ghost" type="button" onClick={()=>void logout()}>Sair da sessão</button></div>;
+ return <><form className="ludi-remote-form" onSubmit={async e=>{e.preventDefault();const form=e.currentTarget;const data=new FormData(form);setBusy(true);setMessage('');try{await signIn(String(data.get('email')),String(data.get('password')));form.reset();}catch{setMessage('Não foi possível autenticar. Confira sua conta.');}finally{form.reset();setBusy(false);}}}><label>E-mail<input name="email" type="email" autoComplete="username" placeholder="nome@exemplo.com" required maxLength={254}/></label><label>Senha<input name="password" type="password" autoComplete="current-password" placeholder="Digite sua senha" required maxLength={256}/></label><button className="btn" disabled={busy} type="submit">{busy?'Entrando…':'Entrar'}</button><p role="status">{message}</p><small>Sessão apenas em memória; fechar ou recarregar exige novo acesso. Acesso por convite.</small></form><AuthCodeForm/></>;
 }
 
 function TotpStep(){
