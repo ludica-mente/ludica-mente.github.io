@@ -38,9 +38,9 @@ export function createLudiHandler({origins,authenticate,storeFor,masterKey,gatew
    if(!b||!actions.has(b.action))return json(400,{error:'invalid_request',ref});
    const store=storeFor(user.id);
    const access=await store.access();
-   if(b.action==='status')return json(200,{admin:access?.admin===true,eligible:access?.eligible===true,aiEnabled:enabled&&access?.eligible===true});
+   if(b.action==='status')return json(200,{admin:access?.admin===true,eligible:access?.eligible===true,aiEnabled:enabled&&access?.eligible===true&&access?.generationEnabled===true});
    if(b.action==='ask'){
-    if(!enabled||access?.eligible!==true||b.consent!==true||!string(b.question,300)||!uuid(b.id))return json(403,{error:'unavailable',ref});
+    if(!enabled||access?.generationEnabled!==true||access?.eligible!==true||b.consent!==true||!string(b.question,300)||!uuid(b.id))return json(403,{error:'unavailable',ref});
     const result=await runGateway({...gatewayFor(store,user),request:{id:b.id,session:user.id,question:b.question.trim()}});
     return json(200,result);
    }

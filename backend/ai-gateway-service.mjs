@@ -51,7 +51,7 @@ export async function runGateway({request,store,retrieveApproved,estimateTokens,
     outcome=await sendProvider({provider,key,reservation,question:request.question,context,approvedEndpoints,fetcher});
    }catch{outcome=result('uncertain');}
    // Never retry a call whose outcome or settlement could not be confirmed.
-   const settled=await store.settle(reservation,{status:outcome.status,actualTokens:outcome.actualTokens});
+   const settled=await store.settle(reservation,{status:outcome.status,actualTokens:outcome.actualTokens,retryAt:outcome.retryAt});
    if(settled!==true)return final=result('unavailable');
    await store.updateHealth(provider.id,circuitAfter(provider.health,outcome,clock()));
    if(outcome.status==='ready')return final=result('ready',{answer:outcome.answer,sourceIds:docs.slice(0,5).map(d=>d.id)});

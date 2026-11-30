@@ -68,6 +68,7 @@ begin
  end loop;
 end $$;
 grant usage on all sequences in schema ludi_v085 to service_role;
+revoke update on ludi_v085.audit from service_role;
 -- UTC fixed calendar windows. Reservations count conservatively even on rejection or uncertain outcome.
 create function ludi_v085.scope_snapshot(p_scope text,p_actor uuid,p_group uuid,p_provider uuid,p_caps jsonb,p_now timestamptz)
 returns jsonb language plpgsql security invoker set search_path='' as $$
@@ -95,12 +96,13 @@ declare m ludi_v085.members%rowtype; cfg ludi_v085.settings%rowtype; row_p recor
  id_v uuid; rev integer; estimate_v integer; q jsonb; scopes jsonb; candidates jsonb:='[]'; c jsonb; lim jsonb; counter jsonb;
  now_v timestamptz:=clock_timestamp(); changed integer; active_count integer; config_v jsonb; outcome_v text;
 begin
+ perform pg_advisory_xact_lock(8145085);
+ now_v:=clock_timestamp();
  select * into m from ludi_v085.members where user_id=p_actor and active;
  select * into cfg from ludi_v085.settings where singleton;
- if p_action='access' then return jsonb_build_object('admin',coalesce(m.admin,false),'eligible',coalesce(m.eligible,false)); end if;
+ if p_action='access' then return jsonb_build_object('admin',coalesce(m.admin,false),'eligible',coalesce(m.eligible,false),'generationEnabled',coalesce(cfg.generation_enabled,false)); end if;
  -- Serialize all administrative writes and reservations, including claim/settle.
  -- Read-only actions may also take the lock to return consistent snapshots.
- perform pg_advisory_xact_lock(8145085);
  if p_action in ('providers','monitor','create_provider','edit_provider','rotate_provider','revoke_provider','content_list','content_save','content_archive','create_group') then
   if not coalesce(m.admin,false) then raise exception 'forbidden'; end if;
   if p_action='providers' then return jsonb_build_object(
@@ -118,6 +120,7 @@ begin
   elsif p_action in ('edit_provider','rotate_provider','revoke_provider') then
    -- A live reservation prevents key changes; uncertain calls remain held until reconciliation.
    if exists(select 1 from ludi_v085.attempts where provider_id=id_v and not settled) then raise exception 'pending reservation'; end if;
+   if p_action='edit_provider' and exists(select 1 from ludi_v085.providers where id=id_v and config->>'family'<>p_data->'provider'->>'family') then raise exception 'provider family immutable'; end if;
    update ludi_v085.providers set
     config=case when p_action='edit_provider' then p_data->'provider' else config end,
     group_id=case when p_action='edit_provider' then (p_data->'provider'->>'groupId')::uuid else group_id end,
@@ -152,8 +155,8 @@ begin
   update ludi_v085.attempts set settled=true,outcome=outcome_v,charged=greatest(estimate,coalesce((p_data->>'actualTokens')::integer,estimate)) where id=a.id;
   update ludi_v085.providers set failures=case when outcome_v='ready' then 0 else least(failures+1,1000000) end,
    enabled=enabled and outcome_v not in ('auth_error','not_configured','uncertain') and coalesce((p_data->>'actualTokens')::integer,0)<=a.estimate,
-   cooldown_until=case when outcome_v='rate_limited' then now_v+interval '1 hour' else cooldown_until end where id=a.provider_id;
-  if outcome_v='rate_limited' then update ludi_v085.groups set cooldown_until=greatest(coalesce(cooldown_until,now_v),now_v+interval '1 hour') where id=a.group_id; end if;
+   cooldown_until=case when outcome_v='rate_limited' then greatest(now_v+interval '1 hour',coalesce(to_timestamp((p_data->>'retryAt')::double precision/1000),now_v)) else cooldown_until end where id=a.provider_id;
+  if outcome_v='rate_limited' then update ludi_v085.groups set cooldown_until=greatest(coalesce(cooldown_until,now_v),now_v+interval '1 hour',coalesce(to_timestamp((p_data->>'retryAt')::double precision/1000),now_v)) where id=a.group_id; end if;
   return 'true'::jsonb;
  end if;
  if not cfg.generation_enabled then raise exception 'generation disabled'; end if;

@@ -9,7 +9,7 @@ export function createSupabaseRuntime({url,publicKey,serviceKey,masterKey,fetche
   return res.json();
  }
  const authenticate=async token=>{try{return await call('/auth/v1/user',{apikey:publicKey,Authorization:'Bearer '+token});}catch{return null;}};
- const rpc=(action,actor,payload={})=>call('/rest/v1/rpc/ludi_server_rpc',{apikey:serviceKey,Authorization:'Bearer '+serviceKey},{p_action:action,p_actor:actor,p_data:payload});
+ const rpc=(action,actor,payload={})=>call('/rest/v1/rpc/ludi_server_rpc',{apikey:serviceKey,...(serviceKey.startsWith('sb_secret_')?{}:{Authorization:'Bearer '+serviceKey})},{p_action:action,p_actor:actor,p_data:payload});
  function storeFor(actor){
   return {
    access:()=>rpc('access',actor),
@@ -19,7 +19,7 @@ export function createSupabaseRuntime({url,publicKey,serviceKey,masterKey,fetche
    finishRequest:(id,status)=>rpc('finish',actor,{id,status}),
    listCandidates:()=>rpc('candidates',actor),
    reserve:({requestId,providerId,revision,estimate})=>rpc('reserve',actor,{requestId,providerId,revision,estimate}),
-   settle:(r,outcome)=>rpc('settle',actor,{id:r.id,status:outcome.status,actualTokens:outcome.actualTokens??null}),
+   settle:(r,outcome)=>rpc('settle',actor,{id:r.id,status:outcome.status,actualTokens:outcome.actualTokens??null,retryAt:Number.isSafeInteger(outcome.retryAt)?outcome.retryAt:null}),
    updateHealth:()=>Promise.resolve(), // settle persists health atomically; never trust client telemetry
    retrieve:question=>rpc('retrieve',actor,{question}),
    openSecret:async r=>{const e=await rpc('claim_secret',actor,{id:r.id});if(!e?.envelope)throw Error('secret unavailable');return openCredential(e.envelope,masterKey,r.providerId);}

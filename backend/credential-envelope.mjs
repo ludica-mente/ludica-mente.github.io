@@ -1,3 +1,4 @@
+import {Buffer} from 'node:buffer';
 // Server only. Master key is an independent 32-byte secret held by the runtime,
 // never supplied by the browser or stored with envelopes. AAD binds to provider id.
 import {createCipheriv,createDecipheriv,randomBytes} from 'node:crypto';
