@@ -11,3 +11,5 @@
 Não foram criados recursos de produção, nenhum segredo foi armazenado e nenhuma API paga foi chamada.
 
 A instalação SQL inclui os cadastros administrativos privados. Validar o fixture atualizado, autorização MFA, vínculos de cursos e avaliações e revisão concorrente. Registros de materiais, certificados e backups não equivalem a publicação, emissão ou restauração efetiva.
+
+Complementos V0.8.8: instalar o SQL atualizado e revisar supabase-storage-preparation.sql somente no projeto dedicado. LUDI_UPLOAD_ENABLED=false e LUDI_INVITES_ENABLED=false até habilitação explícita; configurar bucket privado e SMTP/templates de código, testar sessões, convites, recuperação, upload, permissões delegadas, emissão/revogação e auditoria. Não abrir bucket ao público. Análise antimalware e publicação somente após liberação editorial. Ver docs/ADMINISTRACAO-FINAL-V088.md e docs/OPERACAO-BACKUPS-LUDI.md.

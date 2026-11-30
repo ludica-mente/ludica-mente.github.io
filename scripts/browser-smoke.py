@@ -72,6 +72,8 @@ with tempfile.TemporaryDirectory() as temp:
                         expect(page.locator('.admin-folder-list')).to_be_visible()
                         expect(page.locator('.admin-module-folders').get_by_role('button',name=folder,exact=True)).to_be_focused()
                 open_admin('Usuários e segurança')
+                expect(page.locator('.admin-operations-screen').get_by_role('heading',name='Convites e permissões delegadas')).to_be_visible()
+                expect(page.locator('.admin-operations-screen').get_by_role('button',name='Confirmar convite de adulto')).to_be_disabled()
                 expect(page.locator('.admin-module-screen').get_by_role('heading',name='Contas e permissões')).to_be_visible()
                 open_admin('Ludi e integrações')
                 page.get_by_role('button',name='Visualizar cadastro de API',exact=True).click()

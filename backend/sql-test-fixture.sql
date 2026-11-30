@@ -59,3 +59,35 @@ begin
  if has_table_privilege('authenticated','ludi_v085.admin_records','SELECT') then raise exception 'private records exposed';end if;
 end $$;
 reset role;
+
+set role service_role;
+do $$
+declare u uuid:='11111111-1111-4111-8111-111111111111'; other uuid:='22222222-2222-4222-8222-222222222222'; e uuid:='88888888-8888-4888-8888-888888888888'; a uuid:='99999999-9999-4999-8999-999999999999'; c uuid:='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'; m uuid:='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'; txt uuid:='cccccccc-cccc-4ccc-8ccc-cccccccccccc'; issued uuid; upload_id uuid;
+begin
+ insert into ludi_v085.members(user_id,roles) values(other,array['reports']);
+ if (public.ludi_server_rpc('report',other)->>'members')::integer<>2 then raise exception 'delegated report';end if;
+ begin perform public.ludi_server_rpc('certificate_list',other);raise exception 'expected denial';exception when others then if sqlerrm='expected denial' then raise;end if;end;
+ perform public.ludi_server_rpc('roles_set',u,jsonb_build_object('id',other,'roles',jsonb_build_array('certificates')));
+ perform public.ludi_server_rpc('module_state',u,jsonb_build_object('kind','enrollments','id',e,'revision',1,'status','active'));
+ perform public.ludi_server_rpc('module_save',u,jsonb_build_object('kind','assessments','id',a,'title','Avaliação fixture','values',jsonb_build_object('enrollment',e,'result','Aprovado','date','2026-11-30')));
+ perform public.ludi_server_rpc('module_state',u,jsonb_build_object('kind','assessments','id',a,'revision',1,'status','active'));
+ perform public.ludi_server_rpc('module_save',u,jsonb_build_object('kind','certificates','id',c,'title','Certificado fixture','values',jsonb_build_object('assessment',a,'date','2026-11-30')));
+ perform public.ludi_server_rpc('module_state',u,jsonb_build_object('kind','certificates','id',c,'revision',1,'status','active'));
+ issued:=(public.ludi_server_rpc('certificate_issue',other,jsonb_build_object('id',c,'revision',2))->>'id')::uuid;
+ if not (public.ludi_server_rpc('certificate_verify',other,jsonb_build_object('id',issued))->>'valid')::boolean then raise exception 'certificate invalid';end if;
+ begin perform public.ludi_server_rpc('certificate_issue',other,jsonb_build_object('id',c,'revision',2));raise exception 'expected duplicate';exception when others then if sqlerrm='expected duplicate' then raise;end if;end;
+ perform public.ludi_server_rpc('certificate_revoke',u,jsonb_build_object('id',issued,'reason','Fixture'));
+ if (public.ludi_server_rpc('certificate_verify',other,jsonb_build_object('id',issued))->>'valid')::boolean then raise exception 'revocation failed';end if;
+ perform public.ludi_server_rpc('content_save',u,jsonb_build_object('id',txt,'title','Fixture','text','Texto de teste','source','Fixture'));
+ perform public.ludi_server_rpc('editorial_approve',u,jsonb_build_object('id',txt,'revision',1,'evidence','Fixture'));
+ if not exists(select 1 from ludi_v085.content where id=txt and status='approved') then raise exception 'review failed';end if;
+ perform public.ludi_server_rpc('editorial_withdraw',u,jsonb_build_object('id',txt,'revision',2,'evidence','Fixture'));
+ perform public.ludi_server_rpc('module_save',u,jsonb_build_object('kind','materials','id',m,'title','Fixture PDF','values',jsonb_build_object('format','PDF','reference','Fixture','rights','Pendente','review','Pendente')));
+ upload_id:=(public.ludi_server_rpc('file_prepare',u,jsonb_build_object('id',m,'revision',1,'bytes',20,'hash',repeat('a',64)))->>'id')::uuid;
+ perform public.ludi_server_rpc('file_complete',u,jsonb_build_object('id',upload_id));
+ if not exists(select 1 from ludi_v085.private_files where id=upload_id and state='stored') then raise exception 'file state';end if;
+ perform public.ludi_server_rpc('ai_disable',u);
+ if (public.ludi_server_rpc('access',u)->>'generationEnabled')::boolean then raise exception 'shutdown';end if;
+ if has_table_privilege('authenticated','ludi_v085.issued_certificates','SELECT') then raise exception 'certificate exposure';end if;
+end $$;
+reset role;
