@@ -5,6 +5,7 @@ import React, { useMemo, useState } from 'react';
 import { readingTargetFromRoute, resolveReading } from '../../utils/readingMaterial';
 import { ReadingActions } from '../ReadingActions';
 import { PdfLibrary } from '../PdfLibrary';
+import {VideoLibrary} from '../VideoLibrary';
 import { isString, parseStoredArray } from '../../utils/localStorage';
 import {
   ATIVIDADES_PRATICAS,
@@ -69,6 +70,7 @@ export const LibrarySupportPages: React.FC<LibrarySupportPagesProps> = ({
   const [libKind, setLibKind] = useState<LibraryDisplayItem['kind'] | 'todos'>('todos');
   const [libArea, setLibArea] = useState<AreaId | 'todos'>('todos');
   const [libQuery, setLibQuery] = useState('');
+  const [libraryView,setLibraryView]=useState<'materials'|'videos'>('materials');
 
   // Formação familiar local enrollment
   const [enrolledIds, setEnrolledIds] = useState<string[]>(() => {
@@ -139,6 +141,9 @@ export const LibrarySupportPages: React.FC<LibrarySupportPagesProps> = ({
   );
 
   if (pageId === 'biblioteca-digital') {
+    const view=pdfId?'materials':libraryView;
+    const libraryNav=<div className="library-view-nav" role="group" aria-label={tx(['Seções da biblioteca','Library sections','Secciones de la biblioteca'])}><button type="button" className="btn ghost" aria-pressed={view==='materials'} onClick={()=>{setLibraryView('materials');if(pdfId)onOpenRoute('pagina:biblioteca-digital');}}>{tx(['Materiais e PDFs','Materials and PDFs','Materiales y PDF'])}</button><button type="button" className="btn ghost" aria-pressed={view==='videos'} onClick={()=>{setLibraryView('videos');if(pdfId)onOpenRoute('pagina:biblioteca-digital');}}>{tx(['Vídeos e playlists','Videos and playlists','Vídeos y listas'])}</button></div>;
+    if(view==='videos')return <div className="library-sections">{libraryNav}<VideoLibrary/></div>;
     const kindLabels: Array<[LibraryDisplayItem['kind'] | 'todos', string]> = [
       ['todos', 'Todos'],
       ['artigo', '📝 Artigos'],
@@ -151,6 +156,7 @@ export const LibrarySupportPages: React.FC<LibrarySupportPagesProps> = ({
 
     return (
       <div style={{ display: 'grid', gap: 16 }}>
+        {libraryNav}
         <PdfLibrary pdfId={pdfId} onClosePublished={() => onOpenRoute('pagina:biblioteca-digital')} />
         <div className="filtros">
           <input

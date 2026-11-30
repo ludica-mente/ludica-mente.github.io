@@ -1,4 +1,5 @@
 import {revealAdminView} from './admin/navigation';
+import {VideoAdmin} from './admin/VideoAdmin';
 import {OperationsScreen} from './admin/OperationsScreen';
 import {ModuleDirectory} from './admin/ModuleDirectory';
 import {AdminConnected} from './AdminConnected';
@@ -41,6 +42,7 @@ export function AdminPreview(){
    <section className="inner-panel admin-preview-body" aria-labelledby="admin-preview-section"><div className="admin-section-heading"><button className="btn ghost admin-back-modules" type="button" onClick={backToMenu}><PortalIcon name="arrowLeft"/> Voltar aos módulos</button><div className="admin-breadcrumb">Administração <PortalIcon name="chevronRight"/> {section.title}</div><h2 ref={sectionHeading} tabIndex={-1} id="admin-preview-section"><span className="admin-icon-tile"><PortalIcon name={section.icon}/></span>{section.title}</h2><p>{section.description}</p></div>
     {remoteConfigured&&<AdminConnected key={active} section={active}/>}
     <ModuleDirectory key={active} section={active}/>
+    {active===1&&<VideoAdmin/>}
     <OperationsScreen key={'ops-'+active} section={active}/>
     {active===0&&<div className="admin-preview-metrics">{[[ARTIGOS.length,'Artigos'],[ESTUDOS_BASE.length,'Estudos'],[CARTILHAS.length,'Cartilhas'],[approvedPdfRecords(PDF_CATALOG).length,'PDFs aprovados'],[approvedOfflineMedia(OFFLINE_MEDIA).length,'Mídias autorizadas'],[FERRAMENTAS.length,'Ferramentas infantis'],[SECOES_FAM.length,'Áreas familiares'],[AI_PRESETS.length,'Integrações de IA previstas']].map(([n,label])=><article className="card" key={label}><strong>{n}</strong><span>{label}</span></article>)}</div>}
     {active===0&&<div className="admin-preview-metrics">{[1,4,9,10].map(i=><button className="btn ghost" key={i} type="button" onClick={()=>openSection(i)}><PortalIcon name={sections[i].icon}/>Abrir {sections[i].title}</button>)}</div>}

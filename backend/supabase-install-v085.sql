@@ -86,6 +86,21 @@ create table ludi_v085.integration_reviews (
 create table ludi_v085.invite_tickets (
  id uuid primary key default gen_random_uuid(), actor uuid not null, created_at timestamptz not null default now(), completed boolean not null default false
 );
+create table ludi_v085.video_library (
+ id uuid primary key,
+ kind text not null check(kind in ('video','playlist')),
+ youtube_id text not null check((kind='video' and youtube_id ~ '^[A-Za-z0-9_-]{11}$') or (kind='playlist' and youtube_id ~ '^[A-Za-z0-9_-]{12,100}$')),
+ topic text not null check(topic in ('autismo','tea-suporte-1','tea-suporte-2','tea-suporte-3','tea-tdah','tdah','altas-habilidades','dupla-excepcionalidade','avaliacao-cognitiva','identificacao','desenvolvimento','comunicacao','sensorial','aprendizagem','inclusao','emocoes','parentalidade','rotina','brincar','direitos','producao')),
+ origin text not null check(origin in ('curated','original')),
+ title text not null check(length(title) between 1 and 180),
+ channel text not null check(length(channel) between 1 and 120),
+ description text not null check(length(description) between 1 and 600),
+ status text not null default 'draft' check(status in ('draft','approved','archived')),
+ revision integer not null default 1 check(revision>0),
+ review_evidence text, reviewed_at timestamptz, updated_at timestamptz not null default now(),
+ unique(kind,youtube_id,topic)
+);
+create index on ludi_v085.video_library(status,topic,updated_at desc);
 create table ludi_v085.audit (
  id bigint generated always as identity primary key, actor uuid not null,
  action text not null, target uuid, created_at timestamptz not null default now()
@@ -94,7 +109,7 @@ create table ludi_v085.audit (
 do $$
 declare t text;
 begin
- foreach t in array array['members','settings','groups','providers','content','requests','attempts','admin_records','issued_certificates','editorial_reviews','private_files','integration_reviews','invite_tickets','audit'] loop
+ foreach t in array array['members','settings','groups','providers','content','requests','attempts','admin_records','issued_certificates','editorial_reviews','private_files','integration_reviews','invite_tickets','video_library','audit'] loop
   execute format('alter table ludi_v085.%I enable row level security',t);
   execute format('revoke all on ludi_v085.%I from public, anon, authenticated',t);
   execute format('grant select,insert,update on ludi_v085.%I to service_role',t);
@@ -136,15 +151,31 @@ begin
  if p_action='access' then return jsonb_build_object('admin',coalesce(m.admin,false),'eligible',coalesce(m.eligible,false),'roles',coalesce(to_jsonb(m.roles),'[]'::jsonb),'generationEnabled',coalesce(cfg.generation_enabled,false)); end if;
  -- Serialize all administrative writes and reservations, including claim/settle.
  -- Read-only actions may also take the lock to return consistent snapshots.
- if p_action in ('report','certificate_list','certificate_issue','certificate_revoke','certificate_verify','certificate_pdf','editorial_list','editorial_approve','editorial_withdraw','file_list','file_prepare','file_complete','file_download','file_approve','file_withdraw','release_manifest','ai_review','ai_disable','ai_settings','group_review','roles_set','invite_reserve','invite_complete') then
+ if p_action in ('video_list','video_save','video_approve','video_archive','video_restore','report','certificate_list','certificate_issue','certificate_revoke','certificate_verify','certificate_pdf','editorial_list','editorial_approve','editorial_withdraw','file_list','file_prepare','file_complete','file_download','file_approve','file_withdraw','release_manifest','ai_review','ai_disable','ai_settings','group_review','roles_set','invite_reserve','invite_complete') then
   if not coalesce(m.admin,false) and not coalesce((case
    when p_action='report' then 'reports'
    when p_action like 'certificate_%' then 'certificates'
-   when p_action like 'editorial_%' or p_action like 'file_%' or p_action='release_manifest' then 'editorial'
+   when p_action like 'video_%' or p_action like 'editorial_%' or p_action like 'file_%' or p_action='release_manifest' then 'editorial'
    when p_action like 'ai_%' or p_action='group_review' then 'ai'
    else 'owner' end)=any(m.roles),false) then raise exception 'forbidden'; end if;
   id_v:=(p_data->>'id')::uuid; rev:=(p_data->>'revision')::integer;
-  if p_action='report' then return jsonb_build_object(
+  if p_action='video_list' then return coalesce((select jsonb_agg(to_jsonb(x)) from (select id,kind,youtube_id,topic,origin,title,channel,description,status,revision from ludi_v085.video_library order by updated_at desc,id limit 200)x),'[]');
+  elsif p_action='video_save' then
+   if rev is null then
+    if (select count(*) from ludi_v085.video_library)>=200 then raise exception 'catalog capacity'; end if;
+    insert into ludi_v085.video_library(id,kind,youtube_id,topic,origin,title,channel,description) values(id_v,p_data->>'kind',p_data->>'youtubeId',p_data->>'topic',p_data->>'origin',p_data->>'title',p_data->>'channel',p_data->>'description');
+   else
+    update ludi_v085.video_library set kind=p_data->>'kind',youtube_id=p_data->>'youtubeId',topic=p_data->>'topic',origin=p_data->>'origin',title=p_data->>'title',channel=p_data->>'channel',description=p_data->>'description',status='draft',review_evidence=null,reviewed_at=null,revision=revision+1,updated_at=now_v where id=id_v and revision=rev and status<>'archived';
+    get diagnostics changed=row_count; if changed<>1 then raise exception 'stale video'; end if;
+   end if;
+  elsif p_action in ('video_approve','video_archive','video_restore') then
+   update ludi_v085.video_library set status=case p_action when 'video_approve' then 'approved' when 'video_archive' then 'archived' else 'draft' end,
+    review_evidence=case when p_action='video_approve' then p_data->>'evidence' else null end,
+    reviewed_at=case when p_action='video_approve' then now_v else null end,
+    revision=revision+1,updated_at=now_v
+   where id=id_v and revision=rev and ((p_action='video_approve' and status='draft' and length(p_data->>'evidence') between 1 and 500) or (p_action='video_archive' and status<>'archived') or (p_action='video_restore' and status='archived'));
+   get diagnostics changed=row_count; if changed<>1 then raise exception 'invalid video transition'; end if;
+  elsif p_action='report' then return jsonb_build_object(
    'records',coalesce((select jsonb_agg(to_jsonb(x)) from (select kind,status,count(*) as total from ludi_v085.admin_records group by kind,status order by kind,status)x),'[]'),
    'members',(select count(*) from ludi_v085.members where active),
    'certificates',(select count(*) from ludi_v085.issued_certificates where revoked_at is null),
@@ -383,6 +414,15 @@ begin
  end if;
  raise exception 'invalid operation';
 end $$;
+-- Public catalog projection, called only through the read-only Edge endpoint.
+create function public.ludi_video_catalog() returns jsonb language sql stable security invoker set search_path='' as $$
+ select coalesce(jsonb_agg(to_jsonb(x)),'[]') from (
+  select id,kind,youtube_id,topic,origin,title,channel,description,status
+  from ludi_v085.video_library where status='approved' order by topic,title,id limit 200
+ ) x
+$$;
+revoke all on function public.ludi_video_catalog() from public,anon,authenticated;
+grant execute on function public.ludi_video_catalog() to service_role;
 revoke all on function public.ludi_server_rpc(text,uuid,jsonb) from public,anon,authenticated;
 grant execute on function public.ludi_server_rpc(text,uuid,jsonb) to service_role;
 commit;

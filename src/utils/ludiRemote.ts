@@ -63,3 +63,5 @@ export async function downloadPrivatePdf(id:string,kind:'file_download'|'certifi
  const blob=await r.blob();if(blob.size>5242880)throw Error('Arquivo excede limite.');
  const object=URL.createObjectURL(blob);const a=document.createElement('a');a.href=object;a.download=(kind==='certificate_pdf'?'certificado-':'')+id+'.pdf';a.click();setTimeout(()=>URL.revokeObjectURL(object),1000);
 }
+
+export async function publicVideoCatalog():Promise<{data:unknown[]}>{return request('/functions/v1/ludi-api?catalog=videos',undefined,undefined,'GET');}

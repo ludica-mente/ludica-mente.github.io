@@ -47,5 +47,6 @@ export function createSupabaseRuntime({url,publicKey,serviceKey,masterKey,fetche
   };
  }
  const gatewayFor=store=>({store,retrieveApproved:q=>store.retrieve(q),estimateTokens:async({provider})=>provider.verifiedReservationTokens??0,openSecret:r=>store.openSecret(r),approvedEndpoints:[]});
- return {authenticate,storeFor,gatewayFor};
+ const publicVideoCatalog=()=>call('/rest/v1/rpc/ludi_video_catalog',serverHeaders,{});
+ return {authenticate,storeFor,gatewayFor,publicVideoCatalog};
 }

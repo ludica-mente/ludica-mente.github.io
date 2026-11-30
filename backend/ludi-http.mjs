@@ -26,15 +26,19 @@ async function readJson(req){
  const reader=req.body.getReader();let n=0;const chunks=[];
  try{while(true){const {done,value}=await reader.read();if(done)break;n+=value.byteLength;if(n>32768){await reader.cancel();throw Error('size');}chunks.push(value);}return JSON.parse(Buffer.concat(chunks).toString('utf8'));}finally{reader.releaseLock();}
 }
-export function createLudiHandler({origins,authenticate,storeFor,masterKey,gatewayFor,enabled=false,uploadsEnabled=false,invitesEnabled=false}){
+export function createLudiHandler({origins,authenticate,storeFor,masterKey,gatewayFor,enabled=false,uploadsEnabled=false,invitesEnabled=false,videosEnabled=false,publicVideoCatalog}){
  const allowed=new Set(origins);
  return async req=>{
   const origin=req.headers.get('origin')||'';
   const headers={'Content-Type':'application/json;charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Vary':'Origin'};
-  if(allowed.has(origin))Object.assign(headers,{'Access-Control-Allow-Origin':origin,'Access-Control-Allow-Headers':'authorization,apikey,content-type','Access-Control-Allow-Methods':'POST,OPTIONS','Access-Control-Max-Age':'600'});
+  if(allowed.has(origin))Object.assign(headers,{'Access-Control-Allow-Origin':origin,'Access-Control-Allow-Headers':'authorization,apikey,content-type','Access-Control-Allow-Methods':'GET,POST,OPTIONS','Access-Control-Max-Age':'600'});
   const json=(status,body)=>new Response(JSON.stringify(body),{status,headers});
   if(!allowed.has(origin))return json(403,{error:'origin'});
   if(req.method==='OPTIONS')return new Response(null,{status:204,headers});
+  if(req.method==='GET'&&new URL(req.url).search==='?catalog=videos'){
+   if(!videosEnabled)return json(200,{data:[]});
+   try{return json(200,{data:await publicVideoCatalog()});}catch{return json(503,{error:'catalog_unavailable'});}
+  }
   if(req.method!=='POST')return json(405,{error:'method'});
   const ref=crypto.randomUUID();
   try{

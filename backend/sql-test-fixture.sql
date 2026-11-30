@@ -93,3 +93,21 @@ begin
  if has_table_privilege('authenticated','ludi_v085.issued_certificates','SELECT') then raise exception 'certificate exposure';end if;
 end $$;
 reset role;
+
+set role service_role;
+do $$
+declare u uuid:='11111111-1111-4111-8111-111111111111'; v uuid:='dddddddd-dddd-4ddd-8ddd-dddddddddddd'; b jsonb;
+begin
+ b:=jsonb_build_object('id',v,'kind','playlist','youtubeId','PL_test_fixture_only_123','topic','tea-suporte-1','origin','curated','title','Fixture','channel','Fixture','description','Fixture');
+ perform public.ludi_server_rpc('video_save',u,b);
+ if jsonb_array_length(public.ludi_video_catalog())<>0 then raise exception 'draft exposed';end if;
+ perform public.ludi_server_rpc('video_approve',u,jsonb_build_object('id',v,'revision',1,'evidence','Fixture review'));
+ if jsonb_array_length(public.ludi_video_catalog())<>1 or (public.ludi_video_catalog()->0 ? 'review_evidence') then raise exception 'invalid projection';end if;
+ perform public.ludi_server_rpc('video_save',u,b||jsonb_build_object('revision',2,'title','Revised'));
+ if jsonb_array_length(public.ludi_video_catalog())<>0 then raise exception 'changed video exposed';end if;
+ perform public.ludi_server_rpc('video_approve',u,jsonb_build_object('id',v,'revision',3,'evidence','New review'));
+ perform public.ludi_server_rpc('video_archive',u,jsonb_build_object('id',v,'revision',4));
+ if jsonb_array_length(public.ludi_video_catalog())<>0 then raise exception 'archived video exposed';end if;
+ if has_function_privilege('anon','public.ludi_video_catalog()','EXECUTE') or has_table_privilege('authenticated','ludi_v085.video_library','SELECT') then raise exception 'direct access';end if;
+end $$;
+reset role;
