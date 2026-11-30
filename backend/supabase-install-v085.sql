@@ -127,6 +127,13 @@ begin
    return coalesce((select jsonb_agg(to_jsonb(x)) from (select id,kind,title,fields as values,status,revision,updated_at from ludi_v085.admin_records where kind=p_data->>'kind' order by updated_at desc,id limit 50 offset least(100000,greatest(0,coalesce((p_data->>'offset')::integer,0))))x),'[]');
   elsif p_action in ('module_save','module_state') then
    id_v:=(p_data->>'id')::uuid; rev:=(p_data->>'revision')::integer;
+   -- Do not invalidate a course, enrollment or assessment with dependent nonarchived records.
+   if (p_action='module_save' and rev is not null or p_action='module_state' and p_data->>'status'='archived') and exists(
+     select 1 from ludi_v085.admin_records r where r.status<>'archived' and
+       ((p_data->>'kind'='courses' and r.kind='enrollments' and r.fields->>'course'=id_v::text)
+       or (p_data->>'kind'='enrollments' and r.kind='assessments' and r.fields->>'enrollment'=id_v::text)
+       or (p_data->>'kind'='assessments' and r.kind='certificates' and r.fields->>'assessment'=id_v::text))
+   ) then raise exception 'dependent records exist'; end if;
    if p_action='module_save' then
     q:=p_data->'values';
     if p_data->>'kind'='enrollments' and not exists(select 1 from ludi_v085.admin_records where id=(q->>'course')::uuid and kind='courses' and status='active') then raise exception 'course unavailable'; end if;

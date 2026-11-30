@@ -55,6 +55,7 @@ begin
  perform public.ludi_server_rpc('module_state',u,jsonb_build_object('kind','courses','id',c,'revision',1,'status','active'));
  perform public.ludi_server_rpc('module_save',u,jsonb_build_object('kind','enrollments','id',e,'title','Matrícula de teste','values',jsonb_build_object('course',c,'participant','TEST-001','date','2026-11-30')));
  begin perform public.ludi_server_rpc('module_state',u,jsonb_build_object('kind','courses','id',c,'revision',1,'status','archived'));raise exception 'expected stale';exception when others then if sqlerrm='expected stale' then raise;end if;end;
+ begin perform public.ludi_server_rpc('module_state',u,jsonb_build_object('kind','courses','id',c,'revision',2,'status','archived'));raise exception 'expected dependency denial';exception when others then if sqlerrm='expected dependency denial' then raise;end if;end;
  if has_table_privilege('authenticated','ludi_v085.admin_records','SELECT') then raise exception 'private records exposed';end if;
 end $$;
 reset role;

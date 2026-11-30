@@ -1,8 +1,8 @@
 import React,{useEffect,useRef,useState} from 'react';
-import {ADMIN_MODULES} from '../../../shared/admin-modules.mjs';
 import {remoteAction,remoteConfigured} from '../../utils/ludiRemote';
 import {useRemoteSession} from '../LudiRemoteSession';
-type Module=typeof ADMIN_MODULES[number];
+type Field={key:string;label:string;type:string;options:string[]};
+type Module={id:string;title:string;section:number;description:string;fields:Field[]};
 type RecordRow={id:string;kind:string;title:string;values:Record<string,string>;status:'draft'|'active'|'archived';revision:number;updated_at:string};
 const statusLabels={draft:'Rascunho',active:'Ativo no cadastro',archived:'Arquivado'};
 export function ModuleScreen({module:m}:{module:Module}){
