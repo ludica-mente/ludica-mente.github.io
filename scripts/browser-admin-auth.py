@@ -17,7 +17,7 @@ with tempfile.TemporaryDirectory() as temp:
             browser=p.chromium.launch(headless=True)
             for viewport in [{'width':1280,'height':800},{'width':390,'height':844}]:
                 context=browser.new_context(viewport=viewport,service_workers='block')
-                state={'mode':'mfa','attempts':0,'enrolled':False}
+                state={'mode':'mfa','attempts':0,'enrolled':False,'pending':True,'deleted':0}
                 def intercept(route):
                     req=route.request
                     if req.url.startswith(base):
@@ -26,21 +26,29 @@ with tempfile.TemporaryDirectory() as temp:
                     if not req.url.startswith('https://fixture.supabase.co/'):
                         route.abort()
                         return
-                    headers={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'apikey,authorization,content-type','Access-Control-Allow-Methods':'GET,POST,OPTIONS'}
+                    headers={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'apikey,authorization,content-type','Access-Control-Allow-Methods':'GET,POST,DELETE,OPTIONS'}
                     if req.method=='OPTIONS':
                         route.fulfill(status=204,headers=headers)
                         return
                     if '/auth/v1/token?' in req.url:
                         data={'access_token':'fixture-session-token','expires_in':3600}
                     elif '/auth/v1/user' in req.url:
-                        data={'factors':[] if not state['enrolled'] else [{'id':'11111111-1111-1111-1111-111111111111','factor_type':'totp','status':'verified','friendly_name':'Teste'}]}
+                        data={'factors':[{'id':'11111111-1111-1111-1111-111111111111','factor_type':'totp','status':'verified' if state['enrolled'] else 'unverified','friendly_name':'Ludicamente'}] if state['enrolled'] or state['pending'] else []}
+                    elif req.method=='DELETE' and req.url.endswith('/auth/v1/factors/11111111-1111-1111-1111-111111111111'):
+                        assert state['pending'] and not state['enrolled']
+                        state['pending']=False
+                        state['deleted']+=1
+                        data={'id':'11111111-1111-1111-1111-111111111111'}
                     elif req.url.endswith('/auth/v1/factors'):
+                        assert not state['pending'] and not state['enrolled']
+                        state['pending']=True
                         data={'id':'11111111-1111-1111-1111-111111111111','totp':{'secret':'FIXTUREONLYNOTREAL','qr_code':'<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"><rect width="32" height="32" fill="black"/></svg>'}}
                     elif req.url.endswith('/challenge'):
                         data={'id':'fixture-challenge'}
                     elif req.url.endswith('/verify'):
                         state['mode']='admin'
                         state['enrolled']=True
+                        state['pending']=False
                         data={'access_token':'fixture-mfa-token','expires_in':3600}
                     elif '/auth/v1/logout' in req.url:
                         data={}
@@ -82,6 +90,7 @@ with tempfile.TemporaryDirectory() as temp:
                 gate.get_by_role('button',name='Configurar aplicativo autenticador').click()
                 qr=gate.locator('.admin-totp-qr')
                 expect(qr).to_be_visible()
+                assert state['deleted']==1
                 assert qr.evaluate("el=>el.src.startsWith('data:image/svg+xml') && el.naturalWidth>0")
                 expect(gate.get_by_text('FIXTUREONLYNOTREAL',exact=True)).not_to_be_visible()
                 gate.get_by_text('Inserir chave manualmente',exact=True).click()
@@ -112,6 +121,7 @@ with tempfile.TemporaryDirectory() as temp:
                 page.reload()
                 expect(gate.get_by_role('button',name='Entrar',exact=True)).to_be_visible()
                 closed()
+                assert state['deleted']==1
                 context.close()
             browser.close()
     finally:

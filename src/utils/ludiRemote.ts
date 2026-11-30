@@ -30,7 +30,20 @@ export const remoteStatus=()=>remoteAction<RemoteStatus>('status');
 
 const token=()=>{if(!signedIn()||!session)throw Error('Entre novamente.');return session.token;};
 export async function listTotpFactors(){const user=await request('/auth/v1/user',undefined,token(),'GET');return Array.isArray(user?.factors)?user.factors.filter((f:Record<string,unknown>)=>f.factor_type==='totp'&&f.status==='verified'&&typeof f.id==='string').map((f:Record<string,unknown>)=>({id:String(f.id),label:String(f.friendly_name||'Aplicativo autenticador')})):[];}
-export async function enrollTotp(){const result=await request('/auth/v1/factors',{factor_type:'totp',friendly_name:'Ludicamente'},token());if(typeof result?.id!=='string'||typeof result?.totp?.secret!=='string')throw Error('Não foi possível iniciar MFA.');const svg=typeof result.totp.qr_code==='string'?result.totp.qr_code:'';
+export async function enrollTotp(){
+ // Replace only this signed-in user's incomplete Ludicamente TOTP enrollment on explicit setup.
+ const current=token();
+ const user=await request('/auth/v1/user',undefined,current,'GET');
+ const factors:Array<Record<string,unknown>>=Array.isArray(user?.factors)?user.factors:[];
+ if(factors.some(f=>f.factor_type==='totp'&&f.status==='verified'))throw Error('Já existe um autenticador confirmado. Saia e entre novamente.');
+ for(const factor of factors){
+  if(factor.factor_type==='totp'&&factor.status==='unverified'&&factor.friendly_name==='Ludicamente'&&typeof factor.id==='string'&&/^[0-9a-f-]{36}$/i.test(factor.id)){
+   if(token()!==current)throw Error('Sessão alterada.');
+   await request('/auth/v1/factors/'+factor.id,undefined,current,'DELETE');
+  }
+ }
+ if(token()!==current)throw Error('Sessão alterada.');
+ const result=await request('/auth/v1/factors',{factor_type:'totp',friendly_name:'Ludicamente'},current);if(typeof result?.id!=='string'||typeof result?.totp?.secret!=='string')throw Error('Não foi possível iniciar MFA.');const svg=typeof result.totp.qr_code==='string'?result.totp.qr_code:'';
  // Only render Supabase's SVG as an image, never inject markup into the DOM.
  const qrCode=svg.length<=200000?(svg.startsWith('data:image/svg+xml,')||svg.startsWith('data:image/svg+xml;base64,')?svg:/^\s*(?:<\?xml[^?]*\?>\s*)?<svg\b/i.test(svg)?'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg):''):'';
  return {id:String(result.id),secret:String(result.totp.secret),qrCode};}
