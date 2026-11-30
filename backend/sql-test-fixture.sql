@@ -86,6 +86,8 @@ begin
  upload_id:=(public.ludi_server_rpc('file_prepare',u,jsonb_build_object('id',m,'revision',1,'bytes',20,'hash',repeat('a',64)))->>'id')::uuid;
  perform public.ludi_server_rpc('file_complete',u,jsonb_build_object('id',upload_id));
  if not exists(select 1 from ludi_v085.private_files where id=upload_id and state='stored') then raise exception 'file state';end if;
+ begin perform public.ludi_server_rpc('file_approve',u,jsonb_build_object('id',upload_id,'sha256',repeat('a',64),'evidence','Fixture'));raise exception 'expected review rejection';exception when others then if sqlerrm='expected review rejection' then raise;end if;end;
+ if jsonb_array_length(public.ludi_server_rpc('release_manifest',u))<>0 then raise exception 'unreviewed released';end if;
  perform public.ludi_server_rpc('ai_disable',u);
  if (public.ludi_server_rpc('access',u)->>'generationEnabled')::boolean then raise exception 'shutdown';end if;
  if has_table_privilege('authenticated','ludi_v085.issued_certificates','SELECT') then raise exception 'certificate exposure';end if;

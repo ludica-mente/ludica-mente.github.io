@@ -66,6 +66,12 @@ export function createLudiHandler({origins,authenticate,storeFor,masterKey,gatew
     if(!canOperate(access,user.aal,b.action))return json(403,{error:'forbidden',ref});
     const payload=validateAdminOperation(b.action,b);
     if(!payload)return json(400,{error:'invalid_operation',ref});
+    if(b.action==='file_download'){
+     const meta=await store.admin('file_download',payload);
+     const bytes=await store.downloadPrivatePdf(meta.path,meta.bytes);
+     if(bytes.length!==meta.bytes||Buffer.from(await crypto.subtle.digest('SHA-256',new Uint8Array(bytes))).toString('hex')!==meta.sha256)return json(409,{error:'integrity',ref});
+     return new Response(new Uint8Array(bytes),{status:200,headers:{...headers,'Content-Type':'application/pdf','Content-Disposition':'attachment; filename="'+payload.id+'.pdf"','Content-Security-Policy':"sandbox"}});
+    }
     if(b.action==='member_invite'){
      if(!invitesEnabled)return json(403,{error:'invites_disabled',ref});
      const ticket=await store.admin('invite_reserve',{});

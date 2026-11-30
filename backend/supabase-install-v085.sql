@@ -77,7 +77,7 @@ create table ludi_v085.editorial_reviews (
 create table ludi_v085.private_files (
  id uuid primary key default gen_random_uuid(), material_id uuid not null references ludi_v085.admin_records(id), material_revision integer not null,
  object_path text not null unique, bytes integer not null check(bytes between 16 and 5242880), sha256 text not null check(sha256 ~ '^[0-9a-f]{64}$'),
- state text not null default 'pending' check(state in ('pending','stored')), created_at timestamptz not null default now()
+ state text not null default 'pending' check(state in ('pending','stored')), review_state text not null default 'pending' check(review_state in ('pending','approved','withdrawn')), review_evidence text, reviewed_at timestamptz, created_at timestamptz not null default now()
 );
 create table ludi_v085.integration_reviews (
  id uuid primary key default gen_random_uuid(), target uuid not null, actor uuid not null, evidence text not null,
@@ -136,11 +136,11 @@ begin
  if p_action='access' then return jsonb_build_object('admin',coalesce(m.admin,false),'eligible',coalesce(m.eligible,false),'roles',coalesce(to_jsonb(m.roles),'[]'::jsonb),'generationEnabled',coalesce(cfg.generation_enabled,false)); end if;
  -- Serialize all administrative writes and reservations, including claim/settle.
  -- Read-only actions may also take the lock to return consistent snapshots.
- if p_action in ('report','certificate_list','certificate_issue','certificate_revoke','certificate_verify','editorial_list','editorial_approve','editorial_withdraw','file_list','file_prepare','file_complete','ai_review','ai_disable','ai_settings','group_review','roles_set','invite_reserve','invite_complete') then
+ if p_action in ('report','certificate_list','certificate_issue','certificate_revoke','certificate_verify','editorial_list','editorial_approve','editorial_withdraw','file_list','file_prepare','file_complete','file_download','file_approve','file_withdraw','release_manifest','ai_review','ai_disable','ai_settings','group_review','roles_set','invite_reserve','invite_complete') then
   if not coalesce(m.admin,false) and not coalesce((case
    when p_action='report' then 'reports'
    when p_action like 'certificate_%' then 'certificates'
-   when p_action like 'editorial_%' or p_action like 'file_%' then 'editorial'
+   when p_action like 'editorial_%' or p_action like 'file_%' or p_action='release_manifest' then 'editorial'
    when p_action like 'ai_%' or p_action='group_review' then 'ai'
    else 'owner' end)=any(m.roles),false) then raise exception 'forbidden'; end if;
   id_v:=(p_data->>'id')::uuid; rev:=(p_data->>'revision')::integer;
@@ -169,7 +169,24 @@ begin
     where id=id_v and revision=rev and status=case when p_action='editorial_approve' then 'draft' else 'approved' end;
    get diagnostics changed=row_count; if changed<>1 then raise exception 'stale content'; end if;
    insert into ludi_v085.editorial_reviews(content_id,revision,actor,decision,evidence) values(id_v,rev,p_actor,case when p_action='editorial_approve' then 'approved' else 'withdrawn' end,p_data->>'evidence');
-  elsif p_action='file_list' then return coalesce((select jsonb_agg(to_jsonb(x)) from (select id,material_id,material_revision,bytes,sha256,state,created_at from ludi_v085.private_files order by created_at desc limit 100)x),'[]');
+  elsif p_action='file_list' then return coalesce((select jsonb_agg(to_jsonb(x)) from (select id,material_id,material_revision,bytes,sha256,state,review_state,reviewed_at,created_at from ludi_v085.private_files order by created_at desc limit 100)x),'[]');
+  elsif p_action='file_download' then
+   select jsonb_build_object('path',object_path,'bytes',bytes,'sha256',sha256) into q from ludi_v085.private_files where id=id_v and state='stored';
+   if q is null then raise exception 'file unavailable'; end if;
+   insert into ludi_v085.audit(actor,action,target) values(p_actor,p_action,id_v);
+   return q;
+  elsif p_action='file_approve' then
+   -- Approval is bound to immutable bytes and the exact active editorial record revision.
+   update ludi_v085.private_files pf set review_state='approved',review_evidence=p_data->>'evidence',reviewed_at=now_v
+    where pf.id=id_v and pf.state='stored' and pf.review_state in ('pending','withdrawn') and pf.sha256=p_data->>'sha256'
+    and exists(select 1 from ludi_v085.admin_records rec where rec.id=pf.material_id and rec.revision=pf.material_revision and rec.kind='materials' and rec.status='active' and rec.fields->>'rights'='Autorizado' and rec.fields->>'review'='Revisado');
+   get diagnostics changed=row_count; if changed<>1 then raise exception 'review prerequisites'; end if;
+  elsif p_action='file_withdraw' then
+   update ludi_v085.private_files set review_state='withdrawn',review_evidence=p_data->>'evidence',reviewed_at=now_v where id=id_v and review_state='approved';
+   get diagnostics changed=row_count; if changed<>1 then raise exception 'file not approved'; end if;
+  elsif p_action='release_manifest' then
+   -- Internal handoff only. No Storage path, signed URL, private evidence or write to public Git.
+   return coalesce((select jsonb_agg(to_jsonb(x)) from (select pf.id,pf.material_id,pf.material_revision,rec.title,pf.bytes,pf.sha256,pf.reviewed_at from ludi_v085.private_files pf join ludi_v085.admin_records rec on rec.id=pf.material_id and rec.revision=pf.material_revision where pf.state='stored' and pf.review_state='approved' and rec.kind='materials' and rec.status='active' and rec.fields->>'rights'='Autorizado' and rec.fields->>'review'='Revisado' order by pf.reviewed_at desc limit 200)x),'[]');
   elsif p_action='file_prepare' then
    if not exists(select 1 from ludi_v085.admin_records where id=id_v and kind='materials' and revision=rev and status<>'archived') then raise exception 'material unavailable'; end if;
    if (select count(*) from ludi_v085.private_files where material_id=id_v and created_at>now_v-interval '1 day')>=10 then raise exception 'upload limit'; end if;

@@ -28,6 +28,13 @@ export function createSupabaseRuntime({url,publicKey,serviceKey,masterKey,fetche
     const r=await fetcher(new URL('/storage/v1/object/ludi-private-materials/'+path,root),{method:'POST',headers:{...serverHeaders,'Content-Type':'application/pdf','x-upsert':'false'},body:bytes,redirect:'error',cache:'no-store',signal:AbortSignal.timeout(30000)});
     if(!r.ok)throw Error('storage unavailable');
    },
+   downloadPrivatePdf:async(path,size)=>{
+    if(!/^[0-9a-f-]{36}\/[0-9a-f-]{36}\.pdf$/i.test(path)||!Number.isSafeInteger(size)||size<16||size>5242880)throw Error('path');
+    const r=await fetcher(new URL('/storage/v1/object/authenticated/ludi-private-materials/'+path,root),{headers:serverHeaders,redirect:'error',cache:'no-store',signal:AbortSignal.timeout(30000)});
+    if(!r.ok||!r.body)throw Error('storage unavailable');
+    const reader=r.body.getReader();const chunks=[];let n=0;
+    try{while(true){const {value,done}=await reader.read();if(done)break;n+=value.byteLength;if(n>size){await reader.cancel();throw Error('size');}chunks.push(value);}return Buffer.concat(chunks);}finally{reader.releaseLock();}
+   },
    authorize:async session=>{if(session!==actor)return null;const a=await rpc('access',actor);return {eligible:a.eligible===true,sessionId:actor,consentVerified:a.eligible===true};},
    beginRequest:({id})=>rpc('begin',actor,{id}),
    finishRequest:(id,status)=>rpc('finish',actor,{id,status}),

@@ -55,3 +55,11 @@ export async function completeAuthCode(email:string,code:string,type:'invite'|'r
  // Do not persist the temporary session. Log in with the new password.
  try{await request('/auth/v1/logout?scope=local',{},data.access_token);}catch{}
 }
+
+export async function downloadPrivatePdf(id:string){
+ if(!remoteConfigured||!signedIn()||!session||!/^[0-9a-f-]{36}$/i.test(id))throw Error('Acesso inválido.');
+ const r=await fetch(url+'/functions/v1/ludi-api',{method:'POST',headers:{apikey:key,Authorization:'Bearer '+session.token,'Content-Type':'application/json'},body:JSON.stringify({action:'file_download',id}),cache:'no-store',redirect:'error',credentials:'omit',signal:AbortSignal.timeout(45000)});
+ if(!r.ok||r.headers.get('Content-Type')!=='application/pdf')throw Error('Arquivo indisponível.');
+ const blob=await r.blob();if(blob.size>5242880)throw Error('Arquivo excede limite.');
+ const object=URL.createObjectURL(blob);const a=document.createElement('a');a.href=object;a.download=id+'.pdf';a.click();setTimeout(()=>URL.revokeObjectURL(object),1000);
+}
