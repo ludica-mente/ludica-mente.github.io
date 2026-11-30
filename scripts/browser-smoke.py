@@ -47,6 +47,13 @@ with tempfile.TemporaryDirectory() as temp:
                 menu.get_by_role('searchbox',name='Buscar módulos').fill('diagnostico')
                 expect(menu.get_by_role('button',name='Diagnóstico e problemas',exact=True)).to_be_visible()
                 menu.get_by_role('searchbox',name='Buscar módulos').fill('')
+                for section,folder in [('Biblioteca e conteúdos','Materiais educativos'),('Equipe e atendimento','Equipe institucional'),('Projetos e parcerias','Agenda e eventos'),('Formações e participantes','Cursos e formações'),('Indicadores e histórico','Backups e restauração'),('Atualizações e manutenção','Tarefas e manutenção')]:
+                    menu.get_by_role('button',name=section,exact=True).click()
+                    page.locator('.admin-module-folders').get_by_role('button',name=folder,exact=True).click()
+                    expect(page.locator('.admin-module-screen')).to_be_visible()
+                    expect(page.locator('.admin-module-screen').get_by_role('button',name='Salvar rascunho')).to_be_disabled()
+                menu.get_by_role('button',name='Usuários e segurança',exact=True).click()
+                expect(page.locator('.admin-module-screen').get_by_role('heading',name='Contas e permissões')).to_be_visible()
                 menu.get_by_role('button',name='Ludi e integrações',exact=True).click()
                 page.get_by_role('button',name='Visualizar cadastro de API',exact=True).click()
                 expect(page.get_by_role('dialog',name='Cadastro de provedor de IA')).to_be_visible()

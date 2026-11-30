@@ -53,6 +53,15 @@ create index on ludi_v085.attempts(created_at);
 create index on ludi_v085.attempts(actor,created_at);
 create index on ludi_v085.attempts(group_id,created_at);
 create index on ludi_v085.attempts(provider_id,created_at);
+create table ludi_v085.admin_records (
+ id uuid primary key, kind text not null check(kind in ('materials','activities','team','service','events','projects','partners','courses','enrollments','assessments','certificates','backups','maintenance')),
+ title text not null check(length(title) between 1 and 180),
+ fields jsonb not null check(jsonb_typeof(fields)='object' and octet_length(fields::text)<=16000),
+ status text not null default 'draft' check(status in ('draft','active','archived')),
+ revision integer not null default 1 check(revision>0),
+ updated_at timestamptz not null default now()
+);
+create index on ludi_v085.admin_records(kind,updated_at desc,id);
 create table ludi_v085.audit (
  id bigint generated always as identity primary key, actor uuid not null,
  action text not null, target uuid, created_at timestamptz not null default now()
@@ -61,7 +70,7 @@ create table ludi_v085.audit (
 do $$
 declare t text;
 begin
- foreach t in array array['members','settings','groups','providers','content','requests','attempts','audit'] loop
+ foreach t in array array['members','settings','groups','providers','content','requests','attempts','admin_records','audit'] loop
   execute format('alter table ludi_v085.%I enable row level security',t);
   execute format('revoke all on ludi_v085.%I from public, anon, authenticated',t);
   execute format('grant select,insert,update on ludi_v085.%I to service_role',t);
@@ -103,9 +112,46 @@ begin
  if p_action='access' then return jsonb_build_object('admin',coalesce(m.admin,false),'eligible',coalesce(m.eligible,false),'generationEnabled',coalesce(cfg.generation_enabled,false)); end if;
  -- Serialize all administrative writes and reservations, including claim/settle.
  -- Read-only actions may also take the lock to return consistent snapshots.
- if p_action in ('providers','monitor','create_provider','edit_provider','rotate_provider','revoke_provider','content_list','content_save','content_archive','create_group') then
+ if p_action in ('providers','monitor','create_provider','edit_provider','rotate_provider','revoke_provider','content_list','content_save','content_archive','create_group','module_list','module_save','module_state','member_list','member_update') then
   if not coalesce(m.admin,false) then raise exception 'forbidden'; end if;
-  if p_action='providers' then return jsonb_build_object(
+  if p_action='member_list' then
+   return coalesce((select jsonb_agg(to_jsonb(x)) from (select user_id,admin,eligible,active from ludi_v085.members order by user_id limit 200)x),'[]');
+  elsif p_action='member_update' then
+   id_v:=(p_data->>'id')::uuid;
+   if id_v=p_actor or ((p_data->>'eligible')::boolean and not (p_data->>'active')::boolean) then raise exception 'invalid member'; end if;
+   update ludi_v085.members set active=(p_data->>'active')::boolean,eligible=(p_data->>'eligible')::boolean where user_id=id_v and not admin;
+   get diagnostics changed=row_count; if changed<>1 then raise exception 'member unavailable'; end if;
+   insert into ludi_v085.audit(actor,action,target) values(p_actor,p_action,id_v);
+   return '{"ok":true}';
+  elsif p_action='module_list' then
+   return coalesce((select jsonb_agg(to_jsonb(x)) from (select id,kind,title,fields as values,status,revision,updated_at from ludi_v085.admin_records where kind=p_data->>'kind' order by updated_at desc,id limit 50 offset least(100000,greatest(0,coalesce((p_data->>'offset')::integer,0))))x),'[]');
+  elsif p_action in ('module_save','module_state') then
+   id_v:=(p_data->>'id')::uuid; rev:=(p_data->>'revision')::integer;
+   if p_action='module_save' then
+    q:=p_data->'values';
+    if p_data->>'kind'='enrollments' and not exists(select 1 from ludi_v085.admin_records where id=(q->>'course')::uuid and kind='courses' and status='active') then raise exception 'course unavailable'; end if;
+    if p_data->>'kind'='assessments' and not exists(select 1 from ludi_v085.admin_records where id=(q->>'enrollment')::uuid and kind='enrollments' and status='active') then raise exception 'enrollment unavailable'; end if;
+    if p_data->>'kind'='certificates' and not exists(select 1 from ludi_v085.admin_records where id=(q->>'assessment')::uuid and kind='assessments' and status='active' and fields->>'result'='Aprovado') then raise exception 'assessment unavailable'; end if;
+    if rev is null then insert into ludi_v085.admin_records(id,kind,title,fields) values(id_v,p_data->>'kind',p_data->>'title',q);
+    else
+     update ludi_v085.admin_records set title=p_data->>'title',fields=q,status='draft',revision=revision+1,updated_at=now_v where id=id_v and kind=p_data->>'kind' and revision=rev and status<>'archived';
+     get diagnostics changed=row_count; if changed<>1 then raise exception 'stale revision'; end if;
+    end if;
+   else
+    select fields into q from ludi_v085.admin_records where id=id_v and kind=p_data->>'kind' and revision=rev;
+    if not found then raise exception 'stale revision'; end if;
+    if p_data->>'status'='active' then
+     if p_data->>'kind'='materials' and (q->>'rights'<>'Autorizado' or q->>'review'<>'Revisado') then raise exception 'review pending'; end if;
+     if p_data->>'kind'='enrollments' and not exists(select 1 from ludi_v085.admin_records where id=(q->>'course')::uuid and kind='courses' and status='active') then raise exception 'course unavailable'; end if;
+     if p_data->>'kind'='assessments' and not exists(select 1 from ludi_v085.admin_records where id=(q->>'enrollment')::uuid and kind='enrollments' and status='active') then raise exception 'enrollment unavailable'; end if;
+     if p_data->>'kind'='certificates' and not exists(select 1 from ludi_v085.admin_records where id=(q->>'assessment')::uuid and kind='assessments' and status='active' and fields->>'result'='Aprovado') then raise exception 'assessment unavailable'; end if;
+    end if;
+    update ludi_v085.admin_records set status=p_data->>'status',revision=revision+1,updated_at=now_v where id=id_v and revision=rev and kind=p_data->>'kind' and ((status='draft' and p_data->>'status' in ('active','archived')) or (status='active' and p_data->>'status'='archived') or (status='archived' and p_data->>'status'='draft'));
+    get diagnostics changed=row_count; if changed<>1 then raise exception 'invalid transition'; end if;
+   end if;
+   insert into ludi_v085.audit(actor,action,target) values(p_actor,p_action,id_v);
+   return jsonb_build_object('ok',true,'id',id_v);
+  elsif p_action='providers' then return jsonb_build_object(
    'providers',coalesce((select jsonb_agg(jsonb_build_object('id',p.id,'revision',p.revision,'provider',p.config,'enabled',p.enabled,'revoked',p.revoked,'credentialStored',p.envelope is not null,'verifiedUntil',p.verified_until,'failures',p.failures) order by p.id) from ludi_v085.providers p),'[]'),
    'groups',coalesce((select jsonb_agg(jsonb_build_object('id',g.id,'label',g.label,'enabled',g.enabled,'caps',g.caps) order by g.label) from ludi_v085.groups g),'[]'));
   elsif p_action='monitor' then return jsonb_build_object('generationEnabled',cfg.generation_enabled,'requestsToday',(select count(*) from ludi_v085.attempts where created_at>=date_trunc('day',now_v,'UTC')),'reservedTokensToday',(select coalesce(sum(charged),0) from ludi_v085.attempts where created_at>=date_trunc('day',now_v,'UTC')),'unsettled',(select count(*) from ludi_v085.attempts where not settled),'events',coalesce((select jsonb_agg(to_jsonb(x)) from (select action,target,created_at from ludi_v085.audit order by id desc limit 50) x),'[]'));

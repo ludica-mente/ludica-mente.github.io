@@ -9,3 +9,5 @@
 8. Cadastrar grupos/integrações como rascunhos. Aprovação de conteúdo depende de parecer e direitos. Validar provedor, modelo, política de dados, desativação de cobranças e limites; verificar limite superior de tokens para a solicitação completa e janela UTC compatível. Não ativar chamadas reais sem esses requisitos. Validar egress fixo, latência, concorrência, reserva e recuperação de tentativas incertas. Ativação é gate separado, não automática.
 9. Homologar segurança, acessibilidade e dispositivos físicos. V0.9 e V1.0 ficam posteriores.
 Não foram criados recursos de produção, nenhum segredo foi armazenado e nenhuma API paga foi chamada.
+
+A instalação SQL inclui os cadastros administrativos privados. Validar o fixture atualizado, autorização MFA, vínculos de cursos e avaliações e revisão concorrente. Registros de materiais, certificados e backups não equivalem a publicação, emissão ou restauração efetiva.

@@ -43,3 +43,18 @@ begin
  if (public.ludi_server_rpc('monitor',u)->>'reservedTokensToday')::integer<>500 then raise exception 'reservation accounting'; end if;
 end $$;
 reset role;
+
+set role service_role;
+do $$
+declare u uuid:='11111111-1111-4111-8111-111111111111'; other uuid:='22222222-2222-4222-8222-222222222222'; c uuid:='77777777-7777-4777-8777-777777777777'; e uuid:='88888888-8888-4888-8888-888888888888'; b jsonb;
+begin
+ b:=jsonb_build_object('kind','courses','id',c,'title','Curso de teste','values',jsonb_build_object('hours','10','audience','Adultos','criteria','Concluir'));
+ perform public.ludi_server_rpc('module_save',u,b);
+ if jsonb_array_length(public.ludi_server_rpc('module_list',u,'{"kind":"courses"}'))<>1 then raise exception 'module missing'; end if;
+ begin perform public.ludi_server_rpc('module_list',other,'{"kind":"courses"}');raise exception 'expected denial';exception when others then if sqlerrm='expected denial' then raise;end if;end;
+ perform public.ludi_server_rpc('module_state',u,jsonb_build_object('kind','courses','id',c,'revision',1,'status','active'));
+ perform public.ludi_server_rpc('module_save',u,jsonb_build_object('kind','enrollments','id',e,'title','Matrícula de teste','values',jsonb_build_object('course',c,'participant','TEST-001','date','2026-11-30')));
+ begin perform public.ludi_server_rpc('module_state',u,jsonb_build_object('kind','courses','id',c,'revision',1,'status','archived'));raise exception 'expected stale';exception when others then if sqlerrm='expected stale' then raise;end if;end;
+ if has_table_privilege('authenticated','ludi_v085.admin_records','SELECT') then raise exception 'private records exposed';end if;
+end $$;
+reset role;

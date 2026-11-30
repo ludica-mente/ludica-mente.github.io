@@ -1,0 +1,10 @@
+import React,{useEffect,useState} from 'react';
+import {remoteAction,remoteConfigured} from '../../utils/ludiRemote';
+import {useRemoteSession} from '../LudiRemoteSession';
+type Member={user_id:string;admin:boolean;eligible:boolean;active:boolean};
+export function AccessScreen(){
+ const {access}=useRemoteSession();const allowed=remoteConfigured&&access?.admin===true;
+ const [members,setMembers]=useState<Member[]>([]),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
+ useEffect(()=>{let alive=true;setMembers([]);if(allowed)void remoteAction<{data:Member[]}>('member_list').then(r=>{if(alive)setMembers(r.data);}).catch(()=>{if(alive)setMessage('Falha na consulta.');});return()=>{alive=false;};},[allowed]);
+ return <section className="admin-module-screen"><h3>Contas e permissões</h3><p>Contas criadas por convite no Auth. Administradores são definidos pelo operador, não pela interface. A elegibilidade para IA é destinada apenas a adultos autorizados.</p>{!allowed?<p>Prévia: os registros reais exigem conexão e MFA.</p>:<><p>Exibindo até 200 membros cadastrados.</p><div className="admin-inventory">{members.map(m=><article key={m.user_id} className="card"><strong>{m.user_id}</strong><p>{m.admin?'Administrador':'Membro'} · {m.active?'Ativo':'Inativo'}</p>{!m.admin&&<form className="ludi-remote-form" onSubmit={async e=>{e.preventDefault();const d=new FormData(e.currentTarget);if(!window.confirm('Confirmar alteração de acesso deste membro?'))return;setBusy(true);try{await remoteAction('member_update',{id:m.user_id,active:d.has('active'),eligible:d.has('eligible')});const r=await remoteAction<{data:Member[]}>('member_list');setMembers(r.data);setMessage('Acesso atualizado.');}catch{setMessage('Não foi possível alterar o acesso.');}finally{setBusy(false);}}}><label><input type="checkbox" name="active" defaultChecked={m.active}/> Acesso ativo</label><label><input type="checkbox" name="eligible" defaultChecked={m.eligible}/> Adulto autorizado para IA</label><button type="submit" disabled={busy} className="btn">Salvar permissões</button></form>}</article>)}</div></>}<p role="status">{message}</p></section>;
+}

@@ -1,4 +1,5 @@
 // Runtime-independent HTTP boundary. No request bodies, credentials or prompts in logs.
+import {ADMIN_MODULES,validRecord,RECORD_STATES} from '../shared/admin-modules.mjs';
 import {AI_PRESETS} from '../shared/ai-provider-catalog.mjs';
 import {sealCredential} from './credential-envelope.mjs';
 import {runGateway} from './ai-gateway-service.mjs';
@@ -7,7 +8,7 @@ const uuid=v=>typeof v==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f
 const integer=(v,min,max)=>Number.isSafeInteger(v)&&v>=min&&v<=max;
 const string=(v,max)=>typeof v==='string'&&v.trim().length>0&&v.length<=max;
 const families=new Set(AI_PRESETS.map(p=>p.id));
-const actions=new Set(['status','providers','create_provider','edit_provider','rotate_provider','revoke_provider','monitor','content_list','content_save','content_archive','create_group','ask']);
+const actions=new Set(['status','providers','create_provider','edit_provider','rotate_provider','revoke_provider','monitor','content_list','content_save','content_archive','create_group','module_list','module_save','module_state','member_list','member_update','ask']);
 export function providerDraft(b){
  if(!b||!families.has(b.family)||!string(b.label,120)||!string(b.model,200)||!uuid(b.groupId)||!integer(b.maxOutputTokens,1,512)||!integer(b.priority,1,1000))return null;
  if(!['minuteRequests','minuteTokens','dailyRequests','dailyTokens','monthlyRequests','monthlyTokens','maxConcurrent'].every(k=>integer(b[k],1,k==='maxConcurrent'?20:100000000)))return null;
@@ -46,6 +47,25 @@ export function createLudiHandler({origins,authenticate,storeFor,masterKey,gatew
    }
    if(access?.admin!==true||user.aal!=='aal2')return json(403,{error:'forbidden',ref});
    if(['providers','monitor','content_list'].includes(b.action))return json(200,{data:await store.admin(b.action,{})});
+   if(b.action==='member_list')return json(200,{data:await store.admin(b.action,{})});
+   if(b.action==='member_update'){
+    if(!uuid(b.id)||b.id===user.id||typeof b.active!=='boolean'||typeof b.eligible!=='boolean'||(!b.active&&b.eligible))return json(400,{error:'invalid_member',ref});
+    return json(200,{data:await store.admin(b.action,{id:b.id,active:b.active,eligible:b.eligible})});
+   }
+   if(['module_list','module_save','module_state'].includes(b.action)){
+    if(!ADMIN_MODULES.some(m=>m.id===b.kind))return json(400,{error:'invalid_module',ref});
+    if(b.action==='module_list'){
+     if(!integer(b.offset??0,0,100000))return json(400,{error:'invalid_offset',ref});
+     return json(200,{data:await store.admin(b.action,{kind:b.kind,offset:b.offset??0})});
+    }
+    if(b.action==='module_state'){
+     if(!uuid(b.id)||!integer(b.revision,1,2147483646)||!RECORD_STATES.includes(b.status))return json(400,{error:'invalid_record',ref});
+     return json(200,{data:await store.admin(b.action,{kind:b.kind,id:b.id,revision:b.revision,status:b.status})});
+    }
+    const record=validRecord(b.kind,b.title,b.values);
+    if(!record||(b.id!==undefined&&(!uuid(b.id)||!integer(b.revision,1,2147483646))))return json(400,{error:'invalid_record',ref});
+    return json(200,{data:await store.admin(b.action,{kind:b.kind,id:b.id??crypto.randomUUID(),revision:b.revision??null,...record})});
+   }
    if(b.action==='create_group'){
     const caps=b.caps;
     if(!string(b.label,120)||!caps||!['minuteRequests','minuteTokens','dailyRequests','dailyTokens','monthlyRequests','monthlyTokens'].every(k=>integer(caps[k],1,100000000)))return json(400,{error:'invalid_group',ref});
