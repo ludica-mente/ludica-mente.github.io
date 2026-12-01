@@ -36,6 +36,10 @@ jobs:
         run: node verify-package.mjs
       - name: Test installer with tiny synthetic packages (no model download)
         run: node --test installer.test.mjs
+      - name: Compile offline integration worker
+        run: bun build offline-worker.ts --target=browser --minify --outdir=offline-dist
+      - name: Verify offline bridge and bounded worker control
+        run: node --test offline-bridge.test.mjs
       - name: Dependency advisory check
         run: npm audit --omit=dev --audit-level=high
       - uses: actions/upload-artifact@v4
