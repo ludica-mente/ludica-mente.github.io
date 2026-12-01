@@ -1,0 +1,34 @@
+{
+  "ort.wasm.min.mjs": [
+    48904,
+    "f53ed4792e758e7232f779d479eb8931b97ff3ab2e3b9a33ee00d1251ffdaad6"
+  ],
+  "ort-wasm-simd-threaded.mjs": [
+    24618,
+    "745eb7c0ce6f18a6aa521971b2877babc7ffb27eecb58ab3bc6e5ef4692672e8"
+  ],
+  "ort-wasm-simd-threaded.wasm": [
+    11246032,
+    "207d02be4591c156b0a98f024f3d58005b5b04c92274d759fb390338c63559ea"
+  ],
+  "intent-head.f32": [
+    7700,
+    "0791b292bf1ae13820d18713c4ac146943a8401b15439ee8f9fcc49a37ae3cc4"
+  ],
+  "learned0.f32": [
+    60,
+    "acaf55b8c545b9da4f014ed28e10136de1aac1377fe4f1df08b3afa11cdb7692"
+  ],
+  "learned1.f32": [
+    60,
+    "eba2d89acc1b26537fc2236b667749a7196013f1510860e5669672c9e422345f"
+  ],
+  "learned2.f32": [
+    60,
+    "9dd655bfdb5a7d62948df996184a8e49bed020a428a79f06a7a6d887af54d6b6"
+  ],
+  "tokens.json": [
+    80275,
+    "6c4e30cddd877ddcd487f11b98f57780274fe238340df8e49fe473e3fa0fb810"
+  ]
+}

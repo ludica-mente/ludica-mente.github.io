@@ -1,0 +1,70 @@
+name: Ludi CPU - matriz de paridade numérica E5
+on:
+  push:
+    branches: [desenvolvimento/ludi-webllm-laboratorio]
+    paths: ['lab/cpu/e5-parity/**', '.github/workflows/ludi-cpu-e5-parity.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  parity:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Retrieve exact prior laboratory artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: ludi-e5-browser-logs
+          run-id: 46742110663
+          repository: ${{ github.repository }}
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/ludi-frozen
+      - name: Prepare pinned runtime and model
+        run: |
+          python -m pip install --disable-pip-version-check onnxruntime==1.20.1 tokenizers==0.21.0 numpy==1.26.4 playwright==1.57.0
+          python -m playwright install --with-deps chromium
+          mkdir -p "$RUNNER_TEMP/ludi-semantic/logs"
+          python -m pip freeze > "$RUNNER_TEMP/ludi-semantic/logs/dependencies.txt"
+          set -o pipefail
+          python lab/cpu/semantic/stage.py "$RUNNER_TEMP/ludi-semantic/model" | tee "$RUNNER_TEMP/ludi-semantic/logs/staging.txt"
+      - name: Preserve archived tokens and weights
+        run: |
+          cp "$RUNNER_TEMP/ludi-frozen/"{tokens.json,native-vectors.json,intent-head.f32,learned0.f32,learned1.f32,learned2.f32} "$RUNNER_TEMP/ludi-semantic/logs/"
+          echo '25fe5ce1a4f9ca842064417eb7fe7526f5b3195ae3904da38318a5ad02f159aa' > "$RUNNER_TEMP/ludi-semantic/logs/prior-zip-sha.txt"
+      - name: Infer in isolated CPU namespace
+        run: |
+          set -o pipefail
+          for level in disabled basic extended all; do
+            sudo unshare --net -- bash -c 'ip link set lo up; exec setpriv --reuid "$1" --regid "$2" --clear-groups env HOME="$3" PATH="$4" OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 "$5" "$6" "$7" "$8" "$9"' ludi "$(id -u)" "$(id -g)" "$HOME" "$PATH" "$(command -v python)" "$GITHUB_WORKSPACE/lab/cpu/e5-parity/native.py" "$RUNNER_TEMP/ludi-semantic/model" "$RUNNER_TEMP/ludi-semantic/logs" "$level" | tee -a "$RUNNER_TEMP/ludi-semantic/logs/results.txt"
+          done
+      - name: Stage exact npm runtime and browser fixture
+        run: |
+          set -o pipefail
+          cd "$RUNNER_TEMP"
+          npm pack onnxruntime-web@1.20.1 --json > "$RUNNER_TEMP/ludi-semantic/logs/npm-pack.json"
+          python "$GITHUB_WORKSPACE/lab/cpu/e5-parity/stage.py" "$RUNNER_TEMP/ludi-browser" "$RUNNER_TEMP/ludi-semantic/model" "$RUNNER_TEMP/ludi-semantic/logs" "$RUNNER_TEMP/onnxruntime-web-1.20.1.tgz" | tee "$RUNNER_TEMP/ludi-semantic/logs/browser-stage.txt"
+      - name: Execute real browser inference in loopback-only namespace
+        run: |
+          set -o pipefail
+          for level in disabled basic extended all; do
+            sudo unshare --net -- bash -c 'ip link set lo up; exec setpriv --reuid "$1" --regid "$2" --clear-groups env HOME="$3" PATH="$4" "$5" "$6" "$7" "$8" "$9"' ludi "$(id -u)" "$(id -g)" "$HOME" "$PATH" "$(command -v python)" "$GITHUB_WORKSPACE/lab/cpu/e5-parity/test.py" "$RUNNER_TEMP/ludi-browser" "$RUNNER_TEMP/ludi-semantic/logs" "$level" | tee -a "$RUNNER_TEMP/ludi-semantic/logs/browser.txt"
+          done
+      - name: Compare native and browser vectors and intent
+        run: |
+          set -o pipefail
+          python lab/cpu/e5-parity/compare.py "$RUNNER_TEMP/ludi-semantic/logs" | tee "$RUNNER_TEMP/ludi-semantic/logs/parity.txt"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ludi-e5-parity-logs
+          path: ${{ runner.temp }}/ludi-semantic/logs/
+          if-no-files-found: warn
+          retention-days: 14
