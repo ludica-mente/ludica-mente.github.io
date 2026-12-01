@@ -39,7 +39,7 @@ jobs:
       - name: Compile offline integration worker
         run: bun build offline-worker.ts --target=browser --minify --outdir=offline-dist
       - name: Verify offline bridge and bounded worker control
-        run: node --test offline-bridge.test.mjs
+        run: node --test offline-bridge.test.mjs native-lease.test.mjs
       - name: Build actual native cache browser fixture
         run: bun build native-cache-browser.ts --target=browser --minify --outdir=native-test-dist
       - uses: actions/setup-python@v5

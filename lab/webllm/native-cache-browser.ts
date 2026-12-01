@@ -1,4 +1,3 @@
-import {createArtifactCache,hasTensorInCache} from '@mlc-ai/web-runtime';
 import {hasModelInCache} from '@mlc-ai/web-llm';
 import {installPackage,removePackage,sha256} from './installer.mjs';
 import {nativePackageStorage,nativeBase,nativeScope,verifyNativePackage} from './native-cache.mjs';
@@ -23,13 +22,13 @@ async function run(){
   assert((await installPackage(opts)).status==='installed','install failed');
   assert(downloads===files.length,'unexpected synthetic downloads');
   assert(await verifyNativePackage({...opts}),'integrity failed');
-  // Read using the actual pinned TVM cache implementation. Browser is offline, page CSP connect-src none.
+  // Native Cache API bytes + actual bundled WebLLM hasModelInCache. No Node runtime import.
   for(const f of files){
-   const cache=createArtifactCache(nativeScope(f.name),{cacheType:'cache'});
-   const b=await cache.fetchWithCache(base+f.name,'arraybuffer');
-   assert(await sha256(b)===f.sha256,'TVM cache bytes differ');
+   const cache=await caches.open(nativeScope(f.name));
+   const response=await cache.match(base+f.name);assert(response,'native cache key missing');
+   const b=await response!.arrayBuffer();
+   assert(await sha256(b)===f.sha256,'native cache bytes differ');
   }
-  assert(await hasTensorInCache(base,{cacheScope:'webllm/model',cacheType:'cache'}),'TVM tensor manifest not recognized');
   assert(await hasModelInCache(manifest.id,{cacheBackend:'cache',model_list:[{model_id:manifest.id,model:base,model_lib:base+'fixture.wasm'}]}),'WebLLM model cache not recognized');
   assert((await installPackage(opts)).status==='already-installed','unexpected repeat installation');
   assert(downloads===files.length,'duplicate download');
@@ -40,15 +39,25 @@ async function run(){
   }
   assert(Object.values(counts).reduce((n,x)=>n+x,0)===files.length+1,'duplicate persistent entries');
   // Actual Cache.add is a network path and may bypass global fetch interception; CSP must block cache misses.
+  await (await caches.open('webllm/model')).put(base+'params_shard_0.bin',new Response(new Uint8Array([0,0,0,0])));
+  let corrupted=false;try{await verifyNativePackage({...opts});}catch{corrupted=true;}assert(corrupted,'corruption accepted');
   await (await caches.open('webllm/model')).delete(base+'params_shard_0.bin');
   assert(!await storage.store.ready(),'missing shard accepted');
   assert(!await hasModelInCache(manifest.id,{cacheBackend:'cache',model_list:[{model_id:manifest.id,model:base,model_lib:base+'fixture.wasm'}]}),'missing shard reported present');
-  let blocked=false;try{await createArtifactCache('webllm/model',{cacheType:'cache'}).fetchWithCache(base+'params_shard_0.bin','arraybuffer');}catch{blocked=true;}assert(blocked,'cache miss was not blocked');
+  let blocked=false;try{await (await caches.open('webllm/model')).add(base+'params_shard_0.bin');}catch{blocked=true;}assert(blocked,'cache miss was not blocked');
   await removePackage(opts);
   assert(!await storage.store.ready(),'removal failed');
   assert(!!await (await caches.open('webllm/model')).match(unrelated),'unrelated cache deleted');
   for(const name of await caches.keys())assert(!(await (await caches.open(name)).keys()).some(k=>k.url.startsWith(base)),'model bytes left behind');
-  return {status:'PASS_NATIVE_CACHE_FIXTURE',files:files.length,downloads,counts,cacheMissBlocked:blocked,unrelatedPreserved:true};
+  return {status:'PASS_NATIVE_CACHE_FIXTURE',files:files.length,downloads,counts,cacheMissBlocked:blocked,corruptionBlocked:corrupted,unrelatedPreserved:true};
  }finally{await removePackage(opts);await (await caches.open('webllm/model')).delete(unrelated);}
 }
 (window as any).runNativeCacheTest=run;
+
+// Online CSP control: prove both worker fetch and Cache.add cannot reach same-origin HTTP,
+// independent of the browser's offline setting. Worker response has its own restrictive header.
+(window as any).runWorkerNetworkProbe=()=>new Promise((resolve,reject)=>{
+ const w=new Worker('./network-probe-worker.js');const timer=setTimeout(()=>{w.terminate();reject(Error('probe timeout'));},5000);
+ w.onmessage=e=>{clearTimeout(timer);w.terminate();resolve(e.data);};
+ w.onerror=()=>{clearTimeout(timer);w.terminate();reject(Error('probe failed'));};
+});

@@ -1,6 +1,6 @@
 // LAB only: cache layout checked against WebLLM 0.2.89/TVM runtime, not a stable public contract.
 // Dedicated virtual URL namespace; never clear entire WebLLM caches or other app data.
-import {manifestCheck,readVerified} from './installer.mjs';
+import {manifestCheck,sha256} from './installer.mjs';
 export const nativeBase=m=>'https://ludi-model.invalid/'+m.id+'/resolve/'+m.revision+'/';
 const markerCache='ludi-lab-model-markers-v1';
 export function nativeScope(name){
@@ -34,10 +34,13 @@ export function nativePackageStorage(manifest,origin){
 // Sequential validation; no duplicate persistent copy. A future runtime must retain the same exclusive lease while loading.
 // Full rehash adds CPU and disk reads; measure before release.
 export async function verifyNativePackage({manifest,origin,store,signal}){
+ manifestCheck(manifest,origin);
  if(!await store.ready())throw Error('incomplete native cache');
+ // One readiness scan, then one sequential read/hash per file (avoid quadratic scans).
  for(const f of manifest.files){
   if(signal?.aborted)throw Error('cancelled');
-  await readVerified({manifest,origin,store,name:f.name});
+  const bytes=await store.read(f.name);
+  if(!(bytes instanceof Uint8Array)||bytes.length!==f.bytes||await sha256(bytes)!==f.sha256)throw Error('cached integrity mismatch');
  }
  if(signal?.aborted)throw Error('cancelled');
  return true;
