@@ -1,0 +1,49 @@
+name: Ludi CPU - tokenização local no Chromium
+on:
+  push:
+    branches: [desenvolvimento/ludi-webllm-laboratorio]
+    paths: ['lab/cpu/e5-tokenizer/**', '.github/workflows/ludi-cpu-e5-tokenizer.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  tokenizer:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: ludi-e5-browser-logs
+          run-id: 46742110663
+          repository: ${{ github.repository }}
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/ludi-frozen
+      - name: Prepare pinned tokenizer candidate and native reference
+        run: |
+          set -o pipefail
+          python -m pip install --disable-pip-version-check tokenizers==0.21.0 playwright==1.57.0
+          python -m playwright install --with-deps chromium
+          mkdir -p "$RUNNER_TEMP/ludi-tokenizer-logs"
+          python -m pip freeze > "$RUNNER_TEMP/ludi-tokenizer-logs/dependencies.txt"
+          cd "$RUNNER_TEMP"
+          npm pack @huggingface/tokenizers@0.2.0 --json > "$RUNNER_TEMP/ludi-tokenizer-logs/npm-pack-tokenizer.json"
+          python "$GITHUB_WORKSPACE/lab/cpu/e5-tokenizer/stage.py" "$RUNNER_TEMP/ludi-tokenizer" "$RUNNER_TEMP/ludi-tokenizer-logs" "$RUNNER_TEMP/huggingface-tokenizers-0.2.0.tgz" "$RUNNER_TEMP/ludi-frozen" | tee "$RUNNER_TEMP/ludi-tokenizer-logs/stage.txt"
+      - name: Compare exact tokens offline in Chromium
+        run: |
+          set -o pipefail
+          sudo unshare --net -- bash -c 'ip link set lo up; exec setpriv --reuid "$1" --regid "$2" --clear-groups env HOME="$3" PATH="$4" "$5" "$6" "$7" "$8"' ludi "$(id -u)" "$(id -g)" "$HOME" "$PATH" "$(command -v python)" "$GITHUB_WORKSPACE/lab/cpu/e5-tokenizer/test.py" "$RUNNER_TEMP/ludi-tokenizer" "$RUNNER_TEMP/ludi-tokenizer-logs" | tee "$RUNNER_TEMP/ludi-tokenizer-logs/test.txt"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ludi-e5-tokenizer-logs
+          path: ${{ runner.temp }}/ludi-tokenizer-logs/
+          if-no-files-found: warn
+          retention-days: 14
