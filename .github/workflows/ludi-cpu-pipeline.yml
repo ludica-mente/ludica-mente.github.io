@@ -1,0 +1,47 @@
+name: Ludi CPU - comparação comum e integração fechada
+on:
+  push:
+    branches: [desenvolvimento/ludi-webllm-laboratorio]
+    paths: ['lab/cpu/pipeline/**', '.github/workflows/ludi-cpu-pipeline.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  comparison:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Prepare pinned runtime and model
+        run: |
+          python -m pip install --disable-pip-version-check onnxruntime==1.20.1 tokenizers==0.21.0 numpy==1.26.4
+          mkdir -p "$RUNNER_TEMP/ludi-semantic/logs"
+          python -m pip freeze > "$RUNNER_TEMP/ludi-semantic/logs/dependencies.txt"
+          set -o pipefail
+          python lab/cpu/semantic/stage.py "$RUNNER_TEMP/ludi-semantic/model" | tee "$RUNNER_TEMP/ludi-semantic/logs/staging.txt"
+      - name: Infer in isolated CPU namespace
+        run: |
+          set -o pipefail
+          sudo unshare --net -- bash -c 'ip link set lo up; exec setpriv --reuid "$1" --regid "$2" --clear-groups env HOME="$3" PATH="$4" OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 "$5" "$6" "$7"' ludi "$(id -u)" "$(id -g)" "$HOME" "$PATH" "$(command -v python)" "$GITHUB_WORKSPACE/lab/cpu/pipeline/e5.py" "$RUNNER_TEMP/ludi-semantic/model" | tee "$RUNNER_TEMP/ludi-semantic/logs/results.txt"
+      - name: Compare V2 offline on same test
+        run: |
+          set -o pipefail
+          mkdir -p "$RUNNER_TEMP/ludi-v2"
+          sudo unshare --net -- bash -c 'test "$(ls /sys/class/net)" = lo; exec setpriv --reuid "$1" --regid "$2" --clear-groups "$3" "$4" "$5"' ludi "$(id -u)" "$(id -g)" "$(command -v node)" "$GITHUB_WORKSPACE/lab/cpu/pipeline/v2.mjs" "$RUNNER_TEMP/ludi-v2" | tee "$RUNNER_TEMP/ludi-semantic/logs/v2.txt"
+      - name: Test closed scope and response contracts offline
+        run: |
+          set -o pipefail
+          sudo unshare --net -- bash -c 'test "$(ls /sys/class/net)" = lo; exec setpriv --reuid "$1" --regid "$2" --clear-groups "$3" "$4"' ludi "$(id -u)" "$(id -g)" "$(command -v node)" "$GITHUB_WORKSPACE/lab/cpu/pipeline/test.mjs" | tee "$RUNNER_TEMP/ludi-semantic/logs/contracts.txt"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ludi-pipeline-logs
+          path: ${{ runner.temp }}/ludi-semantic/logs/
+          if-no-files-found: warn
+          retention-days: 14
