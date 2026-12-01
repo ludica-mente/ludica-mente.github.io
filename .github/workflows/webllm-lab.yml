@@ -1,0 +1,43 @@
+name: Ludi Local - laboratorio isolado WebLLM
+on:
+  push:
+    branches: [desenvolvimento/ludi-webllm-laboratorio]
+    paths: ['lab/webllm/**', '.github/workflows/webllm-lab.yml']
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    defaults:
+      run:
+        working-directory: lab/webllm
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: '1.4.5'
+      - name: Resolve dependency lock in isolation
+        run: npm install --package-lock-only --ignore-scripts --no-fund --no-audit
+      - name: Verify reproducible install
+        run: npm ci --ignore-scripts --no-fund --no-audit
+      - name: Bundle optional worker (no model weights)
+        run: bun build worker.ts --target=browser --minify --outdir=runtime-dist
+      - name: Inspect catalog, integrity and runtime size
+        run: bun inspect.mjs
+      - name: Dependency advisory check
+        run: npm audit --omit=dev --audit-level=high
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ludi-webllm-lab-evidence
+          path: |
+            lab/webllm/package-lock.json
+            lab/webllm/lab-report.json
+          if-no-files-found: warn
+          retention-days: 7

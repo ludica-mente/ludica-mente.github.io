@@ -1,0 +1,8 @@
+{
+  "name": "ludi-webllm-laboratorio",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@mlc-ai/web-llm": "0.2.89"
+  }
+}
