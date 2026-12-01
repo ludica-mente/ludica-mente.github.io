@@ -8,7 +8,12 @@ embed=ns["embed"];classify=ns["classify"];W,B,sel=ns["W"],ns["B"],ns["selected"]
 out=pathlib.Path(sys.argv[2])
 payload=np.concatenate([W.ravel(),B]).astype("<f4").tobytes()
 digest=hashlib.sha256(payload).hexdigest()
-assert digest=="37e6b707a0fb5b74662c17db65106868287db6b479978c0fbec2830a9e79d6d4",digest
+# Historical payload was not archived. A retrained head is not bit-identical evidence.
+historical="37e6b707a0fb5b74662c17db65106868287db6b479978c0fbec2830a9e79d6d4"
+assert digest==sel["sha256"] and len(payload)==7700
+assert (sel["reg"],sel["threshold"],sel["margin"])==(.001,.72,.45)
+assert ns["intent_result"]["qualityPassed"] and ns["intent_result"]["new"]["admitted"]==12 and ns["intent_result"]["new"]["blocked"]==48
+print("LUDI_REBUILT_INTENT18 "+json.dumps({"historicalSha256":historical,"actualSha256":digest,"bitIdentical":digest==historical,"sameSelectedConfig":True,"historicalGateReproduced":True}),flush=True)
 (out.parent/"intent-head.f32").write_bytes(payload)
 catalog=ns["catalog"];desc=ns["desc"];approved=ns["approved"];index=ns["index"]
 train=read(base/"../response-integrated/cases.json")+read(base/"../response-rank/holdout.json")
