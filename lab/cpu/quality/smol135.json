@@ -1,0 +1,14 @@
+{
+  "status": "experimental-not-approved",
+  "model": "HuggingFaceTB/SmolLM2-135M-Instruct",
+  "upstreamRevision": "12fd25f77366fa6b3b4b768ec3050bf629380bac",
+  "conversion": "backpack-run/SmolLM2-135M-Instruct-GGUF",
+  "quantization": "Q4_K_M",
+  "url": "https://huggingface.co/backpack-run/SmolLM2-135M-Instruct-GGUF/resolve/main/SmolLM2-135M-Instruct-Q4_K_M.gguf",
+  "sha256": "dd18a11b8634d1684448986b8c166f75319f52082d759654aaa8fe5bd2f057e3",
+  "maxBytes": 125829120,
+  "licenseDeclared": "Apache-2.0",
+  "llamaCppRevision": "4762ad7316dcdec20016ab5985fb46a27902204d",
+  "notes": "URL mutable but exact bytes pinned by SHA-256; lab-only, no redistribution approval. Native runtime pin b6000 differs from converter runtime; validate compatibility.",
+  "expectedBytes": 105453984
+}

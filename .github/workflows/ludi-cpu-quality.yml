@@ -1,0 +1,66 @@
+name: Ludi CPU - comparação PT-BR
+on:
+  push:
+    branches: [desenvolvimento/ludi-webllm-laboratorio]
+    paths:
+      - 'lab/cpu/quality/**'
+      - '.github/workflows/ludi-cpu-quality.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  quality:
+    strategy:
+      fail-fast: false
+      matrix:
+        model: [smol135, qwen05]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install playwright==1.57.0 && python -m playwright install --with-deps chromium
+      - name: Stage exact package version and verified weights
+        run: |
+          set -euo pipefail
+          stage="$RUNNER_TEMP/ludi-cpu-browser"
+          mkdir -p "$stage/logs" "$stage/site/vendor"
+          cp lab/cpu/quality/browser.html lab/cpu/quality/browser.mjs "$stage/site/"
+          cp "lab/cpu/quality/${{ matrix.model }}.json" "$stage/manifest.json"
+          cd "$stage"
+          npm view @wllama/wllama@2.3.7 dist.integrity | tee logs/npm-integrity.txt
+          npm pack --ignore-scripts @wllama/wllama@2.3.7 --json > logs/npm-pack.json
+          python - <<'PY'
+          import json,pathlib
+          p=json.loads(pathlib.Path('logs/npm-pack.json').read_text())[0]
+          assert p['version']=='2.3.7'
+          assert p['integrity']==pathlib.Path('logs/npm-integrity.txt').read_text().strip()=='sha512-T273gBEqEZCHAoyNZDg+X6boQWktaq+efNF6bJo5aHToJr7jS1kCYImKXDdBi2/CccRuBUcMBHHLHiQN4+OfKQ=='
+          assert p['size']<=32*1024*1024
+          PY
+          tar -xzf wllama-wllama-2.3.7.tgz package/esm package/package.json
+          cp -R package/esm/. site/vendor/
+          rm -rf site/vendor/multi-thread
+          test -f site/vendor/index.js && test -f site/vendor/single-thread/wllama.wasm
+          printf '%s\n' '1a4c0b01578eeaf6b10ab290037d34fa727b362bb27bd6a60bfa5786c8d160fc  site/vendor/index.js' '529c780d43cb57cb9ac7ef4c42e16463afb0b2dec4ecaae9a6df8179c435fd71  site/vendor/single-thread/wllama.wasm' | sha256sum -c -
+          sha256sum site/vendor/index.js site/vendor/single-thread/wllama.wasm | tee logs/runtime-sha256.txt
+          readarray -t spec < <(python -c 'import json; m=json.load(open("manifest.json")); print(m["url"]); print(m["sha256"]); print(m["maxBytes"]); print(m["expectedBytes"])')
+          curl --fail --location --proto '=https' --proto-redir '=https' --max-filesize "${spec[2]}" --max-time 360 "${spec[0]}" -o model.gguf
+          test "$(stat -c%s model.gguf)" = "${spec[3]}"
+          printf '%s  model.gguf\n' "${spec[1]}" | sha256sum -c -
+      - name: Run offline browser inference
+        run: |
+          set -o pipefail
+          stage="$RUNNER_TEMP/ludi-cpu-browser"
+          python lab/cpu/quality/browser-test.py "$stage/site" "$stage/model.gguf" "$stage/manifest.json" | tee "$stage/logs/browser.txt"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ludi-cpu-quality-${{ matrix.model }}-logs
+          path: ${{ runner.temp }}/ludi-cpu-browser/logs/
+          if-no-files-found: warn
+          retention-days: 14
