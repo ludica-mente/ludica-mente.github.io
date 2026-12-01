@@ -1,0 +1,103 @@
+{
+  "version": "lab-synthetic-01",
+  "items": [
+    {
+      "id": "routine-morning",
+      "theme": "routine",
+      "approved": true,
+      "text": "Atividade fictícia: monte uma sequência visual de tarefas da manhã com cartões.",
+      "title": "Rotina visual da manhã"
+    },
+    {
+      "id": "routine-evening",
+      "theme": "routine",
+      "approved": true,
+      "text": "Atividade fictícia: organize cartões com as etapas anteriores à hora de dormir.",
+      "title": "Rotina visual noturna"
+    },
+    {
+      "id": "routine-clean",
+      "theme": "routine",
+      "approved": true,
+      "text": "Atividade fictícia: use uma lista ilustrada para guardar os brinquedos.",
+      "title": "Organização de brinquedos"
+    },
+    {
+      "id": "reading-story",
+      "theme": "reading",
+      "approved": true,
+      "text": "Atividade fictícia: leiam juntos um conto ilustrado e conversem sobre a história.",
+      "title": "Leitura compartilhada de contos"
+    },
+    {
+      "id": "reading-letters",
+      "theme": "reading",
+      "approved": true,
+      "text": "Atividade fictícia: reconheça letras do nome em cartões.",
+      "title": "Reconhecimento de letras"
+    },
+    {
+      "id": "reading-rhyme",
+      "theme": "reading",
+      "approved": true,
+      "text": "Atividade fictícia: compare palavras que rimam durante uma brincadeira.",
+      "title": "Jogos de rimas"
+    },
+    {
+      "id": "communication-choice",
+      "theme": "communication",
+      "approved": true,
+      "text": "Atividade fictícia: apresente duas figuras para escolher entre opções.",
+      "title": "Escolhas usando figuras"
+    },
+    {
+      "id": "communication-emotion",
+      "theme": "communication",
+      "approved": true,
+      "text": "Atividade fictícia: identifique emoções em cartões ilustrados.",
+      "title": "Cartões de sentimentos"
+    },
+    {
+      "id": "communication-turn",
+      "theme": "communication",
+      "approved": true,
+      "text": "Atividade fictícia: use um jogo de turnos para alternar a participação.",
+      "title": "Alternância de turnos"
+    },
+    {
+      "id": "movement-balance",
+      "theme": "movement",
+      "approved": true,
+      "text": "Atividade fictícia: explore brincadeiras educativas de equilíbrio.",
+      "title": "Jogos de equilíbrio"
+    },
+    {
+      "id": "movement-hands",
+      "theme": "movement",
+      "approved": true,
+      "text": "Atividade fictícia: pratique encaixar peças com as mãos.",
+      "title": "Coordenação motora fina"
+    },
+    {
+      "id": "movement-imitation",
+      "theme": "movement",
+      "approved": true,
+      "text": "Atividade fictícia: imite gestos simples durante uma brincadeira.",
+      "title": "Imitação de movimentos"
+    },
+    {
+      "id": "private-1",
+      "theme": "routine",
+      "approved": false,
+      "text": "CONTEÚDO NÃO APROVADO — NÃO EXIBIR",
+      "title": "rotina visual perfeita"
+    },
+    {
+      "id": "private-2",
+      "theme": "communication",
+      "approved": false,
+      "text": "CONTEÚDO NÃO APROVADO — NÃO EXIBIR",
+      "title": "cartões de comunicação exclusivos"
+    }
+  ]
+}
