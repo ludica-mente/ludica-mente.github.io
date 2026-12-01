@@ -32,6 +32,8 @@ jobs:
         run: bun inspect.mjs
       - name: Read model metadata only (no weights)
         run: node model-inventory.mjs
+      - name: Pin model file manifest and WASM evidence (no weights)
+        run: node verify-package.mjs
       - name: Dependency advisory check
         run: npm audit --omit=dev --audit-level=high
       - uses: actions/upload-artifact@v4
@@ -42,5 +44,6 @@ jobs:
             lab/webllm/package-lock.json
             lab/webllm/lab-report.json
             lab/webllm/model-inventory.json
+            lab/webllm/package-evidence.json
           if-no-files-found: warn
           retention-days: 7
