@@ -7,6 +7,7 @@ create schema auth;
 create table auth.users(id uuid primary key);
 insert into auth.users values('11111111-1111-4111-8111-111111111111'),('22222222-2222-4222-8222-222222222222');
 \ir supabase-install-v085.sql
+\ir supabase-guardian-v086.sql
 insert into ludi_v085.members(user_id,admin,eligible) values('11111111-1111-4111-8111-111111111111',true,true);
 do $$ begin
  if has_function_privilege('anon','public.ludi_server_rpc(text,uuid,jsonb)','EXECUTE') or has_function_privilege('authenticated','public.ludi_server_rpc(text,uuid,jsonb)','EXECUTE') then raise exception 'RPC exposed'; end if;
@@ -109,5 +110,29 @@ begin
  perform public.ludi_server_rpc('video_archive',u,jsonb_build_object('id',v,'revision',4));
  if jsonb_array_length(public.ludi_video_catalog())<>0 then raise exception 'archived video exposed';end if;
  if has_function_privilege('anon','public.ludi_video_catalog()','EXECUTE') or has_table_privilege('authenticated','ludi_v085.video_library','SELECT') then raise exception 'direct access';end if;
+end $$;
+reset role;
+
+-- Guardian: fixed scope, protected queue, dedupe and decisions, independent of external AI.
+reset role;
+do $$ begin
+ if has_function_privilege('anon','public.ludi_gap_rpc(text,uuid,jsonb)','EXECUTE') or has_function_privilege('authenticated','public.ludi_gap_rpc(text,uuid,jsonb)','EXECUTE') then raise exception 'gap RPC exposed'; end if;
+ if has_table_privilege('authenticated','ludi_v085.content_gaps','SELECT') or has_table_privilege('anon','ludi_v085.gap_daily','SELECT') then raise exception 'gap table exposed'; end if;
+end $$;
+set role service_role;
+do $$
+declare u uuid:='11111111-1111-4111-8111-111111111111'; q jsonb; s jsonb; caps jsonb:='{"minuteRequests":8,"minuteTokens":8000,"dailyRequests":12,"dailyTokens":12000,"monthlyRequests":100,"monthlyTokens":100000}';
+begin
+ q:=ludi_v085.scope_snapshot('user-account',u,null,null,caps,clock_timestamp());
+ if (q->'limits'->0->>'requests')::integer<>1 or (q->'limits'->1->>'requests')::integer<>3 or (q->'limits'->1->>'tokens')::integer<>3000 then raise exception 'fair share'; end if;
+ if ludi_v085.scope_snapshot('user-model',u,null,null,jsonb_set(caps,'{dailyRequests}','1'),clock_timestamp()) is not null then raise exception 'unit quota bypass'; end if;
+ q:=public.ludi_gap_rpc('submit',u,'{"topic":"rotina","reason":"missing"}'); if not (q->>'ok')::boolean then raise exception 'gap submit'; end if;
+ q:=public.ludi_gap_rpc('submit',u,'{"topic":"rotina","reason":"missing"}'); if not (q->>'duplicate')::boolean then raise exception 'gap dedupe'; end if;
+ q:=public.ludi_gap_rpc('submit',u,'{"topic":"rotina","reason":"claimed"}');
+ q:=public.ludi_gap_rpc('list',u,'{}');select value into s from jsonb_array_elements(q) where value->>'topic'='rotina';
+ if (s->>'missing_count')::integer<>1 or (s->>'claimed_count')::integer<>1 then raise exception 'gap counters'; end if;
+ q:=public.ludi_gap_rpc('review',u,'{"topic":"rotina","decision":"approved","revision":1}'); if not (q->>'ok')::boolean then raise exception 'gap approval'; end if;
+ q:=public.ludi_gap_rpc('submit',u,'{"topic":"sono","reason":"claimed"}');
+ q:=public.ludi_gap_rpc('review',u,'{"topic":"sono","decision":"rejected","revision":1}');if not (q->>'ok')::boolean then raise exception 'gap rejection'; end if;
 end $$;
 reset role;
