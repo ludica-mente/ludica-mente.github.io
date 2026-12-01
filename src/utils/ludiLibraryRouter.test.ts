@@ -1,0 +1,5 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {localLibraryResults,boundedSpeech} from './ludiLibraryRouter';import type {KnowledgeDoc} from './knowledgeSearch';
+const doc=(title:string):KnowledgeDoc=>({id:'a',kind:'artigo',title,summary:'Material do acervo.',body:'Orientação educativa',route:'artigo:a',badge:'Artigo'});
+test('strict local scope rejects mixed and partial words; cache invalidated by new catalog',()=>{const a=[doc('Rotina')];assert.equal(localLibraryResults('O que é rotina?',a,'pt-BR').length,1);assert.equal(localLibraryResults('rotina e bitcoin',a,'pt-BR').length,0);assert.equal(localLibraryResults('rotin',a,'pt-BR').length,0);assert.equal(localLibraryResults('rotina',[doc('Sono')],'pt-BR').length,0);assert.equal(localLibraryResults('rotina',a,'pt-BR').length,1);});
+test('speech output bounded and derived from source',()=>{assert.equal(boundedSpeech('Primeira frase. Segunda muito longa.',16),'Primeira frase.');assert.equal(boundedSpeech('Resposta curta'), 'Resposta curta');});

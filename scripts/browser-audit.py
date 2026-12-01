@@ -190,7 +190,7 @@ with tempfile.TemporaryDirectory() as temp:
                             page.locator('.quick-top').click();page.wait_for_function('scrollY<=2');expect(nav.locator('.tab[aria-current=page]')).to_be_focused()
                             page.evaluate('window.scrollTo({top:900,behavior:"instant"})')
                         if pinned['navPinned']=='true' and pinned['headerPinned']=='false':assert abs(pinned['navTop'])<=1,pinned
-                        fab.click();dialog=page.locator('.ai-preview-dialog');expect(dialog).to_be_visible();expect(dialog.locator('.chat-close')).to_be_focused();expect(dialog.locator('textarea')).to_be_disabled()
+                        fab.click();dialog=page.locator('.ai-preview-dialog');expect(dialog).to_be_visible();expect(dialog.locator('.chat-close')).to_be_focused();expect(dialog.locator('textarea')).to_be_enabled()
                         page.keyboard.press('Escape');expect(dialog).not_to_be_visible();expect(fab).to_be_focused()
                         page.evaluate('window.scrollTo({top:0,behavior:"instant"})')
                         print('Sticky header, floating AI and dialog OK:',width,font,locale)

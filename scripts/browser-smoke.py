@@ -250,7 +250,16 @@ with tempfile.TemporaryDirectory() as temp:
                 page.locator('.folha input[type=search]').click();expect(page.get_by_role('dialog')).to_be_visible()
                 page.mouse.click(2,2);expect(page.get_by_role('dialog')).to_have_count(0);expect(page).to_have_url(base+'#inicio');expect(page.locator('.quick-search')).to_be_focused()
                 page.locator('.ia-fab').click();ai=page.locator('.ai-preview-dialog');expect(ai).to_be_visible()
-                ai.locator('h2').click();expect(ai).to_be_visible();expect(ai.locator('textarea')).to_be_disabled();expect(ai.get_by_role('button',name='Enviar')).to_be_disabled()
+                ai.locator('h2').click();expect(ai).to_be_visible();expect(ai.locator('textarea')).to_be_enabled()
+                submit=ai.get_by_role('button',name='Consultar acervo',exact=True)
+                expect(submit).to_be_disabled()
+                expect(ai.get_by_role('button',name='Ouvir pergunta')).to_be_enabled()
+                expect(ai.get_by_role('button',name='Ler resposta')).to_be_disabled()
+                ai.locator('textarea').fill('rotina e bitcoin')
+                submit.click();expect(ai.get_by_text('Este conteúdo não faz parte do acervo do Ludicamente.',exact=True)).to_be_visible()
+                ai.locator('textarea').fill('rotina')
+                submit.click();expect(ai.get_by_role('button',name='Abrir material',exact=True)).to_be_visible()
+                expect(ai.get_by_role('button',name='Ler resposta')).to_be_enabled()
                 page.mouse.click(2,2);expect(ai).not_to_be_visible();expect(page.locator('.ia-fab')).to_be_focused()
 
                 for idx,target in enumerate(['hoje-titulo','novidades-titulo','comecar-titulo','estudos-titulo']):

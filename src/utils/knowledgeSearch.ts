@@ -323,11 +323,13 @@ export function searchPortalContent(
   kindFilter?: KnowledgeItemKind | 'todos',
   maxResults = 8,
   locale: Locale = 'pt-BR',
-  options: {area?:string;allTerms?:boolean;expand?:boolean;audience?:string} = {}
+  options: {area?:string;allTerms?:boolean;expand?:boolean;audience?:string;strictWords?:boolean} = {}
 ): KnowledgeDoc[] {
   const q = normalizeText(queryText).replace(/[^a-z0-9-]+/g,' ').trim();
   const stop=new Set(['de','do','da','dos','das','um','uma','os','as','em','no','na','para','por','com','que','como','the','and','for','with','what','how','el','la','los','las','del','con']);
-  const terms = [...new Set(q.split(/\s+/).filter(w=>w.length>=2&&!stop.has(w)))].slice(0,24);
+  const all=[...new Set(q.split(/\s+/).filter(w=>w.length>=2&&!stop.has(w)))];
+  if(options.strictWords&&all.length>24)return [];
+  const terms=all.slice(0,24);
   const filtered = kindFilter && kindFilter !== 'todos'
     ? catalog.filter((d) => d.kind === kindFilter)
     : catalog;
@@ -345,11 +347,11 @@ export function searchPortalContent(
       let score = 0;let matched=0;
       for (const term of terms) {
         const before=score;
-        const match=(value:string)=>wordMatch(value,term)||(term.length>=5&&!term.includes('-')&&value.includes(term));
+        const match=(value:string)=>wordMatch(value,term)||(!options.strictWords&&term.length>=5&&!term.includes('-')&&value.includes(term));
         if (match(titleNorm)) score += wordMatch(titleNorm,term)?9:6;
         if (match(summaryNorm)) score += wordMatch(summaryNorm,term)?4:3;
         if (match(bodyNorm)) score += 1;
-        if(locale!=='pt-BR')for(const [pt,en,es] of searchAliases){const alias=normalizeText(locale==='en'?en:es).split(/\s+/);if(alias.includes(term)){const keys=normalizeText(pt).split(/\s+/);if(keys.some(k=>titleNorm.includes(k)))score+=4;else if(keys.some(k=>summaryNorm.includes(k)))score+=2;else if(keys.some(k=>bodyNorm.includes(k)))score+=1;}}
+        if(locale!=='pt-BR'&&!options.strictWords)for(const [pt,en,es] of searchAliases){const alias=normalizeText(locale==='en'?en:es).split(/\s+/);if(alias.includes(term)){const keys=normalizeText(pt).split(/\s+/);if(keys.some(k=>titleNorm.includes(k)))score+=4;else if(keys.some(k=>summaryNorm.includes(k)))score+=2;else if(keys.some(k=>bodyNorm.includes(k)))score+=1;}}
 
         if(score===before&&options.expand){
           const aliases=aliasesFor(term);
