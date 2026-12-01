@@ -48,7 +48,7 @@ jobs:
       - name: Trace native CPU in isolated namespace
         run: |
           set -o pipefail
-          sudo unshare --net -- bash -c 'ip link set lo up; exec setpriv --reuid "$1" --regid "$2" --clear-groups env HOME="$3" PATH="$4" "$5" "$6" "$7" "$8"' ludi "$(id -u)" "$(id -g)" "$HOME" "$PATH" "$(command -v python)" "$GITHUB_WORKSPACE/lab/cpu/e5-kernel/native.py" "$RUNNER_TEMP/ludi-browser" "$RUNNER_TEMP/ludi-semantic/logs" capture | tee "$RUNNER_TEMP/ludi-semantic/logs/native.txt"
+          sudo unshare --net -- bash -c 'ip link set lo up; exec setpriv --reuid "$1" --regid "$2" --clear-groups env HOME="$3" PATH="$4" "$5" "$6" "$7" "$8" "$9"' ludi "$(id -u)" "$(id -g)" "$HOME" "$PATH" "$(command -v python)" "$GITHUB_WORKSPACE/lab/cpu/e5-kernel/native.py" "$RUNNER_TEMP/ludi-browser" "$RUNNER_TEMP/ludi-semantic/logs" capture | tee "$RUNNER_TEMP/ludi-semantic/logs/native.txt"
       - name: Execute real browser inference in loopback-only namespace
         run: |
           set -o pipefail
