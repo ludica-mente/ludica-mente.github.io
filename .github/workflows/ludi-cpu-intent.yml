@@ -1,0 +1,28 @@
+name: Ludi CPU - classificador de intenção
+on:
+  push:
+    branches: [desenvolvimento/ludi-webllm-laboratorio]
+    paths: ['lab/cpu/intent/**','.github/workflows/ludi-cpu-intent.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  intent:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Train and evaluate without network
+        run: |
+          mkdir -p "$RUNNER_TEMP/ludi-intent"
+          sudo unshare --net -- bash -c 'test "$(ls /sys/class/net)" = lo; exec setpriv --reuid "$1" --regid "$2" --clear-groups "$3" "$4" "$5"' ludi "$(id -u)" "$(id -g)" "$(command -v node)" "$GITHUB_WORKSPACE/lab/cpu/intent/train.mjs" "$RUNNER_TEMP/ludi-intent"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ludi-intent-logs
+          path: ${{ runner.temp }}/ludi-intent/results.json
+          if-no-files-found: warn
+          retention-days: 14
