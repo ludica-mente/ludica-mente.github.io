@@ -1,7 +1,10 @@
 """Cold restart: persistent Chromium profile, same origin, no new file input or network."""
-import functools,http.server,json,pathlib,sys,tempfile,threading,time
+import functools,http.server,json,pathlib,socket,sys,tempfile,threading,time
 from playwright.sync_api import sync_playwright
 root,model=map(lambda p:pathlib.Path(p).resolve(),sys.argv[1:])
+assert {name for _,name in socket.if_nameindex()}=={'lo'},socket.if_nameindex()
+assert socket.socket().connect_ex(('1.1.1.1',443))!=0
+print('LUDI_CPU_NETWORK_NAMESPACE loopback-only',flush=True)
 requests=[]
 class Handler(http.server.SimpleHTTPRequestHandler):
     def do_GET(self):
@@ -29,6 +32,12 @@ with tempfile.TemporaryDirectory() as profile, http.server.ThreadingHTTPServer((
             info=page.evaluate("fixtureInfo")
             ctx.close()
             baseline=len(requests)
+            port=server.server_port
+            server.shutdown();server.server_close()
+            with socket.socket() as probe:
+                probe.settimeout(1)
+                assert probe.connect_ex(("127.0.0.1",port))!=0,"server still listening"
+            print("LUDI_CPU_SERVER_STOPPED",flush=True)
             # A new Chromium process, same on-disk profile; offline from launch.
             ctx=p.chromium.launch_persistent_context(profile,args=args,service_workers="allow",offline=True)
             page=ctx.pages[0]
@@ -44,5 +53,5 @@ with tempfile.TemporaryDirectory() as profile, http.server.ThreadingHTTPServer((
             must_fail(page,"runOffline()","model absent")
             ctx.close()
             assert len(requests)==baseline,requests[baseline:]
-            print("LUDI_CPU_COLD_RESTART "+json.dumps({**staged,**result,"consentRequired":True,"reopenedOffline":True,"fileInputEmpty":True,"corruptionBlocked":True,"removalBlocked":True,"serverRequestsAfterRestart":len(requests)-baseline},ensure_ascii=False),flush=True)
+            print("LUDI_CPU_COLD_RESTART "+json.dumps({**staged,**result,"consentRequired":True,"reopenedOffline":True,"fileInputEmpty":True,"corruptionBlocked":True,"removalBlocked":True,"serverStopped":True,"networkNamespace":"loopback-only","serverRequestsAfterRestart":len(requests)-baseline},ensure_ascii=False),flush=True)
     finally:server.shutdown()
