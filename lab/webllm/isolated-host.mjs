@@ -1,14 +1,18 @@
 // Lab-only host: explicit staging of the optional runtime. No automatic loads or weights.
 import {WORKER_DIGEST} from './worker-digest.mjs';
+import {readRuntime,installRuntime,removeRuntime,prepareOfflineShell} from './runtime-store.mjs';
+window.installOptionalRuntime=async options=>{const result=await installRuntime(options);await prepareOfflineShell();return result;};
+window.removeOptionalRuntime=removeRuntime;
 const hash=async b=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',b)),x=>x.toString(16).padStart(2,'0')).join('');
 let active=false;
-window.openIsolatedFixture=async({corrupt=false}={})=>{
+window.openIsolatedFixture=async({corrupt=false,persisted=false}={})=>{
  if(active)throw Error('fixture busy');active=true;
  let frame,port,timer;const cleanup=()=>{clearTimeout(timer);port?.close();frame?.remove();active=false;};
  try{
-  const r=await fetch('./offline-worker.js',{cache:'no-store',redirect:'error',credentials:'same-origin'});
-  if(!r.ok)throw Error('bundle unavailable');
-  const b=await r.arrayBuffer();
+  let b;
+  if(persisted)b=await readRuntime();
+  else{const r=await fetch('./offline-worker.js',{cache:'no-store',redirect:'error',credentials:'same-origin'});
+   if(!r.ok)throw Error('bundle unavailable');b=await r.arrayBuffer();}
   if(b.byteLength!==WORKER_DIGEST.bytes||await hash(b)!==WORKER_DIGEST.sha256)throw Error('bundle digest');
   if(corrupt)new Uint8Array(b)[0]^=1;
   frame=document.createElement('iframe');frame.title='Ludi Local experimental';frame.src='./isolated-frame.html';document.body.append(frame);
