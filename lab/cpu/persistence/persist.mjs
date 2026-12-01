@@ -23,7 +23,8 @@ async function verifiedModel(){
 }
 window.installModel=consent=>lock(async()=>{
  if(consent!==true)throw Error('explicit consent required');
- if(!navigator.onLine)throw Error('online shell staging required');
+ if(location.hostname!=='127.0.0.1'&&location.hostname!=='localhost')throw Error('loopback staging fixture only');
+ // navigator.onLine may be false with only loopback; SW fetch/hash checks prove reachability.
  if(await caches.has(cacheName))throw Error('remove existing installation first');
  const file=document.querySelector('#model').files[0];
  if(!file||file.size!==spec.bytes)throw Error('model length');

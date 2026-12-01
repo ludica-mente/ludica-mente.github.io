@@ -3,3 +3,5 @@ Base 330ed516. Modelo SmolLM2 135M reprovado em qualidade PT-BR, usado apenas co
 
 ## Revisão de isolamento
 CI 46577116732 falhou no último assert: Chromium buscou /sw.js após reinício apesar de offline Playwright; inferência e gates de corrupção/remoção já haviam retornado sem erro, mas não houve log final. Shell 2664645 B, 6 arquivos, 7 blocos. A revisão executa toda a fixture em namespace com apenas loopback, encerra servidor antes da reabertura e verifica porta inacessível; não confundir tentativas automáticas de atualização do SW (podem existir) com tráfego entregue. Resultado pendente. Nenhuma aprovação de modelo.
+
+CI 46577297926: loopback-only confirmado; falhou na preparação por navigator.onLine=false. Revisão limita instalação desta fixture a localhost/127.0.0.1 e depende da verificação fetch/hash do SW para comprovar acesso ao servidor local. Não altera política de instalação da aplicação nem implica aprovação do gate.
