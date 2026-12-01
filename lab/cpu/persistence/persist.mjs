@@ -40,7 +40,7 @@ window.installModel=consent=>lock(async()=>{
   }
   if(offset!==spec.bytes)throw Error('model length');
   const reg=await navigator.serviceWorker.register('./sw.js',{scope:'./'});
-  await navigator.serviceWorker.ready;
+  await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(Error("SW activation timeout")),20000);navigator.serviceWorker.ready.then(v=>{clearTimeout(timer);resolve(v)},e=>{clearTimeout(timer);reject(e)});});
   if(!navigator.serviceWorker.controller)await new Promise((resolve,reject)=>{
    const timeout=setTimeout(()=>reject(Error('SW controller timeout')),10000);
    navigator.serviceWorker.addEventListener('controllerchange',()=>{clearTimeout(timeout);resolve();},{once:true});

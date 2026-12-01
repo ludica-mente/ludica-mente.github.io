@@ -16,5 +16,5 @@ assert sum(p.stat().st_size for p in paths)<=8*1024*1024
 assets={str(p.relative_to(root)):sha(p.read_bytes()) for p in paths}
 key=sha(json.dumps(assets,sort_keys=True).encode())[:24]
 template=pathlib.Path(__file__).with_name("sw.template.js").read_text()
-(root/"sw.js").write_text(template.replace("__ASSETS__",json.dumps(assets)).replace("__KEY__",key))
+(root/"sw.js").write_text(template.replace("__ASSETS__",json.dumps(assets)).replace("__KEY__",json.dumps(key)))
 print("LUDI_CPU_PERSIST_BUILD "+json.dumps({"shellBytes":sum(p.stat().st_size for p in paths),"shellFiles":len(paths),"chunkCount":len(parts),"modelBytes":manifest["bytes"],"shellKey":key}),flush=True)
