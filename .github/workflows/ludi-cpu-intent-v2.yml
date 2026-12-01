@@ -1,0 +1,28 @@
+name: Ludi CPU - Intent V2 matriz
+on:
+  push:
+    branches: [desenvolvimento/ludi-webllm-laboratorio]
+    paths: ['lab/cpu/intent-v2/**','.github/workflows/ludi-cpu-intent-v2.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  intent:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Train and evaluate without network
+        run: |
+          mkdir -p "$RUNNER_TEMP/ludi-intent-v2"
+          sudo unshare --net -- bash -c 'test "$(ls /sys/class/net)" = lo; exec setpriv --reuid "$1" --regid "$2" --clear-groups "$3" "$4" "$5"' ludi "$(id -u)" "$(id -g)" "$(command -v node)" "$GITHUB_WORKSPACE/lab/cpu/intent-v2/train.mjs" "$RUNNER_TEMP/ludi-intent-v2"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ludi-intent-v2-logs
+          path: ${{ runner.temp }}/ludi-intent-v2/results.json
+          if-no-files-found: warn
+          retention-days: 14
