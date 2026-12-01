@@ -1,0 +1,41 @@
+name: Ludi CPU - laboratório offline
+on:
+  push:
+    branches:
+      - desenvolvimento/ludi-webllm-laboratorio
+    paths:
+      - 'lab/cpu/**'
+      - '.github/workflows/ludi-cpu.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  wasm-fixture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Train and compile numerical fixture
+        working-directory: lab/cpu
+        run: |
+          python3 train.py
+          clang --target=wasm32 -O2 -nostdlib -fno-builtin -Wl,--no-entry -Wl,--export=score -Wl,--export-memory -Wl,--allow-undefined rank.c -o rank.wasm
+          node test.mjs
+          sha256sum rank.wasm
+  native-llm:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: CPU-only verified model, isolated inference
+        run: bash lab/cpu/native-bench.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ludi-cpu-logs
+          path: ${{ runner.temp }}/ludi-cpu-native/logs/
+          if-no-files-found: warn
+          retention-days: 14
