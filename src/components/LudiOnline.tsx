@@ -1,4 +1,5 @@
-import React,{useState,useEffect} from 'react';
+import React,{useState,useEffect,useRef} from 'react';
+import {snapshot,watchResources,remotePermitted,localPermitted,cooldown,RESOURCE_LIMITS} from '../utils/resourcePolicy';
 import {remoteConfigured,remoteAction} from '../utils/ludiRemote';
 import {LudiRemoteSession,useRemoteSession} from './LudiRemoteSession';
 import type {KnowledgeDoc} from '../utils/knowledgeSearch';
@@ -10,26 +11,33 @@ import type {Locale} from '../utils/locale';
 type Answer={status:string;answer?:string;sourceIds?:string[];route?:string;title?:string;engine?:string};
 export function LudiOnline({locale,catalog,onSelect}:{locale:Locale;catalog:KnowledgeDoc[];onSelect:(route:string)=>void}){
  const t=(pt:string,en:string,es:string)=>locale==='en'?en:locale==='es'?es:pt;
- const {access,authenticated}=useRemoteSession();const [online,setOnline]=useState(navigator.onLine),[consent,setConsent]=useState(false),[gapConsent,setGapConsent]=useState(false),[question,setQuestion]=useState(''),[busy,setBusy]=useState(false),[answer,setAnswer]=useState<Answer|null>(null),[mode,setMode]=useState('auto'),[ready,setReady]=useState(false),[useModel,setUseModel]=useState(false),[suggestion,setSuggestion]=useState(''),[gapMessage,setGapMessage]=useState('');
- useEffect(()=>{let live=true;const sync=()=>setOnline(navigator.onLine);window.addEventListener('online',sync);window.addEventListener('offline',sync);void localModelReady().then(v=>{if(live)setReady(v);});return()=>{live=false;window.removeEventListener('online',sync);window.removeEventListener('offline',sync);};},[]);
+ const {access,authenticated}=useRemoteSession();const [consent,setConsent]=useState(false),[gapConsent,setGapConsent]=useState(false),[question,setQuestion]=useState(''),[busy,setBusy]=useState(false),[answer,setAnswer]=useState<Answer|null>(null),[mode,setMode]=useState('auto'),[ready,setReady]=useState(false),[useModel,setUseModel]=useState(false),[suggestion,setSuggestion]=useState(''),[gapMessage,setGapMessage]=useState('');
+ useEffect(()=>{let live=true;void localModelReady().then(v=>{if(live)setReady(v);});return()=>{live=false;};},[]);
  useEffect(()=>{if(!authenticated){setConsent(false);setGapConsent(false);}},[authenticated]);
- const allowed=remoteConfigured&&online&&access?.aiEnabled===true;
- const canSuggest=remoteConfigured&&online&&(access?.eligible===true||access?.admin===true);
- const suggest=async(topic:string,reason:'missing'|'claimed')=>{if(!canSuggest||!gapConsent||!topic)return;try{const r=await remoteAction<{data:{ok:boolean;limited?:boolean}}> ('gap_submit',{topic,reason,consent:true});setGapMessage(r.data.ok?t('Assunto registrado para revisão editorial.','Topic submitted for editorial review.','Tema enviado para revisión editorial.'):t('Limite de sugestões atingido.','Suggestion limit reached.','Límite de sugerencias alcanzado.'));}catch{setGapMessage(t('Não foi possível registrar agora.','Could not submit now.','No se pudo registrar ahora.'));}};
- const submit=async()=>{if(busy||!question.trim())return;setBusy(true);setAnswer(null);setGapMessage('');const topic=exactTopic(question);setSuggestion(topic?.id||'');try{
+ const [resources,setResources]=useState(snapshot),[allowOtherNetwork,setAllowOtherNetwork]=useState(false);
+ const running=useRef<AbortController|null>(null),lastRemote=useRef(-Infinity),lastSuggestion=useRef(-Infinity);
+ useEffect(()=>{const sync=()=>{const s=snapshot();setResources(s);if(!s.visible||!s.online||s.saveData){running.current?.abort();setAllowOtherNetwork(false);} };const dispose=watchResources(sync);return()=>{dispose();running.current?.abort();};},[]);
+ const networkAllowed=remotePermitted(resources,allowOtherNetwork);
+ const allowed=remoteConfigured&&networkAllowed&&access?.aiEnabled===true;
+ const canSuggest=remoteConfigured&&networkAllowed&&(access?.eligible===true||access?.admin===true);
+ const suggest=async(topic:string,reason:'missing'|'claimed')=>{if(!canSuggest||!gapConsent||!topic||!remotePermitted(snapshot(),allowOtherNetwork)||!cooldown(lastSuggestion.current,15000))return;lastSuggestion.current=Date.now();try{const r=await remoteAction<{data:{ok:boolean;limited?:boolean}}> ('gap_submit',{topic,reason,consent:true});setGapMessage(r.data.ok?t('Assunto registrado para revisão editorial.','Topic submitted for editorial review.','Tema enviado para revisión editorial.'):t('Limite de sugestões atingido.','Suggestion limit reached.','Límite de sugerencias alcanzado.'));}catch{setGapMessage(t('Não foi possível registrar agora.','Could not submit now.','No se pudo registrar ahora.'));}};
+ const submit=async()=>{if(busy||running.current||!question.trim()||document.visibilityState!=='visible')return;const controller=new AbortController();running.current=controller;setBusy(true);setAnswer(null);setGapMessage('');const topic=exactTopic(question);setSuggestion(topic?.id||'');try{
   const matches=localLibraryResults(question,catalog,locale);
-  const showLocal=(picked:KnowledgeDoc)=>setAnswer({status:'ready',answer:picked.summary||picked.body.slice(0,500),route:picked.route,title:picked.title,engine:'local'});
+  const showLocal=(picked:KnowledgeDoc)=>{if(controller.signal.aborted)return;setAnswer({status:'ready',answer:picked.summary||picked.body.slice(0,500),route:picked.route,title:picked.title,engine:'local'});};
   // Auto always tries public local material first. Browser model receives only the canonical topic and public excerpts.
-  if(matches.length&&mode!=='cloud'){const picked=useModel&&ready&&topic?await rankLocally(topic.label,matches):matches[0];if(picked){showLocal(picked);return;}}
+  if(matches.length&&mode!=='cloud'){const picked=useModel&&ready&&topic&&localPermitted(snapshot())?await rankLocally(topic.label,matches,controller.signal):matches[0];if(picked){showLocal(picked);return;}}
   if(!topic){if(matches.length)showLocal(matches[0]);else setAnswer({status:'out_of_scope'});return;}
-  if(allowed&&consent&&mode!=='local'){
-   try{const r=await remoteAction<Answer>('ask',{id:crypto.randomUUID(),question:topic.label,consent:true,gapConsent});if(r.status==='ready'){setAnswer({...r,engine:'cloud'});return;}if(matches.length){showLocal(matches[0]);return;}setAnswer({status:r.status});return;}catch{if(matches.length){showLocal(matches[0]);return;}setAnswer({status:'unavailable'});return;}
+  if(allowed&&consent&&mode!=='local'&&remotePermitted(snapshot(),allowOtherNetwork)&&cooldown(lastRemote.current,RESOURCE_LIMITS.remoteCooldownMs)&&!controller.signal.aborted){
+   lastRemote.current=Date.now();
+   try{const r=await remoteAction<Answer>('ask',{id:crypto.randomUUID(),question:topic.label,consent:true,gapConsent});if(controller.signal.aborted)return;if(r.status==='ready'){setAnswer({...r,engine:'cloud'});return;}if(matches.length){showLocal(matches[0]);return;}setAnswer({status:r.status});return;}catch{if(matches.length){showLocal(matches[0]);return;}setAnswer({status:'unavailable'});return;}
   }
   if(matches.length){showLocal(matches[0]);return;}
   setAnswer({status:'no_context'});if(canSuggest&&gapConsent&&mode!=='local')await suggest(topic.id,'missing');
- }catch{setAnswer({status:'unavailable'});}finally{setBusy(false);setQuestion('');}};
+ }catch{if(!controller.signal.aborted)setAnswer({status:'unavailable'});}finally{if(running.current===controller)running.current=null;setBusy(false);setQuestion('');}};
  return <section className="chat-preview-thread" aria-label={t('Assistente online','Online assistant','Asistente en línea')}><h3>{t('Assistente híbrida do acervo','Hybrid library assistant','Asistente híbrida del catálogo')}</h3><p role="status">{t('Somente materiais do Ludicamente. A busca local não utiliza tokens de provedores.','Only Ludicamente resources. Local search uses no provider tokens.','Solo materiales de Ludicamente. La búsqueda local no consume tokens externos.')}</p>
  <label>{t('Motor de busca','Search engine','Motor de búsqueda')}<select value={mode} onChange={e=>setMode(e.target.value)} disabled={busy}><option value="auto">{t('Automático: local primeiro','Automatic: local first','Automático: local primero')}</option><option value="local">{t('Somente local / offline','Local / offline only','Solo local / sin conexión')}</option><option value="cloud">{t('Acervo online (quando autorizado)','Online library (when authorized)','Catálogo en línea (si autorizado)')}</option></select></label>
+ <p>{t('Economia de recursos ativa: nenhuma instalação automática de IA; processamento local primeiro e consultas externas limitadas.','Resource saving active: no automatic AI installation; local first and limited external queries.','Ahorro activo: sin instalación automática de IA; primero local y consultas externas limitadas.')}</p>
+ {resources.online&&!resources.saveData&&!['wifi','ethernet'].includes(resources.type||'')&&<label><input type="checkbox" checked={allowOtherNetwork} disabled={busy} onChange={e=>setAllowOtherNetwork(e.target.checked)}/>{t('Permitir consultas online nesta rede (pode consumir dados móveis)','Allow online searches on this network (may use mobile data)','Permitir consultas en esta red (puede consumir datos móviles)')}</label>}
  {ready?<label><input type="checkbox" checked={useModel} onChange={e=>setUseModel(e.target.checked)} disabled={busy}/>{t('Usar modelo local já instalado no navegador para selecionar materiais','Use installed browser model to select resources','Usar modelo local instalado para seleccionar materiales')}</label>:<p>{t('Modelo local indisponível neste navegador. A pesquisa no acervo continua disponível.','Local model unavailable in this browser. Library search remains available.','Modelo local no disponible. La búsqueda sigue disponible.')}</p>}
  {remoteConfigured&&<details><summary>{t('Conta e permissões online','Online account and permissions','Cuenta y permisos en línea')}</summary><LudiRemoteSession/></details>}
  {allowed&&<label><input type="checkbox" checked={consent} onChange={e=>setConsent(e.target.checked)}/>{t('Sou adulto autorizado e permito consultar a IA externa somente por tema do acervo. Não incluirei dados pessoais.','I am an authorized adult and permit external AI by library topic only. No personal information.','Soy adulto autorizado y permito IA externa solo por tema. Sin datos personales.')}</label>}

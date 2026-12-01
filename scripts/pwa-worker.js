@@ -16,20 +16,28 @@ async function updateAllowed(){
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
-    const existing=(await caches.keys()).some(n=>n.startsWith(prefix)&&n!==cacheName);
+    const previous=(await caches.keys()).filter(n=>n.startsWith(prefix)&&n!==cacheName);
+    const existing=previous.length>0;
     // Older installed versions did not store a network policy. Allow their one-time migration;
     // subsequent updates must honor the stored policy, including unknown connection types.
     const hasPolicy=!!await (await caches.open(policyCache)).match(new URL('network-policy',root));
     const gated=existing&&hasPolicy;
-    if(gated&&!await updateAllowed())throw Error('Awaiting permitted network');
+    const shellAllowed=()=>self.navigator.onLine!==false&&!self.navigator.connection?.saveData&&self.navigator.connection?.type!=='cellular'&&!['slow-2g','2g'].includes(self.navigator.connection?.effectiveType||'');
+    if(gated?!await updateAllowed():!shellAllowed())throw Error('Awaiting permitted network');
     const cache = await caches.open(cacheName);
     const abort=new AbortController();
-    const changed=()=>{if(gated)void updateAllowed().then(ok=>{if(!ok)abort.abort();});};
+    const changed=()=>{void (gated?updateAllowed():Promise.resolve(shellAllowed())).then(ok=>{if(!ok)abort.abort();});};
     self.navigator.connection?.addEventListener('change',changed);
     try{
       for(const url of allowed){
-        if(gated&&!await updateAllowed())throw Error('Awaiting permitted network');
-        const response=await fetch(url,{cache:'reload',credentials:'omit',redirect:'error',signal:abort.signal});
+        if(gated?!await updateAllowed():!shellAllowed())throw Error('Awaiting permitted network');
+        // Reuse immutable Vite fingerprinted assets only; fixed paths must revalidate.
+        let reused=false;
+        if(/\/assets\/[^/]+-[\w-]{6,}\.(?:js|css|webp|png|svg|woff2?|jpg|jpeg|mp3|ogg|wav)$/.test(new URL(url).pathname)){
+          for(const name of previous){const old=await (await caches.open(name)).match(url);if(old?.status===200){await cache.put(url,old);reused=true;break;}}
+        }
+        if(reused)continue;
+        const response=await fetch(url,{cache:'no-cache',credentials:'omit',redirect:'error',signal:abort.signal});
         if(!response.ok||response.status!==200)throw Error('Incomplete core');
         await cache.put(url,response);
       }

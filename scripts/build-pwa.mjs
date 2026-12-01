@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { gzipSync } from 'node:zlib';
 import { join } from 'node:path';
 
 const dist = process.argv[2] || 'dist';
@@ -16,6 +17,16 @@ const assets = readdirSync(join(dist, 'assets'), { withFileTypes: true })
   .map(entry => `assets/${entry.name}`).sort();
 if (!assets.some(file => file.endsWith('.js')) || !assets.some(file => file.endsWith('.css'))) throw Error('Build PWA sem JS ou CSS');
 const files = ['index.html', 'manifest.webmanifest', 'ludi-face.webp', 'pwa-icon.svg', 'pwa-icon-192.svg', 'pwa-maskable.svg', 'pwa-icon-192.png', 'pwa-icon-512.png', 'pwa-maskable-512.png', 'offline-pack.json', 'dino.svg', 'equipe-marcos.webp', 'equipe-thaynara.webp', ...assets];
+// Mandatory shared web/PWA budgets; no models, optional PDFs or videos in the application shell.
+const sizes=files.map(file=>({file,bytes:readFileSync(join(dist,file)).length}));
+const sum=sizes.reduce((n,r)=>n+r.bytes,0);
+const gzipTotal=assets.filter(x=>/\.(js|css)$/.test(x)).reduce((n,x)=>n+gzipSync(readFileSync(join(dist,x))).length,0);
+const js=assets.find(x=>/\/index-[\w-]+\.js$/.test(x));const css=assets.find(x=>/\/index-[\w-]+\.css$/.test(x));
+if(!js||!css)throw Error('Entradas JS/CSS não localizadas para orçamento');
+const initialJS=gzipSync(readFileSync(join(dist,js))).length,initialCSS=gzipSync(readFileSync(join(dist,css))).length;
+const report={initialJS,initialCSS,gzipTotal,coreBytes:sum,largest:sizes.sort((a,b)=>b.bytes-a.bytes).slice(0,5)};
+console.log('LUDI_RESOURCE_BUDGET '+JSON.stringify(report));
+if(initialJS>350*1024||initialCSS>40*1024||gzipTotal>680*1024||sum>3*1024*1024||sizes.some(x=>x.bytes>1024*1024))throw Error('Orçamento obrigatório de recursos excedido. Otimize antes de publicar.');
 const worker = readFileSync(new URL('./pwa-worker.js', import.meta.url), 'utf8');
 const hash = createHash('sha256').update(worker);
 for (const file of files) hash.update(file).update(readFileSync(join(dist, file)));

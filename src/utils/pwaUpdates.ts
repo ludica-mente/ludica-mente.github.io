@@ -1,6 +1,7 @@
 import {canAutoDownload,networkInfo,packMode,persistWorkerMode} from './offlinePack';
+import {RESOURCE_LIMITS,cooldown,firstShellPermitted,snapshot} from './resourcePolicy';
 export type UpdateState='idle'|'checking'|'downloading'|'ready'|'current'|'paused'|'error';
-let state:UpdateState='idle', busy=false, manualUntil=0;
+let state:UpdateState='idle', busy=false, manualUntil=0,lastAutomatic=-Infinity;
 const listeners=new Set<(s:UpdateState)=>void>();
 const publish=(s:UpdateState)=>{state=s;listeners.forEach(fn=>fn(s));};
 export const updateState=()=>state;
@@ -14,7 +15,7 @@ export async function checkUpdate(manual=false){
   try{const cache=await caches.open('ludicamente-network-policy:'+new URL('.',document.baseURI).pathname);await cache.put(new URL('manual-update',document.baseURI),new Response(String(manualUntil)));}catch{}
  }
  if(!allowed()){publish('paused');return;}
- if(busy)return;busy=true;
+ if(busy)return;if(!manual&&(!cooldown(lastAutomatic,RESOURCE_LIMITS.updateCooldownMs)||document.visibilityState!=='visible'))return;if(!manual)lastAutomatic=Date.now();busy=true;
  try{
   const r=await navigator.serviceWorker.getRegistration();if(!r){publish('error');return;}
   publish('checking');await persistWorkerMode(packMode());if(!r.waiting)await r.update();
@@ -33,6 +34,8 @@ export function setupUpdates(){
   window.addEventListener('online',auto);window.addEventListener('appinstalled',auto);document.addEventListener('visibilitychange',auto);networkInfo()?.addEventListener('change',auto);window.addEventListener('focus',auto);window.addEventListener('ludi-pack-mode',auto);
   auto();
  };
- const start=()=>{void navigator.serviceWorker.getRegistration().then(r=>r||navigator.serviceWorker.register(new URL('./sw.js',document.baseURI))).then(attach).catch(()=>publish('error'));};
+ let starting=false,attached=false;
+ const start=()=>{if(starting||attached)return;starting=true;void navigator.serviceWorker.getRegistration().then(async r=>{if(!r&&!firstShellPermitted(snapshot())){publish('paused');return;}return r||navigator.serviceWorker.register(new URL('./sw.js',document.baseURI));}).then(r=>{if(r&&!attached){attached=true;attach(r);}}).catch(()=>publish('error')).finally(()=>{starting=false;});};
+ window.addEventListener('online',start);document.addEventListener('visibilitychange',start);networkInfo()?.addEventListener('change',start);
  if(document.readyState==='complete')start();else window.addEventListener('load',start,{once:true});
 }

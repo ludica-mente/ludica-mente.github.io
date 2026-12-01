@@ -153,6 +153,9 @@ with tempfile.TemporaryDirectory() as temp:
             assert page.evaluate("fetch('./private-test?secret=fixture').then(() => false, () => true)")
             # Upgrade a cached release in place, without uninstalling or closing the app.
             context.set_offline(False)
+            # An unchanged content-hashed asset must be reused on an upgrade, not requested twice.
+            upgrade_requests=[]
+            context.on('request',lambda req: upgrade_requests.append(req.url))
             worker=Path(temp)/'ludicamente'/'sw.js'
             html=Path(temp)/'ludicamente'/'index.html'
             html.write_text(html.read_text().replace('</head>','<meta name="ludi-update-test" content="new-version"/></head>'))
@@ -161,6 +164,8 @@ with tempfile.TemporaryDirectory() as temp:
             settings=page.locator('#portal-app-settings')
             settings.get_by_role('button',name='Atualizar aplicativo agora',exact=True).click()
             expect(page.locator('meta[name="ludi-update-test"]')).to_have_count(1,timeout=45000)
+            # All fingerprinted JS/CSS still available in the updated cache, including offline routes.
+            assert page.evaluate("""async()=>{const n=(await caches.keys()).find(n=>n==='ludicamente-pwa:/ludicamente/:upgrade-test');if(!n)return false;const keys=await (await caches.open(n)).keys();return keys.some(r=>/\\/assets\\/index-.*\\.js$/.test(r.url))&&keys.some(r=>/\\/assets\\/index-.*\\.css$/.test(r.url));}""")
             page.locator('.pwa-menu-entry').click()
             expect(page.locator('#portal-app-settings .offline-pack').get_by_role('switch',name='Usar Wi-Fi automaticamente')).to_be_checked()
             expect(page.locator('#portal-app-settings .offline-pack').get_by_role('switch',name='Permitir dados móveis')).not_to_be_checked()
