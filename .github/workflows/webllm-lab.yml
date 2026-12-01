@@ -49,6 +49,10 @@ jobs:
         run: python -m pip install playwright==1.57.0 && python -m playwright install --with-deps chromium
       - name: Native WebLLM cache test in offline Chromium with strict CSP
         run: python browser-native-cache.py
+      - name: Stage full worker and pinned digest for static frame
+        run: node build-isolated-frame.mjs
+      - name: Full isolated WebLLM worker in Chromium
+        run: python browser-isolated-frame.py
       - name: Dependency advisory check
         run: npm audit --omit=dev --audit-level=high
       - uses: actions/upload-artifact@v4

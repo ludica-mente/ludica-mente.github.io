@@ -16,6 +16,11 @@ worker.onmessage=async({data:m})=>{
  if(busy){reply(m.id,'busy');return;}
  busy=true;
  try{
+  // Explicit LAB diagnostic: imports real runtime, without GPU initialization, weights or inference.
+  if(m.action==='inspect-runtime'){
+   const {MLCEngine}=await import('@mlc-ai/web-llm');
+   reply(m.id,typeof MLCEngine==='function'?'runtime-ready':'failed');return;
+  }
   if(m.action==='load'){
    if(loaded){reply(m.id,'already-loaded');return;}
    const model=(APPROVED_MODELS as readonly any[]).find(x=>x.manifest.id===m.modelId);
