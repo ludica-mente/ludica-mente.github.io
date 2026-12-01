@@ -12,10 +12,12 @@ async function verified(name){
 let session,fixture,weights,tokenizer,eos,heads;
 const read=async name=>JSON.parse(new TextDecoder().decode(await verified(name)));
 self.stage=async()=>{
- const start=performance.now();
+ const start=performance.now();self.postMessage({phase:'stage-start'});
  // Runtime JS files are also verified by the harness before launch.
+ self.postMessage({phase:'fetch-runtime'});
  const wasm=await verified('ort-wasm-simd-threaded.wasm');
  const model=await verified('model.onnx');
+ self.postMessage({phase:'model-verified'});
  fixture=await read('fixture.json');
  const spec=await read('tokenizer.json'),cfg=await read('tokenizer_config.json');
  tokenizer=new Tokenizer(spec,cfg);eos=spec.added_tokens.find(x=>x.content==='</s>')?.id;
@@ -27,7 +29,7 @@ self.stage=async()=>{
  ort.env.wasm.numThreads=1;ort.env.wasm.proxy=false;
  ort.env.wasm.wasmPaths=new URL('./',location.href).href;
  ort.env.wasm.wasmBinary=new Uint8Array(wasm);
- const tick=performance.now();
+ const tick=performance.now();self.postMessage({phase:'session-create'});
  session=await ort.InferenceSession.create(new Uint8Array(model),{executionProviders:['wasm'],graphOptimizationLevel:'all'});
  return {stageMs:performance.now()-start,sessionMs:performance.now()-tick,inputs:session.inputNames,version:ort.env.versions.web,threads:ort.env.wasm.numThreads,cases:fixture.cases.length,intentCases:fixture.intent.length};
 };
@@ -138,3 +140,6 @@ self.onmessage=async({data:m})=>{
  }catch(e){self.postMessage({id:m.id,error:String(e?.message??e)});}
  finally{busy=false;}
 };
+
+// Register handler before signaling readiness, including completion of top-level await.
+self.postMessage({ready:true});

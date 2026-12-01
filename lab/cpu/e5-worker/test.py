@@ -38,7 +38,8 @@ with http.server.ThreadingHTTPServer(("127.0.0.1",0),functools.partial(Handler,d
     with sync_playwright() as p:
         browser=p.chromium.launch(args=["--disable-gpu","--disable-unsafe-webgpu"])
         ctx=browser.new_context(service_workers="block");page=ctx.new_page()
-        page.on("console",lambda msg:print("BROWSER "+msg.type+" "+msg.text[:1000],flush=True) if msg.type in ("error","warning") else None)
+        page.on("console",lambda msg:print("BROWSER "+msg.type+" "+msg.text[:1000],flush=True) if msg.type in ("error","warning") or msg.text.startswith("WORKER_PHASE") else None)
+        page.on("pageerror",lambda err:print("PAGE_ERROR "+str(err),flush=True))
         page.set_default_timeout(120000)
         thread=threading.Thread(target=sample,daemon=True);thread.start()
         try:
@@ -63,4 +64,5 @@ with http.server.ThreadingHTTPServer(("127.0.0.1",0),functools.partial(Handler,d
             page.evaluate("closeSession()")
             print("LUDI_WORKER24_RUN "+json.dumps({"cases":len(rows),"embeddings":len(result["records"]),"intentCases":len(result["intent"]),"sessionAssertions":result["sessionAssertions"],"totalMs":result["totalMs"],"meanMs":sum(r["ms"] for r in rows)/len(rows),"maxMs":max(r["ms"] for r in rows),"peakSamplePssKiB":max(x[0] for x in samples),"maxChromiumProcesses":max(x[1] for x in samples),"serverStopped":True,"requestsAfterStaging":len(attempted),"namespace":"loopback-only","pretokenized":False}),flush=True)
         finally:
+            (logs/"worker-requests.json").write_text(json.dumps(requests))
             stop.set();thread.join(timeout=2);browser.close()

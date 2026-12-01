@@ -1,21 +1,27 @@
 // Laboratory controller. Cancellation terminates the worker.
-let worker=null,seq=0,pending=null,closed=false,startedResolve=null,late=0;
+let worker=null,seq=0,pending=null,closed=false,startedResolve=null,late=0,readyReject=null,readyTimer=null;
 function dispose(reason){
  closed=true;
+ clearTimeout(readyTimer);if(readyReject){const reject=readyReject;readyReject=null;reject(Error(reason));}
  if(worker){worker.terminate();worker=null;}
  if(pending){const p=pending;pending=null;clearTimeout(p.timer);p.reject(Error(reason));}
 }
-function create(){
+async function create(){
  if(worker||closed)throw Error('already started or closed');
  worker=new Worker('./worker.mjs',{type:'module'});
+ return await new Promise((resolve,reject)=>{
+ readyReject=reject;readyTimer=setTimeout(()=>dispose('worker-ready-timeout'),15000);
  worker.onmessage=({data:m})=>{
+  if(m?.ready===true&&readyReject){clearTimeout(readyTimer);readyReject=null;resolve();return;}
+  if(m?.phase){console.log('WORKER_PHASE '+m.phase);return;}
   if(!pending||m.id!==pending.id){late++;return;}
   if(m.started){startedResolve?.();return;}
   const p=pending;pending=null;clearTimeout(p.timer);
   if(m.error)p.reject(Error(m.error));else p.resolve(m.value);
  };
- worker.onerror=()=>dispose('worker-error');
+ worker.onerror=e=>{console.error('WORKER_ERROR '+(e.message||'unknown'));dispose('worker-error');};
  worker.onmessageerror=()=>dispose('message-error');
+ });
 }
 function command(op,timeout=120000){
  if(!worker||closed)return Promise.reject(Error('closed'));
@@ -25,7 +31,7 @@ function command(op,timeout=120000){
   pending={id,resolve,reject,timer};worker.postMessage({id,op});
  });
 }
-window.stage=async()=>{create();return await command('stage');};
+window.stage=async()=>{await create();return await command('stage');};
 window.runOffline=async()=>{if(navigator.onLine)throw Error('offline only');return await command('run');};
 window.cancelTests=async()=>{
  const begin=performance.now();let n=0;
