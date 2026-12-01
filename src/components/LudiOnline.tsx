@@ -16,7 +16,7 @@ export function LudiOnline({locale,catalog,onSelect}:{locale:Locale;catalog:Know
  useEffect(()=>{if(!authenticated){setConsent(false);setGapConsent(false);}},[authenticated]);
  const [resources,setResources]=useState(snapshot),[allowOtherNetwork,setAllowOtherNetwork]=useState(false);
  const running=useRef<AbortController|null>(null),lastRemote=useRef(-Infinity),lastSuggestion=useRef(-Infinity);
- useEffect(()=>{const sync=()=>{const s=snapshot();setResources(s);if(!s.visible||!s.online||s.saveData){running.current?.abort();setAllowOtherNetwork(false);} };const dispose=watchResources(sync);return()=>{dispose();running.current?.abort();};},[]);
+ useEffect(()=>{const sync=(event?:Event)=>{const s=snapshot();setResources(s);if(event?.type==='pagehide'||!s.visible||s.saveData||!s.online||['slow-2g','2g'].includes(s.effectiveType||'')||event?.type==='change'){running.current?.abort();setAllowOtherNetwork(false);} };const dispose=watchResources(sync);return()=>{dispose();running.current?.abort();};},[]);
  const networkAllowed=remotePermitted(resources,allowOtherNetwork);
  const allowed=remoteConfigured&&networkAllowed&&access?.aiEnabled===true;
  const canSuggest=remoteConfigured&&networkAllowed&&(access?.eligible===true||access?.admin===true);
@@ -29,7 +29,7 @@ export function LudiOnline({locale,catalog,onSelect}:{locale:Locale;catalog:Know
   if(!topic){if(matches.length)showLocal(matches[0]);else setAnswer({status:'out_of_scope'});return;}
   if(allowed&&consent&&mode!=='local'&&remotePermitted(snapshot(),allowOtherNetwork)&&cooldown(lastRemote.current,RESOURCE_LIMITS.remoteCooldownMs)&&!controller.signal.aborted){
    lastRemote.current=Date.now();
-   try{const r=await remoteAction<Answer>('ask',{id:crypto.randomUUID(),question:topic.label,consent:true,gapConsent});if(controller.signal.aborted)return;if(r.status==='ready'){setAnswer({...r,engine:'cloud'});return;}if(matches.length){showLocal(matches[0]);return;}setAnswer({status:r.status});return;}catch{if(matches.length){showLocal(matches[0]);return;}setAnswer({status:'unavailable'});return;}
+   try{const r=await remoteAction<Answer>('ask',{id:crypto.randomUUID(),question:topic.label,consent:true,gapConsent},controller.signal);if(controller.signal.aborted)return;if(r.status==='ready'){setAnswer({...r,engine:'cloud'});return;}if(matches.length){showLocal(matches[0]);return;}setAnswer({status:r.status});return;}catch{if(controller.signal.aborted)return;if(matches.length){showLocal(matches[0]);return;}setAnswer({status:'unavailable'});return;}
   }
   if(matches.length){showLocal(matches[0]);return;}
   setAnswer({status:'no_context'});if(canSuggest&&gapConsent&&mode!=='local')await suggest(topic.id,'missing');

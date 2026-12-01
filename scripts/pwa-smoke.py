@@ -4,6 +4,8 @@ from pathlib import Path
 from functools import partial
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from playwright.sync_api import sync_playwright, expect
+from urllib.parse import urlsplit
+import re
 
 source = Path(sys.argv[1] if len(sys.argv) > 1 else 'dist')
 assert (source / 'sw.js').is_file(), 'Run the PWA build first.'
@@ -16,7 +18,12 @@ with tempfile.TemporaryDirectory() as temp:
     fixture.write_bytes(payload)
     pack=Path(temp)/'ludicamente'/'offline-pack.json'
     pack.write_text(json.dumps({'version':1,'entries':[{'path':'materiais/offline-test.pdf','title':'PDF de teste offline','kind':'pdf','bytes':len(payload),'sha256':hashlib.sha256(payload).hexdigest(),'mime':'application/pdf'}]}))
-    server = ThreadingHTTPServer(('127.0.0.1', 0), partial(SimpleHTTPRequestHandler, directory=temp))
+    served_paths=[]
+    class RecordingHandler(SimpleHTTPRequestHandler):
+        def do_GET(self):
+            served_paths.append(urlsplit(self.path).path)
+            super().do_GET()
+    server = ThreadingHTTPServer(('127.0.0.1', 0), partial(RecordingHandler, directory=temp))
     threading.Thread(target=server.serve_forever, daemon=True).start()
     base = f'http://127.0.0.1:{server.server_port}/ludicamente/'
     try:
@@ -68,6 +75,18 @@ with tempfile.TemporaryDirectory() as temp:
             expect(unknown.locator('#portal-app-settings').get_by_text('Se o aplicativo já estiver instalado',exact=False)).to_be_visible()
             expect(unknown.locator('.offline-pack')).to_have_count(0)
             unknown_context.close()
+            # Known data saver on first visit must not fetch the offline shell automatically.
+            saver=browser.new_context()
+            sp=saver.new_page()
+            sp.add_init_script("Object.defineProperty(navigator,'connection',{value:Object.assign(new EventTarget(),{saveData:true,type:'cellular',effectiveType:'4g'}),configurable:true})")
+            sp.goto(base+'#inicio')
+            expect(sp.locator('main')).to_be_visible()
+            sp.wait_for_load_state('load')
+            assert sp.evaluate("async()=>!(await navigator.serviceWorker.getRegistration())")
+            sp.locator('.ia-fab').click()
+            expect(sp.locator('.chat-preview-thread textarea')).to_be_enabled()
+            assert not sp.locator('.chat-preview-thread').get_by_text('Permitir consultas online nesta rede',exact=False).count()
+            saver.close()
             # Simulate an installed app on reload, including all later offline/upgrade checks.
             page.add_init_script("Object.defineProperty(navigator,'standalone',{value:true,configurable:true})")
             page.reload()
@@ -154,8 +173,7 @@ with tempfile.TemporaryDirectory() as temp:
             # Upgrade a cached release in place, without uninstalling or closing the app.
             context.set_offline(False)
             # An unchanged content-hashed asset must be reused on an upgrade, not requested twice.
-            upgrade_requests=[]
-            context.on('request',lambda req: upgrade_requests.append(req.url))
+            before_upgrade=len(served_paths)
             worker=Path(temp)/'ludicamente'/'sw.js'
             html=Path(temp)/'ludicamente'/'index.html'
             html.write_text(html.read_text().replace('</head>','<meta name="ludi-update-test" content="new-version"/></head>'))
@@ -164,6 +182,18 @@ with tempfile.TemporaryDirectory() as temp:
             settings=page.locator('#portal-app-settings')
             settings.get_by_role('button',name='Atualizar aplicativo agora',exact=True).click()
             expect(page.locator('meta[name="ludi-update-test"]')).to_have_count(1,timeout=45000)
+            # Verify actual HTTP traffic at the origin, not just browser fetch events.
+            assert not [path for path in served_paths[before_upgrade:] if re.search(r'/assets/[^/]+-[\w-]{6,}\.(js|css|webp|png|svg|woff2?|jpg|jpeg|mp3|ogg|wav)
+            assert page.evaluate("""async()=>{const n=(await caches.keys()).find(n=>n==='ludicamente-pwa:/ludicamente/:upgrade-test');if(!n)return false;const keys=await (await caches.open(n)).keys();return keys.some(r=>/\\/assets\\/index-.*\\.js$/.test(r.url))&&keys.some(r=>/\\/assets\\/index-.*\\.css$/.test(r.url));}""")
+            page.locator('.pwa-menu-entry').click()
+            expect(page.locator('#portal-app-settings .offline-pack').get_by_role('switch',name='Usar Wi-Fi automaticamente')).to_be_checked()
+            expect(page.locator('#portal-app-settings .offline-pack').get_by_role('switch',name='Permitir dados móveis')).not_to_be_checked()
+            expect(page.locator('#portal-app-settings .offline-pack').get_by_role('button',name='Abrir offline',exact=True)).to_be_visible()
+            browser.close()
+            print('PWA: manifesto, elegibilidade Chromium, escopo, cache permitido e recarga offline OK.')
+    finally:
+        server.shutdown()
+,path)], served_paths[before_upgrade:]
             # All fingerprinted JS/CSS still available in the updated cache, including offline routes.
             assert page.evaluate("""async()=>{const n=(await caches.keys()).find(n=>n==='ludicamente-pwa:/ludicamente/:upgrade-test');if(!n)return false;const keys=await (await caches.open(n)).keys();return keys.some(r=>/\\/assets\\/index-.*\\.js$/.test(r.url))&&keys.some(r=>/\\/assets\\/index-.*\\.css$/.test(r.url));}""")
             page.locator('.pwa-menu-entry').click()

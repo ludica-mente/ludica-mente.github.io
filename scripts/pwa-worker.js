@@ -11,7 +11,7 @@ async function updateAllowed(){
  const mode=await policy.match(new URL('network-policy',root)).then(r=>r?.text());
  const confirmedUntil=Number(await policy.match(new URL('manual-update',root)).then(r=>r?.text())||0);
  const conn=self.navigator.connection;
- return self.navigator.onLine!==false&&!conn?.saveData&&(mode==='any'||(mode==='wifi'&&['wifi','ethernet'].includes(conn?.type))||(Date.now()<confirmedUntil&&conn?.type!=='cellular'));
+ return self.navigator.onLine!==false&&!conn?.saveData&&!['slow-2g','2g'].includes(conn?.effectiveType||'')&&(mode==='any'||(mode==='wifi'&&['wifi','ethernet'].includes(conn?.type))||(Date.now()<confirmedUntil&&conn?.type!=='cellular'));
 }
 
 self.addEventListener('install', event => {

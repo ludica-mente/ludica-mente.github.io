@@ -13,9 +13,9 @@ const notify=()=>listeners.forEach(fn=>fn());
 export const subscribeRemote=(fn:()=>void)=>{listeners.add(fn);return()=>{listeners.delete(fn);};};
 export const signedIn=()=>!!session&&Date.now()<session.expires;
 export function signOut(){session=null;primedFactors=null;notify();}
-async function request(path:string,body:unknown,token?:string,method='POST'){
+async function request(path:string,body:unknown,token?:string,method='POST',signal?:AbortSignal){
  if(!remoteConfigured)throw Error('Serviço não configurado.');
- const res=await fetch(url+path,{method,headers:{apikey:key,'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:body===undefined?undefined:JSON.stringify(body),cache:'no-store',redirect:'error',credentials:'omit',signal:AbortSignal.timeout(25000)});
+ const res=await fetch(url+path,{method,headers:{apikey:key,'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:body===undefined?undefined:JSON.stringify(body),cache:'no-store',redirect:'error',credentials:'omit',signal:signal?AbortSignal.any([signal,AbortSignal.timeout(25000)]):AbortSignal.timeout(25000)});
  const data=await res.json().catch(()=>null);
  if(!res.ok){if(res.status===401&&token)signOut();throw Error('Solicitação não concluída.'+(typeof data?.ref==='string'?' Ref. '+data.ref:''));}
  return data;
@@ -28,9 +28,9 @@ export async function signIn(email:string,password:string,prepareMfa=false){
  if(prepareMfa){const current=session.token;const promise=fetchVerifiedTotp(current);void promise.catch(()=>{});primedFactors={token:current,expires:Date.now()+15000,promise};}
  notify();
 }
-export async function remoteAction<T=unknown>(action:string,payload:Record<string,unknown>={}):Promise<T>{
+export async function remoteAction<T=unknown>(action:string,payload:Record<string,unknown>={},signal?:AbortSignal):Promise<T>{
  if(!signedIn()||!session){signOut();throw Error('Entre novamente.');}
- return request('/functions/v1/ludi-api',{...payload,action},session.token);
+ return request('/functions/v1/ludi-api',{...payload,action},session.token,'POST',signal);
 }
 export const remoteStatus=()=>remoteAction<RemoteStatus>('status');
 
