@@ -3,6 +3,7 @@ import {PortalIcon,type PortalIconName} from './PortalIcon';
 import {revealAdminView} from './admin/navigation';
 import {ModuleScreen} from './admin/ModuleScreen';
 import {AccessScreen} from './admin/AccessScreen';
+import {ContentGapScreen} from './admin/ContentGapScreen';
 import {VideoAdmin} from './admin/VideoAdmin';
 import {OperationsScreen} from './admin/OperationsScreen';
 import {AdminConnected} from './AdminConnected';
@@ -36,7 +37,7 @@ const custom:Record<number,Pane[]>={
  1:[extra('videos','Vídeos e playlists','editorial','Cadastrar, editar, revisar e arquivar links.'),extra('texts','Textos educativos','owner','Criar e editar textos para revisão.'),extra('editorial','Revisão editorial e PDFs','editorial','Aprovação, arquivos privados e manifesto.'),extra('inventory','Catálogo publicado','owner','Inventário do código, somente leitura.')],
  2:[extra('family-inventory','Ferramentas publicadas','owner','Consultar ferramentas e áreas familiares existentes.')],
  3:[],
- 4:[extra('providers','Provedores e grupos de cotas','owner','Cadastrar, editar e rotacionar integrações.'),extra('ai-operations','Revisões e configuração global','ai','Cotas, estratégia e verificação de cobrança.'),extra('ai-monitor','Consumo e monitoramento','owner','Consultar consumo real e geração.')],
+ 4:[extra('providers','Provedores e grupos de cotas','owner','Cadastrar, editar e rotacionar integrações.'),extra('ai-operations','Revisões e configuração global','ai','Cotas, estratégia e verificação de cobrança.'),extra('ai-monitor','Consumo e monitoramento','owner','Consultar consumo real e geração.'),extra('content-gaps','Lacunas e solicitações de conteúdo','owner','Aprovar ou recusar assuntos ausentes do acervo.')],
  5:[extra('accounts','Contas e acessos','owner','Consultar membros e alterar elegibilidade.'),extra('permissions','Convites e permissões','owner','Convites e papéis delegados.')],
  6:[extra('reports','Indicadores agregados','reports','Consultar e exportar os indicadores do servidor.')],
  7:[],
@@ -87,6 +88,7 @@ export function AdminWorkspace(){
     {current?.id==='family-inventory'&&<>{true&&<article className="card"><h3>Inventário das ferramentas</h3><ul>{FERRAMENTAS.map(t=><li key={t.id}><strong>{t.t}</strong> · {t.d}</li>)}</ul><h3>Áreas de apoio familiar</h3><ul>{SECOES_FAM.map(t=><li key={t.id}>{t.t}</li>)}</ul></article>}</>}
     {current?.id==='providers'&&<AdminConnected key="providers" section={4}/>}
     {current?.id==='ai-operations'&&<OperationsScreen key="ai" section={4}/>}
+    {current?.id==='content-gaps'&&<ContentGapScreen/>}
     {(current?.id==='ai-monitor'||current?.id==='server-monitor')&&<AdminConnected key={current.id} section={4} monitorOnly/>}
     {current?.id==='accounts'&&<AccessScreen/>}
     {current?.id==='permissions'&&<OperationsScreen key="permissions" section={5}/>}

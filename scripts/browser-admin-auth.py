@@ -156,6 +156,9 @@ with tempfile.TemporaryDirectory() as temp:
                             expect(pane.locator('input[name=model]')).to_have_value('openai/gpt-oss-20b')
                             expect(pane.locator('input[name=secret]')).to_have_value('')
                             assert 'create_group' not in state['actions'] and 'create_provider' not in state['actions']
+                        elif target=='content-gaps':
+                            expect(pane.get_by_role('heading',name='Lacunas e solicitações de conteúdo')).to_be_visible()
+                            expect(pane.get_by_role('button',name='Atualizar fila')).to_be_enabled()
                         elif target=='texts':
                             expect(pane.get_by_role('button',name='Salvar para revisão')).to_be_enabled()
                 assert state['status_calls']==2,state['status_calls']

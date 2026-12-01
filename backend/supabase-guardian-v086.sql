@@ -12,10 +12,16 @@ begin
   if p_scope='session' then
    select global_caps into global_cfg from ludi_v085.settings where singleton;
    if global_cfg->>(w||'Requests') is null or global_cfg->>(w||'Tokens') is null then return null; end if;
-   cap_r:=least(cap_r,(global_cfg->>(w||'Requests'))::bigint);
-   cap_t:=least(cap_t,(global_cfg->>(w||'Tokens'))::bigint);
+   if w='minute' then
+    cap_r:=least(cap_r,(global_cfg->>(w||'Requests'))::bigint,1);
+    cap_t:=least(cap_t,(global_cfg->>(w||'Tokens'))::bigint);
+   else
+    cap_r:=least(cap_r,case when (global_cfg->>(w||'Requests'))::bigint<2 then 0 else greatest(1,(global_cfg->>(w||'Requests'))::bigint/4) end);
+    cap_t:=least(cap_t,(global_cfg->>(w||'Tokens'))::bigint/4);
+   end if;
+   if cap_r<1 or cap_t<1 then return null; end if;
   end if;
-  if p_scope in ('session','user-account','user-model') then
+  if p_scope in ('user-account','user-model') then
    if w='minute' then cap_r:=least(cap_r,1);
    else
     cap_r:=case when cap_r<2 then 0 else greatest(1,cap_r/4) end;

@@ -484,7 +484,7 @@ function PortalApp() {
       <dialog ref={aiDialogRef} onClose={()=>setAiOpen(false)} className="ai-preview-dialog" {...aiBackdrop} aria-labelledby="ai-preview-title">
         <div className="chat-preview-heading"><h2 id="ai-preview-title"><PortalIcon name="chat"/> {tx(['Converse com a Ludi','Chat with Ludi','Conversa con Ludi'])}</h2><button type="button" autoFocus className="btn ghost chat-close" aria-label={tx(['Fechar','Close','Cerrar'])} onClick={()=>aiDialogRef.current?.close()}><PortalIcon name="close"/></button></div>
         <LocalLudiGuide catalog={catalog} locale={locale} onSelect={route=>{aiDialogRef.current?.close();handleOpenRoute(route);}}/>
-        {aiOpen&&<LudiOnline locale={locale}/>}
+        {aiOpen&&<LudiOnline locale={locale} catalog={catalog} onSelect={route=>{aiDialogRef.current?.close();handleOpenRoute(route);}}/>}
       </dialog>
       </div>
       <div lang="pt-BR">
