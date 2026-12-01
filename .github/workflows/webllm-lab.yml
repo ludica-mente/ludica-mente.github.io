@@ -40,6 +40,15 @@ jobs:
         run: bun build offline-worker.ts --target=browser --minify --outdir=offline-dist
       - name: Verify offline bridge and bounded worker control
         run: node --test offline-bridge.test.mjs
+      - name: Build actual native cache browser fixture
+        run: bun build native-cache-browser.ts --target=browser --minify --outdir=native-test-dist
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install test browser only
+        run: python -m pip install playwright==1.57.0 && python -m playwright install --with-deps chromium
+      - name: Native WebLLM cache test in offline Chromium with strict CSP
+        run: python browser-native-cache.py
       - name: Dependency advisory check
         run: npm audit --omit=dev --audit-level=high
       - uses: actions/upload-artifact@v4
