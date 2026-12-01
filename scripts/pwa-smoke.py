@@ -183,17 +183,7 @@ with tempfile.TemporaryDirectory() as temp:
             settings.get_by_role('button',name='Atualizar aplicativo agora',exact=True).click()
             expect(page.locator('meta[name="ludi-update-test"]')).to_have_count(1,timeout=45000)
             # Verify actual HTTP traffic at the origin, not just browser fetch events.
-            assert not [path for path in served_paths[before_upgrade:] if re.search(r'/assets/[^/]+-[\w-]{6,}\.(js|css|webp|png|svg|woff2?|jpg|jpeg|mp3|ogg|wav)
-            assert page.evaluate("""async()=>{const n=(await caches.keys()).find(n=>n==='ludicamente-pwa:/ludicamente/:upgrade-test');if(!n)return false;const keys=await (await caches.open(n)).keys();return keys.some(r=>/\\/assets\\/index-.*\\.js$/.test(r.url))&&keys.some(r=>/\\/assets\\/index-.*\\.css$/.test(r.url));}""")
-            page.locator('.pwa-menu-entry').click()
-            expect(page.locator('#portal-app-settings .offline-pack').get_by_role('switch',name='Usar Wi-Fi automaticamente')).to_be_checked()
-            expect(page.locator('#portal-app-settings .offline-pack').get_by_role('switch',name='Permitir dados móveis')).not_to_be_checked()
-            expect(page.locator('#portal-app-settings .offline-pack').get_by_role('button',name='Abrir offline',exact=True)).to_be_visible()
-            browser.close()
-            print('PWA: manifesto, elegibilidade Chromium, escopo, cache permitido e recarga offline OK.')
-    finally:
-        server.shutdown()
-,path)], served_paths[before_upgrade:]
+            assert not [path for path in served_paths[before_upgrade:] if re.search(r'/assets/[^/]+-[\w-]{6,}\.(js|css|webp|png|svg|woff2?|jpg|jpeg|mp3|ogg|wav)\Z',path)], served_paths[before_upgrade:]
             # All fingerprinted JS/CSS still available in the updated cache, including offline routes.
             assert page.evaluate("""async()=>{const n=(await caches.keys()).find(n=>n==='ludicamente-pwa:/ludicamente/:upgrade-test');if(!n)return false;const keys=await (await caches.open(n)).keys();return keys.some(r=>/\\/assets\\/index-.*\\.js$/.test(r.url))&&keys.some(r=>/\\/assets\\/index-.*\\.css$/.test(r.url));}""")
             page.locator('.pwa-menu-entry').click()
