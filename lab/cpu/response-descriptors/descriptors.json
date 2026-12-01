@@ -1,0 +1,62 @@
+{
+  "routine-morning": [
+    "Rotina de acordar e preparar-se no início do dia: sequência de tarefas da manhã, organização antes da escola.",
+    "Rutina de despertarse y prepararse al inicio del día, pasos de la mañana antes de ir a la escuela.",
+    "Morning routine, waking up, getting ready for the day and school, sequencing daily morning tasks."
+  ],
+  "routine-evening": [
+    "Rotina noturna: sequência visual das atividades antes de deitar e dormir.",
+    "Rutina nocturna, secuencia de actividades antes de acostarse y dormir.",
+    "Evening routine, visual sequence of activities before bedtime and sleep."
+  ],
+  "routine-clean": [
+    "Guardar brinquedos após brincar, recolher objetos e organizar o espaço com uma lista visual.",
+    "Recoger juguetes después de jugar, devolver objetos a su lugar y ordenar el espacio.",
+    "Tidying up toys after play, putting objects away, organizing the play space with a picture checklist."
+  ],
+  "reading-story": [
+    "Leitura compartilhada de histórias, livros ilustrados, contos e conversa em família sobre a narrativa.",
+    "Lectura compartida de cuentos, libros ilustrados y conversación familiar sobre la historia.",
+    "Shared reading, picture books, children's stories and family storytime discussion."
+  ],
+  "reading-letters": [
+    "Alfabeto, reconhecer e combinar letras do nome próprio, identificação de letras em cartões.",
+    "Alfabeto, reconocer y combinar las letras del nombre propio con tarjetas.",
+    "Alphabet, recognizing letters, spelling one's own name with letter cards."
+  ],
+  "reading-rhyme": [
+    "Jogos de rimas, sons finais semelhantes em palavras, consciência de sons na linguagem.",
+    "Juegos de rimas, palabras con sonidos finales parecidos, conciencia fonológica.",
+    "Rhyming games, words with similar ending sounds, playful phonological awareness."
+  ],
+  "communication-choice": [
+    "Comunicação alternativa: apontar figuras para escolher entre opções, expressar preferência com pictogramas.",
+    "Comunicación alternativa, señalar pictogramas para elegir opciones y expresar preferencias.",
+    "Alternative communication, pointing to picture choices, expressing preferences between options."
+  ],
+  "communication-emotion": [
+    "Reconhecimento de emoções e sentimentos, cartões com expressões de alegria, tristeza e outras emoções.",
+    "Reconocer emociones y sentimientos mediante tarjetas con expresiones faciales.",
+    "Recognizing feelings and emotions with illustrated cards and facial expressions."
+  ],
+  "communication-turn": [
+    "Brincadeiras cooperativas, alternar a vez, esperar e revezar a participação nos jogos.",
+    "Juegos cooperativos, alternar turnos, esperar y participar por turnos.",
+    "Cooperative play, turn taking, waiting for one's turn and alternating participation."
+  ],
+  "movement-balance": [
+    "Equilíbrio corporal, manter postura e estabilidade em brincadeiras de movimento.",
+    "Equilibrio corporal, estabilidad y postura en juegos de movimiento.",
+    "Body balance, stability and posture through movement games."
+  ],
+  "movement-hands": [
+    "Coordenação motora fina das mãos e dedos: encaixar, juntar e manipular pequenas peças.",
+    "Motricidad fina de manos y dedos, encajar y manipular piezas pequeñas.",
+    "Fine motor coordination of hands and fingers, fitting and manipulating small pieces."
+  ],
+  "movement-imitation": [
+    "Imitação de gestos e movimentos simples de outra pessoa, copiar ações durante brincadeiras.",
+    "Imitación de gestos y movimientos sencillos de otra persona durante juegos.",
+    "Imitating another person's gestures and simple body movements during play."
+  ]
+}
