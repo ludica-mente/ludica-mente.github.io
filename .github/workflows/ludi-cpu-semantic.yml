@@ -1,0 +1,35 @@
+name: Ludi CPU - recuperação semântica
+on:
+  push:
+    branches: [desenvolvimento/ludi-webllm-laboratorio]
+    paths: ['lab/cpu/semantic/**', '.github/workflows/ludi-cpu-semantic.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native-semantic:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Prepare pinned runtime and model
+        run: |
+          python -m pip install --disable-pip-version-check onnxruntime==1.20.1 tokenizers==0.21.0 numpy==1.26.4
+          mkdir -p "$RUNNER_TEMP/ludi-semantic/logs"
+          python -m pip freeze > "$RUNNER_TEMP/ludi-semantic/logs/dependencies.txt"
+          set -o pipefail
+          python lab/cpu/semantic/stage.py "$RUNNER_TEMP/ludi-semantic/model" | tee "$RUNNER_TEMP/ludi-semantic/logs/staging.txt"
+      - name: Infer in isolated CPU namespace
+        run: |
+          set -o pipefail
+          sudo unshare --net -- bash -c 'ip link set lo up; exec setpriv --reuid "$1" --regid "$2" --clear-groups env HOME="$3" PATH="$4" OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 "$5" "$6" "$7"' ludi "$(id -u)" "$(id -g)" "$HOME" "$PATH" "$(command -v python)" "$GITHUB_WORKSPACE/lab/cpu/semantic/bench.py" "$RUNNER_TEMP/ludi-semantic/model" | tee "$RUNNER_TEMP/ludi-semantic/logs/results.txt"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ludi-semantic-logs
+          path: ${{ runner.temp }}/ludi-semantic/logs/
+          if-no-files-found: warn
+          retention-days: 14
