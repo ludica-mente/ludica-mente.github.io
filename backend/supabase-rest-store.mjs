@@ -22,6 +22,7 @@ export function createSupabaseRuntime({url,publicKey,serviceKey,masterKey,fetche
   return {
    access:()=>rpc('access',actor),
    admin:(action,payload)=>rpc(action,actor,payload),
+   gap:(action,payload)=>call('/rest/v1/rpc/ludi_gap_rpc',serverHeaders,{p_action:action,p_actor:actor,p_data:payload}),
    invite:async email=>{const r=await call('/auth/v1/invite',serverHeaders,{email});const id=r?.id??r?.user?.id;if(typeof id!=='string'||!/^[0-9a-f-]{36}$/i.test(id))throw Error('invite uncertain');return id;},
    uploadPrivatePdf:async(path,bytes)=>{
     if(!/^[0-9a-f-]{36}\/[0-9a-f-]{36}\.pdf$/i.test(path))throw Error('path');

@@ -5,12 +5,13 @@ import {ADMIN_MODULES,validRecord,RECORD_STATES} from '../shared/admin-modules.m
 import {AI_PRESETS} from '../shared/ai-provider-catalog.mjs';
 import {sealCredential} from './credential-envelope.mjs';
 import {runGateway} from './ai-gateway-service.mjs';
+import {topicById,exactTopic} from '../shared/ludi-content-scope.mjs';
 import {Buffer} from 'node:buffer';
 const uuid=v=>typeof v==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
 const integer=(v,min,max)=>Number.isSafeInteger(v)&&v>=min&&v<=max;
 const string=(v,max)=>typeof v==='string'&&v.trim().length>0&&v.length<=max;
 const families=new Set(AI_PRESETS.map(p=>p.id));
-const actions=new Set(['status','providers','create_provider','edit_provider','rotate_provider','revoke_provider','monitor','content_list','content_save','content_archive','create_group','module_list','module_save','module_state','member_list','member_update','ask']);
+const actions=new Set(['status','providers','create_provider','edit_provider','rotate_provider','revoke_provider','monitor','content_list','content_save','content_archive','create_group','module_list','module_save','module_state','member_list','member_update','ask','gap_submit','gap_list','gap_review']);
 export function providerDraft(b){
  if(!b||!families.has(b.family)||!string(b.label,120)||!string(b.model,200)||!uuid(b.groupId)||!integer(b.maxOutputTokens,1,512)||!integer(b.priority,1,1000))return null;
  if(!['minuteRequests','minuteTokens','dailyRequests','dailyTokens','monthlyRequests','monthlyTokens','maxConcurrent'].every(k=>integer(b[k],1,k==='maxConcurrent'?20:100000000)))return null;
@@ -62,9 +63,22 @@ export function createLudiHandler({origins,authenticate,storeFor,masterKey,gatew
    const b=await readJson(req).catch(()=>null);
    if(!b||(!actions.has(b.action)&&!Object.hasOwn(operations,b.action)))return json(400,{error:'invalid_request',ref});
    if(b.action==='status')return json(200,{admin:access?.admin===true&&user.aal==='aal2',roles:user.aal==='aal2'?(access?.roles??[]):[],mfaRequired:(access?.admin===true||(access?.roles?.length??0)>0)&&user.aal!=='aal2',eligible:access?.eligible===true,aiEnabled:enabled&&access?.eligible===true&&access?.generationEnabled===true});
+   if(b.action==='gap_submit'){
+    if(!(access?.eligible===true||access?.admin===true&&user.aal==='aal2')||b.consent!==true||!topicById(b.topic)||!['missing','claimed'].includes(b.reason)||b.reason==='missing'&&b.topic==='outro')return json(403,{error:'forbidden',ref});
+    return json(200,{data:await store.gap('submit',{topic:b.topic,reason:b.reason})});
+   }
+   if(b.action==='gap_list'||b.action==='gap_review'){
+    if(access?.admin!==true||user.aal!=='aal2')return json(403,{error:'forbidden',ref});
+    if(b.action==='gap_list')return json(200,{data:await store.gap('list',{})});
+    if(!topicById(b.topic)||!integer(b.revision,1,2147483646)||!['approved','rejected'].includes(b.decision))return json(400,{error:'invalid_operation',ref});
+    return json(200,{data:await store.gap('review',{topic:b.topic,revision:b.revision,decision:b.decision})});
+   }
    if(b.action==='ask'){
     if(!enabled||access?.generationEnabled!==true||access?.eligible!==true||b.consent!==true||!string(b.question,300)||!uuid(b.id))return json(403,{error:'unavailable',ref});
-    const result=await runGateway({...gatewayFor(store,user),request:{id:b.id,session:user.id,question:b.question.trim()}});
+    const topic=exactTopic(b.question);
+    if(!topic)return json(200,{status:'out_of_scope'});
+    const result=await runGateway({...gatewayFor(store,user),request:{id:b.id,session:user.id,question:topic.label}});
+    if(result.status==='no_context'&&b.gapConsent===true){try{await store.gap('submit',{topic:topic.id,reason:'missing'});}catch{/* No prompt or personal data is logged. */}}
     return json(200,result);
    }
    if(Object.hasOwn(operations,b.action)){

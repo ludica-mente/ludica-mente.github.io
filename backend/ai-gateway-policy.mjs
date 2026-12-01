@@ -24,8 +24,8 @@ export function circuitAfter(previous,result,now){
 }
 // No tokens estimated from character counts for billing: the caller must provide
 // a verified provider tokenizer/upper bound, including prompt and output.
-export function makeReservation({global,session,account,model,estimate,now}){
- const scopes=[global,session,account,model];
+export function makeReservation({global,session,account,model,estimate,now,extraScopes=[]}){
+ const scopes=[global,session,account,model,...extraScopes];
  if(scopes.some(s=>!s||!Array.isArray(s.limits)||!s.limits.length))return {ok:false,reason:'unknown'};
  return checkLimits(scopes.flatMap(s=>s.limits),scopes.flatMap(s=>s.counters??[]),estimate,now);
 }
