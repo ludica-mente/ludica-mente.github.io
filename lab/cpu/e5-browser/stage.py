@@ -1,0 +1,24 @@
+import base64,hashlib,json,pathlib,shutil,sys,tarfile
+root,model,logs,package=map(pathlib.Path,sys.argv[1:])
+root.mkdir(parents=True,exist_ok=True)
+# npm pack --json is recorded before extraction; verify tarball against registry-reported SRI.
+meta=json.loads((logs/"npm-pack.json").read_text())[0]
+assert meta["name"]=="onnxruntime-web" and meta["version"]=="1.20.1"
+assert meta["integrity"]=="sha512-"+base64.b64encode(hashlib.sha512(package.read_bytes()).digest()).decode()
+files=["ort.wasm.min.mjs","ort-wasm-simd-threaded.mjs","ort-wasm-simd-threaded.wasm"]
+with tarfile.open(package) as t:
+    for name in files:
+        member=t.getmember("package/dist/"+name)
+        assert member.isfile() and member.size<=64*1024*1024
+        (root/name).write_bytes(t.extractfile(member).read())
+# Optional lab files, not production shell.
+shutil.copyfile(model/"onnx/model_quantized.onnx",root/"model.onnx")
+for name in ["tokens.json","intent-head.f32","learned0.f32","learned1.f32","learned2.f32"]:
+    shutil.copyfile(logs/name,root/name)
+for name in ["browser.html","browser.mjs"]:
+    shutil.copyfile(pathlib.Path(__file__).with_name(name),root/name)
+manifest={p.name:{"bytes":p.stat().st_size,"sha256":hashlib.file_digest(p.open("rb"),"sha256").hexdigest()} for p in root.iterdir() if p.is_file()}
+assert manifest["model.onnx"]["sha256"]=="f80102d3f2a1229f387d3c81909990d8945513e347b0eab049f7de3c6f98c193"
+(root/"manifest.json").write_text(json.dumps(manifest))
+(logs/"browser-manifest.json").write_text(json.dumps(manifest,indent=2))
+print("LUDI_BROWSER20_STAGE "+json.dumps({"runtimeVersion":"1.20.1","registryIntegrity":meta["integrity"],"files":manifest}),flush=True)
