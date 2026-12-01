@@ -1,6 +1,7 @@
 // Build evidence for a fixed package only; no user inference or model weights downloaded.
 import {readFileSync,writeFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
+import {execFileSync} from 'node:child_process';
 const inventory=JSON.parse(readFileSync('model-inventory.json','utf8'));
 const runtime=JSON.parse(readFileSync('lab-report.json','utf8'));
 const hash=b=>createHash('sha256').update(b).digest('hex');
@@ -35,16 +36,15 @@ for(const m of inventory){
   // Tokenizer assets are not weights; avoid large downloads during this audit.
   for(const path of [...new Set(tokenFiles)]){
    const row=m.allRepositoryFiles.find(x=>x.path===path);
-   if(!row?.bytes||row.bytes>16*1024*1024)throw Error('tokenizer missing or exceeds audit bound');
-   if(row.sha256){verifiedSmall.push({path,bytes:row.bytes,sha256:row.sha256,source:'repository LFS metadata'});continue;}
-   const blob=await bounded(base+path,16*1024*1024);if(blob.length!==row.bytes)throw Error('tokenizer size mismatch');verifiedSmall.push({path,bytes:blob.length,sha256:hash(blob)});
+   if(!row?.bytes||row.bytes>64*1024*1024)throw Error('tokenizer missing or exceeds audit bound: '+path);
+   if(/^[a-f0-9]{64}$/.test(row.sha256||'')){verifiedSmall.push({path,bytes:row.bytes,sha256:row.sha256,source:'repository LFS metadata'});continue;}
+   const blob=await bounded(base+path,64*1024*1024);if(blob.length!==row.bytes)throw Error('tokenizer size mismatch');verifiedSmall.push({path,bytes:blob.length,sha256:hash(blob)});
   }
   // Pin the exact WASM repository revision by querying GitHub metadata, not by running the library.
   const wasm=new URL(candidate.library);const match=wasm.pathname.match(/^\/mlc-ai\/binary-mlc-llm-libs\/main\/(web-llm-models\/[a-zA-Z0-9_./-]+\.wasm)$/);
   if(wasm.hostname!=='raw.githubusercontent.com'||!match)throw Error('wasm origin');
-  const api='https://api.github.com/repos/mlc-ai/binary-mlc-llm-libs/commits?path='+encodeURIComponent(match[1])+'&per_page=1';
-  const cr=await fetch(api,{signal:AbortSignal.timeout(15000),headers:{Accept:'application/vnd.github+json'}});if(!cr.ok)throw Error('wasm revision HTTP '+cr.status);
-  const commits=await cr.json();const revision=commits[0]?.sha;if(!/^[a-f0-9]{40}$/.test(revision||''))throw Error('wasm revision');
+  const head=execFileSync('git',['ls-remote','--exit-code','https://github.com/mlc-ai/binary-mlc-llm-libs.git','refs/heads/main'],{encoding:'utf8',timeout:20000,maxBuffer:4096,env:{...process.env,GIT_TERMINAL_PROMPT:'0'}}).trim();
+  const revision=head.split(/\s+/)[0];if(!/^[a-f0-9]{40}$/.test(revision||''))throw Error('wasm revision');
   const wasmUrl='https://raw.githubusercontent.com/mlc-ai/binary-mlc-llm-libs/'+revision+'/'+match[1];
   const wb=await bounded(wasmUrl,32*1024*1024);if(wb.length<8||wb.subarray(0,4).toString('hex')!=='0061736d')throw Error('wasm magic');
   const allBytes=weights.reduce((n,x)=>n+x.bytes,0)+verifiedSmall.reduce((n,x)=>n+x.bytes,0)+wb.length+runtime.totalBytes;
