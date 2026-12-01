@@ -1,0 +1,51 @@
+name: Ludi CPU - concordância de ranking com pesos congelados
+on:
+  push:
+    branches: [desenvolvimento/ludi-webllm-laboratorio]
+    paths: ['lab/cpu/response-consensus/**', '.github/workflows/ludi-cpu-response-consensus.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  consensus:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Retrieve exact prior laboratory artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: ludi-rerank-logs
+          run-id: 46736795060
+          repository: ${{ github.repository }}
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/ludi-frozen
+      - name: Prepare pinned runtime and model
+        run: |
+          python -m pip install --disable-pip-version-check onnxruntime==1.20.1 tokenizers==0.21.0 numpy==1.26.4
+          mkdir -p "$RUNNER_TEMP/ludi-semantic/logs"
+          python -m pip freeze > "$RUNNER_TEMP/ludi-semantic/logs/dependencies.txt"
+          set -o pipefail
+          python lab/cpu/semantic/stage.py "$RUNNER_TEMP/ludi-semantic/model" | tee "$RUNNER_TEMP/ludi-semantic/logs/staging.txt"
+      - name: Infer in isolated CPU namespace
+        run: |
+          set -o pipefail
+          sudo unshare --net -- bash -c 'ip link set lo up; exec setpriv --reuid "$1" --regid "$2" --clear-groups env HOME="$3" PATH="$4" OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 "$5" "$6" "$7" "$8" "$9"' ludi "$(id -u)" "$(id -g)" "$HOME" "$PATH" "$(command -v python)" "$GITHUB_WORKSPACE/lab/cpu/response-consensus/features.py" "$RUNNER_TEMP/ludi-semantic/model" "$RUNNER_TEMP/ludi-semantic/logs/features.json" "$RUNNER_TEMP/ludi-frozen" | tee "$RUNNER_TEMP/ludi-semantic/logs/results.txt"
+      - name: Verify neural response flow and session offline
+        run: |
+          set -o pipefail
+          sudo unshare --net -- bash -c 'test "$(ls /sys/class/net)" = lo; exec setpriv --reuid "$1" --regid "$2" --clear-groups "$3" "$4" "$5" "$6"' ludi "$(id -u)" "$(id -g)" "$(command -v node)" "$GITHUB_WORKSPACE/lab/cpu/response-consensus/test.mjs" "$RUNNER_TEMP/ludi-semantic/logs/features.json" "$RUNNER_TEMP/ludi-semantic/logs/ranking.json" | tee "$RUNNER_TEMP/ludi-semantic/logs/integrated.txt"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ludi-consensus-logs
+          path: ${{ runner.temp }}/ludi-semantic/logs/
+          if-no-files-found: warn
+          retention-days: 14
