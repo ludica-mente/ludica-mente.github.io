@@ -30,6 +30,8 @@ jobs:
         run: bun build worker.ts --target=browser --minify --outdir=runtime-dist
       - name: Inspect catalog, integrity and runtime size
         run: bun inspect.mjs
+      - name: Read model metadata only (no weights)
+        run: node model-inventory.mjs
       - name: Dependency advisory check
         run: npm audit --omit=dev --audit-level=high
       - uses: actions/upload-artifact@v4
@@ -39,5 +41,6 @@ jobs:
           path: |
             lab/webllm/package-lock.json
             lab/webllm/lab-report.json
+            lab/webllm/model-inventory.json
           if-no-files-found: warn
           retention-days: 7
