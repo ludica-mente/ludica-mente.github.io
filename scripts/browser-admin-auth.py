@@ -148,6 +148,14 @@ with tempfile.TemporaryDirectory() as temp:
                             expect(pane.get_by_role('button',name='Salvar link como rascunho')).to_be_enabled()
                         elif target=='providers':
                             expect(pane.get_by_role('button',name='Cadastrar grupo')).to_be_enabled()
+                            pane.get_by_role('button',name='Preencher grupo piloto Groq').click()
+                            expect(pane.locator('input[name=label]').first).to_have_value('GroqCloud - Piloto gratuito')
+                            expect(pane.locator('input[name=minuteRequests]').first).to_have_value('1')
+                            pane.get_by_role('button',name='Preencher provedor piloto Groq').click()
+                            expect(pane.locator('select[name=family]')).to_have_value('groq')
+                            expect(pane.locator('input[name=model]')).to_have_value('openai/gpt-oss-20b')
+                            expect(pane.locator('input[name=secret]')).to_have_value('')
+                            assert 'create_group' not in state['actions'] and 'create_provider' not in state['actions']
                         elif target=='texts':
                             expect(pane.get_by_role('button',name='Salvar para revisão')).to_be_enabled()
                 assert state['status_calls']==2,state['status_calls']
