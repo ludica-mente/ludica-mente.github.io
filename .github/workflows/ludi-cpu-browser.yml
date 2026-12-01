@@ -1,0 +1,59 @@
+name: Ludi CPU - navegador offline
+on:
+  push:
+    branches: [desenvolvimento/ludi-webllm-laboratorio]
+    paths:
+      - 'lab/cpu/browser*'
+      - '.github/workflows/ludi-cpu-browser.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser-cpu:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install playwright==1.57.0 && python -m playwright install --with-deps chromium
+      - name: Stage exact package version and verified weights
+        run: |
+          set -euo pipefail
+          stage="$RUNNER_TEMP/ludi-cpu-browser"
+          mkdir -p "$stage/logs" "$stage/site/vendor"
+          cp lab/cpu/browser.html lab/cpu/browser.mjs "$stage/site/"
+          cd "$stage"
+          npm view @wllama/wllama@2.3.7 dist.integrity | tee logs/npm-integrity.txt
+          npm pack --ignore-scripts @wllama/wllama@2.3.7 --json > logs/npm-pack.json
+          python - <<'PY'
+          import json,pathlib
+          p=json.loads(pathlib.Path('logs/npm-pack.json').read_text())[0]
+          assert p['version']=='2.3.7'
+          assert p['integrity']==pathlib.Path('logs/npm-integrity.txt').read_text().strip()
+          assert p['size']<=32*1024*1024
+          PY
+          tar -xzf wllama-wllama-2.3.7.tgz package/esm package/package.json
+          cp -R package/esm/. site/vendor/
+          rm -rf site/vendor/multi-thread
+          test -f site/vendor/index.js && test -f site/vendor/single-thread/wllama.wasm
+          sha256sum site/vendor/index.js site/vendor/single-thread/wllama.wasm | tee logs/runtime-sha256.txt
+          url="$(python -c 'import json;print(json.load(open("'"$GITHUB_WORKSPACE"'/lab/cpu/candidate.json"))["url"])')"
+          curl --fail --location --proto '=https' --proto-redir '=https' --max-filesize 125829120 --max-time 240 "$url" -o model.gguf
+          echo 'dd18a11b8634d1684448986b8c166f75319f52082d759654aaa8fe5bd2f057e3  model.gguf' | sha256sum -c -
+      - name: Run offline browser inference
+        run: |
+          set -o pipefail
+          stage="$RUNNER_TEMP/ludi-cpu-browser"
+          python lab/cpu/browser-test.py "$stage/site" "$stage/model.gguf" | tee "$stage/logs/browser.txt"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ludi-cpu-browser-logs
+          path: ${{ runner.temp }}/ludi-cpu-browser/logs/
+          if-no-files-found: warn
+          retention-days: 14
