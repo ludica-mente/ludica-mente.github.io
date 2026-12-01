@@ -15,8 +15,9 @@ window.infer=async()=>{
  active=true;
  let engine;
  try{
-  engine=new Wllama({'single-thread/wllama.wasm':runtime},{allowOffline:true});
-  const t=performance.now();await engine.loadModel([model],{n_threads:1,n_ctx:256,n_batch:32,n_ubatch:32});
+  console.info('LUDI_PHASE construct');
+  engine=new Wllama({'single-thread/wllama.wasm':runtime},{allowOffline:true,logger:{debug:(...a)=>console.debug(...a),log:(...a)=>console.log(...a),warn:(...a)=>console.warn(...a),error:(...a)=>console.error(...a)}});
+  const t=performance.now();console.info('LUDI_PHASE load');await engine.loadModel([model],{n_threads:1,n_ctx:512,n_batch:128,flash_attn:false});console.info('LUDI_PHASE loaded');
   const loadMs=performance.now()-t;
   if(engine.isMultithread())throw Error('multi-thread unexpectedly enabled');
   const cases=[['rotina','1: horários e organização. 2: cores de flores.','1'],['leitura','1: jogos de futebol. 2: livros e histórias.','2'],['alimentação','1: refeições e alimentos. 2: cores de lápis.','1']];
@@ -24,7 +25,7 @@ window.infer=async()=>{
   for(const [topic,options,expected] of cases){
    const prompt='<|im_start|>user\nEscolha somente 1 ou 2. Tema: '+topic+'. '+options+'<|im_end|>\n<|im_start|>assistant\n';
    const begin=performance.now();
-   const output=await engine.createCompletion(prompt,{nPredict:8,sampling:{temp:0},useCache:false});
+   console.info('LUDI_PHASE completion',topic);const output=await engine.createChatCompletion([{role:'user',content:'Escolha somente 1 ou 2. Tema: '+topic+'. '+options}],{nPredict:8,sampling:{temp:0},useCache:false});
    outcomes.push({topic,output,expected,correct:output.trim()===expected,ms:performance.now()-begin});
   }
   if(!outcomes.some(x=>x.output.trim().length))throw Error('empty generation');

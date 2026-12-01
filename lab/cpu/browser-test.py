@@ -21,6 +21,8 @@ with http.server.ThreadingHTTPServer(("127.0.0.1",0),functools.partial(Handler,d
             browser=p.chromium.launch(args=["--disable-gpu","--disable-unsafe-webgpu"])
             context=browser.new_context(service_workers="block")
             page=context.new_page()
+            page.on('console',lambda msg: print('BROWSER '+msg.type+' '+msg.text[:1500],flush=True))
+            page.on('pageerror',lambda err: print('BROWSER_ERROR '+str(err),flush=True))
             page.set_default_timeout(180000)
             page.goto(f"http://127.0.0.1:{server.server_port}/browser.html")
             page.wait_for_function("window.fixtureReady === true")
@@ -35,7 +37,10 @@ with http.server.ThreadingHTTPServer(("127.0.0.1",0),functools.partial(Handler,d
             context.set_offline(True)
             baseline=len(requests)
             assert page.evaluate("navigator.onLine") is False
-            result=page.evaluate("infer()")
+            try:
+                result=page.evaluate("infer()")
+            finally:
+                print('LUDI_BROWSER_NETWORK '+json.dumps({'requestsAfterStaging':len(requests)-baseline,'blockedAttempts':blocked}),flush=True)
             assert len(requests)==baseline and not blocked,(requests[baseline:],blocked)
             assert not result["multithread"]
             print("LUDI_BROWSER_CPU "+json.dumps({"runtimeSha256":runtime_hash,**staged,**result,"requestsAfterStaging":len(requests)-baseline,"blockedAttempts":len(blocked),"browserOffline":True},ensure_ascii=False),flush=True)
