@@ -73,7 +73,7 @@ self.addEventListener('message', event => {if(event.data?.type==='LUDI_ACTIVATE_
 async function backgroundAllowed(){
  const mode=await (await caches.open(policyCache)).match(new URL('network-policy',root)).then(r=>r?.text());
  const conn=self.navigator.connection;
- return self.navigator.onLine!==false&&!conn?.saveData&&(mode==='any'||(mode==='wifi'&&['wifi','ethernet'].includes(conn?.type)));
+ return self.navigator.onLine!==false&&!conn?.saveData&&!['slow-2g','2g','3g'].includes(conn?.effectiveType||'')&&(mode==='any'||(mode==='wifi'&&['wifi','ethernet'].includes(conn?.type)));
 }
 async function syncPack(){
  if(!await backgroundAllowed())return;

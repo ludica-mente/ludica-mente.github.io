@@ -141,6 +141,7 @@ with tempfile.TemporaryDirectory() as temp:
             assert any(url.endswith('/index.html') for url in cached)
             assert all(url.startswith(base) and ('/assets/' in url or url.rsplit('/', 1)[-1] in {'index.html','manifest.webmanifest','ludi-face.webp','pwa-icon.svg','pwa-icon-192.svg','pwa-maskable.svg','pwa-icon-192.png','pwa-icon-512.png','pwa-maskable-512.png','offline-pack.json','dino.svg','equipe-marcos.webp','equipe-thaynara.webp'}) for url in cached)
             assert not any('/api/' in url or '.pdf' in url for url in cached)
+            assert not any(url.endswith(('/pwa-icon.svg','/pwa-icon-192.svg','/pwa-maskable.svg')) for url in cached), 'Duplicate icon aliases must not consume offline cache'
             page.evaluate("fetch('./private-test?secret=fixture').catch(() => {})")
             context.set_offline(True)
             page.reload(wait_until='domcontentloaded')

@@ -16,7 +16,8 @@ const assets = readdirSync(join(dist, 'assets'), { withFileTypes: true })
   .filter(entry => entry.isFile() && /-[\w-]{6,}\.(?:js|css|webp|png|svg|woff2?|jpg|jpeg|mp3|ogg|wav)$/.test(entry.name))
   .map(entry => `assets/${entry.name}`).sort();
 if (!assets.some(file => file.endsWith('.js')) || !assets.some(file => file.endsWith('.css'))) throw Error('Build PWA sem JS ou CSS');
-const files = ['index.html', 'manifest.webmanifest', 'ludi-face.webp', 'pwa-icon.svg', 'pwa-icon-192.svg', 'pwa-maskable.svg', 'pwa-icon-192.png', 'pwa-icon-512.png', 'pwa-maskable-512.png', 'offline-pack.json', 'dino.svg', 'equipe-marcos.webp', 'equipe-thaynara.webp', ...assets];
+const files = ['index.html', 'manifest.webmanifest', 'ludi-face.webp', 'pwa-icon-192.png', 'pwa-icon-512.png', 'pwa-maskable-512.png', 'offline-pack.json', 'dino.svg', 'equipe-marcos.webp', 'equipe-thaynara.webp', ...assets];
+// SVG compatibility aliases remain published but are not needed by the current HTML or manifest.
 // Mandatory shared web/PWA budgets; no models, optional PDFs or videos in the application shell.
 const sizes=files.map(file=>({file,bytes:readFileSync(join(dist,file)).length}));
 const sum=sizes.reduce((n,r)=>n+r.bytes,0);
