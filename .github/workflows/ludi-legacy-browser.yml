@@ -31,9 +31,11 @@ jobs:
       - uses: oven-sh/setup-bun@v2
       - name: Build unchanged app
         run: |
-          bun install --frozen-lockfile
-          bun run build
           mkdir -p "$RUNNER_TEMP/legacy-evidence" "$RUNNER_TEMP/legacy-browser"
+          python3 -m pip install Pillow==11.3.0
+          set -o pipefail
+          bun install --frozen-lockfile
+          bun run build 2>&1 | tee "$RUNNER_TEMP/legacy-evidence/build.log"
       - name: Obtain vendor archive and exact runtime
         run: |
           sudo apt-get update
