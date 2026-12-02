@@ -1,0 +1,2 @@
+# R46 | Erf Float32
+Replay das entradas reais em 12 camadas, oito sondas congeladas. AllSoft64 intacto; apenas outputs adicionais. CPU/WASM uma thread, ORT1.20.1, rede isolada. Base64 e SHA256 preservam bits; métricas de ULP, erro absoluto, zeros sinalizados e referência math.erf FP64 arredondada (não garantia de arredondamento correto universal). Replays próprios e cruzados. Sem promoção, alteração de gates, produção ou agendamento. Intervenção causal condicionada ao resultado.
