@@ -13,8 +13,11 @@ assert q.op_type=="DynamicQuantizeLinear" and len(q.input)==1 and len(q.output)=
 source=q.input[0];producer=next(n for n in m.graph.node if source in n.output)
 assert producer.op_type=="Reshape"
 def info(name,typ):
-    if name in infos:return copy.deepcopy(infos[name])
-    return helper.make_tensor_value_info(name,typ,[] if name in q.output[1:] else [None,None,None,None])
+    if name in infos and infos[name].type.tensor_type.HasField("shape"):return copy.deepcopy(infos[name])
+    # BERT context reshape: input [batch, sequence, heads, head_dim], output [batch, sequence, hidden].
+    # Preserve scalar scale/zero point, and leave unknown dimensions symbolic.
+    shape=[] if name in q.output[1:] else ([None]*4 if name==producer.input[0] else [None]*3)
+    return helper.make_tensor_value_info(name,typ,shape)
 names={"input":producer.input[0],"source":source,"a":q.output[0],"scale":q.output[1],"az":q.output[2]}
 types={"input":TensorProto.FLOAT,"source":TensorProto.FLOAT,"a":TensorProto.UINT8,"scale":TensorProto.FLOAT,"az":TensorProto.UINT8}
 # Only the quantizer is isolated; upstream input is captured for diagnosis.
