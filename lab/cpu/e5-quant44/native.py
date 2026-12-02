@@ -41,4 +41,13 @@ s=session("model-allsoft64.onnx");baseline=[{"id":f["id"],"sha":pack(s.run(["las
 p=root/"native-inputs44.json";p.write_text(json.dumps([{"id":r["id"],"outputs":{x:r["outputs"][x] for d in ops.values() for x in d["inputs"]}} for r in rows]));manifest[p.name]={"bytes":p.stat().st_size,"sha256":hashlib.sha256(p.read_bytes()).hexdigest()}
 (root/"manifest.json").write_text(json.dumps(manifest));(logs/"browser-manifest.json").write_text(json.dumps(manifest,indent=2))
 
+# Record the environment needed to investigate historical reproducibility.
+import onnxruntime.capi.onnxruntime_pybind11_state as ort_binary
+cpu={}
+for line in pathlib.Path("/proc/cpuinfo").read_text().split("\n\n")[0].splitlines():
+ if ":" in line:
+  k,v=map(str.strip,line.split(":",1))
+  if k in ("vendor_id","model name","cpu family","model","stepping","flags"):cpu[k]=v
+binary=pathlib.Path(ort_binary.__file__)
+(logs/"native-environment44.json").write_text(json.dumps({"cpu":cpu,"platform":platform.platform(),"python":sys.version,"ort":ort.__version__,"numpy":np.__version__,"ortBinarySha256":hashlib.sha256(binary.read_bytes()).hexdigest(),"optimization":"disabled","threads":1},indent=2))
 print("LUDI_Q44_NATIVE "+json.dumps({"probes":len(rows),"ops":list(ops)}),flush=True)

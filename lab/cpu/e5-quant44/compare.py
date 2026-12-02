@@ -30,6 +30,17 @@ for a,b,cpu in zip(n["rows"],w["rows"],c):
   for j,name in enumerate(d["outputs"]):
    x,y=arr(a["outputs"][name]),arr(b["outputs"][name]);ownN,ownW=arr(a["own"][k][name]),arr(b["own"][k][name]);crossN,crossW=arr(cpu["cross"][k][name]),arr(b["cross"][k][name])
    pairs.update({f"graph{j}":(x,y),f"nativeOwn{j}":(x,ownN),f"webOwn{j}":(y,ownW),f"sameNative{j}":(ownN,crossW),f"sameWeb{j}":(crossN,ownW),f"nativeRef{j}":(ownN,R[j]),f"webRef{j}":(ownW,S[j])})
+  if k=="div11":
+   # Compare the actual captured operands against both arithmetic forms.
+   # These are hypotheses, not assertions about the runtime's implementation.
+   def alternatives(v):
+    x,y=v
+    return (np.multiply(x,np.divide(np.float32(1),y,dtype=np.float32),dtype=np.float32),
+            (x.astype(np.float64)/y.astype(np.float64)).astype(np.float32))
+   recN,dblN=alternatives(A);recW,dblW=alternatives(B)
+   pairs.update({"nativeVsReciprocal32":(ownN,recN),"webVsReciprocal32":(ownW,recW),
+                 "nativeVsDirect64":(ownN,dblN),"webVsDirect64":(ownW,dblW),
+                 "directVsReciprocalNative":(R[0],recN),"directVsReciprocalWeb":(S[0],recW)})
   stats={label:diff(*v) for label,v in pairs.items()};r["ops"][k]=stats
   for label,v in stats.items():metrics.setdefault(k,{}).setdefault(label,[]).append(v)
  rows.append(r)
