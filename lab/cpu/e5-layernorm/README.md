@@ -1,0 +1,1 @@
+Rodada 30: nove entradas idênticas arquivadas da rodada 29, subgrafo original, nove operações instrumentadas e isoladas, cruzamento de operandos nativos/WASM, referências de redução sequencial FP32, NumPy FP32 e FP64 arredondada. Comparação integral e regressão da saída da rodada 29. Nenhum retreino, alteração de modelo, promoção ou redução de gates. Diagnóstico, não homologação.
