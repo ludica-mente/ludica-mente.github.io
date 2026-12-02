@@ -4,7 +4,7 @@ root,logs=map(pathlib.Path,sys.argv[1:3])
 assert sys.byteorder=="little" and {n for _,n in socket.if_nameindex()}=={"lo"}
 with socket.socket() as s:s.settimeout(1);assert s.connect_ex(("1.1.1.1",443))!=0
 manifest=json.loads((root/"manifest.json").read_text())
-for name in ("trace.onnx","model-allsoft64.onnx","model-original.onnx","probes.json","trace-spec.json","tokens.json"):
+for name in ("trace.onnx","model-allsoft64.onnx","model.onnx","probes.json","trace-spec.json","tokens.json"):
  p=root/name
  with p.open("rb") as f:assert p.stat().st_size==manifest[name]["bytes"] and hashlib.file_digest(f,"sha256").hexdigest()==manifest[name]["sha256"]
 spec=json.loads((root/"trace-spec.json").read_text());fixtures=json.loads((root/"probes.json").read_text());tokens=json.loads((root/"tokens.json").read_text())
@@ -21,7 +21,7 @@ for f in fixtures:
  out=s.run(names,feed(s,f));rows.append({"id":f["id"],"outputs":{n:pack(v) for n,v in zip(names,out)}})
 del s,out
 # Re-run all 204 entries in original CPU with both optimizer levels, and candidate CPU.
-for key,model,level in [("original-disabled","model-original.onnx",ort.GraphOptimizationLevel.ORT_DISABLE_ALL),("original-all","model-original.onnx",ort.GraphOptimizationLevel.ORT_ENABLE_ALL),("allsoft64","model-allsoft64.onnx",ort.GraphOptimizationLevel.ORT_DISABLE_ALL)]:
+for key,model,level in [("original-disabled","model.onnx",ort.GraphOptimizationLevel.ORT_DISABLE_ALL),("original-all","model.onnx",ort.GraphOptimizationLevel.ORT_ENABLE_ALL),("allsoft64","model-allsoft64.onnx",ort.GraphOptimizationLevel.ORT_DISABLE_ALL)]:
  s=session(model,level);res=[]
  for f in tokens:
   h=s.run(["last_hidden_state"],feed(s,f))[0];mask=np.array(f["tokens"]["attention_mask"],np.float32);v=(h[0]*mask[:,None]).sum(0)/mask.sum();v/=np.linalg.norm(v)
