@@ -1,0 +1,1 @@
+Rodada 34: isolar DynamicQuantizeLinear da primeira atenção (Reshape_3), grafo allnorm64 SHA congelado, nove sondas, captura integral antes/depois do Reshape e dos 3 outputs, replays cruzados com fontes congeladas, referências FP32/FP64 nearest-even, extremos. Não ajustar modelo, não promover, não reduzir gates. Diagnóstico; diferenças de fonte podem preceder quantização.
