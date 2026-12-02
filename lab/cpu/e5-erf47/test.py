@@ -1,7 +1,7 @@
 import functools,hashlib,http.server,json,pathlib,socket,sys,threading,time
 from playwright.sync_api import sync_playwright
 root,logs=map(pathlib.Path,sys.argv[1:3])
-level=sys.argv[3];assert level in ("baseline","first64","all64","firstpoly","allpoly")
+level=sys.argv[3];assert level in ("baseline","firstpoly","allpoly")
 assert {name for _,name in socket.if_nameindex()}=={"lo"}
 with socket.socket() as s:
     s.settimeout(1);assert s.connect_ex(("1.1.1.1",443))!=0

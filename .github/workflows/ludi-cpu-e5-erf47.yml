@@ -56,13 +56,13 @@ jobs:
       - name: Infer in isolated CPU namespace
         run: |
           set -o pipefail
-          for level in baseline first64 all64 firstpoly allpoly; do
+          for level in baseline firstpoly allpoly; do
                       sudo unshare --net -- bash -c 'ip link set lo up; exec setpriv --reuid "$1" --regid "$2" --clear-groups env HOME="$3" PATH="$4" OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 "$5" "$6" "$7" "$8" "$9"' ludi "$(id -u)" "$(id -g)" "$HOME" "$PATH" "$(command -v python)" "$GITHUB_WORKSPACE/lab/cpu/e5-erf47/native.py" "$RUNNER_TEMP/ludi-browser" "$RUNNER_TEMP/ludi-semantic/logs" "$level" | tee -a "$RUNNER_TEMP/ludi-semantic/logs/results.txt"
           done
       - name: Execute real browser inference in loopback-only namespace
         run: |
           set -o pipefail
-          for level in baseline first64 all64 firstpoly allpoly; do
+          for level in baseline firstpoly allpoly; do
                       sudo unshare --net -- bash -c 'ip link set lo up; exec setpriv --reuid "$1" --regid "$2" --clear-groups env HOME="$3" PATH="$4" "$5" "$6" "$7" "$8" "$9"' ludi "$(id -u)" "$(id -g)" "$HOME" "$PATH" "$(command -v python)" "$GITHUB_WORKSPACE/lab/cpu/e5-erf47/test.py" "$RUNNER_TEMP/ludi-browser" "$RUNNER_TEMP/ludi-semantic/logs" "$level" | tee -a "$RUNNER_TEMP/ludi-semantic/logs/browser.txt"
           done
       - name: Compare interventions against frozen probes

@@ -51,7 +51,7 @@ def poly(n,prefix):
 variants=[];spec={"probes":[0,34,45,55,98,99,195,203],"ops":{}}
 for i,n in enumerate(targets):
  spec["ops"][f"erf{i}"]={"input":n.input[0],"output":n.output[0],"name":n.name}
-for level,count,mode in [("baseline",0,"none"),("first64",1,"64"),("all64",12,"64"),("firstpoly",1,"poly"),("allpoly",12,"poly")]:
+for level,count,mode in [("baseline",0,"none"),("firstpoly",1,"poly"),("allpoly",12,"poly")]:
  mm=copy.deepcopy(m);selected={n.name for n in targets[:count]};nodes=[];changed=[];added=[]
  for i,n in enumerate(mm.graph.node):
   if n.name not in selected:nodes.append(copy.deepcopy(n));continue
@@ -77,6 +77,7 @@ for level,count,mode in [("baseline",0,"none"),("first64",1,"64"),("all64",12,"6
 tokens=json.loads((root/"tokens.json").read_text());byid={r["id"]:r for r in tokens}
 (root/"probes.json").write_text(json.dumps([byid[i] for i in spec["probes"]]))
 spec["variants"]=variants
+spec["unsupported"]={"first64":"ORT 1.20.1 CPU Erf(9) DOUBLE NOT_IMPLEMENTED observed in run 46959051473; no WASM result","all64":"same unsupported operator; not executed"}
 (root/"spec47.json").write_text(json.dumps(spec));(logs/"spec47.json").write_text(json.dumps(spec,indent=2))
 manifest=json.loads((root/"manifest.json").read_text())
 for f in ("model-allattn64.onnx","model-firstsoft64.onnx"):
