@@ -1,0 +1,101 @@
+name: Ludi - catalogo real e Chromium 53 historico
+on:
+  push:
+    branches: [desenvolvimento/ludi-webllm-laboratorio]
+    paths: ['lab/legacy4/**', '.github/workflows/ludi-legacy4-browser.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  catalog:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {engine: firefox, version: '49.0.2', major: '49'}
+          - {engine: firefox, version: '50.1.0', major: '50'}
+          - {engine: firefox, version: '52.0.2', major: '52'}
+          - {engine: firefox, version: '115.0', major: '115'}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: oven-sh/setup-bun@v2
+      - name: Build unchanged app
+        run: |
+          mkdir -p "$RUNNER_TEMP/legacy-evidence" "$RUNNER_TEMP/legacy-browser"
+          python3 -m pip install Pillow==11.3.0
+          set -o pipefail
+          bun install --frozen-lockfile
+          bun run build 2>&1 | tee "$RUNNER_TEMP/legacy-evidence/build.log"
+          bun lab/legacy4/generate.ts "$RUNNER_TEMP/legacy-catalog" "$RUNNER_TEMP/legacy-evidence"
+          mkdir -p dist/legacy4-catalog
+          cp -a "$RUNNER_TEMP/legacy-catalog/." dist/legacy4-catalog/
+      - name: Obtain vendor archive and exact runtime
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb xauth imagemagick xdotool libgtk2.0-0 libgtk-3-0 libdbus-glib-1-2 libasound2 libnss3 libxss1 libxt6 libxtst6 libx11-xcb1 libegl1 libgl1 dbus-x11
+          sudo apt-get install -y libgconf-2-4 || true
+          python lab/legacy2/acquire.py "${{ matrix.engine }}" "${{ matrix.version }}" "$RUNNER_TEMP/legacy-browser" "$RUNNER_TEMP/legacy-evidence"
+      - name: Test real binary in isolated network
+        run: |
+          set -o pipefail
+          sudo unshare --net -- bash -c 'ip link set lo up; exec setpriv --reuid "$1" --regid "$2" --clear-groups env -i HOME="$3" PATH=/usr/bin:/bin LANG=C.UTF-8 dbus-run-session -- xvfb-run -a -s "-screen 0 1280x900x24" python3 "$4" "$5" "$6" "$7" "$8" "$9"' legacy "$(id -u)" "$(id -g)" "$RUNNER_TEMP/legacy-browser/home" "$GITHUB_WORKSPACE/lab/legacy4/catalog.py" "$GITHUB_WORKSPACE/dist" "$RUNNER_TEMP/legacy-browser" "$RUNNER_TEMP/legacy-evidence" "${{ matrix.engine }}" "${{ matrix.major }}" | tee "$RUNNER_TEMP/legacy-evidence/test.log"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ludi-legacy4-${{ matrix.engine }}-${{ matrix.major }}
+          path: ${{ runner.temp }}/legacy-evidence/
+          if-no-files-found: warn
+          retention-days: 14
+
+  chromium53_historical:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: oven-sh/setup-bun@v2
+      - name: Prepare immutable public inputs and verify historical archive
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/historical-input/browser" "$RUNNER_TEMP/historical-input/catalog" "$RUNNER_TEMP/historical-evidence"
+          python3 -m pip install Pillow==11.3.0
+          bun install --frozen-lockfile
+          bun run build
+          cp -a dist "$RUNNER_TEMP/historical-input/dist"
+          bun lab/legacy4/generate.ts "$RUNNER_TEMP/historical-input/catalog" "$RUNNER_TEMP/historical-evidence"
+          curl --fail --location --retry 2 --max-time 180 https://storage.googleapis.com/chromium-browser-snapshots/Linux_x64/403380/chrome-linux.zip -o "$RUNNER_TEMP/chromium53.zip"
+          echo "898c9414f2606725121165e023a990a7118ddba56eefa6038d108d8534882080  $RUNNER_TEMP/chromium53.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/chromium53.zip" -d "$RUNNER_TEMP/historical-input/browser"
+          cp lab/legacy4/historical.py "$RUNNER_TEMP/historical-input/"
+          chmod -R a+rX "$RUNNER_TEMP/historical-input"
+      - name: Build signed Ubuntu Xenial userspace image
+        run: |
+          set -o pipefail
+          docker pull ubuntu:16.04
+          docker image inspect ubuntu:16.04 > "$RUNNER_TEMP/historical-evidence/base-image.json"
+          docker build --pull=false -t ludi-xenial:lab -f lab/legacy4/Dockerfile lab/legacy4 2>&1 | tee "$RUNNER_TEMP/historical-evidence/image-build.log"
+          docker image inspect ludi-xenial:lab > "$RUNNER_TEMP/historical-evidence/lab-image.json"
+      - name: Run historical browser without network or elevated privileges
+        run: |
+          set -o pipefail
+          chmod 0777 "$RUNNER_TEMP/historical-evidence"
+          docker run --rm --network none --user 10001:10001 --cap-drop ALL --security-opt no-new-privileges --read-only --pids-limit 256 --memory 2g --cpus 2 --shm-size 512m --tmpfs /tmp:rw,nosuid,nodev,size=1g --mount "type=bind,source=$RUNNER_TEMP/historical-input,target=/inputs,readonly" --mount "type=bind,source=$RUNNER_TEMP/historical-evidence,target=/evidence" -e HOME=/tmp/ludi-home ludi-xenial:lab bash -c 'mkdir -p "$HOME"; cat /etc/os-release; uname -a; dpkg-query -W > /evidence/packages.txt; xvfb-run -a -s "-screen 0 1280x900x24" python3 /inputs/historical.py' 2>&1 | tee "$RUNNER_TEMP/historical-evidence/execute.log"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ludi-legacy4-chromium53-xenial
+          path: ${{ runner.temp }}/historical-evidence/
+          if-no-files-found: warn
+          retention-days: 14

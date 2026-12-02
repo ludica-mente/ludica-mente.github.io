@@ -1,0 +1,2 @@
+FROM ubuntu:16.04
+RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends python3 xvfb xauth imagemagick libgtk2.0-0 libgtk-3-0 libgconf-2-4 libnss3 libnspr4 libasound2 libxss1 libxt6 libxtst6 libx11-xcb1 libdbus-1-3 libdbus-glib-1-2 libgbm1 libegl1-mesa libgl1-mesa-glx libfontconfig1 fonts-dejavu-core libpangocairo-1.0-0 libcups2 && rm -rf /var/lib/apt/lists/*
