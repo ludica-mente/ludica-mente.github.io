@@ -1,0 +1,2 @@
+# L3b — Persistência com encerramento normal
+L3 registrou navegação/cache após reabertura em 4/4 Firefox, mas LocalStorage nulo após SIGTERM em todas; FF115 também fez uma tentativa GET de conteúdo (negada). Repetir mesmos fixtures e gates, aguardar 8 s e solicitar quit normal via Ctrl+Q. Exigir confirmação exit 0; fallback SIGTERM apenas para limpeza, não conta como encerramento normal. Não alterar produto. Comparar L3/L3b sem relaxar critérios. POST diagnóstico local permanece; sem rede externa.

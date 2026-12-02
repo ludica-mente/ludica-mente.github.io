@@ -1,0 +1,54 @@
+name: Ludi - legados persistencia encerramento normal
+on:
+  push:
+    branches: [desenvolvimento/ludi-webllm-laboratorio]
+    paths: ['lab/legacy3b/**', '.github/workflows/ludi-legacy3b-browser.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  fallback:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {engine: firefox, version: '49.0.2', major: '49'}
+          - {engine: firefox, version: '50.1.0', major: '50'}
+          - {engine: firefox, version: '52.0.2', major: '52'}
+          - {engine: firefox, version: '115.0', major: '115'}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: oven-sh/setup-bun@v2
+      - name: Build unchanged app
+        run: |
+          mkdir -p "$RUNNER_TEMP/legacy-evidence" "$RUNNER_TEMP/legacy-browser"
+          python3 -m pip install Pillow==11.3.0
+          set -o pipefail
+          bun install --frozen-lockfile
+          bun run build 2>&1 | tee "$RUNNER_TEMP/legacy-evidence/build.log"
+      - name: Obtain vendor archive and exact runtime
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb xauth imagemagick xdotool libgtk2.0-0 libgtk-3-0 libdbus-glib-1-2 libasound2 libnss3 libxss1 libxt6 libxtst6 libx11-xcb1 libegl1 libgl1 dbus-x11
+          sudo apt-get install -y libgconf-2-4 || true
+          python lab/legacy2/acquire.py "${{ matrix.engine }}" "${{ matrix.version }}" "$RUNNER_TEMP/legacy-browser" "$RUNNER_TEMP/legacy-evidence"
+      - name: Test real binary in isolated network
+        run: |
+          set -o pipefail
+          sudo unshare --net -- bash -c 'ip link set lo up; exec setpriv --reuid "$1" --regid "$2" --clear-groups env -i HOME="$3" PATH=/usr/bin:/bin LANG=C.UTF-8 dbus-run-session -- xvfb-run -a -s "-screen 0 1280x900x24" python3 "$4" "$5" "$6" "$7" "$8" "$9"' legacy "$(id -u)" "$(id -g)" "$RUNNER_TEMP/legacy-browser/home" "$GITHUB_WORKSPACE/lab/legacy3b/offline.py" "$GITHUB_WORKSPACE/dist" "$RUNNER_TEMP/legacy-browser" "$RUNNER_TEMP/legacy-evidence" "${{ matrix.engine }}" "${{ matrix.major }}" | tee "$RUNNER_TEMP/legacy-evidence/test.log"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ludi-legacy3b-${{ matrix.engine }}-${{ matrix.major }}
+          path: ${{ runner.temp }}/legacy-evidence/
+          if-no-files-found: warn
+          retention-days: 14
+
