@@ -1,0 +1,55 @@
+name: Ludi - navegadores legados reais
+on:
+  push:
+    branches: [desenvolvimento/ludi-webllm-laboratorio]
+    paths: ['lab/legacy/**', '.github/workflows/ludi-legacy-browser.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  legacy:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {engine: chromium, version: '53.0.2785.143', major: '53'}
+          - {engine: chromium, version: '57.0.2987.133', major: '57'}
+          - {engine: chromium, version: '91.0.4472.164', major: '91'}
+          - {engine: firefox, version: '49.0.2', major: '49'}
+          - {engine: firefox, version: '50.1.0', major: '50'}
+          - {engine: firefox, version: '52.0.2', major: '52'}
+          - {engine: firefox, version: '89.0.2', major: '89'}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: oven-sh/setup-bun@v2
+      - name: Build unchanged app
+        run: |
+          bun install --frozen-lockfile
+          bun run build
+          mkdir -p "$RUNNER_TEMP/legacy-evidence" "$RUNNER_TEMP/legacy-browser"
+      - name: Obtain vendor archive and exact runtime
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb xauth imagemagick libgtk2.0-0 libgtk-3-0 libdbus-glib-1-2 libasound2 libnss3 libxss1 libxt6 libxtst6 libx11-xcb1
+          sudo apt-get install -y libgconf-2-4 || true
+          python lab/legacy/acquire.py "${{ matrix.engine }}" "${{ matrix.version }}" "$RUNNER_TEMP/legacy-browser" "$RUNNER_TEMP/legacy-evidence"
+          npm pack onnxruntime-web@1.20.1 --pack-destination "$RUNNER_TEMP"
+          tar -xOf "$RUNNER_TEMP/onnxruntime-web-1.20.1.tgz" package/dist/ort-wasm-simd-threaded.wasm > "$RUNNER_TEMP/legacy-evidence/runtime.wasm"
+      - name: Test real binary in isolated network
+        run: |
+          set -o pipefail
+          sudo unshare --net -- bash -c 'ip link set lo up; exec setpriv --reuid "$1" --regid "$2" --clear-groups env -i HOME="$3" PATH=/usr/bin:/bin LANG=C.UTF-8 xvfb-run -a -s "-screen 0 1280x900x24" python3 "$4" "$5" "$6" "$7" "$8" "$9"' legacy "$(id -u)" "$(id -g)" "$RUNNER_TEMP/legacy-browser/home" "$GITHUB_WORKSPACE/lab/legacy/test.py" "$GITHUB_WORKSPACE/dist" "$RUNNER_TEMP/legacy-browser" "$RUNNER_TEMP/legacy-evidence" "${{ matrix.engine }}" "${{ matrix.major }}" | tee "$RUNNER_TEMP/legacy-evidence/test.log"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ludi-legacy-${{ matrix.engine }}-${{ matrix.major }}
+          path: ${{ runner.temp }}/legacy-evidence/
+          if-no-files-found: warn
+          retention-days: 14
