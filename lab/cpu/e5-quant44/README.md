@@ -1,0 +1,1 @@
+R44: reanálise R42 exclui divergências Float64 que desaparecem no Cast FLOAT (R43). Capturar e isolar quantizadores nodes1397/1615/1735 e Div node1684; cruzar operandos integrais com referências FP32. Oito sondas congeladas, efeito instrumentação e hashes R41. Não afirmar primeira causa global nem substituir referência histórica. Sem produção, alteração de gates ou promoção.
