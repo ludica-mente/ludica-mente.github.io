@@ -1,6 +1,6 @@
 import hashlib,json,pathlib,socket,sys,time
 import numpy as np,onnxruntime as ort
-root,logs=map(pathlib.Path,sys.argv[1:])
+root,logs=map(pathlib.Path,sys.argv[1:3])
 assert {n for _,n in socket.if_nameindex()}=={"lo"}
 with socket.socket() as s:s.settimeout(1);assert s.connect_ex(("1.1.1.1",443))!=0
 manifest=json.loads((root/"manifest.json").read_text())
