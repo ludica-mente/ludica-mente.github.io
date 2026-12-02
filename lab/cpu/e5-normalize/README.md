@@ -1,0 +1,3 @@
+# Rodada 29 — LayerNorm e DynamicQuantizeLinear
+
+Diagnóstico sobre nove sondas históricas da rodada 28, sem retreino. Captura entrada/saída integral do primeiro LayerNorm e quantização dinâmica; extrai operadores originais e cruza operandos congelados CPU/WASM. Referência ONNX independente para normalização, fórmula explícita nearest-even para quantização float32/64; distâncias de fronteira nos casos divergentes. Uma thread, modelo original, runtime fixado, namespace loopback, servidor encerrado. Nenhuma promoção ou relaxamento de gates. qualityPassed=false; paridade integral 204 entradas e avaliação independente continuam pendentes. Não é teste físico ou prova de segurança. Relatório e artefatos da rodada 28 permanecem intactos.
