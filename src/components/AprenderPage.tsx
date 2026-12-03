@@ -9,6 +9,7 @@ import { ReadingActions } from './ReadingActions';
 import { PDF_CATALOG } from '../data/pdfCatalog';
 import { approvedPdfRecords } from '../utils/pdfLibrary';
 import { LibraryCollectionPicker } from './LibraryCollectionPicker';
+import { PageGuide } from './PageGuide';
 import {
   AREAS,
   ARTIGOS,
@@ -188,7 +189,6 @@ export const AprenderPage: React.FC<AprenderPageProps> = ({
 
   return (
     <section className="page inner-hub learn-hub" aria-label={tx(["Aprender","Learn","Aprender"])}>
-      <LibraryCollectionPicker onSelect={onOpenCollection}/>
       <div
         className="banner"
         style={{
@@ -210,7 +210,12 @@ export const AprenderPage: React.FC<AprenderPageProps> = ({
         </div>
       </div>
 
-      <section className="filtros inner-panel" aria-labelledby="learn-filters"><h2 id="learn-filters" lang={locale}>{tx(["Encontre o que precisa","Find what you need","Encuentra lo que necesitas"])}</h2>
+      <LibraryCollectionPicker onSelect={onOpenCollection}/>
+      <PageGuide steps={[
+        {id:"learn-filters",icon:"search",label:["Buscar por tema ou formato","Search by topic or format","Buscar por tema o formato"]},
+        {id:mostraMarcos?"learn-milestones":"learn-results",icon:"book",label:["Ver materiais","See materials","Ver materiales"]},
+      ]}/>
+      <section className="filtros inner-panel" aria-labelledby="learn-filters"><h2 id="learn-filters" lang={locale} className="page-guide-target" tabIndex={-1}>{tx(["Encontre o que precisa","Find what you need","Encuentra lo que necesitas"])}</h2>
         {tema !== 'idade' && <label className="launch-collection-search">
           <span>{tx(['Buscar em Aprender','Search learning resources','Buscar recursos de aprendizaje'])}</span>
           <input ref={searchInput} type="search" value={query} maxLength={160} onChange={e => setQuery(e.target.value)}
@@ -252,7 +257,7 @@ export const AprenderPage: React.FC<AprenderPageProps> = ({
 
       {mostraMarcos ? (
         <div className="secao" id="marcos">
-          <h2><span className="icon-label" lang={locale}><PortalIcon name="people"/>{tx(["Desenvolvimento por idade", "Development by age", "Desarrollo por edad"])}</span></h2>
+          <h2 id="learn-milestones" className="page-guide-target" tabIndex={-1}><span className="icon-label" lang={locale}><PortalIcon name="people"/>{tx(["Desenvolvimento por idade", "Development by age", "Desarrollo por edad"])}</span></h2>
           <p className="sub">
             <span lang={locale}>{tx(["O que a maioria das crianças já faz em cada fase — e quando vale conversar com a equipe.","What most children can do at each stage and when it is worth talking to the team.","Lo que suele hacer la mayoría de los niños en cada etapa y cuándo conviene hablar con el equipo."])}</span></p>
           <div className="chips" style={{ margin: '6px 0 16px' }}>
@@ -324,7 +329,7 @@ export const AprenderPage: React.FC<AprenderPageProps> = ({
           </div>
         </div>
       ) : (
-        <section className="inner-panel learn-results-panel" aria-labelledby="learn-results"><h2 id="learn-results" lang={locale}>{tx(["Materiais e estudos","Materials and studies","Materiales y estudios"])}</h2>
+        <section className="inner-panel learn-results-panel" aria-labelledby="learn-results"><h2 id="learn-results" lang={locale} className="page-guide-target" tabIndex={-1}>{tx(["Materiais e estudos","Materials and studies","Materiales y estudios"])}</h2>
           <p className="contagem-ap" role="status">
             <span lang={locale}>{filtered.length===1?controlText(locale,'1 conteúdo'):tx([`${filtered.length} conteúdos`,`${filtered.length} items`,`${filtered.length} contenidos`])}</span>
           </p>

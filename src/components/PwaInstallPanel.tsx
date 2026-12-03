@@ -14,6 +14,7 @@ export function PwaInstallPanel({locale,onNavigate}:{locale:Locale;onNavigate?:(
  const standalone=installState==='standalone';
  const canPrompt=installState==='available';
  const [prompting,setPrompting]=useState(false);
+ const benefitTitle=t('Antes de instalar','Before installing','Antes de instalar');
  const [online,setOnline]=useState(navigator.onLine);
  const [waiting,setWaiting]=useState(false);
  const [update,setUpdate]=useState(updateState);
@@ -34,13 +35,20 @@ export function PwaInstallPanel({locale,onNavigate}:{locale:Locale;onNavigate?:(
  <h3 id="pwa-install-title"><PortalIcon name="device"/>{t('Aplicativo Ludicamente','Ludicamente app','Aplicación Ludicamente')}</h3>
  <p className="pwa-install-description">{standalone?t('Gerencie as atualizações e os materiais offline do seu aplicativo.','Manage app updates and offline resources.','Gestiona las actualizaciones y los materiales sin conexión.'):t('Tenha o Ludicamente na tela inicial, sem precisar da loja de aplicativos.','Add Ludicamente to your home screen, without an app store.','Ten Ludicamente en tu pantalla de inicio, sin pasar por la tienda de aplicaciones.')}</p>
  <p className="pwa-install-status" role="status">{standalone?t('Você está usando o aplicativo instalado.','You are using the installed app.','Estás usando la aplicación instalada.'):online?t('Você pode continuar usando o site sem instalar.','You can keep using the site without installing it.','Puedes seguir usando el sitio sin instalarlo.'):t('Sem conexão. Você pode acessar materiais que estiverem salvos para uso offline.','Offline. You can access materials saved for offline use.','Sin conexión. Puedes acceder a materiales guardados para usarlos sin conexión.')}</p>
+ {!standalone&&<aside className="pwa-install-benefits" aria-label={benefitTitle}>
+  <strong>{benefitTitle}</strong>
+  <ul>
+   <li>{t('Cria um atalho na tela inicial.','Adds a shortcut to your home screen.','Crea un acceso directo en tu pantalla de inicio.')}</li>
+   <li>{t('Instalar não baixa todos os PDFs. No aplicativo, você escolhe o que salvar para uso offline.','Installing does not download every PDF. In the app, you choose what to save for offline use.','Instalar no descarga todos los PDF. En la aplicación eliges qué guardar para usar sin conexión.')}</li>
+  </ul>
+ </aside>}
  {!standalone&&<button data-pwa-install-action className="btn pwa-install-primary" type="button" aria-disabled={prompting||undefined} aria-controls={canPrompt?undefined:'pwa-install-help'} aria-expanded={canPrompt?undefined:help} onClick={async()=>{if(prompting)return;if(!canPrompt){setHelp(!help);return;}setPrompting(true);try{const outcome=await promptInstall();setMessage(outcome==='accepted'?t('Pedido aceito. Aguarde a instalação do navegador e procure o Ludicamente na tela inicial.','Request accepted. Wait for your browser to finish, then look for Ludicamente on your home screen.','Solicitud aceptada. Espera a que termine el navegador y busca Ludicamente en la pantalla de inicio.'):outcome==='dismissed'?t('Instalação cancelada. Você pode continuar usando o site.','Installation cancelled. You can keep using the site.','Instalación cancelada. Puedes seguir usando el sitio.'):'');if(outcome==='unavailable')setHelp(true);}finally{setPrompting(false);}}}><PortalIcon name={canPrompt?'download':'device'}/>{prompting?t('Aguardando o navegador…','Waiting for your browser…','Esperando al navegador…'):canPrompt?t('Instalar aplicativo','Install app','Instalar aplicación'):help?t('Ocultar instruções','Hide instructions','Ocultar instrucciones'):t('Ver como instalar','See how to install','Ver cómo instalar')}</button>}
  {!standalone&&<div id="pwa-install-help" className="pwa-install-help" hidden={!help}>
   <p>{t('Escolha seu aparelho. Se já instalou, abra o Ludicamente pela tela inicial.','Choose your device. If already installed, open Ludicamente from your home screen.','Elige tu dispositivo. Si ya lo instalaste, abre Ludicamente desde la pantalla de inicio.')}</p>
   <dl className="ludi-install-steps">
-   <dt>Android</dt><dd>{t('Abra o menu do navegador (⋮). Procure “Instalar aplicativo” ou “Adicionar à tela inicial”.','Open your browser menu (⋮). Look for “Install app” or “Add to Home screen”.','Abre el menú del navegador (⋮). Busca “Instalar aplicación” o “Añadir a pantalla de inicio”.')}</dd>
-   <dt>iPhone / iPad</dt><dd>{t('No Safari, toque em Compartilhar e procure “Adicionar à Tela de Início”.','In Safari, tap Share and look for “Add to Home Screen”.','En Safari, toca Compartir y busca “Añadir a pantalla de inicio”.')}</dd>
-   <dt>{t('Computador','Computer','Ordenador')}</dt><dd>{t('Procure o ícone de instalação na barra de endereço ou a opção de instalar no menu do navegador.','Look for the install icon in the address bar or the install option in your browser menu.','Busca el icono de instalación en la barra de direcciones o la opción de instalar en el menú del navegador.')}</dd>
+   <div><dt>Android</dt><dd>{t('Abra o menu do navegador (⋮). Procure “Instalar aplicativo” ou “Adicionar à tela inicial”.','Open your browser menu (⋮). Look for “Install app” or “Add to Home screen”.','Abre el menú del navegador (⋮). Busca “Instalar aplicación” o “Añadir a pantalla de inicio”.')}</dd></div>
+   <div><dt>iPhone / iPad</dt><dd>{t('No Safari, toque em Compartilhar e procure “Adicionar à Tela de Início”.','In Safari, tap Share and look for “Add to Home Screen”.','En Safari, toca Compartir y busca “Añadir a pantalla de inicio”.')}</dd></div>
+   <div><dt>{t('Computador','Computer','Ordenador')}</dt><dd>{t('Procure o ícone de instalação na barra de endereço ou a opção de instalar no menu do navegador.','Look for the install icon in the address bar or the install option in your browser menu.','Busca el icono de instalación en la barra de direcciones o la opción de instalar en el menú del navegador.')}</dd></div>
   </dl>
   <p>{t('Se a opção não aparecer, não precisa instalar: o site continua funcionando no navegador.','If the option is missing, you can still use the site in your browser.','Si no aparece esa opción, puedes seguir usando el sitio en el navegador.')}</p>
  </div>}

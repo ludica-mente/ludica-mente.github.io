@@ -20,6 +20,7 @@ import {
 import { BrotinhoMascot } from './BrotinhoMascot';
 import { resolveReading } from '../utils/readingMaterial';
 import { useText,usePortal } from './PortalPreferences';
+import { PageGuide } from './PageGuide';
 import { toolText } from '../utils/interfaceText';
 import { ReadingActions } from './ReadingActions';
 import { LUD_HERO, LUD_SCENE } from '../data/ludArt';
@@ -195,8 +196,13 @@ export const HomePage: React.FC<HomePageProps> = ({
         {showFamily&&<React.Suspense fallback={null}><LudFamilyScene/></React.Suspense>}
       </div>
       <div className="lud-preview" lang={locale}><p>{tx(["Orientação parental · Portal das famílias · Psicologia, psicopedagogia e estudos","Parenting guidance · Family portal · Psychology, educational psychology and studies","Orientación parental · Portal de las familias · Psicología, psicopedagogía y estudios"])}</p>{previewNotice}{translationNotice&&<p>{translationNotice}</p>}</div>
+      <PageGuide title={["Ir direto ao que você precisa","Go to what you need","Ve directo a lo que necesitas"]} steps={[
+        {id:"comecar-titulo",icon:"compass",label:["Apoio para hoje","Support today","Apoyo para hoy"]},
+        {id:"hoje-titulo",icon:"bolt",label:["Ferramentas para usar","Tools to try","Herramientas para usar"]},
+        {id:"estudos-titulo",icon:"book",label:["Estudos e guias","Studies and guides","Estudios y guías"]},
+      ]}/>
       <section className="secao home-panel" aria-labelledby="comecar-titulo">
-        <h2 id="comecar-titulo" tabIndex={-1}><span className="home-section-icon"><PortalIcon name="compass"/></span><span lang={locale}>{tx(["Apoio para situações do dia a dia","Support for everyday situations","Apoyo para situaciones cotidianas"])}</span></h2>
+        <h2 id="comecar-titulo" className="page-guide-target" tabIndex={-1}><span className="home-section-icon"><PortalIcon name="compass"/></span><span lang={locale}>{tx(["Apoio para situações do dia a dia","Support for everyday situations","Apoyo para situaciones cotidianas"])}</span></h2>
         <p className="sub"><span lang={locale}>{tx(["Escolha o que mais combina com o momento da sua família.","Choose what best fits your family right now.","Elige lo que mejor se adapte al momento de tu familia."])}</span></p>
         <div className="grid caminhos">
           <button type="button" className="card" onClick={() => onOpenModalItem('artigo', 'crise')}>
@@ -232,7 +238,7 @@ export const HomePage: React.FC<HomePageProps> = ({
 
       {/* Para usar hoje */}
       <section className="secao home-panel" aria-labelledby="hoje-titulo">
-        <h2 id="hoje-titulo" tabIndex={-1}><span className="home-section-icon"><PortalIcon name="bolt"/></span><span lang={locale}>{tx(["Para usar hoje","Use today","Para usar hoy"])}</span></h2>
+        <h2 id="hoje-titulo" className="page-guide-target" tabIndex={-1}><span className="home-section-icon"><PortalIcon name="bolt"/></span><span lang={locale}>{tx(["Para usar hoje","Use today","Para usar hoy"])}</span></h2>
         <p className="sub"><span lang={locale}>{tx(["As ferramentas mais usadas e as trilhas para os pais. Toque para abrir.","Popular tools and learning paths for parents. Tap to open.","Herramientas populares y rutas para las familias. Toca para abrir."])}</span></p>
         <div className="atalhos">
           {atalhosFerramentas.map(
@@ -342,7 +348,7 @@ export const HomePage: React.FC<HomePageProps> = ({
 
       {/* Estudos em destaque */}
       <section className="secao home-panel" aria-labelledby="estudos-titulo">
-        <h2 id="estudos-titulo" tabIndex={-1}><span className="home-section-icon"><PortalIcon name="book"/></span><span lang={locale}>{tx(["Estudos e guias de referência","Studies and reference guides","Estudios y guías de referencia"])}</span></h2>
+        <h2 id="estudos-titulo" className="page-guide-target" tabIndex={-1}><span className="home-section-icon"><PortalIcon name="book"/></span><span lang={locale}>{tx(["Estudos e guias de referência","Studies and reference guides","Estudios y guías de referencia"])}</span></h2>
         <p className="sub"><span lang={locale}>{tx(["Documentos técnicos de referência para famílias e educadores.","Technical reference documents for families and educators.","Documentos técnicos de referencia para familias y educadores."])}</span></p>
         <div className="grid">
           {ESTUDOS_BASE.slice(0, 3).map((est) => {

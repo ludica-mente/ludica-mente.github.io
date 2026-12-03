@@ -1,3 +1,4 @@
+import { PageGuide } from './PageGuide';
 import './public-everyday.css';
 import React from 'react';
 import {useText,usePortal} from './PortalPreferences';
@@ -26,12 +27,6 @@ export const SobrePage: React.FC<SobrePageProps> = ({ config }) => {
   const icA = ['💗', '📚', '♾️', '👨‍👩‍👧', '🏫', '🌱'];
   const icL = ['🏥', '🌼', '📍', '📍'];
 
-  const jumpTo = (sectionId: string) => {
-    const heading = document.getElementById(sectionId);
-    heading?.focus({preventScroll:true});
-    heading?.scrollIntoView({block:'start',behavior:'instant'});
-  };
-
   return (
     <section className="page inner-hub responsible-hub ludi-about-layout" aria-label={tx(["Nossa equipe","Our team","Nuestro equipo"])}>
       <p className="sub"><span lang={locale}>{tx(["Prévia educativa. Confirme a disponibilidade antes de se deslocar.","Educational preview. Confirm availability before visiting.","Versión educativa preliminar. Confirma la disponibilidad antes de acudir."])}</span></p>
@@ -54,11 +49,11 @@ export const SobrePage: React.FC<SobrePageProps> = ({ config }) => {
         </div>
       </div>
 
-      <div className="ludi-about-actions" role="group" lang={locale} aria-label={tx(["Nesta página","On this page","En esta página"])}>
-        <button className="btn ghost" type="button" onClick={() => jumpTo('team-heading')}>{tx(["Conhecer a equipe","Meet the team","Conocer al equipo"])}</button>
-        <button className="btn ghost" type="button" onClick={() => jumpTo('team-story-title')}>{tx(["Ler a história do projeto","Read the project's story","Leer la historia del proyecto"])}</button>
-        <button className="btn ghost" type="button" onClick={() => jumpTo('ludi-contact-heading')}>{tx(["Encontrar contatos e redes sociais","Find contact details and social media","Encontrar contactos y redes sociales"])}</button>
-      </div>
+      <PageGuide steps={[
+        {id:"team-heading",icon:"people",label:["Conhecer a equipe","Meet the team","Conocer al equipo"]},
+        {id:"team-story-title",icon:"book",label:["Ler a história do projeto","Read the project's story","Leer la historia del proyecto"]},
+        {id:"ludi-contact-heading",icon:"chat",label:["Encontrar contatos e redes sociais","Find contact details and social media","Encontrar contactos y redes sociales"]},
+      ]}/>
 
       <section className="inner-panel" lang={locale} aria-labelledby="team-heading">
         <h2 id="team-heading" tabIndex={-1}>{tx(["Pessoas que fazem o Ludicamente","People behind Ludicamente","Personas detrás de Ludicamente"])}</h2>
