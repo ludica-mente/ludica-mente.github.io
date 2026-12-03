@@ -17,3 +17,10 @@ test('core palette tokens meet 7:1 for normal text, 3:1 for boundary and focus i
 test('transparency preference uses a safe bounded integer and sensible default',()=>{for(const raw of [null,'',' ','NaN','Infinity','invalid'])assert.equal(parseTransparency(raw),DEFAULT_TRANSPARENCY);for(const [raw,value] of [['-1',0],['101',100],['0',0],['75.7',76],['100',100]] as const)assert.equal(parseTransparency(raw),value);});
 
 test("volume preference accepts mute and clamps invalid levels",()=>{for(const raw of [null,"", "NaN","Infinity","invalid"])assert.equal(parseVolume(raw),DEFAULT_VOLUME);for(const [raw,n] of [["0",0],["-1",0],["45.2",45],["105",100]] as const)assert.equal(parseVolume(raw),n);});
+
+test('favorites accept approved PDF routes, reject missing IDs and preserve existing entries',()=>{
+  const pdf='pdf:pequenos-exploradores';
+  assert.deepEqual(parseFavorites(JSON.stringify(['artigo:crise',pdf,pdf,'pdf:invalid','pdf:../privado'])),['artigo:crise',pdf]);
+  assert.deepEqual(toggleFavorite(['artigo:crise'],pdf),['artigo:crise',pdf]);
+  assert.deepEqual(toggleFavorite([pdf],pdf),[]);
+});

@@ -201,7 +201,7 @@ with tempfile.TemporaryDirectory() as temp:
                         expect(page.locator('nav.tabs .tab[aria-current=page]')).to_have_attribute('href','#aprender')
                         if route in ('aprender','aprender/favoritos'):
                             expect(page.locator('.unified-learn-header')).to_be_visible()
-                            expect(page.locator('.unified-learn-filters .chip')).to_have_count(11)
+                            expect(page.locator('.unified-learn-filters .chip')).to_have_count(9)
                             expect(page.locator('.unified-learn-filters .chip[aria-pressed=true]')).to_have_count(1)
                             expect(page.locator('.learning-sidebar')).to_have_count(0)
                         else:

@@ -2,15 +2,18 @@ import './library-launch.css';
 import './aprender-unificado.css';
 import { LIVROS_RECOMENDADOS } from '../data/pagesData';
 import { guidanceTopics } from '../utils/guidance';
-import { VIDEO_TOPICS, safePublicVideos, youtubeUrls } from '../../shared/video-library.mjs';
+import { VIDEO_TOPICS, youtubeUrls } from '../../shared/video-library.mjs';
 import { publicVideoCatalog, remoteConfigured } from '../utils/ludiRemote';
+import { mergeApprovedVideos } from '../utils/publicVideoCollection';
+import { publicEditorialVideos } from '../data/editorialVideoStarter';
 import { IconText, PortalIcon, SectionIcon } from './PortalIcon';
 import {controlText,ageText} from "../utils/controlLocale";
 import { filterText } from '../utils/interfaceText';
-import { useText,usePortal } from './PortalPreferences';
+import { FavoriteButton,useText,usePortal } from './PortalPreferences';
 import React, { useEffect, useRef, useState } from 'react';
 import { resolveReading } from '../utils/readingMaterial';
 import { ReadingActions } from './ReadingActions';
+import { PublicVideoFrame } from './PublicVideoFrame';
 import { PDF_CATALOG } from '../data/pdfCatalog';
 import { approvedPdfRecords } from '../utils/pdfLibrary';
 import {
@@ -45,10 +48,8 @@ interface AprenderPageProps {
 }
 
 const GROUPS = [
- ['assistir',['Vídeos avulsos','Individual videos','Vídeos individuales']],
- ['playlists',['Playlists','Playlists','Listas de reproducción']],
- ['proprias',['Produções próprias','Our productions','Producciones propias']],
- ['pdf',['PDF','PDF','PDF']],
+ ['assistir',['Vídeos','Videos','Vídeos']],
+ ['pdf',['Materiais para baixar (PDF)','Downloadable materials (PDF)','Materiales para descargar (PDF)']],
  ['ler',['Artigos','Articles','Artículos']],
  ['livros',['Livros','Books','Libros']],
  ['estudo',['Estudos','Studies','Estudios']],
@@ -56,6 +57,14 @@ const GROUPS = [
  ['orientacoes',['Orientações','Guidance','Orientaciones']],
  ['favoritos',['Favoritos','Favorites','Favoritos']],
 ] as const;
+// Explicit editorial links; no direct navigation from the book card or network use before a click.
+const BOOK_RESOURCES = {
+  'liv-cerebro-crianca': {url:'https://www.nversoseditora.com/product-page/o-cerebro-da-crianca',label:['Ver na editora','View at the publisher','Ver en la editorial']},
+  'liv-disciplina-sem-drama': {url:'https://nversos.com.br/produtos/disciplina-sem-drama1/',label:['Ver na editora','View at the publisher','Ver en la editorial']},
+  'liv-mundo-singular': {url:'https://draanabeatriz.com.br/mundo-singular-entenda-o-autismo/',label:['Ver ficha','View listing','Ver ficha']},
+  'liv-mente-inquieta': {url:'https://abclivro.com.br/mentes-inquietas-globo',label:['Ver na livraria','View at the bookseller','Ver en la librería']},
+  'liv-infancia-livre-consumo': {url:'https://www.sbp.com.br/fileadmin/user_upload/24604c-MO__MenosTelas__MaisSaude-Atualizacao.pdf',label:['Consultar manual da SBP','Read the SBP guide','Consultar el manual de la SBP'],note:['Material gratuito relacionado ao tema. Não é o livro indicado.','Free related reading. This is not the recommended book.','Material gratuito relacionado. No es el libro recomendado.']},
+} satisfies Record<string,{url:`https://${string}`;label:readonly [string,string,string];note?:readonly [string,string,string]}>;
 const TOPIC_AREA:Record<string,string>={development:'idade',neurodiversity:'neurodiversidade',emotions:'psicologia',parenting:'psicologia',communication:'psicopedagogia',school:'psicopedagogia',routine:'psicopedagogia',rights:'neurodiversidade'};
 const videoArea=(topic:string)=>/autismo|tea|tdah|superdota|neuro|dupla|^qi/.test(topic)?'neurodiversidade':/aprend|escola/.test(topic)?'psicopedagogia':/famil|emoc/.test(topic)?'psicologia':topic;
 const validVideoLink=(value:string)=>{try {return new URL(value).protocol==='https:';} catch {return false;}};
@@ -90,9 +99,14 @@ export const AprenderPage: React.FC<AprenderPageProps> = ({
   const onChangeTipo=(value:string)=>{setLocalFormat({routeType,value}); if(tema==='idade'&&value!=='todos'&&value!=='ler')onChangeTema('todos');};
   const [expansion,setExpansion]=useState<Record<string,number>>({});
   useEffect(()=>setExpansion({}),[query,tema,tipo]);
-  const [videos,setVideos]=useState<ReturnType<typeof safePublicVideos>>([]);
+  const [videoTopic,setVideoTopic]=useState<string|null>(null);
+  const [playingVideo,setPlayingVideo]=useState<string|null>(null);
+  const topicButtons=useRef(new Map<string,HTMLButtonElement>());
+  const playerButtons=useRef(new Map<string,HTMLButtonElement>());
+  useEffect(()=>{setVideoTopic(null);setPlayingVideo(null);},[tipo,tema,query]);
+  const [videos,setVideos]=useState(()=>mergeApprovedVideos([],publicEditorialVideos));
   const [videoState,setVideoState]=useState(remoteConfigured?'loading':'idle');
-  useEffect(()=>{if(!remoteConfigured)return;let active=true;void publicVideoCatalog().then(r=>{if(active){setVideos(safePublicVideos(r.data));setVideoState('ready');}}).catch(()=>{if(active)setVideoState('error');});return()=>{active=false;};},[]);
+  useEffect(()=>{if(!remoteConfigured)return;let active=true;void publicVideoCatalog().then(r=>{if(active){setVideos(mergeApprovedVideos(r.data,publicEditorialVideos));setVideoState('ready');}}).catch(()=>{if(active)setVideoState('error');});return()=>{active=false;};},[]);
   const searchInput = useRef<HTMLInputElement>(null);
   const normalizeSearch = (value: string) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
   const searchTerm = normalizeSearch(query);
@@ -174,20 +188,20 @@ export const AprenderPage: React.FC<AprenderPageProps> = ({
     ...approvedPdfRecords(PDF_CATALOG).map(pdf => ({
       key: `pdf-${pdf.id}`, id: pdf.id, kind: 'pdf' as const, tipo: 'pdf',
       area: pdf.area, e: '📄', titulo: pdf.title, resumo: pdf.audience,
-      meta: ['PDF', pdf.author, ...pdf.tags],
+      meta: ['PDF', pdf.author, ...pdf.tags, 'materiais para baixar', 'downloadable materials', 'materiales para descargar'], asset:pdf.asset, cover:pdf.cover&&/^capas\/[a-z0-9-]+\.(jpe?g|webp|png)$/.test(pdf.cover)?pdf.cover:undefined,
     })),
     ...remoteVideos.filter(v=>validVideoLink(v.link)).map((v) => ({
       key: `vid-${v.id}`, id:v.id, kind:'video' as const, tipo:'assistir', area:v.area,
       e:'🎬', titulo:v.titulo, resumo:v.descricao || 'Vídeo educativo.',
       meta:[AREAS[v.area]?.nome || v.area, v.duracao || 'Vídeo'],
-      link:v.link, original:false, playlist:false, topic:v.area,
+      link:v.link, embed:undefined, editorial:false, original:false, playlist:false, topic:v.area,
     })),
     ...videos.flatMap(v=>{
       const urls=youtubeUrls(v.kind,v.youtube_id);
       const topics=VIDEO_TOPICS.filter(t=>t.id===v.topic).flatMap(t=>[t.pt,t.en,t.es]);
       return urls ? [{
-        key:`approved-video-${v.id}`, id:v.id, kind:'video' as const, tipo:v.kind==='playlist'?'playlists':'assistir', area:videoArea(v.topic), e:'🎬',
-        titulo:v.title, resumo:v.description, meta:[v.channel,...topics], link:urls.watch, original:v.origin==='original', playlist:v.kind==='playlist',topic:v.topic,
+        key:`approved-video-${v.id}`, id:v.id, kind:'video' as const, tipo:'assistir', area:videoArea(v.topic), e:'🎬',
+        titulo:v.title, resumo:v.description, meta:[v.channel,...topics], link:urls.watch, embed:urls.embed, editorial:v.editorial, original:v.origin==='original', playlist:v.kind==='playlist',topic:v.topic,
       }] : [];
     }),
     ...LIVROS_RECOMENDADOS.map(b=>({
@@ -202,14 +216,18 @@ export const AprenderPage: React.FC<AprenderPageProps> = ({
 
   type Item=typeof items[number];
   const favorited=(item:Item)=>{
-    if(item.kind==='video'||item.kind==='book'||item.kind==='guidance'||item.kind==='pdf')return false;
+    if(item.kind==='pdf')return favorites.includes(`pdf:${item.id}`);
+    if(item.kind==='video'||item.kind==='book'||item.kind==='guidance')return false;
     const material=resolveReading({kind:item.kind,id:item.id},remoteArtigos,remoteEstudos,remoteCartilhas);
     return Boolean(material?.route && favorites.includes(material.route));
   };
-  const matchesFormat=(item:Item,format:string)=>format==='todos'||(format==='proprias'?(item.kind==='video'&&item.original):format==='favoritos'?favorited(item):item.tipo===format);
+  const matchesFormat=(item:Item,format:string)=>format==='todos'||(format==='favoritos'?favorited(item):item.tipo===format);
   const filtered=items.filter(item=>(tema==='todos'||item.area===tema||(item.kind==='video'&&item.topic===tema))&&matchesFormat(item,tipo)&&
     (!searchTerm||normalizeSearch([item.titulo,item.resumo,...item.meta].join(' ')).includes(searchTerm)));
+  const textMaterials=filtered.filter(item=>item.kind!=='video');
+  const videoMaterials=filtered.filter(item=>item.kind==='video');
   const isOverview=tipo==='todos'&&tema==='todos'&&!searchTerm;
+  const showVideoTopics=tipo==='assistir'||(tipo==='todos'&&!isOverview&&videoMaterials.length>0);
   const mostraMarcos=tema==='idade'&&!searchTerm&&(tipo==='todos'||tipo==='ler');
   const groupLabel=(id:string)=>{const group=GROUPS.find(([key])=>id===key);return group?tx(group[1]):'';};
   const marcoAtual = MARCOS.find((m) => m.id === idadeSel) || MARCOS[0];
@@ -217,14 +235,41 @@ export const AprenderPage: React.FC<AprenderPageProps> = ({
   const renderItem=(item:Item)=>{
     const ar=AREAS[item.area as keyof typeof AREAS]||AREAS.psicologia;
     const material=item.kind==='pdf'||item.kind==='video'||item.kind==='book'||item.kind==='guidance'?null:resolveReading({kind:item.kind,id:item.id},remoteArtigos,remoteEstudos,remoteCartilhas);
+    const base=import.meta.env.BASE_URL;
+    const pdfHref=item.kind==='pdf'?base+item.asset:null;
+    const bookResource=item.kind==='book'&&Object.hasOwn(BOOK_RESOURCES,item.id)
+      ? BOOK_RESOURCES[item.id as keyof typeof BOOK_RESOURCES] : null;
     return <article key={item.key} className="card learn-resource">
-      <span className="ico" aria-hidden="true" style={{background:`var(--${ar.cor}-l)`}}><SectionIcon symbol={item.e}/></span>
+      {item.kind==='pdf'&&item.cover
+        ?<img className="learn-resource-cover" src={base+item.cover} alt="" width={269} height={380} loading="lazy" decoding="async"/>
+        :<span className={item.kind==='video'?'learn-media-placeholder':'ico'} aria-hidden="true" style={{background:`var(--${ar.cor}-l)`}}><SectionIcon symbol={item.e}/></span>}
       <h4 lang={item.kind==='guidance'?locale:'pt-BR'}>{item.titulo}</h4>
       <p lang={item.kind==='guidance'?locale:'pt-BR'}>{item.resumo}</p>
       {item.kind!=='guidance'&&<div className="meta-inline">{item.meta.slice(0,2).join(' · ')}</div>}
-      {item.kind==='pdf'&&<button type="button" className="btn ghost sm" onClick={()=>onOpenPdf(item.id)}>{tx(['Abrir PDF','Open PDF','Abrir PDF'])}</button>}
-      {item.kind==='video'&&<><a className="btn ghost sm" href={item.link} target="_blank" rel="noopener noreferrer">{tx(['Abrir vídeo (nova aba)','Open video (new tab)','Abrir vídeo (nueva pestaña)'])}</a>{item.playlist&&<small>{tx(['Lista dinâmica do canal.','The channel can update this playlist.','El canal puede actualizar esta lista.'])}</small>}</>}
-      {item.kind==='book'&&<small>{tx(['Indicação de leitura, sem download.','Reading recommendation; no download.','Recomendación de lectura, sin descarga.'])}</small>}
+      {item.kind==='pdf'&&pdfHref&&<div className="btns learn-pdf-actions" lang={locale}>
+        <button type="button" className="btn sky sm" onClick={()=>onOpenPdf(item.id)}><PortalIcon name="eye"/>{tx(['Abrir PDF','Open PDF','Abrir PDF'])}</button>
+        <a className="btn ghost sm" href={pdfHref} download={item.asset.split('/').pop()}><PortalIcon name="download"/>{tx(['Baixar','Download','Descargar'])}</a>
+        <a className="btn ghost sm" href={pdfHref} target="_blank" rel="noopener noreferrer" aria-label={tx(['Abrir PDF para imprimir (nova aba)','Open PDF for printing (new tab)','Abrir PDF para imprimir (nueva pestaña)'])}><PortalIcon name="printer"/>{tx(['Imprimir','Print','Imprimir'])}</a>
+        <FavoriteButton material={{route:`pdf:${item.id}`,title:item.titulo}}/>
+      </div>}
+      {item.kind==='video'&&<>
+        <div className="meta-inline">{item.playlist?tx(['Playlist','Playlist','Lista de reproducción']):tx(['Vídeo','Video','Vídeo'])}{item.original&&<> · {tx(['Produção própria','Our production','Producción propia'])}</>}{item.editorial&&<> · {tx(['Seleção editorial','Editorial selection','Selección editorial'])}</>}</div>
+        {item.embed&&playingVideo===item.key?<>
+          <PublicVideoFrame url={item.embed} title={item.titulo}/>
+          <button type="button" className="btn ghost sm" onClick={()=>{setPlayingVideo(null);requestAnimationFrame(()=>playerButtons.current.get(item.key)?.focus());}}>{tx(['Fechar vídeo','Close player','Cerrar vídeo'])}</button>
+        </>:item.embed&&<><p className="preferences-note">{tx(['O player se conecta ao YouTube. É necessário internet.','The player connects to YouTube. Internet required.','El reproductor conecta con YouTube. Se necesita internet.'])}</p>
+          <button type="button" className="btn sky sm" ref={node=>{if(node)playerButtons.current.set(item.key,node);else playerButtons.current.delete(item.key);}} onClick={()=>setPlayingVideo(item.key)}><PortalIcon name="play"/>{tx([item.playlist?'Abrir playlist aqui':'Assistir aqui',item.playlist?'Open playlist here':'Watch here',item.playlist?'Abrir lista aquí':'Ver aquí'])}</button></>}
+        <a className="btn ghost sm" href={item.link} target="_blank" rel="noopener noreferrer">{tx(['Abrir em nova aba','Open in new tab','Abrir en nueva pestaña'])}</a>
+        {item.playlist&&<small>{tx(['Lista dinâmica do canal.','The channel can update this playlist.','El canal puede actualizar esta lista.'])}</small>}
+      </>}
+      {item.kind==='book'&&<small>{item.id==='liv-alfabetizacao-brincar'
+        ?tx(['Tema para explorar, sem indicação de um livro específico.','A topic to explore, not a specific book recommendation.','Tema para explorar, sin recomendar un libro específico.'])
+        :tx(['Indicação de leitura, sem download do livro.','Reading recommendation; the book is not downloadable here.','Recomendación de lectura, sin descarga del libro.'])}</small>}
+      {bookResource&&<details className="learn-book-source">
+        <summary>{tx(['Ver fonte da indicação','View the recommendation source','Ver la fuente de la recomendación'])}</summary>
+        {'note' in bookResource&&<small>{tx(bookResource.note)}</small>}
+        <a className="btn ghost sm" href={bookResource.url} target="_blank" rel="noopener noreferrer">{tx(bookResource.label)} <span className="learn-new-tab">{tx(['(nova aba)','(new tab)','(nueva pestaña)'])}</span></a>
+      </details>}
       {item.kind==='guidance'&&<div className="btns">{item.links.map(link=><button key={link.route} type="button" className="btn ghost sm" onClick={()=>onOpenRoute(link.route)}>{tx(link.label)}</button>)}</div>}
       {material&&<ReadingActions material={material} onOpen={()=>{if(material.route)onOpenRoute(material.route);}}/>}
     </article>;
@@ -239,6 +284,30 @@ export const AprenderPage: React.FC<AprenderPageProps> = ({
       </button>}
     </section>;
   };
+  const videoTopics=[
+    ...VIDEO_TOPICS.map(t=>({id:t.id,label:tx([t.pt,t.en,t.es])})),
+    ...TEMAS_AP.filter(([id])=>id!=='todos'&&id!=='idade'&&!VIDEO_TOPICS.some(t=>t.id===id)&&videoMaterials.some(item=>item.topic===id)).map(([id])=>({id,label:tx(filterText[id])})),
+  ].filter(t=>(tema==='todos'||videoMaterials.some(item=>item.topic===t.id)||t.id===tema)&&(!searchTerm||videoMaterials.some(item=>item.topic===t.id)));
+  const activeTopic=videoTopics.find(t=>t.id===videoTopic);
+  const renderVideoTopics=()=>(
+    <section className="learn-result-group" aria-labelledby="learn-video-topics">
+      <h3 id="learn-video-topics" tabIndex={-1}>{tx(['Vídeos por tema','Videos by topic','Vídeos por tema'])}</h3>
+      {!videoMaterials.length&&<p>{tx(['Nenhum vídeo aprovado nesta seleção.','No approved videos in this selection.','No hay vídeos aprobados en esta selección.'])}</p>}
+      <div className="grid learn-video-topics">
+        {videoTopics.map(topic=><button className="card video-topic" type="button" key={topic.id} aria-expanded={activeTopic?.id===topic.id}
+          aria-controls={activeTopic?.id===topic.id?'learn-active-video-topic':undefined} ref={node=>{if(node)topicButtons.current.set(topic.id,node);else topicButtons.current.delete(topic.id);}}
+          onClick={()=>{setPlayingVideo(null);const next=activeTopic?.id===topic.id?null:topic.id;setVideoTopic(next);if(next)requestAnimationFrame(()=>document.getElementById('learn-active-video-topic')?.focus());}}>
+          <PortalIcon name="video"/><span>{topic.label}</span><small>{videoMaterials.filter(v=>v.topic===topic.id).length}</small>
+        </button>)}
+      </div>
+      {activeTopic&&<div id="learn-active-video-topic" tabIndex={-1} role="region" aria-label={activeTopic.label}>
+        {videoMaterials.some(v=>v.topic===activeTopic.id)
+          ?renderGroup('video-topic',activeTopic.label,videoMaterials.filter(v=>v.topic===activeTopic.id))
+          :<p role="status">{tx(['Ainda não há vídeos aprovados neste tema.','No approved videos for this topic yet.','Todavía no hay vídeos aprobados en este tema.'])}</p>}
+        <button type="button" className="btn ghost sm" onClick={()=>{setPlayingVideo(null);setVideoTopic(null);requestAnimationFrame(()=>topicButtons.current.get(activeTopic.id)?.focus());}}>{tx(['Voltar aos temas','Back to topics','Volver a los temas'])}</button>
+      </div>}
+    </section>
+  );
   const formatOptions=[['todos',['Todos','All','Todos']] as const,...GROUPS];
   const thematicOptions=[...TEMAS_AP.map(([id])=>({id,label:tx(filterText[id])})),...VIDEO_TOPICS.filter(topic=>!TEMAS_AP.some(([id])=>id===topic.id)).map(topic=>({id:topic.id,label:tx([topic.pt,topic.en,topic.es])}))];
   const featured=['pdf-pequenos-exploradores','art-aprender','guide-routine'].flatMap(key=>items.filter(item=>item.key===key));
@@ -333,13 +402,17 @@ export const AprenderPage: React.FC<AprenderPageProps> = ({
         <section className="inner-panel learn-results-panel" aria-labelledby="learn-results">
           <h2 id="learn-results">{isOverview?tx(['Explore o acervo','Explore the library','Explora la biblioteca']):groupLabel(tipo)||tx(['Resultados','Results','Resultados'])}</h2>
           {!isOverview&&<p role="status">{filtered.length} {tx(filtered.length===1?['resultado','result','resultado']:['resultados','results','resultados'])}</p>}
-          {['todos','assistir','playlists','proprias'].includes(tipo)&&['loading','error'].includes(videoState)&&<p role="status">{videoState==='loading'?tx(['Carregando acervo audiovisual…','Loading the video collection…','Cargando la colección audiovisual…']):tx(['O acervo audiovisual online está indisponível agora.','The online video collection is currently unavailable.','La colección audiovisual en línea no está disponible ahora.'])}</p>}
+          {['todos','assistir'].includes(tipo)&&['loading','error'].includes(videoState)&&<p role="status">{videoState==='loading'?tx(['Carregando acervo audiovisual…','Loading the video collection…','Cargando la colección audiovisual…']):tx(['O acervo audiovisual online está indisponível agora.','The online video collection is currently unavailable.','La colección audiovisual en línea no está disponible ahora.'])}</p>}
           {isOverview&&featured.length>0&&renderGroup('featured',tx(['Em destaque','Featured','Destacados']),featured)}
-          {isOverview
-            ?GROUPS.map(([id,label])=>{const rows=filtered.filter(item=>matchesFormat(item,id));return rows.length?renderGroup(id,tx(label),rows,id==='orientacoes'?4:6):null;})
-            :filtered.length>0
-              ?renderGroup(tipo,groupLabel(tipo)||tx(['Materiais encontrados','Matching resources','Materiales encontrados']),filtered,tipo==='orientacoes'?4:6)
-              :<p className="vazio">{tipo==='favoritos'&&!favorites.length?tx(['Salve materiais para ler depois neste dispositivo.','Save materials to read later on this device.','Guarda materiales para leer después en este dispositivo.']):tx(['Nenhum material nesta seleção. Tente outro termo ou limpe os filtros.','No materials match this selection. Try another keyword or clear the filters.','No hay materiales en esta selección. Prueba otra palabra o limpia los filtros.'])}</p>}
+          {isOverview&&<div className="learn-result-group" aria-label={tx(['Vídeos por tema','Videos by topic','Vídeos por tema'])}>
+            <button type="button" className="btn ghost sm" onClick={()=>{onChangeTipo('assistir');requestAnimationFrame(()=>document.getElementById('learn-video-topics')?.focus());}}>{tx(['Explorar vídeos por tema','Explore videos by topic','Explorar vídeos por tema'])}</button>
+          </div>}
+          {showVideoTopics&&renderVideoTopics()}
+          {tipo!=='assistir'&&(isOverview
+            ?GROUPS.filter(([id])=>id!=='assistir').map(([id,label])=>{const rows=filtered.filter(item=>matchesFormat(item,id));return rows.length?renderGroup(id,tx(label),rows,id==='orientacoes'?4:6):null;})
+             :textMaterials.length>0
+              ?renderGroup(tipo,groupLabel(tipo)||tx(['Materiais encontrados','Matching resources','Materiales encontrados']),textMaterials,tipo==='orientacoes'?4:6)
+              :(!videoMaterials.length&&<p className="vazio">{tipo==='favoritos'&&!favorites.length?tx(['Salve materiais para ler depois neste dispositivo.','Save materials to read later on this device.','Guarda materiales para leer después en este dispositivo.']):tx(['Nenhum material nesta seleção. Tente outro termo ou limpe os filtros.','No materials match this selection. Try another keyword or clear the filters.','No hay materiales en esta selección. Prueba otra palabra o limpia los filtros.'])}</p>))}
         </section>
       )}
 
