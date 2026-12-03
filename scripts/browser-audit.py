@@ -72,7 +72,7 @@ with tempfile.TemporaryDirectory() as temp:
                             expect(page.locator('.search-dialog').get_by_role('searchbox')).to_be_visible()
                     if route=='inicio':
                         expect(page.locator('.lud-brand svg')).to_be_visible()
-                        expect(page.locator('.editorial-path-grid button')).to_have_count(3)
+                        expect(page.locator('.home-quick-cards button')).to_have_count(4)
                         home=page.locator('.lud-home-page')
                         wall=home.evaluate("el=>({position:getComputedStyle(el,'::before').position,pointer:getComputedStyle(el,'::before').pointerEvents,bg:getComputedStyle(el,'::before').backgroundImage})")
                         assert wall['position']=='fixed' and wall['pointer']=='none' and 'lud-home-background' in wall['bg'], 'Home wallpaper'
@@ -91,15 +91,15 @@ with tempfile.TemporaryDirectory() as temp:
                         assert home.evaluate("el=>getComputedStyle(el,'::before').content")=='none', 'high contrast fallback'
                         check_home_solid(page)
                         page.evaluate("document.documentElement.dataset.contrast='normal'")
-                        assert page.locator('.editorial-path-grid button').evaluate_all("els=>els.every(e=>e.scrollHeight<=e.clientHeight+2 && e.scrollWidth<=e.clientWidth+2)"), 'card clipping'
+                        assert page.locator('.home-quick-cards button').evaluate_all("els=>els.every(e=>e.scrollHeight<=e.clientHeight+2 && e.scrollWidth<=e.clientWidth+2)"), 'card clipping'
                         expect(page.locator('nav.tabs')).to_have_count(1)
                         tip=page.locator('#lud-tip');expect(tip).to_be_visible()
                         invite={'pt-BR':'Oi, eu sou a Ludi! Toque em mim para descobrir novas dicas.','en':'Hi, I’m Ludi! Tap me to discover new tips!','es':'¡Hola, soy Ludi! ¡Tócame para descubrir nuevos consejos!'}[locale]
                         expect(tip).to_have_text(invite)
                         assert tip.bounding_box()['width']<=width, (route,locale,'tip overflow')
-                        assert page.locator('.editorial-welcome').evaluate('el=>el.getBoundingClientRect().width<=innerWidth && getComputedStyle(el).display==="grid"'), 'hero fits viewport'
+                        assert page.locator('.lud-hero').evaluate('el=>el.getBoundingClientRect().width<=innerWidth && getComputedStyle(el).display==="grid"'), 'hero fits viewport'
                         if width==1280 and font==16:
-                            assert page.locator('.editorial-ludi button img').evaluate('el=>el.complete && el.naturalWidth>0 && el.getBoundingClientRect().width<=el.closest("figure").clientWidth'), 'mascot fits editorial frame'
+                            assert page.locator('.lud-mascot-button img').evaluate('el=>el.complete && el.naturalWidth>0 && el.getBoundingClientRect().width<=el.closest(".lud-hero").clientWidth'), 'mascot fits editorial frame'
                     if theme=='dark' and route in ('inicio','crianca/prancha'):
                         checks=page.evaluate(r"""(route)=>{
                           const rgb=s=>s.match(/\d+(?:\.\d+)?/g).slice(0,3).map(Number);
@@ -113,15 +113,15 @@ with tempfile.TemporaryDirectory() as temp:
                     assert not unnamed,(route,locale,unnamed)
                     if route=='inicio':
                         nav=page.locator('nav.tabs');expect(page.locator('header.top')).to_have_count(0)
-                        expect(nav.locator('a.tab')).to_have_count(4)
+                        expect(nav.locator('a.tab')).to_have_count(5)
                         expect(nav.locator('.pwa-menu-entry')).to_have_count(0)
                         expect(page.locator('footer #pwa-install-panel')).to_have_count(0)
                         expect(page.locator('#portal-app-settings #pwa-install-panel')).to_have_count(1)
                         expect(nav.locator('.quick-font')).to_have_count(0)
-                        expect(nav.locator('a.tab .e svg:visible')).to_have_count(4)
+                        expect(nav.locator('a.tab .e svg:visible')).to_have_count(5)
                         expect(page.locator('footer .back-to-top')).to_have_count(1)
                         if theme=='dark':
-                            assert page.locator('.editorial-ludi button img').evaluate("el=>!getComputedStyle(el).filter.includes('brightness')"), 'Ludi must retain brightness'
+                            assert page.locator('.lud-mascot-button img').evaluate("el=>!getComputedStyle(el).filter.includes('brightness')"), 'Ludi must retain brightness'
                         assert page.locator('.home-section-icon svg').count()>=4, 'unified section icons'
 
                         panels=page.locator('.lud-home-page > .home-panel')
@@ -144,14 +144,14 @@ with tempfile.TemporaryDirectory() as temp:
                         page.evaluate('window.scrollTo({top:0,behavior:"instant"})')
                         if font==16:assert nav.locator('.quick-controls button').evaluate_all('(els)=>els.filter(e=>e.getClientRects().length).every(e=>e.getBoundingClientRect().height>=44)')
                         expect(nav.locator('.ia-top-btn')).to_have_count(0)
-                        expect(page.locator('.editorial-welcome button:disabled')).to_have_count(0)
+                        expect(page.locator('.lud-hero button:disabled')).to_have_count(0)
                         expect(page.locator('.ia-fab, .ai-preview-dialog')).to_have_count(0)
                         if width==1280 and font==16:
                             initial_height=nav.bounding_box()['height']
                             assert nav.evaluate("el=>getComputedStyle(el,'::before').content")=='none', 'single nav paint layer'
                             assert initial_height<=90, ('compact header',initial_height)
-                            assert page.locator('.editorial-actions .editorial-primary').evaluate('el=>Number(getComputedStyle(el).fontWeight)>=700')
-                            expect(page.locator('.editorial-primary svg[data-icon=search]')).to_be_visible()
+                            assert page.locator('.lud-search').evaluate('el=>Number(getComputedStyle(el).fontWeight)>=700')
+                            expect(page.locator('.lud-search svg[data-icon=search]')).to_be_visible()
                             # Intermediate scroll positions must not switch immediately to an opaque bar.
                             for y,progress in [(90,.25),(180,.5),(360,1)]:
                                 page.evaluate('(y)=>window.scrollTo({top:y,behavior:"instant"})',y)
@@ -179,7 +179,7 @@ with tempfile.TemporaryDirectory() as temp:
                             assert nav.evaluate("el=>getComputedStyle(el).backdropFilter")=='none'
                             page.evaluate("document.documentElement.dataset.contrast='normal'")
                             quick=page.locator('.quick-controls button')
-                            expect(quick).to_have_count(2)
+                            expect(quick).to_have_count(3)
                             expect(nav.locator('.quick-search')).to_be_visible()
                             expect(nav.locator('.site-settings-entry')).to_be_visible()
                             expect(nav.locator('.pwa-menu-entry')).to_have_count(0)

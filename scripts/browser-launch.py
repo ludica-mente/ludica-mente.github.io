@@ -18,7 +18,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(QuietHandler, directory="dist
     origin=f"http://127.0.0.1:{server.server_port}/"
     with sync_playwright() as engine:
         browser=engine.chromium.launch(executable_path=os.getenv("CHROMIUM_EXECUTABLE") or None)
-        for width,font,language in ((1280,16,"pt-BR"),(390,16,"en"),(320,32,"pt-BR"),(360,32,"es")):
+        for width,font,language in ((1908,16,"pt-BR"),(1280,16,"pt-BR"),(390,16,"en"),(320,32,"pt-BR"),(360,32,"es")):
             ctx=browser.new_context(viewport={"width":width,"height":844}, reduced_motion="reduce",service_workers="block")
             # No third-party media, authentication or analytics during this test.
             external=[]
@@ -38,10 +38,17 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(QuietHandler, directory="dist
             if capture and language=="pt-BR":
                 page.screenshot(path=str(Path(capture)/f"ludicamente-home-{width}.png"),animations="disabled")
             nav=page.locator(".launch-nav")
-            expect(nav.locator(".launch-destinations a")).to_have_count(4)
-            expect(page.locator(".editorial-path-grid button")).to_have_count(3)
+            expect(nav.locator(".launch-destinations a")).to_have_count(5)
+            expect(page.locator(".home-quick-cards button")).to_have_count(4)
             expect(page.locator(".ia-fab, .ai-preview-dialog")).to_have_count(0)
             assert nav.bounding_box()["height"] < (130 if font==16 else 320), (width,font,nav.bounding_box())
+            expect(nav.locator('.launch-destinations a[href="#inicio"]')).to_have_attribute("aria-current","page")
+            expect(page.locator(".home-family-extra")).to_have_count(0)
+            install=nav.locator(".launch-install-entry")
+            install.click()
+            expect(page.locator("#portal-app-settings")).to_be_visible()
+            page.keyboard.press("Escape")
+            expect(install).to_be_focused()
             for tab in ("aprender","crianca","familia","sobre"):
                 nav.locator(f'a[href="#{tab}"]').click()
                 expect(page).to_have_url(origin+"#"+tab)

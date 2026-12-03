@@ -20,14 +20,12 @@ import {
 import { BrotinhoMascot } from './BrotinhoMascot';
 import { resolveReading } from '../utils/readingMaterial';
 import { useText,usePortal } from './PortalPreferences';
-import { PageGuide } from './PageGuide';
 import { toolText } from '../utils/interfaceText';
 import { ReadingActions } from './ReadingActions';
-import { LUD_HERO } from '../data/ludArt';
-import './editorial-home.css';
+import { LUD_HERO, LUD_SCENE } from '../data/ludArt';
+import './ludi-visual-fidelity.css';
 import { IconText, PortalIcon, SectionIcon } from './PortalIcon';
 
-const LudFamilyScene = React.lazy(()=>import('./LudFamilyScene'));
 
 const FALAS_MASCOTE = [
   ['Oi, eu sou a Ludi! Toque em mim para descobrir novas dicas.','Hi, I’m Ludi! Tap me to discover new tips!','¡Hola, soy Ludi! ¡Tócame para descubrir nuevos consejos!'],
@@ -157,7 +155,6 @@ export const HomePage: React.FC<HomePageProps> = ({
     .filter(Boolean);
   const trilhasItem = SECOES_FAM.find((s) => s.id === 'trilhas');
 
-  const [showFamily,setShowFamily]=useState(false);
   return (
     <section className={`page lud-home-page${readingMode?' lud-reading-home':''}`} aria-label={tx(["Início","Home","Inicio"])}>
       {config?.aviso ? (
@@ -167,53 +164,38 @@ export const HomePage: React.FC<HomePageProps> = ({
         </div>
       ) : null}
 
-      <div className="editorial-home" lang={locale}>
-        <div className="editorial-welcome">
-          <div className="editorial-welcome-copy">
-            <p className="editorial-kicker">{tx(["Um portal para famílias","A place for families","Un portal para familias"])}</p>
-            <h1>{tx(["Grande ajuda, pequenas garras.","Big help, tiny claws.","Gran ayuda, pequeñas garras."])}</h1>
-            <p>{tx(["Encontre orientação para o dia a dia, materiais para aprender e ideias para brincar sem pressa.","Find everyday guidance, learning materials and ideas for play at your own pace.","Encuentra orientación cotidiana, materiales de aprendizaje e ideas para jugar sin prisa."])}</p>
-            <div className="editorial-actions">
-              <button type="button" className="editorial-primary" onClick={onOpenSearch}><PortalIcon name="search"/>{tx(["Buscar no portal","Search the portal","Buscar en el portal"])}</button>
-              <button type="button" className="editorial-secondary" onClick={()=>onNavigateTab('aprender')}><PortalIcon name="book"/>{tx(["Abrir materiais","Open materials","Abrir materiales"])}</button>
-            </div>
-          </div>
-          <figure className="editorial-ludi">
-            <button type="button" aria-describedby="lud-tip" onClick={()=>setFalaIdx(i=>(i+1)%FALAS_MASCOTE.length)} aria-label={tx(["Interagir com Ludi","Interact with Ludi","Interactuar con Ludi"])}>
-              <img src={LUD_HERO} alt="" fetchPriority="high"/>
+      <div className="lud-welcome visual-home-welcome" lang={locale}>
+        <div className="hero lud-hero">
+          <div className="lud-hero-copy">
+            <h1><span>{tx(['Grande ajuda,','Big help,','Gran ayuda,'])}</span><span>{tx(['pequenas garras.','tiny claws.','pequeñas garras.'])}</span></h1>
+            <p>{tx(['Conhecimento, cuidado e aprendizagem para crescer em família.','Knowledge, care and learning to grow together as a family.','Conocimiento, cuidado y aprendizaje para crecer en familia.'])}</p>
+            <button type="button" className="lud-search" onClick={onOpenSearch}>
+              <PortalIcon name="search"/>
+              <span>{tx(['Oi, eu sou a Ludi! O que você gostaria de encontrar hoje?','Hi, I’m Ludi! What would you like to find today?','¡Hola, soy Ludi! ¿Qué te gustaría encontrar hoy?'])}</span>
+              <span className="lud-arrow" aria-hidden="true"><PortalIcon name="chevronRight"/></span>
             </button>
-            <figcaption id="lud-tip" role="status" aria-atomic="true">{tx(FALAS_MASCOTE[falaIdx])}</figcaption>
-          </figure>
+          </div>
+          <div className="lud-hero-visual">
+            <button type="button" className="lud-mascot-button" aria-describedby="lud-tip" onClick={()=>setFalaIdx(i=>(i+1)%FALAS_MASCOTE.length)} aria-label={tx(['Interagir com Ludi','Interact with Ludi','Interactuar con Ludi'])}>
+              <picture><source media="(max-width:760px)" srcSet={LUD_HERO}/><img src={readingMode?LUD_HERO:LUD_SCENE} alt="" width={1672} height={595} fetchPriority="high"/></picture>
+            </button>
+            <p className="lud-hello" id="lud-tip" role="status" aria-atomic="true">{tx(FALAS_MASCOTE[falaIdx])}</p>
+          </div>
         </div>
-        <section className="editorial-paths" aria-labelledby="editorial-paths-title">
-          <h2 id="editorial-paths-title">{tx(["O que ajuda sua família hoje?","What would help your family today?","¿Qué ayudaría a tu familia hoy?"])}</h2>
-          <div className="editorial-path-grid">
-            <button type="button" className="editorial-path-feature" onClick={()=>onNavigateTab('familia')}>
-              <PortalIcon name="heart"/><strong>{tx(["Vida em família","Family life","Vida en familia"])}</strong>
-              <span>{tx(["Orientações para organizar a rotina e lidar com situações do dia a dia.","Guidance for routines and everyday situations.","Orientación para organizar la rutina y afrontar situaciones cotidianas."])}</span>
-            </button>
-            <div className="editorial-path-stack">
-              {([
-                ['aprender','book',["Materiais para aprender","Learning materials","Materiales para aprender"],["PDFs, guias e estudos.","PDFs, guides, and studies.","PDF, guías y estudios."]],
-                ['crianca','play',["Brincar juntos","Play together","Jugar juntos"],["Jogos e ferramentas para crianças.","Games and tools for children.","Juegos y herramientas para niños."]],
-              ] as const).map(([tab,icon,title,description])=><button type="button" key={tab} onClick={()=>onNavigateTab(tab)}><PortalIcon name={icon}/><span><strong>{tx(title)}</strong><span>{tx(description)}</span></span></button>)}
-            </div>
-          </div>
+        <section className="home-quick-cards" aria-label={tx(['Atalhos do Início','Home shortcuts','Atajos de Inicio'])}>
+          {([
+            ['hoje-titulo','bolt',['Para usar hoje','Use today','Para usar hoy'],['Ferramentas e atividades práticas.','Practical tools and activities.','Herramientas y actividades prácticas.']],
+            ['novidades-titulo','spark',['Novidades','What’s new','Novedades'],['Novos materiais e descobertas.','New materials and discoveries.','Nuevos materiales y descubrimientos.']],
+            ['comecar-titulo','compass',['Por onde começar?','Where to start?','¿Por dónde empezar?'],['Encontre apoio para sua família.','Find support for your family.','Encuentra apoyo para tu familia.']],
+            ['estudos-titulo','book',['Estudos e guias de referência','Studies and reference guides','Estudios y guías de referencia'],['Conhecimento e materiais educativos.','Knowledge and educational materials.','Conocimiento y materiales educativos.']],
+          ] as const).map(([id,icon,title,description])=><button type="button" key={id} onClick={()=>{const target=document.getElementById(id);target?.focus({preventScroll:true});target?.scrollIntoView({block:'start',behavior:'instant'});}}>
+            <span className="home-quick-icon" aria-hidden="true"><PortalIcon name={icon}/></span>
+            <strong>{tx(title)}</strong><span>{tx(description)}</span>
+          </button>)}
         </section>
       </div>
 
-      <div className="home-family-extra" lang={locale}>
-        <button type="button" className="btn ghost sm" aria-expanded={showFamily} onClick={()=>setShowFamily(v=>!v)}>
-          {showFamily?tx(['Fechar a animação da família','Close the family animation','Cerrar la animación de la familia']):tx(['Ver a família da Lud brincar','Watch Lud’s family play','Ver jugar a la familia de Lud'])}
-        </button>
-        {showFamily&&<React.Suspense fallback={null}><LudFamilyScene/></React.Suspense>}
-      </div>
       <div className="lud-preview" lang={locale}><p>{tx(["Orientação parental · Portal das famílias · Psicologia, psicopedagogia e estudos","Parenting guidance · Family portal · Psychology, educational psychology and studies","Orientación parental · Portal de las familias · Psicología, psicopedagogía y estudios"])}</p>{previewNotice}{translationNotice&&<p>{translationNotice}</p>}</div>
-      <PageGuide title={["Ir direto ao que você precisa","Go to what you need","Ve directo a lo que necesitas"]} steps={[
-        {id:"comecar-titulo",icon:"compass",label:["Apoio para hoje","Support today","Apoyo para hoy"]},
-        {id:"hoje-titulo",icon:"bolt",label:["Ferramentas para usar","Tools to try","Herramientas para usar"]},
-        {id:"estudos-titulo",icon:"book",label:["Estudos e guias","Studies and guides","Estudios y guías"]},
-      ]}/>
       <section className="secao home-panel" aria-labelledby="comecar-titulo">
         <h2 id="comecar-titulo" className="page-guide-target" tabIndex={-1}><span className="home-section-icon"><PortalIcon name="compass"/></span><span lang={locale}>{tx(["Apoio para situações do dia a dia","Support for everyday situations","Apoyo para situaciones cotidianas"])}</span></h2>
         <p className="sub"><span lang={locale}>{tx(["Escolha o que mais combina com o momento da sua família.","Choose what best fits your family right now.","Elige lo que mejor se adapte al momento de tu familia."])}</span></p>
@@ -314,7 +296,7 @@ export const HomePage: React.FC<HomePageProps> = ({
       {/* Novidades do acervo local e publicações futuras */}
       {(
         <section className="secao home-panel" aria-labelledby="novidades-titulo">
-          <h2 id="novidades-titulo" tabIndex={-1}><span className="home-section-icon"><PortalIcon name="spark"/></span><span lang={locale}>{tx(["Novidades","What's new","Novedades"])}</span></h2>
+          <h2 id="novidades-titulo" className="page-guide-target" tabIndex={-1}><span className="home-section-icon"><PortalIcon name="spark"/></span><span lang={locale}>{tx(["Novidades","What's new","Novedades"])}</span></h2>
           <p className="sub"><span lang={locale}>{tx(["Textos, estudos, vídeos e cartilhas acrescentados recentemente.","Recently added texts, studies, videos and guides.","Textos, estudios, vídeos y guías añadidos recientemente."])}</span></p>
           <p className="sub" lang={locale}>{novidades.some(item => item.criadoEm > 0) ? tx(["Publicações recentes e destaques do acervo inicial.","Recent publications and highlights from the initial collection.","Publicaciones recientes y destacados del acervo inicial."]) : tx(["Conheça os destaques do acervo inicial do Ludicamente.","Discover highlights from Ludicamente’s initial collection.","Conoce los destacados del acervo inicial de Ludicamente."])}</p>
           <div className="grid">
