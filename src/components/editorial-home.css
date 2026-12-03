@@ -25,7 +25,7 @@
 .editorial-welcome-copy { align-self:center; }
 .editorial-kicker { color:var(--ed-emphasis); font-size:.78rem; font-weight:800; letter-spacing:.075em; text-transform:uppercase; margin:0 0 .65rem; }
 .editorial-welcome h1 {
-  color:var(--ed-ink); font-size:clamp(2rem,5.4vw,4.75rem); line-height:.99;
+  color:var(--ed-ink); font-size:clamp(2rem,min(4.1rem,7vw),4.75rem); line-height:.99;
   letter-spacing:-.045em; margin:0 0 .7em; overflow-wrap:anywhere;
 }
 .editorial-welcome-copy > p:not(.editorial-kicker) {

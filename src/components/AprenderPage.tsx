@@ -1,15 +1,18 @@
 import './library-launch.css';
-import { IconText, PortalIcon, SectionIcon, type PortalIconName } from './PortalIcon';
+import './aprender-unificado.css';
+import { LIVROS_RECOMENDADOS } from '../data/pagesData';
+import { guidanceTopics } from '../utils/guidance';
+import { VIDEO_TOPICS, safePublicVideos, youtubeUrls } from '../../shared/video-library.mjs';
+import { publicVideoCatalog, remoteConfigured } from '../utils/ludiRemote';
+import { IconText, PortalIcon, SectionIcon } from './PortalIcon';
 import {controlText,ageText} from "../utils/controlLocale";
 import { filterText } from '../utils/interfaceText';
 import { useText,usePortal } from './PortalPreferences';
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { resolveReading } from '../utils/readingMaterial';
 import { ReadingActions } from './ReadingActions';
 import { PDF_CATALOG } from '../data/pdfCatalog';
 import { approvedPdfRecords } from '../utils/pdfLibrary';
-import { LibraryCollectionPicker } from './LibraryCollectionPicker';
-import { PageGuide } from './PageGuide';
 import {
   AREAS,
   ARTIGOS,
@@ -17,7 +20,6 @@ import {
   ESTUDOS_BASE,
   MARCOS,
   TEMAS_AP,
-  TIPOS_AP,
 } from '../data/portalData';
 import {
   RemoteArtigo,
@@ -33,21 +35,30 @@ interface AprenderPageProps {
   onQueryChange: (value: string) => void;
   onOpenPdf: (id: string) => void;
   onChangeTema: (t: string) => void;
-  onChangeTipo: (t: string) => void;
   remoteArtigos: RemoteArtigo[];
   remoteEstudos: RemoteEstudo[];
   remoteCartilhas: RemoteCartilha[];
   remoteVideos: RemoteVideo[];
   readIds: string[];
-  onOpenModalItem: (
-    kind: 'artigo' | 'estudo' | 'cartilha' | 'artigo-remoto' | 'estudo-remoto' | 'cartilha-remota',
-    id: string
-  ) => void;
   onOpenTool: (toolId: string) => void;
-  onOpenCollection: (view: 'materials'|'videos') => void;
+  onOpenRoute: (route: string) => void;
 }
 
-const filterIcons:Record<string,PortalIconName>={todos:'list',psicologia:'heart',psicopedagogia:'school',neurodiversidade:'infinity',brincar:'play',idade:'people',ler:'notebook',estudo:'document',assistir:'video',baixar:'download',pdf:'document'};
+const GROUPS = [
+ ['assistir',['Vídeos avulsos','Individual videos','Vídeos individuales']],
+ ['playlists',['Playlists','Playlists','Listas de reproducción']],
+ ['proprias',['Produções próprias','Our productions','Producciones propias']],
+ ['pdf',['PDF','PDF','PDF']],
+ ['ler',['Artigos','Articles','Artículos']],
+ ['livros',['Livros','Books','Libros']],
+ ['estudo',['Estudos','Studies','Estudios']],
+ ['baixar',['Cartilhas','Booklets','Cuadernillos']],
+ ['orientacoes',['Orientações','Guidance','Orientaciones']],
+ ['favoritos',['Favoritos','Favorites','Favoritos']],
+] as const;
+const TOPIC_AREA:Record<string,string>={development:'idade',neurodiversity:'neurodiversidade',emotions:'psicologia',parenting:'psicologia',communication:'psicopedagogia',school:'psicopedagogia',routine:'psicopedagogia',rights:'neurodiversidade'};
+const videoArea=(topic:string)=>/autismo|tea|tdah|superdota|neuro|dupla|^qi/.test(topic)?'neurodiversidade':/aprend|escola/.test(topic)?'psicopedagogia':/famil|emoc/.test(topic)?'psicologia':topic;
+const validVideoLink=(value:string)=>{try {return new URL(value).protocol==='https:';} catch {return false;}};
 const ICONES_MARCOS: Record<string, string> = {
   'Comunicação': '🗣️',
   'Social e emoções': '💛',
@@ -59,22 +70,29 @@ const ICONES_MARCOS: Record<string, string> = {
 
 export const AprenderPage: React.FC<AprenderPageProps> = ({
   tema,
-  tipo,
+  tipo: routeType,
   query,
   onQueryChange: setQuery,
   onOpenPdf,
   onChangeTema,
-  onChangeTipo,
   remoteArtigos,
   remoteEstudos,
   remoteCartilhas,
   remoteVideos,
   readIds,
-  onOpenModalItem,
   onOpenTool,
-  onOpenCollection,
+  onOpenRoute,
 }) => {
-  const tx=useText(); const {locale}=usePortal();
+  const tx=useText(); const {locale,favorites}=usePortal();
+  const [localFormat,setLocalFormat]=useState({routeType,value:routeType});
+  const tipo=localFormat.routeType===routeType?localFormat.value:routeType;
+  useEffect(()=>setLocalFormat({routeType,value:routeType}),[routeType]);
+  const onChangeTipo=(value:string)=>{setLocalFormat({routeType,value}); if(tema==='idade'&&value!=='todos'&&value!=='ler')onChangeTema('todos');};
+  const [expansion,setExpansion]=useState<Record<string,number>>({});
+  useEffect(()=>setExpansion({}),[query,tema,tipo]);
+  const [videos,setVideos]=useState<ReturnType<typeof safePublicVideos>>([]);
+  const [videoState,setVideoState]=useState(remoteConfigured?'loading':'idle');
+  useEffect(()=>{if(!remoteConfigured)return;let active=true;void publicVideoCatalog().then(r=>{if(active){setVideos(safePublicVideos(r.data));setVideoState('ready');}}).catch(()=>{if(active)setVideoState('error');});return()=>{active=false;};},[]);
   const searchInput = useRef<HTMLInputElement>(null);
   const normalizeSearch = (value: string) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
   const searchTerm = normalizeSearch(query);
@@ -85,9 +103,6 @@ export const AprenderPage: React.FC<AprenderPageProps> = ({
     requestAnimationFrame(() => searchInput.current?.focus());
   };
   const [idadeSel, setIdadeSel] = useState(MARCOS[0].id);
-
-  const areaObj = AREAS[tema as keyof typeof AREAS];
-  const nomeTema = tx(filterText[tema] || filterText.todos);
 
   const items = [
     ...remoteArtigos.map((r) => ({
@@ -161,99 +176,98 @@ export const AprenderPage: React.FC<AprenderPageProps> = ({
       area: pdf.area, e: '📄', titulo: pdf.title, resumo: pdf.audience,
       meta: ['PDF', pdf.author, ...pdf.tags],
     })),
-    ...remoteVideos.map((v) => ({
-      key: `vid-${v.id}`,
-      id: v.id,
-      kind: 'video' as const,
-      tipo: 'assistir',
-      area: v.area,
-      e: '🎬',
-      titulo: v.titulo,
-      resumo: v.descricao || 'Vídeo educativo.',
-      meta: [AREAS[v.area]?.nome || v.area, v.duracao || 'Vídeo'],
-      link: v.link,
+    ...remoteVideos.filter(v=>validVideoLink(v.link)).map((v) => ({
+      key: `vid-${v.id}`, id:v.id, kind:'video' as const, tipo:'assistir', area:v.area,
+      e:'🎬', titulo:v.titulo, resumo:v.descricao || 'Vídeo educativo.',
+      meta:[AREAS[v.area]?.nome || v.area, v.duracao || 'Vídeo'],
+      link:v.link, original:false, playlist:false, topic:v.area,
+    })),
+    ...videos.flatMap(v=>{
+      const urls=youtubeUrls(v.kind,v.youtube_id);
+      const topics=VIDEO_TOPICS.filter(t=>t.id===v.topic).flatMap(t=>[t.pt,t.en,t.es]);
+      return urls ? [{
+        key:`approved-video-${v.id}`, id:v.id, kind:'video' as const, tipo:v.kind==='playlist'?'playlists':'assistir', area:videoArea(v.topic), e:'🎬',
+        titulo:v.title, resumo:v.description, meta:[v.channel,...topics], link:urls.watch, original:v.origin==='original', playlist:v.kind==='playlist',topic:v.topic,
+      }] : [];
+    }),
+    ...LIVROS_RECOMENDADOS.map(b=>({
+      key:`book-${b.id}`,id:b.id,kind:'book' as const,tipo:'livros',area:b.area,e:'📖',
+      titulo:b.titulo,resumo:b.resumo,meta:[b.autor,b.publico],
+    })),
+    ...guidanceTopics.map(g=>({
+      key:`guide-${g.id}`,id:g.id,kind:'guidance' as const,tipo:'orientacoes',area:TOPIC_AREA[g.id],e:g.icon,
+      titulo:tx(g.title),resumo:tx(g.desc),meta:[...g.title,...g.desc,...g.links.flatMap(x=>x.label)],links:g.links,
     })),
   ];
 
-  const filtered =
-    tema === 'idade'
-      ? []
-      : items.filter(
-          (x) => (tema === 'todos' || x.area === tema) && (tipo === 'todos' || x.tipo === tipo) &&
-            (!searchTerm || normalizeSearch([x.titulo, x.resumo, ...x.meta].join(' ')).includes(searchTerm))
-        );
-
-  const mostraMarcos = tema === 'idade' && (tipo === 'todos' || tipo === 'ler');
-  const mostraCardMarcos = !searchTerm && tema === 'todos' && (tipo === 'todos' || tipo === 'ler');
+  type Item=typeof items[number];
+  const favorited=(item:Item)=>{
+    if(item.kind==='video'||item.kind==='book'||item.kind==='guidance'||item.kind==='pdf')return false;
+    const material=resolveReading({kind:item.kind,id:item.id},remoteArtigos,remoteEstudos,remoteCartilhas);
+    return Boolean(material?.route && favorites.includes(material.route));
+  };
+  const matchesFormat=(item:Item,format:string)=>format==='todos'||(format==='proprias'?(item.kind==='video'&&item.original):format==='favoritos'?favorited(item):item.tipo===format);
+  const filtered=items.filter(item=>(tema==='todos'||item.area===tema||(item.kind==='video'&&item.topic===tema))&&matchesFormat(item,tipo)&&
+    (!searchTerm||normalizeSearch([item.titulo,item.resumo,...item.meta].join(' ')).includes(searchTerm)));
+  const isOverview=tipo==='todos'&&tema==='todos'&&!searchTerm;
+  const mostraMarcos=tema==='idade'&&!searchTerm&&(tipo==='todos'||tipo==='ler');
+  const groupLabel=(id:string)=>{const group=GROUPS.find(([key])=>id===key);return group?tx(group[1]):'';};
   const marcoAtual = MARCOS.find((m) => m.id === idadeSel) || MARCOS[0];
 
+  const renderItem=(item:Item)=>{
+    const ar=AREAS[item.area as keyof typeof AREAS]||AREAS.psicologia;
+    const material=item.kind==='pdf'||item.kind==='video'||item.kind==='book'||item.kind==='guidance'?null:resolveReading({kind:item.kind,id:item.id},remoteArtigos,remoteEstudos,remoteCartilhas);
+    return <article key={item.key} className="card learn-resource">
+      <span className="ico" aria-hidden="true" style={{background:`var(--${ar.cor}-l)`}}><SectionIcon symbol={item.e}/></span>
+      <h4 lang={item.kind==='guidance'?locale:'pt-BR'}>{item.titulo}</h4>
+      <p lang={item.kind==='guidance'?locale:'pt-BR'}>{item.resumo}</p>
+      {item.kind!=='guidance'&&<div className="meta-inline">{item.meta.slice(0,2).join(' · ')}</div>}
+      {item.kind==='pdf'&&<button type="button" className="btn ghost sm" onClick={()=>onOpenPdf(item.id)}>{tx(['Abrir PDF','Open PDF','Abrir PDF'])}</button>}
+      {item.kind==='video'&&<><a className="btn ghost sm" href={item.link} target="_blank" rel="noopener noreferrer">{tx(['Abrir vídeo (nova aba)','Open video (new tab)','Abrir vídeo (nueva pestaña)'])}</a>{item.playlist&&<small>{tx(['Lista dinâmica do canal.','The channel can update this playlist.','El canal puede actualizar esta lista.'])}</small>}</>}
+      {item.kind==='book'&&<small>{tx(['Indicação de leitura, sem download.','Reading recommendation; no download.','Recomendación de lectura, sin descarga.'])}</small>}
+      {item.kind==='guidance'&&<div className="btns">{item.links.map(link=><button key={link.route} type="button" className="btn ghost sm" onClick={()=>onOpenRoute(link.route)}>{tx(link.label)}</button>)}</div>}
+      {material&&<ReadingActions material={material} onOpen={()=>{if(material.route)onOpenRoute(material.route);}}/>}
+    </article>;
+  };
+  const renderGroup=(id:string,label:string,rows:Item[],step=6)=>{
+    const limit=expansion[id]||step;
+    return <section className="learn-result-group" key={id} aria-labelledby={`learn-group-${id}`}>
+      <h3 id={`learn-group-${id}`}>{label} <small>{rows.length}</small></h3>
+      <div className="grid library-grid launch-collection-grid">{rows.slice(0,limit).map(renderItem)}</div>
+      {rows.length>step&&<button type="button" className="btn ghost sm learn-more" aria-label={`${limit<rows.length?tx(['Mostrar mais','Show more','Mostrar más']):tx(['Mostrar menos','Show fewer','Mostrar menos'])}: ${label}`} onClick={()=>setExpansion(previous=>({...previous,[id]:limit<rows.length?limit+step:step}))}>
+        {limit<rows.length?tx(['Mostrar mais','Show more','Mostrar más']):tx(['Mostrar menos','Show fewer','Mostrar menos'])}
+      </button>}
+    </section>;
+  };
+  const formatOptions=[['todos',['Todos','All','Todos']] as const,...GROUPS];
+  const thematicOptions=[...TEMAS_AP.map(([id])=>({id,label:tx(filterText[id])})),...VIDEO_TOPICS.filter(topic=>!TEMAS_AP.some(([id])=>id===topic.id)).map(topic=>({id:topic.id,label:tx([topic.pt,topic.en,topic.es])}))];
+  const featured=['pdf-pequenos-exploradores','art-aprender','guide-routine'].flatMap(key=>items.filter(item=>item.key===key));
+
   return (
-    <section className="page inner-hub learn-hub" aria-label={tx(["Aprender","Learn","Aprender"])}>
-      <div
-        className="banner"
-        style={{
-          background: areaObj
-            ? `var(--${areaObj.cor}-l)`
-            : tema === 'idade'
-              ? 'var(--sun-l)'
-              : 'linear-gradient(135deg, var(--sky-l), var(--lav-l))',
-        }}
-      >
-        <span className="big"><PortalIcon name="book"/></span>
-        <div>
-          <h1 lang={locale}>{tx(["Explore e aprenda","Explore and learn","Explora y aprende"])}</h1>
-          <p>
-            {tema === 'todos'
-              ? tx(['Encontre materiais educativos, estudos e orientações. Escolha o acervo para ler PDFs ou assistir a vídeos e playlists.','Find educational materials, studies and guidance. Choose a collection to read PDFs or watch videos and playlists.','Encuentra materiales educativos, estudios y orientaciones. Elige una colección para leer PDF o ver vídeos y listas.'])
-              : `${nomeTema}${areaObj ? ' — ' + areaObj.desc : ''}`}
-          </p>
-        </div>
-      </div>
-
-      <LibraryCollectionPicker onSelect={onOpenCollection}/>
-      <PageGuide steps={[
-        {id:"learn-filters",icon:"search",label:["Buscar por tema ou formato","Search by topic or format","Buscar por tema o formato"]},
-        {id:mostraMarcos?"learn-milestones":"learn-results",icon:"book",label:["Ver materiais","See materials","Ver materiales"]},
-      ]}/>
-      <section className="filtros inner-panel" aria-labelledby="learn-filters"><h2 id="learn-filters" lang={locale} className="page-guide-target" tabIndex={-1}>{tx(["Encontre o que precisa","Find what you need","Encuentra lo que necesitas"])}</h2>
-        {tema !== 'idade' && <label className="launch-collection-search">
+    <section className="page inner-hub learn-hub unified-learn" aria-label={tx(["Aprender","Learn","Aprender"])} lang={locale}>
+      <header className="unified-learn-header">
+        <p className="learn-collection-kicker">{tx(['Biblioteca Ludicamente','Ludicamente Library','Biblioteca Ludicamente'])}</p>
+        <h1>{tx(['Aprender','Learn','Aprender'])}</h1>
+        <p>{tx(['Busque em todo o acervo ou escolha o formato e o assunto que você quer explorar.','Search the whole library, or choose a format and topic to explore.','Busca en toda la biblioteca o elige el formato y tema que quieres explorar.'])}</p>
+        <label className="launch-collection-search">
           <span>{tx(['Buscar em Aprender','Search learning resources','Buscar recursos de aprendizaje'])}</span>
-          <input ref={searchInput} type="search" value={query} maxLength={160} onChange={e => setQuery(e.target.value)}
-            placeholder={tx(['Ex.: rotina, escola ou leitura','E.g. routine, school or reading','Ej.: rutina, escuela o lectura'])}/>
-        </label>}
-        {(query || tema !== 'todos' || tipo !== 'todos') && <button type="button" className="btn ghost sm launch-collection-reset" onClick={resetFilters}>
-          {tx(['Limpar busca e filtros','Clear search and filters','Limpiar búsqueda y filtros'])}
-        </button>}
-        <p className="rot" lang={locale}>{tx(["Tema","Topic","Tema"])}</p>
-        <div className="chips" lang={locale} role="group" aria-label={tx(["Filtrar por tema","Filter by topic","Filtrar por tema"])}>
-          {TEMAS_AP.map(([k, label]) => (
-            <button
-              key={k}
-              type="button"
-              className="chip"
-              aria-pressed={k === tema}
-              onClick={() => onChangeTema(k)}
-            >
-              <PortalIcon name={filterIcons[k]||"list"}/> {tx(filterText[k])}
-            </button>
-          ))}
+          <input ref={searchInput} type="search" value={query} maxLength={160} onChange={e=>setQuery(e.target.value)} placeholder={tx(['Ex.: rotina, escola ou leitura','E.g. routine, school or reading','Ej.: rutina, escuela o lectura'])}/>
+        </label>
+        <div className="unified-learn-filters">
+          <div>
+            <p className="rot">{tx(['Formato','Format','Formato'])}</p>
+            <div className="chips" role="group" aria-label={tx(['Filtrar por tipo','Filter by type','Filtrar por tipo'])}>
+              {formatOptions.map(([id,label])=><button key={id} type="button" className="chip" aria-pressed={id===tipo} onClick={()=>onChangeTipo(id)}>{tx(label)}</button>)}
+            </div>
+          </div>
+          <label>{tx(['Área temática','Topic area','Área temática'])}
+            <select value={tema} onChange={e=>{onChangeTema(e.target.value);if(e.target.value==='idade')onChangeTipo('todos');}}>
+              {thematicOptions.map(option=><option key={option.id} value={option.id}>{option.label}</option>)}
+            </select>
+          </label>
         </div>
-
-        <p className="rot" lang={locale}>{tx(["Tipo","Type","Tipo"])}</p>
-        <div className="chips" lang={locale} role="group" aria-label={tx(["Filtrar por tipo","Filter by type","Filtrar por tipo"])}>
-          {TIPOS_AP.map(([k, label]) => (
-            <button
-              key={k}
-              type="button"
-              className="chip"
-              aria-pressed={k === tipo}
-              onClick={() => onChangeTipo(k)}
-            >
-              <PortalIcon name={filterIcons[k]||"list"}/> {tx(filterText[k])}
-            </button>
-          ))}
-        </div>
-      </section>
+        {(query||tema!=='todos'||tipo!=='todos')&&<button type="button" className="btn ghost sm launch-collection-reset" onClick={resetFilters}>{tx(['Limpar busca e filtros','Clear search and filters','Limpiar búsqueda y filtros'])}</button>}
+      </header>
 
       {mostraMarcos ? (
         <div className="secao" id="marcos">
@@ -315,108 +329,17 @@ export const AprenderPage: React.FC<AprenderPageProps> = ({
           <p className="nota">
             <span lang={locale}>{tx(["Fonte: marcos do desenvolvimento do CDC (revisão de 2022), adaptados para linguagem simples.","Source: CDC developmental milestones (2022 revision), adapted into plain language.","Fuente: hitos del desarrollo de los CDC (revisión de 2022), adaptados a un lenguaje sencillo."])}</span></p>
         </div>
-      ) : tema === 'idade' ? (
-        <div className="secao">
-          <div className="vazio" style={{ padding: 26 }}>
-            <span lang={locale}>{tx(["Use o filtro Ler para visualizar os marcos por idade.","Use the Read filter to view age milestones.","Usa el filtro Leer para ver los hitos por edad."])}</span><br />
-            <button
-              type="button"
-              className="btn sun sm"
-              style={{ marginTop: 10 }}
-              onClick={() => onChangeTipo('ler')}
-            >
-              <span lang={locale}><IconText text={tx(["📝 Ver os marcos por idade","📝 View milestones by age","📝 Ver hitos por edad"])}/></span></button>
-          </div>
-        </div>
       ) : (
-        <section className="inner-panel learn-results-panel" aria-labelledby="learn-results"><h2 id="learn-results" lang={locale} className="page-guide-target" tabIndex={-1}>{tx(["Materiais e estudos","Materials and studies","Materiales y estudios"])}</h2>
-          <p className="contagem-ap" role="status">
-            <span lang={locale}>{filtered.length===1?controlText(locale,'1 conteúdo'):tx([`${filtered.length} conteúdos`,`${filtered.length} items`,`${filtered.length} contenidos`])}</span>
-          </p>
-          <div className="grid library-grid launch-collection-grid">
-            {mostraCardMarcos ? (
-              <button
-                type="button"
-                className="card"
-                style={{ background: 'var(--sun-l)' }}
-                onClick={() => onChangeTema('idade')}
-              >
-                <span className="ico" style={{ background: 'var(--card)' }}><PortalIcon name="notebook"/></span>
-                <h3><span lang={locale}>{tx(["Desenvolvimento por idade","Development by age","Desarrollo por edad"])}</span></h3>
-                <p><span lang={locale}>{tx(["O que esperar em cada fase, de 1 a 10 anos.","What to expect at each stage, ages 1 to 10.","Qué esperar en cada etapa, de 1 a 10 años."])}</span></p>
-                <div className="meta-inline">
-                  <span><span lang={locale}>{tx(["Marcos CDC","CDC milestones","Hitos de los CDC"])}</span></span>
-                  <span aria-hidden="true">·</span>
-                  <span><span lang={locale}><PortalIcon name="notebook"/> {tx(["Ler","Read","Leer"])}</span></span>
-                </div>
-              </button>
-            ) : null}
-
-            {filtered.map((item) => {
-              const ar = AREAS[item.area as keyof typeof AREAS] || AREAS.psicologia;
-              if (item.kind === 'pdf') return (
-                <article key={item.key} className="card">
-                  <span className="ico" style={{ background: `var(--${ar.cor}-l)` }}><PortalIcon name="document"/></span>
-                  <h3 lang="pt-BR">{item.titulo}</h3>
-                  <p lang="pt-BR">{item.resumo}</p>
-                  <div className="meta-inline"><span>PDF</span><span lang="pt-BR">{item.meta[1]}</span></div>
-                  <button type="button" className="btn ghost sm" onClick={() => onOpenPdf(item.id)}>
-                    <PortalIcon name="document"/> {tx(['Abrir PDF','Open PDF','Abrir PDF'])}
-                  </button>
-                </article>
-              );
-              if (item.kind === 'video') {
-                return (
-                  <a
-                    key={item.key}
-                    href={item.link}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="card click"
-                    style={{ textDecoration: 'none' }}
-                  >
-                    <span className="ico" style={{ background: `var(--${ar.cor}-l)` }}>
-                      <SectionIcon symbol={item.e}/>
-                    </span>
-                    <h3 lang="pt-BR">{item.titulo}</h3>
-                    <p lang="pt-BR">{item.resumo}</p>
-                    <div className="meta-inline">
-                      {item.meta.map((m, idx) => (
-                        <React.Fragment key={m}>
-                          {idx > 0 ? <span aria-hidden="true">·</span> : null}
-                          <span>{m}</span>
-                        </React.Fragment>
-                      ))}
-                    </div>
-                  </a>
-                );
-              }
-              const material = resolveReading({kind: item.kind, id: item.id}, remoteArtigos, remoteEstudos, remoteCartilhas);
-              return (
-                <div key={item.key} className="card">
-                  <span className="ico" style={{ background: `var(--${ar.cor}-l)` }}>
-                    <SectionIcon symbol={item.e}/>
-                  </span>
-                  <h3 lang="pt-BR">{item.titulo}</h3>
-                  <p lang="pt-BR">{item.resumo}</p>
-                  <div className="meta-inline">
-                    {item.meta.map((m, idx) => (
-                      <React.Fragment key={m}>
-                        {idx > 0 ? <span aria-hidden="true">·</span> : null}
-                        <span>{m}</span>
-                      </React.Fragment>
-                    ))}
-                  </div>
-                  {material && <ReadingActions material={material} onOpen={() => onOpenModalItem(item.kind, item.id)} />}
-                </div>
-              );
-            })}
-
-            {filtered.length === 0 && !mostraCardMarcos ? (
-              <div className="vazio" style={{ padding: 26 }}>
-                <span lang={locale}>{tx(["Nenhum material encontrado. Tente outro termo ou limpe os filtros.","No materials found. Try another term or clear the filters.","No se encontraron materiales. Prueba otro término o limpia los filtros."])}</span></div>
-            ) : null}
-          </div>
+        <section className="inner-panel learn-results-panel" aria-labelledby="learn-results">
+          <h2 id="learn-results">{isOverview?tx(['Explore o acervo','Explore the library','Explora la biblioteca']):groupLabel(tipo)||tx(['Resultados','Results','Resultados'])}</h2>
+          {!isOverview&&<p role="status">{filtered.length} {tx(filtered.length===1?['resultado','result','resultado']:['resultados','results','resultados'])}</p>}
+          {['todos','assistir','playlists','proprias'].includes(tipo)&&['loading','error'].includes(videoState)&&<p role="status">{videoState==='loading'?tx(['Carregando acervo audiovisual…','Loading the video collection…','Cargando la colección audiovisual…']):tx(['O acervo audiovisual online está indisponível agora.','The online video collection is currently unavailable.','La colección audiovisual en línea no está disponible ahora.'])}</p>}
+          {isOverview&&featured.length>0&&renderGroup('featured',tx(['Em destaque','Featured','Destacados']),featured)}
+          {isOverview
+            ?GROUPS.map(([id,label])=>{const rows=filtered.filter(item=>matchesFormat(item,id));return rows.length?renderGroup(id,tx(label),rows,id==='orientacoes'?4:6):null;})
+            :filtered.length>0
+              ?renderGroup(tipo,groupLabel(tipo)||tx(['Materiais encontrados','Matching resources','Materiales encontrados']),filtered,tipo==='orientacoes'?4:6)
+              :<p className="vazio">{tipo==='favoritos'&&!favorites.length?tx(['Salve materiais para ler depois neste dispositivo.','Save materials to read later on this device.','Guarda materiales para leer después en este dispositivo.']):tx(['Nenhum material nesta seleção. Tente outro termo ou limpe os filtros.','No materials match this selection. Try another keyword or clear the filters.','No hay materiales en esta selección. Prueba otra palabra o limpia los filtros.'])}</p>}
         </section>
       )}
 

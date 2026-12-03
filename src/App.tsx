@@ -35,7 +35,7 @@ import { BOARD_VOICE_KEY, parseBoardVoice, type BoardVoice } from './utils/voice
 import { toolText, familyText } from './utils/interfaceText';
 const CriancaPage = lazy(() => import('./components/CriancaPage').then(m=>({default:m.CriancaPage})));
 const PortalPagesHub = lazy(() => import('./components/PortalPagesHub').then(m=>({default:m.PortalPagesHub})));
-import { resolveReading, readingTargetFromRoute } from './utils/readingMaterial';
+import { resolveReading } from './utils/readingMaterial';
 const READ_KEY = 'ludicamente.lidos';
 const FONT_KEY = 'ludicamente.fs';
 // Keep the experimental entry point opt-in; the public launch is independent of AI.
@@ -302,14 +302,13 @@ function PortalApp() {
         {activeTab!=='inicio' && activeTab!=='admin' && <div className="widget preview-notice" style={{marginTop:12,padding:12}}>{t.preview}</div>}
         {activeTab!=='inicio' && activeTab!=='admin' && t.translationNotice && <p className="widget">{t.translationNotice}</p>}
         {activeTab!=='inicio' && <nav className="breadcrumbs" aria-label={tx(['Caminho de navegação','Breadcrumb','Ruta de navegación'])}><ol><li><a href="#inicio" onClick={e=>{e.preventDefault();navigateTab('inicio');}}>{t.home}</a></li><li>{activePageId||activeTool||activeFamSec||activeTab==='paginas' ? <a href={`#${visibleTab}`} onClick={e=>{e.preventDefault();navigateTab(visibleTab);}}>{tabLabels[visibleTab]}</a> : <span aria-current="page">{tabLabels[visibleTab]}</span>}</li>{activeTab==='paginas'&&!activePageId&&<li aria-current="page">{t.pages}</li>}{activePageId&&<li aria-current="page">{tx(pageNames[activePageId])}</li>}{activeTool&&<li aria-current="page">{toolText[activeTool]?tx(toolText[activeTool].title):activeTool}</li>}{activeFamSec&&<li aria-current="page">{familyText[activeFamSec]?tx(familyText[activeFamSec].title):activeFamSec}</li>}</ol></nav>}
-        <div className={visibleTab==='aprender'?'learning-layout':undefined}>
-        {visibleTab==='aprender' && <nav className="learning-sidebar" lang={locale} aria-label={tx(['Menu de aprendizagem','Learning menu','Menú de aprendizaje'])}>
+        <div className={visibleTab==='aprender'&&activeTab!=='aprender'?'learning-layout':undefined}>
+        {visibleTab==='aprender' && activeTab!=='aprender' && <nav className="learning-sidebar" lang={locale} aria-label={tx(['Menu de aprendizagem','Learning menu','Menú de aprendizaje'])}>
           <h2>{tx(['Seu espaço de aprendizagem','Your learning space','Tu espacio de aprendizaje'])}</h2>
           {([['materials','#aprender','book', ['Materiais','Resources','Materiales']],['favorites','#aprender/favoritos','star',['Favoritos','Favorites','Favoritos']],['guidance','#paginas','compass',['Orientações','Guidance','Orientaciones']],['catalog','#paginas/biblioteca-digital','search',['Catálogo','Catalog','Catálogo']],['videos','#paginas/biblioteca-digital/videos','video',['Videoteca','Video library','Videoteca']]] as const).map(([key,hash,icon,label])=><a key={key} href={hash} aria-current={learningSection===key?'page':undefined} onClick={e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();navigate(hash);}}><span className="learning-nav-icon" aria-hidden="true"><PortalIcon name={icon}/></span><span>{tx(label)}</span>{key==='favorites'&&<span className="favorite-count" aria-hidden="true">{favorites.length}</span>}</a>)}
           <p>{tx(['Explore materiais, temas e orientações para a família.','Explore materials, topics and guidance for families.','Explora materiales, temas y orientaciones para las familias.'])}</p>
         </nav>}
         <div className={visibleTab==='aprender'?'learning-content':undefined}>
-        {activeTab==='aprender' && apTipo==='favoritos' && <section className="inner-panel favorites" aria-label={tx(['Favoritos','Favorites','Favoritos'])}><h1><PortalIcon name="star"/> {tx(['Meus favoritos','My favorites','Mis favoritos'])}</h1>{favorites.length? <ul>{favorites.map(r=>{const target=readingTargetFromRoute(r);const m=target&&resolveReading(target);return m?<li key={r}><button type="button" className="btn ghost sm" lang="pt-BR" onClick={()=>handleOpenRoute(r)}>{m.title}</button><button type="button" className="btn ghost sm" aria-label={`${tx(['Remover favorito','Remove favorite','Quitar favorito'])}: ${m.title}`} onClick={()=>favoriteAction(r)}>✕</button></li>:null;})}</ul>:<p>{tx(['Salve materiais para ler depois neste dispositivo.','Save materials to read later on this device.','Guarda materiales para leer después en este dispositivo.'])}</p>}</section>}
         <div lang="pt-BR">
         <Suspense fallback={<p data-loading="page" role="status" lang={locale}>{tx(["Carregando…","Loading…","Cargando…"])}</p>}>
         {activeTab === 'inicio' && (
@@ -362,7 +361,7 @@ function PortalApp() {
           />
         )}
 
-        {activeTab === 'aprender' && apTipo!=='favoritos' && (
+        {activeTab === 'aprender' && (
           <AprenderPage
             tema={apTema}
             tipo={apTipo}
@@ -370,14 +369,12 @@ function PortalApp() {
             onQueryChange={setApQuery}
             onOpenPdf={id=>handleOpenRoute(`pdf:${id}`)}
             onChangeTema={setApTema}
-            onChangeTipo={(tipo) => navigate(tipo === 'assistir' ? '#paginas/biblioteca-digital/videos' : tipo === 'todos' ? '#aprender' : `#aprender/${tipo}`)}
-            onOpenCollection={view=>navigate(view==='videos'?'#paginas/biblioteca-digital/videos':'#paginas/biblioteca-digital')}
+            onOpenRoute={handleOpenRoute}
             remoteArtigos={remoteArtigos}
             remoteEstudos={remoteEstudos}
             remoteCartilhas={remoteCartilhas}
             remoteVideos={remoteVideos}
             readIds={readIds}
-            onOpenModalItem={openModalItem}
             onOpenTool={(toolId) => handleOpenRoute(`crianca:${toolId}`)}
           />
         )}
