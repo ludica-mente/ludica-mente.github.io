@@ -2391,7 +2391,7 @@ nav.tabs.lud-navigation .quick-controls button{font-weight:650;}
 /* Keep the pale search pill, lighter green text and a rounded vector arrow. */
 .lud-search{font-family:'Nunito',system-ui,sans-serif;font-weight:500;font-size:clamp(1rem,1.18vw,1.35rem);line-height:1.35;gap:clamp(10px,1.05vw,18px);min-height:56px;padding:5px 7px 5px 17px;}
 :root:not([data-contrast="high"]) .lud-search{color:#285D2D;background:#F5F8E9;}
-.lud-search>.portal-icon{width:1.2em;height:1.2em;stroke:currentColor;}
+.lud-search>.portal-icon{width:1.2em;height:1.2em;stroke:none;}
 :root:not([data-contrast="high"]) .lud-search .lud-arrow{width:clamp(44px,3vw,52px);height:clamp(44px,3vw,52px);}
 .lud-arrow svg{width:58%;height:58%;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;}
 .lud-arrow svg .lud-arrow-outline{stroke:#84304C;stroke-width:4.5;}
@@ -2429,13 +2429,14 @@ nav.tabs.lud-navigation .quick-controls button{font-weight:650;}
  .lud-home-main:not([data-large-text="true"]) .lud-search{width:min(100%,32.5vw);}
 }
 @media(max-width:760px){.lud-hero h1,:root[lang="en"] .lud-hero h1{font-size:clamp(2rem,calc(7.5vw * var(--lud-font-scale)),3.2rem);}.lud-search{font-size:1rem;}}
-/* Three entry points for the first visit; sections below keep their own anchors. */
-.lud-paths{grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,1.25vw,24px);padding:12px 8.15vw 24px;align-items:stretch;}
+/* Four content shortcuts replace duplicate top-level tabs. All remain in normal flow. */
+.lud-paths{grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,1.25vw,24px);padding:12px 8.15vw 24px;align-items:stretch;}
 .lud-path{height:auto;min-height:0;overflow:visible;padding:clamp(16px,1.6vw,30px);border-radius:clamp(20px,1.8vw,32px);gap:8px;}
 .lud-path strong{font-size:clamp(1.15rem,calc(1.6vw * var(--lud-font-scale)),1.7rem);line-height:1.18;}
 .lud-path>span:last-child{font-size:clamp(.95rem,calc(1.12vw * var(--lud-font-scale)),1.2rem);line-height:1.4;}
 .lud-path-icon{width:clamp(44px,3.5vw,60px);height:clamp(44px,3.5vw,60px);margin:0 0 3px;}
-
+:root:not([data-contrast="high"]) .lud-path:nth-child(4) .lud-path-icon{color:#39752C;}
+@media(max-width:1050px){.lud-paths{grid-template-columns:repeat(2,minmax(0,1fr));}}
 @media(max-width:600px){.lud-paths{grid-template-columns:minmax(0,1fr);padding:14px 18px 24px;}}
 .lud-home-main[data-large-text="true"] .lud-paths{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));}
 .lud-home-page .secao{scroll-margin-top:12px;}

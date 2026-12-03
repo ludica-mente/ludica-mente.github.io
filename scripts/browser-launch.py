@@ -37,21 +37,21 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(QuietHandler, directory="dist
             capture=os.getenv("LUDI_SCREENSHOT_DIR")
             if capture and language=="pt-BR":
                 page.screenshot(path=str(Path(capture)/f"ludicamente-home-{width}.png"),animations="disabled")
-            nav=page.locator(".launch-nav")
+            nav=page.locator("nav.tabs.lud-navigation")
             if width==320 and font==32:
                 # Older font stacks differ; DejaVu Sans reproduces the overflow in the old inline icon layout.
-                stress=page.add_style_tag(content='.launch-destinations .tab { font-family: "DejaVu Sans", sans-serif !important; }')
+                stress=page.add_style_tag(content='a.tab { font-family: "DejaVu Sans", sans-serif !important; }')
                 assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+2")
-                for tab in nav.locator(".launch-destinations .tab").all():
+                for tab in nav.locator("a.tab").all():
                     assert tab.evaluate("e=>e.scrollWidth<=e.clientWidth+2"), tab.get_attribute("aria-label")
                 stress.evaluate("e=>e.remove()")
-            expect(nav.locator(".launch-destinations a")).to_have_count(5)
-            expect(page.locator(".home-quick-cards button")).to_have_count(4)
+            expect(nav.locator("a.tab")).to_have_count(5)
+            expect(page.locator(".lud-paths .lud-path")).to_have_count(4)
             expect(page.locator(".ia-fab, .ai-preview-dialog")).to_have_count(0)
             assert nav.bounding_box()["height"] < (130 if font==16 else 320), (width,font,nav.bounding_box())
-            expect(nav.locator('.launch-destinations a[href="#inicio"]')).to_have_attribute("aria-current","page")
+            expect(nav.locator('a.tab[href="#inicio"]')).to_have_attribute("aria-current","page")
             expect(page.locator(".home-family-extra")).to_have_count(0)
-            install=nav.locator(".launch-install-entry")
+            install=nav.locator(".pwa-menu-entry")
             install.click()
             expect(page.locator("#portal-app-settings")).to_be_visible()
             page.keyboard.press("Escape")
