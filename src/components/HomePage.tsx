@@ -23,7 +23,8 @@ import { useText,usePortal } from './PortalPreferences';
 import { PageGuide } from './PageGuide';
 import { toolText } from '../utils/interfaceText';
 import { ReadingActions } from './ReadingActions';
-import { LUD_HERO, LUD_SCENE } from '../data/ludArt';
+import { LUD_HERO } from '../data/ludArt';
+import './editorial-home.css';
 import { IconText, PortalIcon, SectionIcon } from './PortalIcon';
 
 const LudFamilyScene = React.lazy(()=>import('./LudFamilyScene'));
@@ -166,26 +167,38 @@ export const HomePage: React.FC<HomePageProps> = ({
         </div>
       ) : null}
 
-      <div className="lud-welcome" lang={locale}>
-        <div className="hero lud-hero">
-          <div className="lud-hero-copy">
-            <h1><span>{tx(["Grande ajuda,","Big help,","Gran ayuda,"])}</span><span>{tx(["pequenas garras.","tiny claws.","pequeñas garras."])}</span></h1>
-            <p>{tx(["Orientações para famílias, materiais para aprender e atividades para brincar juntos.","Guidance for families, learning materials, and activities to play together.","Orientación para familias, materiales para aprender y actividades para jugar juntos."])}</p>
-            <button type="button" className="lud-search" onClick={onOpenSearch}><PortalIcon name="search"/><span>{tx(["Buscar no portal","Search the portal","Buscar en el portal"])}</span><span className="lud-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" focusable="false"><path className="lud-arrow-outline" d="M4 12h15m-7-7 7 7-7 7"/><path d="M4 12h15m-7-7 7 7-7 7"/></svg></span></button>
+      <div className="editorial-home" lang={locale}>
+        <div className="editorial-welcome">
+          <div className="editorial-welcome-copy">
+            <p className="editorial-kicker">{tx(["Um portal para famílias","A place for families","Un portal para familias"])}</p>
+            <h1>{tx(["Grande ajuda, pequenas garras.","Big help, tiny claws.","Gran ayuda, pequeñas garras."])}</h1>
+            <p>{tx(["Encontre orientação para o dia a dia, materiais para aprender e ideias para brincar sem pressa.","Find everyday guidance, learning materials and ideas for play at your own pace.","Encuentra orientación cotidiana, materiales de aprendizaje e ideas para jugar sin prisa."])}</p>
+            <div className="editorial-actions">
+              <button type="button" className="editorial-primary" onClick={onOpenSearch}><PortalIcon name="search"/>{tx(["Buscar no portal","Search the portal","Buscar en el portal"])}</button>
+              <button type="button" className="editorial-secondary" onClick={()=>onNavigateTab('aprender')}><PortalIcon name="book"/>{tx(["Abrir materiais","Open materials","Abrir materiales"])}</button>
+            </div>
           </div>
-          <div className="lud-hero-visual">
-            <button type="button" className="lud-mascot-button" aria-describedby="lud-tip" onClick={()=>setFalaIdx(i=>(i+1)%FALAS_MASCOTE.length)} aria-label={tx(["Interagir com Ludi","Interact with Ludi","Interactuar con Ludi"])}>
-              <picture><source media="(max-width: 760px)" srcSet={LUD_HERO}/><img src={readingMode?LUD_HERO:LUD_SCENE} alt="" width={1672} height={595} fetchPriority="high" /></picture>
+          <figure className="editorial-ludi">
+            <button type="button" aria-describedby="lud-tip" onClick={()=>setFalaIdx(i=>(i+1)%FALAS_MASCOTE.length)} aria-label={tx(["Interagir com Ludi","Interact with Ludi","Interactuar con Ludi"])}>
+              <img src={LUD_HERO} alt="" fetchPriority="high"/>
             </button>
-            <p className="lud-hello" id="lud-tip" role="status" aria-live="polite" aria-atomic="true">{tx(FALAS_MASCOTE[falaIdx])}</p>
-          </div>
+            <figcaption id="lud-tip" role="status" aria-atomic="true">{tx(FALAS_MASCOTE[falaIdx])}</figcaption>
+          </figure>
         </div>
-        <section className="lud-paths" aria-label={tx(["Escolha por onde começar","Choose where to start","Elige por dónde empezar"])}>
-          {([
-            ['familia','heart',["Vida em família","Family life","Vida en familia"],["Apoio e orientações para o dia a dia.","Support and guidance for everyday life.","Apoyo y orientación para el día a día."]],
-            ['aprender','book',["Materiais para aprender","Learning materials","Materiales para aprender"],["Encontre leituras, guias e atividades.","Find readings, guides, and activities.","Encuentra lecturas, guías y actividades."]],
-            ['crianca','play',["Brincar juntos","Play together","Jugar juntos"],["Jogos, brincadeiras e recursos visuais.","Games, play ideas, and visual tools.","Juegos, ideas para jugar y recursos visuales."]],
-          ] as const).map(([tab,icon,title,description])=><button type="button" className="lud-path" key={tab} onClick={()=>onNavigateTab(tab)}><span className="lud-path-icon"><PortalIcon name={icon}/></span><strong>{tx(title)}</strong><span>{tx(description)}</span></button>)}
+        <section className="editorial-paths" aria-labelledby="editorial-paths-title">
+          <h2 id="editorial-paths-title">{tx(["O que ajuda sua família hoje?","What would help your family today?","¿Qué ayudaría a tu familia hoy?"])}</h2>
+          <div className="editorial-path-grid">
+            <button type="button" className="editorial-path-feature" onClick={()=>onNavigateTab('familia')}>
+              <PortalIcon name="heart"/><strong>{tx(["Vida em família","Family life","Vida en familia"])}</strong>
+              <span>{tx(["Orientações para organizar a rotina e lidar com situações do dia a dia.","Guidance for routines and everyday situations.","Orientación para organizar la rutina y afrontar situaciones cotidianas."])}</span>
+            </button>
+            <div className="editorial-path-stack">
+              {([
+                ['aprender','book',["Materiais para aprender","Learning materials","Materiales para aprender"],["PDFs, guias e estudos.","PDFs, guides, and studies.","PDF, guías y estudios."]],
+                ['crianca','play',["Brincar juntos","Play together","Jugar juntos"],["Jogos e ferramentas para crianças.","Games and tools for children.","Juegos y herramientas para niños."]],
+              ] as const).map(([tab,icon,title,description])=><button type="button" key={tab} onClick={()=>onNavigateTab(tab)}><PortalIcon name={icon}/><span><strong>{tx(title)}</strong><span>{tx(description)}</span></span></button>)}
+            </div>
+          </div>
         </section>
       </div>
 

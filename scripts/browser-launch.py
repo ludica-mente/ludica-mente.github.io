@@ -39,7 +39,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(QuietHandler, directory="dist
                 page.screenshot(path=str(Path(capture)/f"ludicamente-home-{width}.png"),animations="disabled")
             nav=page.locator(".launch-nav")
             expect(nav.locator(".launch-destinations a")).to_have_count(4)
-            expect(page.locator(".lud-paths .lud-path")).to_have_count(3)
+            expect(page.locator(".editorial-path-grid button")).to_have_count(3)
             expect(page.locator(".ia-fab, .ai-preview-dialog")).to_have_count(0)
             assert nav.bounding_box()["height"] < (130 if font==16 else 320), (width,font,nav.bounding_box())
             for tab in ("aprender","crianca","familia","sobre"):
