@@ -3,10 +3,10 @@
 .lud-home-page .visual-home-welcome .lud-hero h1 span { display:block; }
 .lud-home-page .visual-home-welcome .lud-hero-copy > p { max-width:38ch; }
 :root[data-theme="light"]:not([data-contrast="high"]):not([data-reading-mode="true"]) .lud-home-page .visual-home-welcome .lud-hero.hero { background:radial-gradient(ellipse at 19% 45%,#246a30 0%,#368a42 34%,transparent 71%),linear-gradient(180deg,#52cc57,#71df73 68%,#a7ffa1); }
-.lud-home-page .visual-home-welcome .lud-search { min-height:56px; max-width:34rem; font-weight:700; }
+.lud-home-page .visual-home-welcome .lud-search { min-height:56px; max-width:34rem; }
 .home-quick-cards { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:clamp(.55rem,1.5vw,1.4rem); padding:clamp(.75rem,1vw,1rem) max(1rem,calc((100% - 105rem)/2)) clamp(1rem,2vw,1.8rem); background:#a7ffa1; }
 .home-quick-cards button { text-align:start; display:grid; justify-items:start; align-content:start; gap:.4rem; min-width:0; min-height:44px; padding:.85rem; border:1px solid #fff; border-radius:1.2rem; background:#dcffd1dd; color:#173c22; font:inherit; overflow-wrap:anywhere; cursor:pointer; }
-.home-quick-cards strong { line-height:1.23; font-size:1.1em; }
+.home-quick-cards strong { font-family:"Baloo 2","Nunito",sans-serif; font-weight:800; line-height:1.23; font-size:1.1em; }
 .home-quick-cards button > span:last-child { font-size:.92em; line-height:1.35; }
 .home-quick-icon { border-radius:50%; background:#efffe4; padding:.52rem; color:#1f7e3e; line-height:0; }
 .home-quick-cards button:nth-child(2) .home-quick-icon { color:#735500; }

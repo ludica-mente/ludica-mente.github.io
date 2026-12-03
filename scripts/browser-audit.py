@@ -150,7 +150,7 @@ with tempfile.TemporaryDirectory() as temp:
                             initial_height=nav.bounding_box()['height']
                             assert nav.evaluate("el=>getComputedStyle(el,'::before').content")=='none', 'single nav paint layer'
                             assert initial_height<=90, ('compact header',initial_height)
-                            assert page.locator('.lud-search').evaluate('el=>Number(getComputedStyle(el).fontWeight)>=700')
+                            assert page.locator('.lud-search').evaluate('el=>Number(getComputedStyle(el).fontWeight)===500')
                             expect(page.locator('.lud-search svg[data-icon=search]')).to_be_visible()
                             # Intermediate scroll positions must not switch immediately to an opaque bar.
                             for y,progress in [(90,.25),(180,.5),(360,1)]:
