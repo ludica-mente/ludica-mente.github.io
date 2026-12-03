@@ -1,4 +1,3 @@
-import { PageGuide } from './PageGuide';
 import './public-everyday.css';
 import {journeyProgress} from '../utils/journey';
 import { IconText, PortalIcon, SectionIcon } from './PortalIcon';
@@ -225,11 +224,6 @@ export const FamiliaPage: React.FC<FamiliaPageProps> = ({
     return <section className="page"><button type="button" className="btn sm" onClick={() => onSelectSec(null)}><span lang={locale}>{tx(["← Voltar para Vida em família","← Back to Family life","← Volver a Vida en familia"])}</span></button><div className="widget"><h3><span lang={locale}>{tx(["Recurso em preparação","Resource in preparation","Recurso en preparación"])}</span></h3><p lang={locale}>{controlText(locale,PREVIEW_MESSAGE)}</p><p><span lang={locale}>{tx(["Não informe dados pessoais ou informações de saúde nesta prévia.","Do not enter personal or health information in this preview.","No introduzcas datos personales ni información de salud en esta versión preliminar."])}</span></p></div></section>;
   }
 
-  const pageGroups = [
-          {id: "family-support", title: ["Tirar dúvidas e conhecer direitos","Find answers and learn your rights","Resolver dudas y conocer tus derechos"] as const, ids: ["duvidas", "direitos", "glossario"]},
-          {id: "family-journey", title: ["Acompanhar o dia a dia da família","Support your family day to day","Acompañar el día a día de tu familia"] as const, ids: ["jornada", "trilhas", "quiz"]},
-          {id: "family-services", title: ["Recursos em preparação","Resources in preparation","Recursos en preparación"] as const, ids: ["agenda", "checklist", "mensagem", "contato"]}
-        ];
   if (!activeSec) {
     const sections = SECOES_FAM;
     const planned = (id: string) => ['agenda', 'checklist', 'mensagem', 'contato'].includes(id);
@@ -242,10 +236,13 @@ export const FamiliaPage: React.FC<FamiliaPageProps> = ({
             <p>{tx(["Encontre orientações, conheça seus direitos ou organize os próximos passos da família.","Find guidance, learn about your rights or plan your family's next steps.","Encuentra orientación, conoce tus derechos u organiza los próximos pasos de tu familia."])}</p>
           </div>
         </div>
-        <PageGuide steps={pageGroups.map(group => ({id:group.id,label:group.title}))}/>
-        {pageGroups.map(group => (
+        {([
+          {id: "family-support", title: ["Tirar dúvidas e conhecer direitos","Find answers and learn your rights","Resolver dudas y conocer tus derechos"] as const, ids: ["duvidas", "direitos", "glossario"]},
+          {id: "family-journey", title: ["Acompanhar o dia a dia da família","Support your family day to day","Acompañar el día a día de tu familia"] as const, ids: ["jornada", "trilhas", "quiz"]},
+          {id: "family-services", title: ["Recursos em preparação","Resources in preparation","Recursos en preparación"] as const, ids: ["agenda", "checklist", "mensagem", "contato"]}
+        ]).map(group => (
           <section key={group.id} className="inner-panel" aria-labelledby={group.id}>
-            <h2 id={group.id} className="page-guide-target" tabIndex={-1}>{tx(group.title)}</h2>
+            <h2 id={group.id}>{tx(group.title)}</h2>
             <div className="fgrade ludi-everyday-grid">
               {group.ids.map(id => {
                 const item = sections.find(entry => entry.id === id);

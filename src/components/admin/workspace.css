@@ -25,4 +25,3 @@
 .admin-video-discovery p{margin:.2rem 0}.admin-video-discovery a{justify-self:start}
 .admin-preview .video-admin .admin-catalog-controls{margin-block:.75rem}
 @media(max-width:450px){.admin-preview .admin-preview-menu .admin-nav-item{grid-template-columns:27px minmax(0,1fr);gap:.4rem}.admin-preview .admin-nav-arrow{display:none}.admin-preview .admin-pane-selector{display:grid;grid-template-columns:minmax(0,1fr)}.admin-preview .admin-pane-selector .btn{width:100%}}
-.admin-preview .admin-results-count{min-height:1.5em;color:var(--muted);margin:.25rem 0 .15rem;font-size:.9rem}
