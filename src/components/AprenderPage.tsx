@@ -6,6 +6,8 @@ import { useText,usePortal } from './PortalPreferences';
 import React, { useRef, useState } from 'react';
 import { resolveReading } from '../utils/readingMaterial';
 import { ReadingActions } from './ReadingActions';
+import { PDF_CATALOG } from '../data/pdfCatalog';
+import { approvedPdfRecords } from '../utils/pdfLibrary';
 import { LibraryCollectionPicker } from './LibraryCollectionPicker';
 import {
   AREAS,
@@ -26,6 +28,9 @@ import {
 interface AprenderPageProps {
   tema: string;
   tipo: string;
+  query: string;
+  onQueryChange: (value: string) => void;
+  onOpenPdf: (id: string) => void;
   onChangeTema: (t: string) => void;
   onChangeTipo: (t: string) => void;
   remoteArtigos: RemoteArtigo[];
@@ -41,7 +46,7 @@ interface AprenderPageProps {
   onOpenCollection: (view: 'materials'|'videos') => void;
 }
 
-const filterIcons:Record<string,PortalIconName>={todos:'list',psicologia:'heart',psicopedagogia:'school',neurodiversidade:'infinity',brincar:'play',idade:'people',ler:'notebook',estudo:'document',assistir:'video',baixar:'download'};
+const filterIcons:Record<string,PortalIconName>={todos:'list',psicologia:'heart',psicopedagogia:'school',neurodiversidade:'infinity',brincar:'play',idade:'people',ler:'notebook',estudo:'document',assistir:'video',baixar:'download',pdf:'document'};
 const ICONES_MARCOS: Record<string, string> = {
   'Comunicação': '🗣️',
   'Social e emoções': '💛',
@@ -54,6 +59,9 @@ const ICONES_MARCOS: Record<string, string> = {
 export const AprenderPage: React.FC<AprenderPageProps> = ({
   tema,
   tipo,
+  query,
+  onQueryChange: setQuery,
+  onOpenPdf,
   onChangeTema,
   onChangeTipo,
   remoteArtigos,
@@ -66,7 +74,6 @@ export const AprenderPage: React.FC<AprenderPageProps> = ({
   onOpenCollection,
 }) => {
   const tx=useText(); const {locale}=usePortal();
-  const [query, setQuery] = useState('');
   const searchInput = useRef<HTMLInputElement>(null);
   const normalizeSearch = (value: string) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
   const searchTerm = normalizeSearch(query);
@@ -147,6 +154,11 @@ export const AprenderPage: React.FC<AprenderPageProps> = ({
       titulo: c.titulo,
       resumo: c.resumo,
       meta: [AREAS[c.area].nome, 'Cartilha · Ler ou imprimir'],
+    })),
+    ...approvedPdfRecords(PDF_CATALOG).map(pdf => ({
+      key: `pdf-${pdf.id}`, id: pdf.id, kind: 'pdf' as const, tipo: 'pdf',
+      area: pdf.area, e: '📄', titulo: pdf.title, resumo: pdf.audience,
+      meta: ['PDF', pdf.author, ...pdf.tags],
     })),
     ...remoteVideos.map((v) => ({
       key: `vid-${v.id}`,
@@ -337,6 +349,17 @@ export const AprenderPage: React.FC<AprenderPageProps> = ({
 
             {filtered.map((item) => {
               const ar = AREAS[item.area as keyof typeof AREAS] || AREAS.psicologia;
+              if (item.kind === 'pdf') return (
+                <article key={item.key} className="card">
+                  <span className="ico" style={{ background: `var(--${ar.cor}-l)` }}><PortalIcon name="document"/></span>
+                  <h3 lang="pt-BR">{item.titulo}</h3>
+                  <p lang="pt-BR">{item.resumo}</p>
+                  <div className="meta-inline"><span>PDF</span><span lang="pt-BR">{item.meta[1]}</span></div>
+                  <button type="button" className="btn ghost sm" onClick={() => onOpenPdf(item.id)}>
+                    <PortalIcon name="document"/> {tx(['Abrir PDF','Open PDF','Abrir PDF'])}
+                  </button>
+                </article>
+              );
               if (item.kind === 'video') {
                 return (
                   <a
