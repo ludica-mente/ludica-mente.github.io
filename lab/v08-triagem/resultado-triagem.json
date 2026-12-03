@@ -1,0 +1,115 @@
+{
+  "baseline": "public release source 1fef503ab, locally built; lab registry checked at 4e5e5508",
+  "mode": "deterministic site search; no model or inference",
+  "profiles": [
+    {
+      "profile": "A-restrito",
+      "width": 320,
+      "height": 568,
+      "cpu_throttle": 6,
+      "gpu_api_disabled_by_test": true,
+      "start_ms": 1409,
+      "samples": [
+        {
+          "query": "autismo",
+          "ms": 193,
+          "visible_results": 14
+        },
+        {
+          "query": "rotina",
+          "ms": 113,
+          "visible_results": 14
+        },
+        {
+          "query": "brincar",
+          "ms": 89,
+          "visible_results": 13
+        }
+      ],
+      "offline_after_reload": true,
+      "blocked_external_font_attempts": 2,
+      "js_heap_used_bytes": 11174880,
+      "main_thread_task_seconds": 1.099,
+      "capabilities": {
+        "secure": true,
+        "gpuAPI": false,
+        "gpuAdapter": false,
+        "wasm": true,
+        "browserReportedMemoryGiB": 8
+      }
+    },
+    {
+      "profile": "B-intermediario",
+      "width": 390,
+      "height": 844,
+      "cpu_throttle": 3,
+      "gpu_api_disabled_by_test": false,
+      "start_ms": 630,
+      "samples": [
+        {
+          "query": "autismo",
+          "ms": 69,
+          "visible_results": 14
+        },
+        {
+          "query": "rotina",
+          "ms": 47,
+          "visible_results": 14
+        },
+        {
+          "query": "brincar",
+          "ms": 51,
+          "visible_results": 13
+        }
+      ],
+      "offline_after_reload": true,
+      "blocked_external_font_attempts": 2,
+      "js_heap_used_bytes": 11152108,
+      "main_thread_task_seconds": 0.444,
+      "capabilities": {
+        "secure": true,
+        "gpuAPI": true,
+        "gpuAdapter": false,
+        "wasm": true,
+        "browserReportedMemoryGiB": 8
+      }
+    },
+    {
+      "profile": "C-atual",
+      "width": 430,
+      "height": 932,
+      "cpu_throttle": 1,
+      "gpu_api_disabled_by_test": false,
+      "start_ms": 220,
+      "samples": [
+        {
+          "query": "autismo",
+          "ms": 42,
+          "visible_results": 14
+        },
+        {
+          "query": "rotina",
+          "ms": 19,
+          "visible_results": 14
+        },
+        {
+          "query": "brincar",
+          "ms": 18,
+          "visible_results": 13
+        }
+      ],
+      "offline_after_reload": true,
+      "blocked_external_font_attempts": 2,
+      "js_heap_used_bytes": 11198416,
+      "main_thread_task_seconds": 0.142,
+      "capabilities": {
+        "secure": true,
+        "gpuAPI": true,
+        "gpuAdapter": false,
+        "wasm": true,
+        "browserReportedMemoryGiB": 8
+      }
+    }
+  ],
+  "chromium": "151.0.7922.34"
+}
