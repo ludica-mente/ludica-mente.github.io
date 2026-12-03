@@ -1,5 +1,698 @@
 import type { PdfCatalogRecord } from '../utils/pdfLibrary';
 
-// Only add reviewed, authorized public records here. Drafts, Drive IDs, and private files
-// stay in the private project inventory. No remote access or personal data.
-export const PDF_CATALOG: readonly PdfCatalogRecord[] = [];
+// Approved editorial metadata; never include Drive IDs or confidential source notes.
+export const PDF_CATALOG: readonly PdfCatalogRecord[] = [
+  {
+    "id": "pequenos-exploradores",
+    "title": "Pequenos Exploradores",
+    "author": "Taciane Sampaio · adaptação visual Ludicamente",
+    "source": "Portal Acolher (fonte original) e Ludicamente (edição)",
+    "area": "brincar",
+    "audience": "4–6 anos, com adulto",
+    "language": "pt-BR",
+    "version": "V3.1",
+    "pages": 14,
+    "tags": [
+      "atividades",
+      "primeira infância",
+      "4–6 anos"
+    ],
+    "status": "approved",
+    "rights": "authorized",
+    "asset": "materiais/pequenos-exploradores.pdf",
+    "cover": "capas/pequenos-exploradores.jpg",
+    "bytes": 11971530
+  },
+  {
+    "id": "telas-na-medida-certa",
+    "title": "Telas na medida certa",
+    "author": "Taciane Sampaio · adaptação visual Ludicamente",
+    "source": "Portal Acolher (fonte original) e Ludicamente (edição)",
+    "area": "psicologia",
+    "audience": "Famílias de crianças de 4–11 anos, conforme capa",
+    "language": "pt-BR",
+    "version": "V3.1",
+    "pages": 10,
+    "tags": [
+      "telas",
+      "sono",
+      "rotina"
+    ],
+    "status": "approved",
+    "rights": "authorized",
+    "asset": "materiais/telas-na-medida-certa.pdf",
+    "cover": "capas/telas-na-medida-certa.jpg",
+    "bytes": 8725137
+  },
+  {
+    "id": "entendendo-o-tdah",
+    "title": "Entendendo o TDAH",
+    "author": "Taciane Sampaio · adaptação visual Ludicamente",
+    "source": "Portal Acolher (fonte original) e Ludicamente (edição)",
+    "area": "neurodiversidade",
+    "audience": "Famílias e cuidadores",
+    "language": "pt-BR",
+    "version": "V3.1",
+    "pages": 10,
+    "tags": [
+      "TDAH",
+      "atenção",
+      "rotina"
+    ],
+    "status": "approved",
+    "rights": "authorized",
+    "asset": "materiais/entendendo-o-tdah.pdf",
+    "cover": "capas/entendendo-o-tdah.jpg",
+    "bytes": 8766577
+  },
+  {
+    "id": "detetives-do-saber",
+    "title": "Detetives do Saber",
+    "author": "Taciane Sampaio · adaptação visual Ludicamente",
+    "source": "Portal Acolher (fonte original) e Ludicamente (edição)",
+    "area": "brincar",
+    "audience": "7–11 anos, com adulto",
+    "language": "pt-BR",
+    "version": "V3.1",
+    "pages": 15,
+    "tags": [
+      "atividades",
+      "leitura",
+      "7–11 anos"
+    ],
+    "status": "approved",
+    "rights": "authorized",
+    "asset": "materiais/detetives-do-saber.pdf",
+    "cover": "capas/detetives-do-saber.jpg",
+    "bytes": 12818882
+  },
+  {
+    "id": "comportamento-tambem-comunica",
+    "title": "Comportamento também comunica",
+    "author": "Taciane Sampaio · adaptação visual Ludicamente",
+    "source": "Portal Acolher (fonte original) e Ludicamente (edição)",
+    "area": "psicologia",
+    "audience": "Famílias e cuidadores",
+    "language": "pt-BR",
+    "version": "V3.1",
+    "pages": 10,
+    "tags": [
+      "comunicação",
+      "comportamento",
+      "emoções"
+    ],
+    "status": "approved",
+    "rights": "authorized",
+    "asset": "materiais/comportamento-tambem-comunica.pdf",
+    "cover": "capas/comportamento-tambem-comunica.jpg",
+    "bytes": 8686402
+  },
+  {
+    "id": "pequenos-exploradores-atividades-complementares",
+    "title": "Pequenos Exploradores — atividades complementares",
+    "author": "Ludicamente · adaptação complementar; original de Taciane Sampaio",
+    "source": "Portal Acolher (fonte original) e Ludicamente (complemento)",
+    "area": "brincar",
+    "audience": "4–6 anos, com adulto",
+    "language": "pt-BR",
+    "version": "atividades complementares",
+    "pages": 10,
+    "tags": [
+      "atividade",
+      "alternativa oral",
+      "tátil"
+    ],
+    "status": "approved",
+    "rights": "authorized",
+    "asset": "materiais/pequenos-exploradores-atividades-complementares.pdf",
+    "cover": "capas/pequenos-exploradores-atividades-complementares.jpg",
+    "bytes": 7542509
+  },
+  {
+    "id": "detetives-do-saber-atividades-complementares",
+    "title": "Detetives do Saber — atividades complementares",
+    "author": "Ludicamente · adaptação complementar; original de Taciane Sampaio",
+    "source": "Portal Acolher (fonte original) e Ludicamente (complemento)",
+    "area": "brincar",
+    "audience": "7–11 anos, com adulto",
+    "language": "pt-BR",
+    "version": "atividades complementares",
+    "pages": 10,
+    "tags": [
+      "atividade",
+      "alternativa oral",
+      "tátil"
+    ],
+    "status": "approved",
+    "rights": "authorized",
+    "asset": "materiais/detetives-do-saber-atividades-complementares.pdf",
+    "cover": "capas/detetives-do-saber-atividades-complementares.jpg",
+    "bytes": 7343567
+  },
+  {
+    "id": "quando-a-emocao-transborda",
+    "title": "Quando a emoção transborda",
+    "author": "Taciane Sampaio · adaptação visual Ludicamente",
+    "source": "Portal Acolher (fonte original) e Ludicamente (edição)",
+    "area": "psicologia",
+    "audience": "Famílias e cuidadores",
+    "language": "pt-BR",
+    "version": "V3.1",
+    "pages": 6,
+    "tags": [
+      "emoções",
+      "desregulação",
+      "famílias"
+    ],
+    "status": "approved",
+    "rights": "authorized",
+    "asset": "materiais/quando-a-emocao-transborda.pdf",
+    "cover": "capas/quando-a-emocao-transborda.jpg",
+    "bytes": 13143822
+  },
+  {
+    "id": "primeiros-passos-apos-o-diagnostico",
+    "title": "Primeiros passos após o diagnóstico",
+    "author": "Taciane Sampaio · adaptação visual Ludicamente",
+    "source": "Portal Acolher (fonte original) e Ludicamente (edição)",
+    "area": "neurodiversidade",
+    "audience": "Famílias e cuidadores depois do diagnóstico",
+    "language": "pt-BR",
+    "version": "V3.1",
+    "pages": 6,
+    "tags": [
+      "diagnóstico",
+      "acolhimento",
+      "escola"
+    ],
+    "status": "approved",
+    "rights": "authorized",
+    "asset": "materiais/primeiros-passos-apos-o-diagnostico.pdf",
+    "cover": "capas/primeiros-passos-apos-o-diagnostico.jpg",
+    "bytes": 12782533
+  },
+  {
+    "id": "guia-da-crise-antes-durante-e-depois",
+    "title": "Guia da crise: antes, durante e depois",
+    "author": "Taciane Sampaio · adaptação visual Ludicamente",
+    "source": "Portal Acolher (fonte original) e Ludicamente (edição)",
+    "area": "psicologia",
+    "audience": "Famílias e cuidadores",
+    "language": "pt-BR",
+    "version": "V3.1",
+    "pages": 6,
+    "tags": [
+      "crise",
+      "desregulação",
+      "cuidado"
+    ],
+    "status": "approved",
+    "rights": "authorized",
+    "asset": "materiais/guia-da-crise-antes-durante-e-depois.pdf",
+    "cover": "capas/guia-da-crise-antes-durante-e-depois.jpg",
+    "bytes": 12891246
+  },
+  {
+    "id": "tdah-muito-alem-da-agitacao",
+    "title": "TDAH: muito além da agitação",
+    "author": "Taciane Sampaio · adaptação visual Ludicamente",
+    "source": "Portal Acolher (fonte original) e Ludicamente (edição)",
+    "area": "neurodiversidade",
+    "audience": "Famílias e educadores",
+    "language": "pt-BR",
+    "version": "V3.1",
+    "pages": 1,
+    "tags": [
+      "TDAH",
+      "ficha",
+      "atenção"
+    ],
+    "status": "approved",
+    "rights": "authorized",
+    "asset": "materiais/tdah-muito-alem-da-agitacao.pdf",
+    "cover": "capas/tdah-muito-alem-da-agitacao.jpg",
+    "bytes": 2963668
+  },
+  {
+    "id": "rotina-de-estudos-em-casa-orientacoes",
+    "title": "Rotina de estudos em casa — orientações",
+    "author": "Taciane Sampaio · adaptação visual Ludicamente",
+    "source": "Portal Acolher (fonte original) e Ludicamente (edição)",
+    "area": "psicopedagogia",
+    "audience": "Famílias de crianças em idade escolar",
+    "language": "pt-BR",
+    "version": "V3.1",
+    "pages": 1,
+    "tags": [
+      "estudo",
+      "rotina",
+      "orientações"
+    ],
+    "status": "approved",
+    "rights": "authorized",
+    "asset": "materiais/rotina-de-estudos-em-casa-orientacoes.pdf",
+    "cover": "capas/rotina-de-estudos-em-casa-orientacoes.jpg",
+    "bytes": 2802565
+  },
+  {
+    "id": "rotina-de-estudos-em-casa-checklist",
+    "title": "Rotina de estudos em casa — checklist",
+    "author": "Taciane Sampaio · adaptação visual Ludicamente",
+    "source": "Portal Acolher (fonte original) e Ludicamente (edição)",
+    "area": "psicopedagogia",
+    "audience": "Famílias de crianças em idade escolar",
+    "language": "pt-BR",
+    "version": "V3.1",
+    "pages": 1,
+    "tags": [
+      "estudo",
+      "checklist",
+      "rotina"
+    ],
+    "status": "approved",
+    "rights": "authorized",
+    "asset": "materiais/rotina-de-estudos-em-casa-checklist.pdf",
+    "cover": "capas/rotina-de-estudos-em-casa-checklist.jpg",
+    "bytes": 2803338
+  },
+  {
+    "id": "respirar-para-acalmar",
+    "title": "Respirar para acalmar",
+    "author": "Taciane Sampaio · adaptação visual Ludicamente",
+    "source": "Portal Acolher (fonte original) e Ludicamente (edição)",
+    "area": "psicologia",
+    "audience": "Adulto com a criança",
+    "language": "pt-BR",
+    "version": "V3.1",
+    "pages": 2,
+    "tags": [
+      "emoções",
+      "respiração",
+      "atividade"
+    ],
+    "status": "approved",
+    "rights": "authorized",
+    "asset": "materiais/respirar-para-acalmar.pdf",
+    "cover": "capas/respirar-para-acalmar.jpg",
+    "bytes": 4099272
+  },
+  {
+    "id": "recebi-o-diagnostico-e-agora",
+    "title": "Recebi o diagnóstico. E agora?",
+    "author": "Taciane Sampaio · adaptação visual Ludicamente",
+    "source": "Portal Acolher (fonte original) e Ludicamente (edição)",
+    "area": "neurodiversidade",
+    "audience": "Famílias e cuidadores depois do diagnóstico",
+    "language": "pt-BR",
+    "version": "V3.1",
+    "pages": 1,
+    "tags": [
+      "diagnóstico",
+      "primeiros passos",
+      "ficha"
+    ],
+    "status": "approved",
+    "rights": "authorized",
+    "asset": "materiais/recebi-o-diagnostico-e-agora.pdf",
+    "cover": "capas/recebi-o-diagnostico-e-agora.jpg",
+    "bytes": 2953421
+  },
+  {
+    "id": "quando-o-mundo-e-intenso-demais",
+    "title": "Quando o mundo é intenso demais",
+    "author": "Taciane Sampaio · adaptação visual Ludicamente",
+    "source": "Portal Acolher (fonte original) e Ludicamente (edição)",
+    "area": "neurodiversidade",
+    "audience": "Famílias e educadores",
+    "language": "pt-BR",
+    "version": "V3.1",
+    "pages": 1,
+    "tags": [
+      "sensorial",
+      "ambiente",
+      "apoio"
+    ],
+    "status": "approved",
+    "rights": "authorized",
+    "asset": "materiais/quando-o-mundo-e-intenso-demais.pdf",
+    "cover": "capas/quando-o-mundo-e-intenso-demais.jpg",
+    "bytes": 2963460
+  },
+  {
+    "id": "o-que-e-autismo",
+    "title": "O que é autismo?",
+    "author": "Taciane Sampaio · adaptação visual Ludicamente",
+    "source": "Portal Acolher (fonte original) e Ludicamente (edição)",
+    "area": "neurodiversidade",
+    "audience": "Famílias e educadores iniciantes",
+    "language": "pt-BR",
+    "version": "V3.1",
+    "pages": 2,
+    "tags": [
+      "autismo",
+      "apoios",
+      "guia"
+    ],
+    "status": "approved",
+    "rights": "authorized",
+    "asset": "materiais/o-que-e-autismo.pdf",
+    "cover": "capas/o-que-e-autismo.jpg",
+    "bytes": 3451265
+  },
+  {
+    "id": "limites-com-afeto",
+    "title": "Limites com afeto",
+    "author": "Taciane Sampaio · adaptação visual Ludicamente",
+    "source": "Portal Acolher (fonte original) e Ludicamente (edição)",
+    "area": "psicologia",
+    "audience": "Famílias e cuidadores",
+    "language": "pt-BR",
+    "version": "V3.1",
+    "pages": 1,
+    "tags": [
+      "limites",
+      "afeto",
+      "convivência"
+    ],
+    "status": "approved",
+    "rights": "authorized",
+    "asset": "materiais/limites-com-afeto.pdf",
+    "cover": "capas/limites-com-afeto.jpg",
+    "bytes": 2783754
+  },
+  {
+    "id": "familia-e-escola-uma-parceria",
+    "title": "Família e escola: uma parceria",
+    "author": "Taciane Sampaio · adaptação visual Ludicamente",
+    "source": "Portal Acolher (fonte original) e Ludicamente (edição)",
+    "area": "psicopedagogia",
+    "audience": "Famílias e educadores",
+    "language": "pt-BR",
+    "version": "V3.1",
+    "pages": 1,
+    "tags": [
+      "escola",
+      "família",
+      "inclusão"
+    ],
+    "status": "approved",
+    "rights": "authorized",
+    "asset": "materiais/familia-e-escola-uma-parceria.pdf",
+    "cover": "capas/familia-e-escola-uma-parceria.jpg",
+    "bytes": 3434185
+  },
+  {
+    "id": "e-quem-cuida-de-quem-cuida",
+    "title": "E quem cuida de quem cuida?",
+    "author": "Taciane Sampaio · adaptação visual Ludicamente",
+    "source": "Portal Acolher (fonte original) e Ludicamente (edição)",
+    "area": "psicologia",
+    "audience": "Cuidadores adultos",
+    "language": "pt-BR",
+    "version": "V3.1",
+    "pages": 1,
+    "tags": [
+      "família",
+      "cuidado",
+      "sobrecarga"
+    ],
+    "status": "approved",
+    "rights": "authorized",
+    "asset": "materiais/e-quem-cuida-de-quem-cuida.pdf",
+    "cover": "capas/e-quem-cuida-de-quem-cuida.jpg",
+    "bytes": 2783992
+  },
+  {
+    "id": "dar-nome-ao-que-se-sente",
+    "title": "Dar nome ao que se sente",
+    "author": "Taciane Sampaio · adaptação visual Ludicamente",
+    "source": "Portal Acolher (fonte original) e Ludicamente (edição)",
+    "area": "psicologia",
+    "audience": "Adulto com a criança",
+    "language": "pt-BR",
+    "version": "V3.1",
+    "pages": 1,
+    "tags": [
+      "emoções",
+      "comunicação",
+      "cartões"
+    ],
+    "status": "approved",
+    "rights": "authorized",
+    "asset": "materiais/dar-nome-ao-que-se-sente.pdf",
+    "cover": "capas/dar-nome-ao-que-se-sente.jpg",
+    "bytes": 2812037
+  },
+  {
+    "id": "autismo-entendendo-o-espectro",
+    "title": "Autismo: entendendo o espectro",
+    "author": "Taciane Sampaio · adaptação visual Ludicamente",
+    "source": "Portal Acolher (fonte original) e Ludicamente (edição)",
+    "area": "neurodiversidade",
+    "audience": "Famílias e educadores iniciantes",
+    "language": "pt-BR",
+    "version": "V3.1",
+    "pages": 1,
+    "tags": [
+      "autismo",
+      "espectro",
+      "ficha"
+    ],
+    "status": "approved",
+    "rights": "authorized",
+    "asset": "materiais/autismo-entendendo-o-espectro.pdf",
+    "cover": "capas/autismo-entendendo-o-espectro.jpg",
+    "bytes": 2997198
+  },
+  {
+    "id": "atencao-e-concentracao",
+    "title": "Atenção e concentração",
+    "author": "Taciane Sampaio · adaptação visual Ludicamente",
+    "source": "Portal Acolher (fonte original) e Ludicamente (edição)",
+    "area": "psicopedagogia",
+    "audience": "Famílias e educadores",
+    "language": "pt-BR",
+    "version": "V3.1",
+    "pages": 1,
+    "tags": [
+      "atenção",
+      "rotina",
+      "jogos"
+    ],
+    "status": "approved",
+    "rights": "authorized",
+    "asset": "materiais/atencao-e-concentracao.pdf",
+    "cover": "capas/atencao-e-concentracao.jpg",
+    "bytes": 2817603
+  },
+  {
+    "id": "aprender-brincando-no-dia-a-dia",
+    "title": "Aprender brincando no dia a dia",
+    "author": "Taciane Sampaio · adaptação visual Ludicamente",
+    "source": "Portal Acolher (fonte original) e Ludicamente (edição)",
+    "area": "brincar",
+    "audience": "Famílias, adulto com a criança",
+    "language": "pt-BR",
+    "version": "V3.1",
+    "pages": 1,
+    "tags": [
+      "brincadeiras",
+      "aprendizagem",
+      "casa"
+    ],
+    "status": "approved",
+    "rights": "authorized",
+    "asset": "materiais/aprender-brincando-no-dia-a-dia.pdf",
+    "cover": "capas/aprender-brincando-no-dia-a-dia.jpg",
+    "bytes": 3444959
+  },
+  {
+    "id": "ansiedade-na-infancia",
+    "title": "Ansiedade na infância",
+    "author": "Taciane Sampaio · adaptação visual Ludicamente",
+    "source": "Portal Acolher (fonte original) e Ludicamente (edição)",
+    "area": "psicologia",
+    "audience": "Famílias e cuidadores",
+    "language": "pt-BR",
+    "version": "V3.1",
+    "pages": 1,
+    "tags": [
+      "ansiedade",
+      "acolhimento",
+      "famílias"
+    ],
+    "status": "approved",
+    "rights": "authorized",
+    "asset": "materiais/ansiedade-na-infancia.pdf",
+    "cover": "capas/ansiedade-na-infancia.jpg",
+    "bytes": 2846416
+  },
+  {
+    "id": "a-leitura-comeca-antes-de-ler",
+    "title": "A leitura começa antes de ler",
+    "author": "Taciane Sampaio · adaptação visual Ludicamente",
+    "source": "Portal Acolher (fonte original) e Ludicamente (edição)",
+    "area": "psicopedagogia",
+    "audience": "Famílias e educadores na pré-alfabetização",
+    "language": "pt-BR",
+    "version": "V3.1",
+    "pages": 1,
+    "tags": [
+      "alfabetização",
+      "rimas",
+      "leitura"
+    ],
+    "status": "approved",
+    "rights": "authorized",
+    "asset": "materiais/a-leitura-comeca-antes-de-ler.pdf",
+    "cover": "capas/a-leitura-comeca-antes-de-ler.jpg",
+    "bytes": 3445113
+  },
+  {
+    "id": "tarefa-de-casa-sem-brigas",
+    "title": "Tarefa de casa sem brigas",
+    "author": "Taciane Sampaio · adaptação visual Ludicamente",
+    "source": "Portal Acolher (fonte original) e Ludicamente (edição)",
+    "area": "psicopedagogia",
+    "audience": "Famílias de crianças em idade escolar",
+    "language": "pt-BR",
+    "version": "V3.1",
+    "pages": 7,
+    "tags": [
+      "estudo",
+      "escola",
+      "rotina"
+    ],
+    "status": "approved",
+    "rights": "authorized",
+    "asset": "materiais/tarefa-de-casa-sem-brigas.pdf",
+    "cover": "capas/tarefa-de-casa-sem-brigas.jpg",
+    "bytes": 13531131
+  },
+  {
+    "id": "o-que-esperar-do-desenvolvimento-ate-os-5-anos",
+    "title": "O que esperar do desenvolvimento até os 5 anos",
+    "author": "Taciane Sampaio · adaptação visual Ludicamente",
+    "source": "Portal Acolher (fonte original) e Ludicamente (edição)",
+    "area": "psicologia",
+    "audience": "Famílias de crianças de 0–5 anos",
+    "language": "pt-BR",
+    "version": "V3.1",
+    "pages": 7,
+    "tags": [
+      "desenvolvimento",
+      "infância",
+      "0–5 anos"
+    ],
+    "status": "approved",
+    "rights": "authorized",
+    "asset": "materiais/o-que-esperar-do-desenvolvimento-ate-os-5-anos.pdf",
+    "cover": "capas/o-que-esperar-do-desenvolvimento-ate-os-5-anos.jpg",
+    "bytes": 13782645
+  },
+  {
+    "id": "brincadeiras-para-fazer-em-casa",
+    "title": "Brincadeiras para fazer em casa",
+    "author": "Taciane Sampaio · adaptação visual Ludicamente",
+    "source": "Portal Acolher (fonte original) e Ludicamente (edição)",
+    "area": "brincar",
+    "audience": "Famílias, adulto com a criança",
+    "language": "pt-BR",
+    "version": "V3.1",
+    "pages": 8,
+    "tags": [
+      "brincar",
+      "jogos",
+      "casa"
+    ],
+    "status": "approved",
+    "rights": "authorized",
+    "asset": "materiais/brincadeiras-para-fazer-em-casa.pdf",
+    "cover": "capas/brincadeiras-para-fazer-em-casa.jpg",
+    "bytes": 13471478
+  },
+  {
+    "id": "de-maos-dadas-com-a-ludi-casa-escola",
+    "title": "De Mãos Dadas com a Ludi: Casa & Escola",
+    "author": "Ludicamente · contribuição de Thaynara",
+    "source": "Ludicamente · Materiais Extras, por Thaynara",
+    "area": "psicopedagogia",
+    "audience": "Famílias e educadores; 0–13 anos",
+    "language": "pt-BR",
+    "version": "edição especial",
+    "pages": 7,
+    "tags": [
+      "família",
+      "escola",
+      "inclusão"
+    ],
+    "status": "approved",
+    "rights": "authorized",
+    "asset": "materiais/de-maos-dadas-com-a-ludi-casa-escola.pdf",
+    "cover": "capas/de-maos-dadas-com-a-ludi-casa-escola.jpg",
+    "bytes": 5488301
+  },
+  {
+    "id": "trilha-do-desenvolvimento",
+    "title": "Trilha do Desenvolvimento",
+    "author": "Ludicamente · contribuição de Thaynara",
+    "source": "Ludicamente · Materiais Extras, por Thaynara",
+    "area": "neurodiversidade",
+    "audience": "Neurodivergentes de 0–13 anos, com adulto",
+    "language": "pt-BR",
+    "version": "edição especial",
+    "pages": 8,
+    "tags": [
+      "atividades",
+      "desenvolvimento",
+      "0–13 anos"
+    ],
+    "status": "approved",
+    "rights": "authorized",
+    "asset": "materiais/trilha-do-desenvolvimento.pdf",
+    "cover": "capas/trilha-do-desenvolvimento.jpg",
+    "bytes": 5570037
+  },
+  {
+    "id": "o-que-e-neurodiversidade",
+    "title": "O que é neurodiversidade?",
+    "author": "Taciane Sampaio · adaptação visual Ludicamente",
+    "source": "Portal Acolher (fonte original) e Ludicamente (edição)",
+    "area": "neurodiversidade",
+    "audience": "Famílias e educadores iniciais",
+    "language": "pt-BR",
+    "version": "V3.1",
+    "pages": 1,
+    "tags": [
+      "neurodiversidade",
+      "introdução",
+      "apoio"
+    ],
+    "status": "approved",
+    "rights": "authorized",
+    "asset": "materiais/o-que-e-neurodiversidade.pdf",
+    "cover": "capas/o-que-e-neurodiversidade.jpg",
+    "bytes": 3681354
+  },
+  {
+    "id": "toda-forma-de-comunicacao-vale",
+    "title": "Toda forma de comunicação vale",
+    "author": "Taciane Sampaio · adaptação visual Ludicamente",
+    "source": "Portal Acolher (fonte original) e Ludicamente (edição)",
+    "area": "neurodiversidade",
+    "audience": "Famílias, cuidadores e educadores",
+    "language": "pt-BR",
+    "version": "V3.1",
+    "pages": 1,
+    "tags": [
+      "CAA",
+      "comunicação",
+      "acessibilidade"
+    ],
+    "status": "approved",
+    "rights": "authorized",
+    "asset": "materiais/toda-forma-de-comunicacao-vale.pdf",
+    "cover": "capas/toda-forma-de-comunicacao-vale.jpg",
+    "bytes": 3681911
+  }
+];

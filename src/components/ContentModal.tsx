@@ -62,7 +62,7 @@ export const ContentModal: React.FC<ContentModalProps> = ({
   const dialogRef=useRef<HTMLDivElement>(null);const closeRef=useRef(onClose);closeRef.current=onClose;
   const backdrop=useMemo(()=>createBackdropDismiss(()=>closeRef.current(),()=>dialogRef.current),[]);
   const modalKey=target ? (target.kind==='busca'?'busca':`${target.kind}:${target.id}`) : '';
-  useEffect(()=>{setSearchQuery('');setAssistance({status:'unavailable'});setAssisting(false);return ()=>{pendingSearch.current?.abort();pendingSearch.current=null;};},[modalKey]);
+  useEffect(()=>{setAssistance({status:'unavailable'});setAssisting(false);return ()=>{pendingSearch.current?.abort();pendingSearch.current=null;};},[modalKey]);
   useEffect(()=>{if(!modalKey)return;const dialog=dialogRef.current;if(!dialog)return;
     const getFocusable=()=>Array.from(dialog.querySelectorAll<HTMLElement>('button:not([disabled]),a[href],input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex="0"]')).filter(e=>e.getClientRects().length>0);
     (dialog.querySelector<HTMLElement>('input[type="search"]')||getFocusable()[0]||dialog).focus();
@@ -124,20 +124,21 @@ export const ContentModal: React.FC<ContentModalProps> = ({
       <div className="folha search-dialog" ref={dialogRef} tabIndex={-1} role="dialog" lang={locale} aria-modal="true" aria-labelledby="portal-search-title">
         <div className="search-heading">
           <img src={LUD_HERO} className="search-lud-avatar" alt=""/>
-          <div className="search-heading-copy"><h2 id="portal-search-title">{t(['Oi, eu sou a Ludi!','Hi, I’m Ludi!','¡Hola, soy Ludi!'])}</h2><p>{t(['O que você gostaria de encontrar hoje?','What would you like to find today?','¿Qué te gustaría encontrar hoy?'])}</p></div>
+          <div className="search-heading-copy"><h2 id="portal-search-title">{t(['Buscar no portal','Search the portal','Buscar en el portal'])}</h2><p>{t(['Encontre materiais por palavra ou tema.','Find materials by keyword or topic.','Encuentra materiales por palabra o tema.'])}</p></div>
           <button type="button" className="search-close btn ghost" onClick={onClose} aria-label={t(['Fechar busca','Close search','Cerrar búsqueda'])}><PortalIcon name="close"/></button>
         </div>
         <form className="search-form" onSubmit={e=>{e.preventDefault();void askLud(searchQuery);}} role="search">
           <label className="search-field"><PortalIcon name="search"/><input type="search" value={searchQuery} onChange={e=>updateQuery(e.target.value)} maxLength={300} placeholder={t(['Ex.: crise, escola, TDAH…','E.g. school, autism, ADHD…','Ej.: crisis, escuela, TDAH…'])} aria-label={t(['Campo de busca','Search field','Campo de búsqueda'])}/></label>
           <button type="submit" className="btn search-submit"><PortalIcon name={searchProvider?'spark':'search'}/>{t(['Buscar','Search','Buscar'])}</button>
         </form>
+        {hasQuery&&<button type="button" className="btn ghost search-reset" onClick={()=>{updateQuery('');dialogRef.current?.querySelector('input')?.focus();}}>{t(['Limpar busca','Clear search','Limpiar búsqueda'])}</button>}
         <p className="search-privacy">{t(['Pesquise temas, sem nomes ou dados pessoais e de saúde.','Search topics, without names or personal or health information.','Busca temas, sin nombres ni datos personales o de salud.'])}</p>
         <section className="search-topics" aria-labelledby="search-topics-title"><h3 id="search-topics-title">{t(['Explore por tema','Explore by topic','Explora por tema'])}</h3><div className="search-topic-grid">{topics.map(topic=><button type="button" key={topic.query} className="search-topic" aria-pressed={searchQuery===topic.query} onClick={()=>{updateQuery(topic.query);void askLud(topic.query);}}><PortalIcon name={topic.icon}/>{topic.label}</button>)}</div></section>
-        <section className="search-assistant" aria-labelledby="search-assistant-title"><h3 id="search-assistant-title"><PortalIcon name="spark"/>{t(['Sugestões da Ludi','Ludi’s suggestions','Sugerencias de Ludi'])}</h3>
-          <p role="status">{assisting?t(['Buscando sugestões…','Finding suggestions…','Buscando sugerencias…']):assistance.status==='quota'?t(['A cota de IA acabou. A busca interna continua disponível.','The AI quota has been reached. Local search is still available.','Se agotó la cuota de IA. La búsqueda interna sigue disponible.']):assistance.status==='ready'?t(['Assistência de IA · confira os materiais indicados.','AI assistance · review the suggested materials.','Asistencia de IA · revisa los materiales sugeridos.']):searchProvider?t(['Busca interna ativa. A assistência de IA é opcional e pode estar indisponível.','Local search is active. AI assistance is optional and may be unavailable.','Búsqueda interna activa. La asistencia de IA es opcional y puede no estar disponible.']):t(['Sugestões do acervo local · IA em preparação.','Local catalog suggestions · AI in preparation.','Sugerencias del catálogo local · IA en preparación.'])}</p>
+        {searchProvider&&<section className="search-assistant" aria-labelledby="search-assistant-title"><h3 id="search-assistant-title"><PortalIcon name="spark"/>{t(['Sugestões da Ludi','Ludi’s suggestions','Sugerencias de Ludi'])}</h3>
+          <p role="status">{assisting?t(['Buscando sugestões…','Finding suggestions…','Buscando sugerencias…']):assistance.status==='quota'?t(['A cota de IA acabou. A busca interna continua disponível.','The AI quota has been reached. Local search is still available.','Se agotó la cuota de IA. La búsqueda interna sigue disponible.']):assistance.status==='ready'?t(['Assistência de IA · confira os materiais indicados.','AI assistance · review the suggested materials.','Asistencia de IA · revisa los materiales sugeridos.']):t(['Busca no acervo do Ludicamente.','Search the Ludicamente catalog.','Búsqueda en el catálogo de Ludicamente.'])}</p>
           {assistance.status==='ready'&&<p className="search-explanation">{assistance.explanation}</p>}
           {recommended.length>0?<div className="search-result-grid">{recommended.map(resultLink)}</div>:hasQuery&&hits.length>0?<div className="search-highlight">{resultLink(hits[0])}</div>:null}
-        </section>
+        </section>}
         <section className="search-results" aria-labelledby="search-results-title"><h3 id="search-results-title">{hasQuery?t(['Resultados da busca','Search results','Resultados de búsqueda']):t(['Materiais para descobrir','Materials to discover','Materiales para descubrir'])}</h3>
           <p role="status" className="search-count">{hits.length} {t(['resultados exibidos','results displayed','resultados mostrados'])}</p>
           <div className="search-result-grid">{hits.map(resultLink)}</div>

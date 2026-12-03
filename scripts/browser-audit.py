@@ -22,7 +22,7 @@ with tempfile.TemporaryDirectory() as temp:
     base=f'http://127.0.0.1:{server.server_port}/ludicamente/'
     try:
         with sync_playwright() as p:
-            browser=p.chromium.launch(headless=True)
+            browser=p.chromium.launch(headless=True, executable_path=__import__("os").environ.get("CHROMIUM_EXECUTABLE") or None)
             count=0
             for width,font,theme,locale in SCENARIOS:
                 context=browser.new_context(viewport={'width':width,'height':900})
@@ -69,10 +69,10 @@ with tempfile.TemporaryDirectory() as temp:
                     if route.startswith(('busca', 'conteudo/')):
                         expect(page.get_by_role('dialog')).to_be_visible()
                         if route.startswith('busca'):
-                            expect(page.get_by_role('searchbox')).to_be_visible()
+                            expect(page.locator('.search-dialog').get_by_role('searchbox')).to_be_visible()
                     if route=='inicio':
                         expect(page.locator('.lud-brand svg')).to_be_visible()
-                        expect(page.locator('.lud-path')).to_have_count(4)
+                        expect(page.locator('.lud-path')).to_have_count(3)
                         home=page.locator('.lud-home-page')
                         wall=home.evaluate("el=>({position:getComputedStyle(el,'::before').position,pointer:getComputedStyle(el,'::before').pointerEvents,bg:getComputedStyle(el,'::before').backgroundImage})")
                         assert wall['position']=='fixed' and wall['pointer']=='none' and 'lud-home-background' in wall['bg'], 'Home wallpaper'
@@ -113,13 +113,12 @@ with tempfile.TemporaryDirectory() as temp:
                     assert not unnamed,(route,locale,unnamed)
                     if route=='inicio':
                         nav=page.locator('nav.tabs');expect(page.locator('header.top')).to_have_count(0)
-                        expect(nav.locator('a.tab')).to_have_count(5)
-                        expect(nav.locator('.pwa-menu-entry')).to_be_visible()
+                        expect(nav.locator('a.tab')).to_have_count(4)
+                        expect(nav.locator('.pwa-menu-entry')).to_have_count(0)
                         expect(page.locator('footer #pwa-install-panel')).to_have_count(0)
                         expect(page.locator('#portal-app-settings #pwa-install-panel')).to_have_count(1)
                         expect(nav.locator('.quick-font')).to_have_count(0)
-                        expect(nav.locator('a.tab .e svg:visible')).to_have_count(5)
-                        assert nav.locator('.quick-controls').evaluate("el=>parseFloat(getComputedStyle(el).borderInlineStartWidth)>0 || parseFloat(getComputedStyle(el).borderTopWidth)>0"), 'navigation separator'
+                        expect(nav.locator('a.tab .e svg:visible')).to_have_count(4)
                         expect(page.locator('footer .back-to-top')).to_have_count(1)
                         if theme=='dark':
                             assert page.locator('.lud-mascot-button img').evaluate("el=>!getComputedStyle(el).filter.includes('brightness')"), 'Ludi must retain brightness'
@@ -127,7 +126,7 @@ with tempfile.TemporaryDirectory() as temp:
 
                         panels=page.locator('.lud-home-page > .home-panel')
                         ids=panels.evaluate_all("els=>els.map(el=>el.getAttribute('aria-labelledby'))")
-                        assert [i for i in ids if i!='encontros-titulo']==['discover-title','comecar-titulo','hoje-titulo','semana-titulo','novidades-titulo','estudos-titulo','orientacoes-titulo','atividade-titulo','projeto-titulo'],ids
+                        assert [i for i in ids if i!='encontros-titulo']==['comecar-titulo','hoje-titulo','semana-titulo','novidades-titulo','estudos-titulo','orientacoes-titulo','atividade-titulo','projeto-titulo'],ids
                         assert panels.evaluate_all("els=>els.every(el=>!!el.querySelector('h2#'+el.getAttribute('aria-labelledby')))"), 'labelled home sections'
                         assert page.locator('.home-panel .sub').first.evaluate('el=>parseFloat(getComputedStyle(el).fontSize)>=parseFloat(getComputedStyle(document.documentElement).fontSize)*1.125-.1'), 'lower home readable text'
 
@@ -140,13 +139,13 @@ with tempfile.TemporaryDirectory() as temp:
                         rect=settings.bounding_box();assert rect['x']>=-1 and rect['x']+rect['width']<=width+1,rect
                         assert settings.evaluate('el=>el.scrollWidth<=el.clientWidth+2'),(width,font,locale,'settings overflow')
                         expect(settings.locator('#portal-voice option[value=device]')).to_have_count(1)
+                        expect(settings.locator('.pwa-menu-entry')).to_be_visible()
                         page.keyboard.press('Escape');expect(settings).not_to_be_visible();expect(gear).to_be_focused()
                         page.evaluate('window.scrollTo({top:0,behavior:"instant"})')
                         if font==16:assert nav.locator('.quick-controls button').evaluate_all('(els)=>els.filter(e=>e.getClientRects().length).every(e=>e.getBoundingClientRect().height>=44)')
                         expect(nav.locator('.ia-top-btn')).to_have_count(0)
                         expect(page.locator('.hero button:disabled')).to_have_count(0)
-                        fab=page.locator('.ia-fab');expect(fab).to_be_visible()
-                        assert fab.bounding_box()['height']>=44
+                        expect(page.locator('.ia-fab, .ai-preview-dialog')).to_have_count(0)
                         if width==1280 and font==16:
                             initial_height=nav.bounding_box()['height']
                             assert nav.evaluate("el=>getComputedStyle(el,'::before').content")=='none', 'single nav paint layer'
@@ -182,18 +181,14 @@ with tempfile.TemporaryDirectory() as temp:
                             quick=page.locator('.quick-controls button')
                             expect(quick).to_have_count(2)
                             expect(nav.locator('.quick-search')).to_be_visible()
-                            expect(nav.locator('.quick-top')).to_be_visible()
                             expect(nav.locator('.site-settings-entry')).to_be_visible()
-                            expect(nav.locator('.pwa-menu-entry')).to_be_visible()
+                            expect(nav.locator('.pwa-menu-entry')).to_have_count(0)
                             expect(nav.locator('.quick-font,.quick-settings')).to_have_count(0)
                             gear.click();expect(settings).to_be_visible();page.keyboard.press('Escape');expect(gear).to_be_focused()
-                            page.locator('.quick-top').click();page.wait_for_function('scrollY<=2');expect(nav.locator('.tab[aria-current=page]')).to_be_focused()
                             page.evaluate('window.scrollTo({top:900,behavior:"instant"})')
                         if pinned['navPinned']=='true' and pinned['headerPinned']=='false':assert abs(pinned['navTop'])<=1,pinned
-                        fab.click();dialog=page.locator('.ai-preview-dialog');expect(dialog).to_be_visible();expect(dialog.locator('.chat-close')).to_be_focused();expect(dialog.locator('textarea')).to_be_enabled()
-                        page.keyboard.press('Escape');expect(dialog).not_to_be_visible();expect(fab).to_be_focused()
                         page.evaluate('window.scrollTo({top:0,behavior:"instant"})')
-                        print('Sticky header, floating AI and dialog OK:',width,font,locale)
+                        print('Sticky header, hidden AI and settings dialog OK:',width,font,locale)
 
                     if route in ('aprender','aprender/favoritos','paginas','paginas/autismo','paginas/biblioteca-digital','paginas/biblioteca-digital/videos','aprender/assistir'):
                         expect(page.locator('nav.tabs .tab[aria-current=page]')).to_have_attribute('href','#aprender')

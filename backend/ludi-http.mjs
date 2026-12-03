@@ -27,7 +27,7 @@ async function readJson(req){
  const reader=req.body.getReader();let n=0;const chunks=[];
  try{while(true){const {done,value}=await reader.read();if(done)break;n+=value.byteLength;if(n>32768){await reader.cancel();throw Error('size');}chunks.push(value);}return JSON.parse(Buffer.concat(chunks).toString('utf8'));}finally{reader.releaseLock();}
 }
-export function createLudiHandler({origins,authenticate,storeFor,masterKey,gatewayFor,enabled=false,uploadsEnabled=false,invitesEnabled=false,videosEnabled=false,publicVideoCatalog}){
+export function createLudiHandler({origins,authenticate,storeFor,masterKey,gatewayFor,enabled=false,uploadsEnabled=false,invitesEnabled=false,videosEnabled=false,publicVideoCatalog,youtubeDiscovery}){
  const allowed=new Set(origins);
  return async req=>{
   const origin=req.headers.get('origin')||'';
@@ -85,6 +85,16 @@ export function createLudiHandler({origins,authenticate,storeFor,masterKey,gatew
     if(!canOperate(access,user.aal,b.action))return json(403,{error:'forbidden',ref});
     const payload=validateAdminOperation(b.action,b);
     if(!payload)return json(400,{error:'invalid_operation',ref});
+    if(b.action==='video_discovery_state')return json(200,{data:{enabled:typeof youtubeDiscovery==='function'}});
+    if(b.action==='video_discover'){
+     if(typeof youtubeDiscovery!=='function')return json(503,{error:'discovery_disabled',ref});
+     const result=await youtubeDiscovery({...payload,actor:user.id,store});
+     return result.error?json(result.status,{error:result.error,ref}):json(200,result);
+    }
+    if(b.action.startsWith('video_exclusion_')){
+     if(typeof youtubeDiscovery!=='function')return json(503,{error:'discovery_disabled',ref});
+     return json(200,{data:await store.videoDiscovery(b.action.slice('video_exclusion_'.length),payload)});
+    }
     if(b.action==='certificate_pdf'){
      const row=await store.admin('certificate_pdf',payload);
      const bytes=certificatePdf(row);

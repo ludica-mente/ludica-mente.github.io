@@ -5,12 +5,13 @@ import {ModuleScreen} from './admin/ModuleScreen';
 import {AccessScreen} from './admin/AccessScreen';
 import {ContentGapScreen} from './admin/ContentGapScreen';
 import {VideoAdmin} from './admin/VideoAdmin';
+import {AdminGuide} from './admin/AdminGuide';
+import './admin/workspace.css';
 import {OperationsScreen} from './admin/OperationsScreen';
 import {AdminConnected} from './AdminConnected';
 import {useRemoteSession} from './LudiRemoteSession';
 import {logout} from '../utils/ludiRemote';
 import {ADMIN_MODULES} from '../../shared/admin-modules.mjs';
-import {AI_PRESETS} from '../../shared/ai-provider-catalog.mjs';
 import {buildKnowledgeCatalog} from '../utils/knowledgeSearch';
 import {FERRAMENTAS,SECOES_FAM,ARTIGOS,ESTUDOS_BASE,CARTILHAS} from '../data/portalData';
 import {OFFLINE_MEDIA,approvedOfflineMedia} from '../data/offlineMedia';
@@ -21,7 +22,7 @@ const sections: {title:string;icon:PortalIconName;description:string;items:strin
  {title:'Visão geral',icon:'dashboard',description:'Acompanhe a plataforma, o acervo e os serviços.',items:['Acervo educativo','Estado das integrações','Publicações e revisão','Ações rápidas']},
  {title:'Biblioteca e conteúdos',icon:'folder',description:'Gerencie materiais e sua revisão profissional.',items:['Artigos e estudos','Cartilhas, PDFs e capas','Vídeos, áudios e links','Publicação e revisão','Catálogo geral e traduções','Lixeira e restauração']},
  {title:'Brincar e vida em família',icon:'puzzle',description:'Organize ferramentas e recursos de apoio.',items:['Atividades e jogos','Orientações familiares','Rede de apoio','Jornada familiar e recursos']},
- {title:'Equipe e atendimento',icon:'people',description:'Atualize perfis e informações institucionais.',items:['Fotografias e biografias','Locais e horários','Agenda']},
+ {title:'Equipe e atendimento',icon:'people',description:'Organize perfis e atendimento institucional.',items:['Perfis profissionais','Locais e horários','Informações públicas']},
  {title:'Ludi e integrações',icon:'spark',description:'Provedores, limites e disponibilidade da assistente.',items:['Provedores e modelos de IA','Cotas por conta e consumo','Balanceamento e contingência','Renovação por janela de cota','Integração com o acervo aprovado','Rotação e revogação de chaves']},
  {title:'Usuários e segurança',icon:'shield',description:'Controle de acesso, permissões e privacidade.',items:['Administradores e convites','Permissões por módulo','Sessões e MFA','Privacidade e retenção']},
  {title:'Indicadores e histórico',icon:'chart',description:'Acompanhe alterações e indicadores agregados.',items:['Indicadores agregados','Histórico de alterações','Solicitações e publicações','Backups e restauração']},
@@ -33,10 +34,10 @@ const sections: {title:string;icon:PortalIconName;description:string;items:strin
 type Pane={id:string;title:string;role:string;description:string};
 const extra=(id:string,title:string,role:string,description:string):Pane=>({id,title,role,description});
 const custom:Record<number,Pane[]>={
- 0:[extra('overview','Resumo do portal','any','Indicadores do acervo e atalhos.')],
+ 0:[extra('overview','Resumo do portal','any','Indicadores do acervo e atalhos.'),extra('guide','Como usar a administração','any','Passo a passo para quem cuida do portal.')],
  1:[extra('videos','Vídeos e playlists','editorial','Cadastrar, editar, revisar e arquivar links.'),extra('texts','Textos educativos','owner','Criar e editar textos para revisão.'),extra('editorial','Revisão editorial e PDFs','editorial','Aprovação, arquivos privados e manifesto.'),extra('inventory','Catálogo publicado','owner','Inventário do código, somente leitura.')],
  2:[extra('family-inventory','Ferramentas publicadas','owner','Consultar ferramentas e áreas familiares existentes.')],
- 3:[],
+ 3:[extra('team-help','Fotos, redes e depoimentos','owner','Veja o que pode ser atualizado com segurança.')] ,
  4:[extra('providers','Provedores e grupos de cotas','owner','Cadastrar, editar e rotacionar integrações.'),extra('ai-operations','Revisões e configuração global','ai','Cotas, estratégia e verificação de cobrança.'),extra('ai-monitor','Consumo e monitoramento','owner','Consultar consumo real e geração.'),extra('content-gaps','Lacunas e solicitações de conteúdo','owner','Aprovar ou recusar assuntos ausentes do acervo.')],
  5:[extra('accounts','Contas e acessos','owner','Consultar membros e alterar elegibilidade.'),extra('permissions','Convites e permissões','owner','Convites e papéis delegados.')],
  6:[extra('reports','Indicadores agregados','reports','Consultar e exportar os indicadores do servidor.')],
@@ -47,7 +48,7 @@ const custom:Record<number,Pane[]>={
 };
 function panesFor(section:number):Pane[]{
  const modules=ADMIN_MODULES.filter(m=>m.section===section).map(m=>extra('record:'+m.id,m.title,'owner',m.description));
- return section===6?[...custom[section],...modules]:[...modules,...(custom[section]||[])];
+ return section===6||section===0?[...custom[section],...modules]:[...modules,...(custom[section]||[])];
 }
 const normalize=(s:string)=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
 export function AdminWorkspace(){
@@ -67,7 +68,7 @@ export function AdminWorkspace(){
   const diagnose=async()=>{setDiagnosing(true);const lines=['Backend: sessão autorizada','Provedores: consultar monitoramento do servidor','Rede: '+(navigator.onLine?'online':'offline'),'Política de download: '+packMode()];try{const m=await loadPack();const s=await savedPack(m.entries);lines.push('Acervo autorizado: '+m.entries.length+' · armazenado: '+s.length);}catch{lines.push('Manifesto/cache indisponível');}try{const e=await navigator.storage?.estimate?.();if(e?.quota!==undefined&&e.usage!==undefined)lines.push('Armazenamento do navegador: '+Math.round(e.usage/1048576)+' MB utilizados; cota estimada '+Math.round(e.quota/1048576)+' MB');}catch{lines.push('Cota de armazenamento indisponível');}lines.push('Service worker: '+(navigator.serviceWorker?.controller?'controlando esta página':'não controla esta página'));setDiagnosis(lines);setDiagnosing(false);};
  const section=sections[active],record=ADMIN_MODULES.find(m=>'record:'+m.id===current?.id);
  return <section className="admin-preview inner-hub" lang="pt-BR" aria-labelledby="admin-preview-title">
-  <div className="inner-panel admin-preview-head"><img src={`${import.meta.env.BASE_URL}ludi-face.webp`} alt="" width={64} height={64}/><div><h1 id="admin-preview-title">Administração do Ludicamente</h1><p role="status">Sessão autorizada · MFA confirmado</p></div><button className="btn ghost admin-logout" type="button" onClick={()=>void logout()}>Sair da sessão</button></div>
+  <div className="inner-panel admin-preview-head"><img src={`${import.meta.env.BASE_URL}${import.meta.env.DEV ? "ludi-face.webp" : "pwa-icon-192.png"}`} alt="" width={64} height={64}/><div><span className="admin-kicker">PAINEL DE GESTÃO</span><h1 id="admin-preview-title">Administração do Ludicamente</h1><p role="status">Acesso autorizado · segundo fator confirmado</p></div><button className="btn ghost admin-logout" type="button" onClick={()=>void logout()}>Sair da sessão</button></div>
   <div className="admin-preview-layout" data-detail-open={detailOpen}>
    <nav ref={menuRef} className="inner-panel admin-preview-menu" aria-label="Menu administrativo"><h2 ref={menuHeading} tabIndex={-1} className="admin-nav-title">Módulos administrativos</h2><p className="admin-nav-intro">Escolha a área que deseja gerenciar.</p><label><span className="admin-search-label"><PortalIcon name="search"/>Buscar módulos</span><input type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Nome ou recurso"/></label>
    {allowedSections.filter(({s,i})=>normalize([s.title,...s.items,...panesFor(i).map(p=>p.title)].join(' ')).includes(normalize(query))).map(({s,i})=><button key={s.title} data-admin-section={i} type="button" aria-pressed={active===i} className="btn ghost admin-nav-item" onClick={()=>openSection(i)}><span className="admin-icon-tile"><PortalIcon name={s.icon}/></span><span className="admin-nav-label">{s.title}</span><span className="admin-nav-arrow" aria-hidden="true"><PortalIcon name="chevronRight"/></span></button>)}
@@ -80,7 +81,18 @@ export function AdminWorkspace(){
     {current&&current.id!=='overview'&&<p className="admin-pane-intro">{current.description}</p>}
     {!current&&<p role="status">Não há recursos autorizados para esta conta.</p>}
     {record&&<ModuleScreen key={record.id} module={record}/>}
-    {current?.id==='overview'&&<><h3>Acervo disponível no código do portal</h3>{true&&<div className="admin-preview-metrics">{[[ARTIGOS.length,'Artigos'],[ESTUDOS_BASE.length,'Estudos'],[CARTILHAS.length,'Cartilhas'],[approvedPdfRecords(PDF_CATALOG).length,'PDFs aprovados'],[approvedOfflineMedia(OFFLINE_MEDIA).length,'Mídias autorizadas'],[FERRAMENTAS.length,'Ferramentas infantis'],[SECOES_FAM.length,'Áreas familiares'],[AI_PRESETS.length,'Integrações de IA previstas']].map(([n,label])=><article className="card" key={label}><strong>{n}</strong><span>{label}</span></article>)}</div>}{true&&<div className="admin-preview-metrics">{[1,4,9,10].filter(i=>panesFor(i).some(permitted)).map(i=><button className="btn ghost" key={i} type="button" onClick={()=>openSection(i)}><PortalIcon name={sections[i].icon}/>Abrir {sections[i].title}</button>)}</div>}</>}
+    {current?.id==='overview'&&<>
+     <section className="admin-dash-welcome"><h3>O que você quer fazer hoje?</h3><p>O conteúdo chega ao público só depois de passar pela revisão e pela etapa de publicação.</p><div className="btns">
+      {[1,3,6,10].filter(i=>panesFor(i).some(permitted)).map(i=><button className="btn ghost" key={i} type="button" onClick={()=>openSection(i)}><PortalIcon name={sections[i].icon}/>{sections[i].title}</button>)}
+      <button className="btn ghost" type="button" onClick={()=>openPane('guide')}>Abrir guia de uso</button>
+     </div></section>
+     <section className="admin-dash-data" aria-label="Inventário incorporado ao site">
+      <h3>Acervo incorporado ao site</h3><p>Contagem desta versão do portal. Não inclui rascunhos, cadastros privados ou acessos de visitantes.</p>
+      <dl className="admin-stats">{[[ARTIGOS.length,'Artigos'],[ESTUDOS_BASE.length,'Estudos'],[CARTILHAS.length,'Cartilhas'],[approvedPdfRecords(PDF_CATALOG).length,'PDFs aprovados'],[approvedOfflineMedia(OFFLINE_MEDIA).length,'Mídias autorizadas'],[FERRAMENTAS.length,'Ferramentas infantis'],[SECOES_FAM.length,'Áreas familiares']].map(([n,label])=><div key={label}><dt>{label}</dt><dd>{n}</dd></div>)}</dl>
+     </section>
+    </>}
+    {current?.id==='guide'&&<AdminGuide/>}
+    {current?.id==='team-help'&&<AdminGuide teamOnly/>}
     {current?.id==='videos'&&<VideoAdmin/>}
     {current?.id==='texts'&&<AdminConnected key="texts" section={1}/>}
     {current?.id==='editorial'&&<OperationsScreen key="editorial" section={1}/>}

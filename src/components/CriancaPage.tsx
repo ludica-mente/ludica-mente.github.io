@@ -1,3 +1,4 @@
+import './public-everyday.css';
 import {VolumeControl} from './VolumeControl';
 import { IconText, PortalIcon, SectionIcon, type PortalIconName } from './PortalIcon';
 import {controlText} from "../utils/controlLocale";
@@ -736,36 +737,35 @@ export const CriancaPage: React.FC<CriancaPageProps> = ({
   // Menu view when no specific tool is selected
   if (!activeTool) {
     return (
-      <section className="page inner-hub child-hub" lang={locale} aria-label={tx(["Brincar juntos","Play together","Jugar juntos"])}>
-        <div className="banner" style={{ background: 'linear-gradient(135deg, var(--mint-l), var(--sky-l))' }}>
+      <section className="page inner-hub child-hub ludi-everyday" lang={locale} aria-label={tx(["Brincar juntos","Play together","Jugar juntos"])}>
+        <div className="banner ludi-everyday-banner">
           <div className="big"><PortalIcon name="play"/></div>
           <div>
             <h1>{tx(["Brincar juntos","Play together","Jugar juntos"])}</h1>
-            <p>{tx(["Ferramentas visuais e brincadeiras para usar juntos.","Visual tools and games to enjoy together.","Herramientas visuales y juegos para disfrutar juntos."])}</p>
+            <p>{tx(["Escolham juntos: brincar, fazer uma pausa ou organizar o dia. Cada criança pode participar no seu ritmo.","Choose together: play, take a break or plan the day. Every child can join at their own pace.","Elijan juntos: jugar, hacer una pausa u organizar el día. Cada niño puede participar a su ritmo."])}</p>
           </div>
         </div>
-
         {([
-          {id: 'child-communication', title: ["Expressar e organizar o dia", "Communication and routines", "Comunicación y rutinas"] as const, ids: ["prancha", "historias", "rotina", "timer"]},
-          {id: 'child-regulation', title: ["Pausas e emoções", "Emotions and well-being", "Emociones y bienestar"] as const, ids: ["emocoes", "respirar", "sons"]},
-          {id: 'child-play', title: ["Descobrir brincando", "Play and learn", "Jugar y aprender"] as const, ids: ["jogos", "mitos", "brincadeiras", "imprimir"]}
-        ]).map((group,index) => (
+          {id: "child-play", title: ["Brincar e aprender","Play and learn","Jugar y aprender"] as const, ids: ["jogos", "brincadeiras", "imprimir", "mitos"]},
+          {id: "child-communication", title: ["Comunicar e organizar o dia","Communicate and plan the day","Comunicarse y organizar el día"] as const, ids: ["prancha", "rotina", "timer", "historias"]},
+          {id: "child-regulation", title: ["Fazer uma pausa","Take a break","Hacer una pausa"] as const, ids: ["emocoes", "respirar", "sons"]}
+        ]).map(group => (
           <section key={group.id} className="inner-panel" aria-labelledby={group.id}>
-            <h2 id={group.id}><span className="section-index" aria-hidden="true">{String(index+1).padStart(2,'0')}</span>{tx(group.title)}</h2>
-            <div className="fgrade">
-              {FERRAMENTAS.filter(item=>group.ids.includes(item.id)).map((f) => (
-            <button
-              key={f.id}
-              type="button"
-              className="fcard"
-              style={{ background: `var(--${f.cor}-l)` }}
-              onClick={() => onSelectTool(f.id)}
-            >
-              <span className="ico"><SectionIcon symbol={f.e}/></span>
-              <h3>{tx(toolText[f.id].title)}</h3>
-              <p>{tx(toolText[f.id].description)}</p>
-            </button>
-              ))}
+            <h2 id={group.id}>{tx(group.title)}</h2>
+            <div className="fgrade ludi-everyday-grid">
+              {group.ids.map(id => {
+                const item = FERRAMENTAS.find(entry => entry.id === id);
+                if (!item) return null;
+                const copy = toolText[item.id];
+                return (
+                  <button key={item.id} type="button" className="fcard ludi-everyday-card"
+                    onClick={() => onSelectTool(item.id)}>
+                    <span className="ico"><SectionIcon symbol={item.e}/></span>
+                    <h3>{tx(copy.title)}</h3>
+                    <p>{tx(copy.description)}</p>
+                  </button>
+                );
+              })}
             </div>
           </section>
         ))}
@@ -779,7 +779,7 @@ export const CriancaPage: React.FC<CriancaPageProps> = ({
     <section className="page" ref={toolRef} aria-label={currentMeta?tx(toolText[currentMeta.id].title):tx(["Ferramenta infantil","Child tool","Herramienta infantil"])}>
       <div className="voltar-bar">
         <button type="button" className="btn sm" onClick={() => onSelectTool(null)}>
-          {tx(["← Todas as ferramentas","← All tools","← Todas las herramientas"])}
+          {tx(["← Voltar para Brincar juntos","← Back to Play together","← Volver a Jugar juntos"])}
         </button>
         <button type="button" className="btn ghost sm" lang={locale} aria-pressed={expanded} onClick={toggleExpanded}><PortalIcon name={expanded?'arrowLeft':'device'}/> {expanded?tx(["Sair da tela cheia","Exit full screen","Salir de pantalla completa"]):tx(["Tela cheia","Full screen","Pantalla completa"])}</button>
         {currentMeta ? (

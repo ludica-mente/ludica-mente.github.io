@@ -1,8 +1,9 @@
+import './library-launch.css';
 import { IconText, PortalIcon, SectionIcon, type PortalIconName } from './PortalIcon';
 import {controlText,ageText} from "../utils/controlLocale";
 import { filterText } from '../utils/interfaceText';
 import { useText,usePortal } from './PortalPreferences';
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { resolveReading } from '../utils/readingMaterial';
 import { ReadingActions } from './ReadingActions';
 import { LibraryCollectionPicker } from './LibraryCollectionPicker';
@@ -65,6 +66,16 @@ export const AprenderPage: React.FC<AprenderPageProps> = ({
   onOpenCollection,
 }) => {
   const tx=useText(); const {locale}=usePortal();
+  const [query, setQuery] = useState('');
+  const searchInput = useRef<HTMLInputElement>(null);
+  const normalizeSearch = (value: string) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
+  const searchTerm = normalizeSearch(query);
+  const resetFilters = () => {
+    setQuery('');
+    onChangeTema('todos');
+    if (tipo !== 'todos') onChangeTipo('todos');
+    requestAnimationFrame(() => searchInput.current?.focus());
+  };
   const [idadeSel, setIdadeSel] = useState(MARCOS[0].id);
 
   const areaObj = AREAS[tema as keyof typeof AREAS];
@@ -124,7 +135,7 @@ export const AprenderPage: React.FC<AprenderPageProps> = ({
       e: c.emoji || '📥',
       titulo: c.titulo,
       resumo: c.resumo,
-      meta: [AREAS[c.area]?.nome || c.area, 'Cartilha PDF'],
+      meta: [AREAS[c.area]?.nome || c.area, 'Cartilha'],
     })),
     ...CARTILHAS.map((c) => ({
       key: `cart-${c.id}`,
@@ -155,11 +166,12 @@ export const AprenderPage: React.FC<AprenderPageProps> = ({
     tema === 'idade'
       ? []
       : items.filter(
-          (x) => (tema === 'todos' || x.area === tema) && (tipo === 'todos' || x.tipo === tipo)
+          (x) => (tema === 'todos' || x.area === tema) && (tipo === 'todos' || x.tipo === tipo) &&
+            (!searchTerm || normalizeSearch([x.titulo, x.resumo, ...x.meta].join(' ')).includes(searchTerm))
         );
 
   const mostraMarcos = tema === 'idade' && (tipo === 'todos' || tipo === 'ler');
-  const mostraCardMarcos = tema === 'todos' && (tipo === 'todos' || tipo === 'ler');
+  const mostraCardMarcos = !searchTerm && tema === 'todos' && (tipo === 'todos' || tipo === 'ler');
   const marcoAtual = MARCOS.find((m) => m.id === idadeSel) || MARCOS[0];
 
   return (
@@ -187,6 +199,14 @@ export const AprenderPage: React.FC<AprenderPageProps> = ({
       </div>
 
       <section className="filtros inner-panel" aria-labelledby="learn-filters"><h2 id="learn-filters" lang={locale}>{tx(["Encontre o que precisa","Find what you need","Encuentra lo que necesitas"])}</h2>
+        {tema !== 'idade' && <label className="launch-collection-search">
+          <span>{tx(['Buscar em Aprender','Search learning resources','Buscar recursos de aprendizaje'])}</span>
+          <input ref={searchInput} type="search" value={query} maxLength={160} onChange={e => setQuery(e.target.value)}
+            placeholder={tx(['Ex.: rotina, escola ou leitura','E.g. routine, school or reading','Ej.: rutina, escuela o lectura'])}/>
+        </label>}
+        {(query || tema !== 'todos' || tipo !== 'todos') && <button type="button" className="btn ghost sm launch-collection-reset" onClick={resetFilters}>
+          {tx(['Limpar busca e filtros','Clear search and filters','Limpiar búsqueda y filtros'])}
+        </button>}
         <p className="rot" lang={locale}>{tx(["Tema","Topic","Tema"])}</p>
         <div className="chips" lang={locale} role="group" aria-label={tx(["Filtrar por tema","Filter by topic","Filtrar por tema"])}>
           {TEMAS_AP.map(([k, label]) => (
@@ -293,10 +313,10 @@ export const AprenderPage: React.FC<AprenderPageProps> = ({
         </div>
       ) : (
         <section className="inner-panel learn-results-panel" aria-labelledby="learn-results"><h2 id="learn-results" lang={locale}>{tx(["Materiais e estudos","Materials and studies","Materiales y estudios"])}</h2>
-          <p className="contagem-ap">
+          <p className="contagem-ap" role="status">
             <span lang={locale}>{filtered.length===1?controlText(locale,'1 conteúdo'):tx([`${filtered.length} conteúdos`,`${filtered.length} items`,`${filtered.length} contenidos`])}</span>
           </p>
-          <div className="grid library-grid">
+          <div className="grid library-grid launch-collection-grid">
             {mostraCardMarcos ? (
               <button
                 type="button"
@@ -330,8 +350,8 @@ export const AprenderPage: React.FC<AprenderPageProps> = ({
                     <span className="ico" style={{ background: `var(--${ar.cor}-l)` }}>
                       <SectionIcon symbol={item.e}/>
                     </span>
-                    <h3>{item.titulo}</h3>
-                    <p>{item.resumo}</p>
+                    <h3 lang="pt-BR">{item.titulo}</h3>
+                    <p lang="pt-BR">{item.resumo}</p>
                     <div className="meta-inline">
                       {item.meta.map((m, idx) => (
                         <React.Fragment key={m}>
@@ -349,8 +369,8 @@ export const AprenderPage: React.FC<AprenderPageProps> = ({
                   <span className="ico" style={{ background: `var(--${ar.cor}-l)` }}>
                     <SectionIcon symbol={item.e}/>
                   </span>
-                  <h3>{item.titulo}</h3>
-                  <p>{item.resumo}</p>
+                  <h3 lang="pt-BR">{item.titulo}</h3>
+                  <p lang="pt-BR">{item.resumo}</p>
                   <div className="meta-inline">
                     {item.meta.map((m, idx) => (
                       <React.Fragment key={m}>
@@ -366,7 +386,7 @@ export const AprenderPage: React.FC<AprenderPageProps> = ({
 
             {filtered.length === 0 && !mostraCardMarcos ? (
               <div className="vazio" style={{ padding: 26 }}>
-                <span lang={locale}>{tx(["Ainda não há conteúdos com esses filtros. Tente outro tema ou tipo.","No content matches these filters yet. Try another topic or type.","Aún no hay contenido con estos filtros. Prueba otro tema o tipo."])}</span></div>
+                <span lang={locale}>{tx(["Nenhum material encontrado. Tente outro termo ou limpe os filtros.","No materials found. Try another term or clear the filters.","No se encontraron materiales. Prueba otro término o limpia los filtros."])}</span></div>
             ) : null}
           </div>
         </section>

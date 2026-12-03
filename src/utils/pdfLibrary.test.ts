@@ -43,5 +43,6 @@ test('only approved PDFs enter both indexes and exact reader routes',()=>{
   assert.equal(catalogRouteToHash('pdf:sem-direitos',records),null);
   assert.equal(parseHash('#paginas/biblioteca-digital/privado',records).pdfId,undefined);
   assert.equal(catalogRouteToHash('pdf:piloto:extra',records),null);
-  assert.equal(buildKnowledgeCatalog().filter(x=>x.kind==='pdf').length,0);
+  assert.equal(buildKnowledgeCatalog().filter(x=>x.kind==='pdf').length,33);
+  assert.equal(catalogRouteToHash('pdf:telas-na-medida-certa-nota-de-atualizacao'),null);
 });

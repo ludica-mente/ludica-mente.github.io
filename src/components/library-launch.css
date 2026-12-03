@@ -1,0 +1,34 @@
+/* Shared collection controls; colors come from the existing Ludicamente themes. */
+.launch-collection-search {
+  display: grid;
+  gap: .35rem;
+  max-width: 42rem;
+  min-width: 0;
+  font-weight: 700;
+}
+.launch-collection-search input { width: 100%; }
+.launch-collection-reset { margin-block: .6rem; }
+.launch-collection-grid { align-items: stretch; }
+.launch-collection-grid > .card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.launch-collection-grid > .card h3,
+.launch-collection-grid > .card h4 { margin-block: .35rem; }
+.launch-video-media {
+  display: grid;
+  place-items: center;
+  min-height: 5rem;
+  background: var(--mint-l);
+  color: var(--mint-text);
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+}
+.launch-video-media .portal-icon { inline-size: 2rem; block-size: 2rem; }
+.launch-pdf-jump { justify-self: start; }
+.video-library .video-player { inline-size: 100%; block-size: auto; aspect-ratio: 16 / 9; }
+@media(max-width: 520px) {
+  .launch-collection-grid.grid { grid-template-columns: minmax(0, 1fr); }
+}
