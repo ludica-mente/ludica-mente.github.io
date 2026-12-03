@@ -69,3 +69,15 @@ nav.launch-nav .launch-tab-short { display:none; }
   nav.tabs.lud-navigation.launch-nav[data-large-text="false"] :is(.tab,.quick-search) { font-size:1.03rem; }
   .home-quick-cards { padding-inline:max(1rem,calc((100% - 100rem)/2)); }
 }
+@media(max-width:400px) {
+  /* At 200%, long localized labels must not compete with their icon for inline space. */
+  nav.tabs.lud-navigation.launch-nav[data-large-text="true"] .launch-destinations {
+    grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);
+  }
+  nav.tabs.lud-navigation.launch-nav[data-large-text="true"] .launch-destinations .tab {
+    flex-direction:column; gap:1px; padding:1px 2px; line-height:1.05;
+  }
+  nav.tabs.lud-navigation.launch-nav[data-large-text="true"] .launch-destinations .launch-tab-short {
+    max-inline-size:100%; overflow-wrap:anywhere;
+  }
+}

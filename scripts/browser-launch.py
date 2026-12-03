@@ -38,6 +38,13 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(QuietHandler, directory="dist
             if capture and language=="pt-BR":
                 page.screenshot(path=str(Path(capture)/f"ludicamente-home-{width}.png"),animations="disabled")
             nav=page.locator(".launch-nav")
+            if width==320 and font==32:
+                # Older font stacks differ; DejaVu Sans reproduces the overflow in the old inline icon layout.
+                stress=page.add_style_tag(content='.launch-destinations .tab { font-family: "DejaVu Sans", sans-serif !important; }')
+                assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+2")
+                for tab in nav.locator(".launch-destinations .tab").all():
+                    assert tab.evaluate("e=>e.scrollWidth<=e.clientWidth+2"), tab.get_attribute("aria-label")
+                stress.evaluate("e=>e.remove()")
             expect(nav.locator(".launch-destinations a")).to_have_count(5)
             expect(page.locator(".home-quick-cards button")).to_have_count(4)
             expect(page.locator(".ia-fab, .ai-preview-dialog")).to_have_count(0)

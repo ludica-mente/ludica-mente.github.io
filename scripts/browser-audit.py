@@ -35,7 +35,14 @@ with tempfile.TemporaryDirectory() as temp:
                     page.goto(base+'#'+route);expect(page.locator('main')).to_be_visible();page.wait_for_timeout(100);expect(page.locator('[data-loading=page]')).to_have_count(0);expect(page.get_by_text('Ops! Algo saiu do previsto')).to_have_count(0)
                     expect(page.locator('html')).to_have_attribute('lang',locale)
                     expect(page.locator('html')).to_have_attribute('data-theme',theme)
-                    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 2'), (width,font,theme,locale,route,'horizontal overflow')
+                    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 2'), (
+                        width,font,theme,locale,route,'horizontal overflow',
+                        page.evaluate('''()=>({scrollWidth:document.documentElement.scrollWidth,innerWidth,
+                          spilling:[...document.querySelectorAll('body *')].flatMap(el=>{
+                            const r=el.getBoundingClientRect();
+                            return r.width && (r.right>innerWidth+2 || r.left< -2) ?
+                              [[el.tagName,typeof el.className==='string'?el.className:'SVG',el.id,Math.round(r.left),Math.round(r.right)]] : [];
+                          }).slice(0,25)})'''))
                     # Overlays retain their background route. Direct search defaults to Home;
                     # direct article links default to Aprender. Assert both the expected layout
                     # and its actual width, rather than applying the old 1100px cap to Home.
