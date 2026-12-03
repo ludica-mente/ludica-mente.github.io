@@ -6,7 +6,7 @@
 .admin-preview .admin-preview-head p{margin:0}
 .admin-preview .admin-preview-body,.admin-preview .admin-preview-menu{border-radius:var(--admin-radius)}
 .admin-preview .admin-nav-item,.admin-preview .admin-pane-selector .btn{min-height:44px}
-.admin-preview .admin-nav-item .admin-nav-label,.admin-preview .admin-pane-selector .btn{overflow-wrap:anywhere}
+.admin-preview .admin-pane-selector .btn{overflow-wrap:anywhere}
 .admin-preview .admin-section-heading h2{font-size:clamp(1.2rem,4vw,1.8rem);align-items:flex-start;line-height:1.28;overflow-wrap:anywhere}
 .admin-preview .admin-section-heading .admin-icon-tile{flex:none}
 .admin-preview .admin-active-pane :is(input,textarea,select,button){max-inline-size:100%;min-inline-size:0}
