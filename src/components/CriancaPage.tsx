@@ -1,3 +1,4 @@
+import { PageGuide } from './PageGuide';
 import './public-everyday.css';
 import {VolumeControl} from './VolumeControl';
 import { IconText, PortalIcon, SectionIcon, type PortalIconName } from './PortalIcon';
@@ -735,6 +736,11 @@ export const CriancaPage: React.FC<CriancaPageProps> = ({
   };
 
   // Menu view when no specific tool is selected
+  const pageGroups = [
+          {id: "child-play", title: ["Brincar e aprender","Play and learn","Jugar y aprender"] as const, ids: ["jogos", "brincadeiras", "imprimir", "mitos"]},
+          {id: "child-communication", title: ["Comunicar e organizar o dia","Communicate and plan the day","Comunicarse y organizar el día"] as const, ids: ["prancha", "rotina", "timer", "historias"]},
+          {id: "child-regulation", title: ["Fazer uma pausa","Take a break","Hacer una pausa"] as const, ids: ["emocoes", "respirar", "sons"]}
+        ];
   if (!activeTool) {
     return (
       <section className="page inner-hub child-hub ludi-everyday" lang={locale} aria-label={tx(["Brincar juntos","Play together","Jugar juntos"])}>
@@ -745,13 +751,10 @@ export const CriancaPage: React.FC<CriancaPageProps> = ({
             <p>{tx(["Escolham juntos: brincar, fazer uma pausa ou organizar o dia. Cada criança pode participar no seu ritmo.","Choose together: play, take a break or plan the day. Every child can join at their own pace.","Elijan juntos: jugar, hacer una pausa u organizar el día. Cada niño puede participar a su ritmo."])}</p>
           </div>
         </div>
-        {([
-          {id: "child-play", title: ["Brincar e aprender","Play and learn","Jugar y aprender"] as const, ids: ["jogos", "brincadeiras", "imprimir", "mitos"]},
-          {id: "child-communication", title: ["Comunicar e organizar o dia","Communicate and plan the day","Comunicarse y organizar el día"] as const, ids: ["prancha", "rotina", "timer", "historias"]},
-          {id: "child-regulation", title: ["Fazer uma pausa","Take a break","Hacer una pausa"] as const, ids: ["emocoes", "respirar", "sons"]}
-        ]).map(group => (
+        <PageGuide steps={pageGroups.map(group => ({id:group.id,label:group.title}))}/>
+        {pageGroups.map(group => (
           <section key={group.id} className="inner-panel" aria-labelledby={group.id}>
-            <h2 id={group.id}>{tx(group.title)}</h2>
+            <h2 id={group.id} className="page-guide-target" tabIndex={-1}>{tx(group.title)}</h2>
             <div className="fgrade ludi-everyday-grid">
               {group.ids.map(id => {
                 const item = FERRAMENTAS.find(entry => entry.id === id);

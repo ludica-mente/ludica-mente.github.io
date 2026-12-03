@@ -5,3 +5,6 @@
 .pwa-install-panel .ludi-install-steps dd:last-child{margin-bottom:0}
 .pwa-install-panel .pwa-install-primary[aria-disabled="true"]{opacity:.75;cursor:wait}
 .app-network-settings .ludi-network-explanation{overflow-wrap:anywhere}
+.pwa-install-benefits{padding:.75rem;border:1px solid var(--line);border-radius:.8rem;background:var(--card);color:var(--ink)}
+.pwa-install-benefits ul{margin:.35rem 0 0;padding-inline-start:1.25rem}
+.pwa-install-panel .ludi-install-steps>div{padding:.55rem .65rem;border:1px solid var(--line);border-radius:.65rem;background:var(--card);color:var(--ink)}
