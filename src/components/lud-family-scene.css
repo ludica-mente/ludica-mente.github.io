@@ -1,0 +1,15 @@
+.lud-family-scene{position:relative;display:grid;margin-block:.6rem;max-width:42rem}
+.lud-family-scene>svg{display:block;width:100%;height:auto;border-radius:1rem}
+.lud-family-scene>button{justify-self:start;margin-block-end:.3rem}
+.lud-scene-parent-a,.lud-scene-parent-b,.lud-scene-child{transform-box:fill-box;transform-origin:50% 92%}
+.lud-scene-parent-a{animation:lud-family-lean 12s ease-in-out infinite}
+.lud-scene-parent-b{animation:lud-family-lean 12s ease-in-out 2s infinite}
+.lud-scene-child{animation:lud-family-play 12s ease-in-out infinite}
+.lud-scene-heart{animation:lud-family-heart 12s ease-in-out infinite}
+.lud-family-scene[data-paused="true"] svg *{animation-play-state:paused}
+@keyframes lud-family-lean{0%,24%,48%,83%,100%{transform:none}32%,39%{transform:translateX(17px) rotate(8deg)}}
+@keyframes lud-family-play{0%,100%{transform:none}16%{transform:translate(-25px,-5px) rotate(-6deg)}36%{transform:translate(-46px,0) rotate(8deg)}62%{transform:translate(39px,-7px) rotate(4deg)}76%{transform:translate(45px,0) rotate(-8deg)}}
+@keyframes lud-family-heart{0%,100%{transform:translate(8px,14px)}16%{transform:translate(-58px,-28px) rotate(-19deg)}36%{transform:translate(-62px,11px)}52%{transform:translate(9px,-41px) rotate(12deg)}72%{transform:translate(64px,10px) rotate(20deg)}86%{transform:translate(38px,-18px)}}
+@media(prefers-reduced-motion:reduce){.lud-family-scene svg *{animation:none!important}.lud-family-scene>button{display:none}}
+:root[data-reduce-motion="true"] .lud-family-scene svg *{animation:none!important}
+:root[data-reduce-motion="true"] .lud-family-scene>button{display:none}

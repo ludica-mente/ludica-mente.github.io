@@ -25,6 +25,8 @@ import { ReadingActions } from './ReadingActions';
 import { LUD_HERO, LUD_SCENE } from '../data/ludArt';
 import { IconText, PortalIcon, SectionIcon } from './PortalIcon';
 
+const LudFamilyScene = React.lazy(()=>import('./LudFamilyScene'));
+
 const FALAS_MASCOTE = [
   ['Oi, eu sou a Ludi! Toque em mim para descobrir novas dicas.','Hi, I’m Ludi! Tap me to discover new tips!','¡Hola, soy Ludi! ¡Tócame para descubrir nuevos consejos!'],
   ['Vamos conhecer os materiais educativos?','Shall we discover the learning materials?','¿Conocemos los materiales educativos?'],
@@ -75,7 +77,6 @@ export const HomePage: React.FC<HomePageProps> = ({
   const tx=useText();const {locale,readingMode}=usePortal();
   const [falaIdx, setFalaIdx] = useState(0);
   useEffect(()=>{const reset=(event:PageTransitionEvent)=>{if(event.persisted)setFalaIdx(0);};window.addEventListener('pageshow',reset);return()=>window.removeEventListener('pageshow',reset);},[]);
-  const goToSection=(id:string)=>{const heading=document.getElementById(id);if(!heading)return;heading.focus({preventScroll:true});heading.scrollIntoView({block:'start',behavior:document.documentElement.dataset.reduceMotion==='true'||window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});};
   const [conviteIdx, setConviteIdx] = useState(() => new Date().getDate() % BRINCADEIRAS.length);
 
   const semanaIndex = useMemo(() => {
@@ -154,6 +155,7 @@ export const HomePage: React.FC<HomePageProps> = ({
     .filter(Boolean);
   const trilhasItem = SECOES_FAM.find((s) => s.id === 'trilhas');
 
+  const [showFamily,setShowFamily]=useState(false);
   return (
     <section className={`page lud-home-page${readingMode?' lud-reading-home':''}`} aria-label={tx(["Início","Home","Inicio"])}>
       {config?.aviso ? (
@@ -167,8 +169,8 @@ export const HomePage: React.FC<HomePageProps> = ({
         <div className="hero lud-hero">
           <div className="lud-hero-copy">
             <h1><span>{tx(["Grande ajuda,","Big help,","Gran ayuda,"])}</span><span>{tx(["pequenas garras.","tiny claws.","pequeñas garras."])}</span></h1>
-            <p>{tx(["Conhecimento, cuidado e aprendizagem para crescer em família.","Knowledge, care and learning to grow together as a family.","Conocimiento, cuidado y aprendizaje para crecer en familia."])}</p>
-            <button type="button" className="lud-search" onClick={onOpenSearch}><PortalIcon name="spark"/><span>{tx(["Oi, eu sou a Ludi! O que você gostaria de encontrar hoje?","Hi, I’m Ludi! What would you like to find today?","¡Hola, soy Ludi! ¿Qué te gustaría encontrar hoy?"])}</span><span className="lud-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" focusable="false"><path className="lud-arrow-outline" d="M4 12h15m-7-7 7 7-7 7"/><path d="M4 12h15m-7-7 7 7-7 7"/></svg></span></button>
+            <p>{tx(["Orientações para famílias, materiais para aprender e atividades para brincar juntos.","Guidance for families, learning materials, and activities to play together.","Orientación para familias, materiales para aprender y actividades para jugar juntos."])}</p>
+            <button type="button" className="lud-search" onClick={onOpenSearch}><PortalIcon name="search"/><span>{tx(["Buscar no portal","Search the portal","Buscar en el portal"])}</span><span className="lud-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" focusable="false"><path className="lud-arrow-outline" d="M4 12h15m-7-7 7 7-7 7"/><path d="M4 12h15m-7-7 7 7-7 7"/></svg></span></button>
           </div>
           <div className="lud-hero-visual">
             <button type="button" className="lud-mascot-button" aria-describedby="lud-tip" onClick={()=>setFalaIdx(i=>(i+1)%FALAS_MASCOTE.length)} aria-label={tx(["Interagir com Ludi","Interact with Ludi","Interactuar con Ludi"])}>
@@ -177,28 +179,24 @@ export const HomePage: React.FC<HomePageProps> = ({
             <p className="lud-hello" id="lud-tip" role="status" aria-live="polite" aria-atomic="true">{tx(FALAS_MASCOTE[falaIdx])}</p>
           </div>
         </div>
-        <div className="lud-paths">
+        <section className="lud-paths" aria-label={tx(["Escolha por onde começar","Choose where to start","Elige por dónde empezar"])}>
           {([
-            ['hoje-titulo','bolt',["Para usar hoje","Use today","Para usar hoy"],["Ferramentas e atividades práticas.","Practical tools and activities.","Herramientas y actividades prácticas."]],
-            ['novidades-titulo','spark',["Novidades","What's new","Novedades"],["Novos materiais e descobertas.","New materials and discoveries.","Nuevos materiales y descubrimientos."]],
-            ['comecar-titulo','compass',["Por onde começar?","Where to start?","¿Por dónde empezar?"],["Encontre apoio para sua família.","Find support for your family.","Encuentra apoyo para tu familia."]],
-            ['estudos-titulo','book',["Estudos e guias de referência","Studies and reference guides","Estudios y guías de referencia"],["Conhecimento e materiais educativos.","Knowledge and learning materials.","Conocimiento y materiales educativos."]],
-          ] as const).map(([id,icon,title,description])=><button type="button" className="lud-path" key={id} onClick={()=>goToSection(id)}><span className="lud-path-icon"><PortalIcon name={icon}/></span><strong>{tx(title)}</strong><span>{tx(description)}</span></button>)}
-        </div>
+            ['familia','heart',["Vida em família","Family life","Vida en familia"],["Apoio e orientações para o dia a dia.","Support and guidance for everyday life.","Apoyo y orientación para el día a día."]],
+            ['aprender','book',["Materiais para aprender","Learning materials","Materiales para aprender"],["Encontre leituras, guias e atividades.","Find readings, guides, and activities.","Encuentra lecturas, guías y actividades."]],
+            ['crianca','play',["Brincar juntos","Play together","Jugar juntos"],["Jogos, brincadeiras e recursos visuais.","Games, play ideas, and visual tools.","Juegos, ideas para jugar y recursos visuales."]],
+          ] as const).map(([tab,icon,title,description])=><button type="button" className="lud-path" key={tab} onClick={()=>onNavigateTab(tab)}><span className="lud-path-icon"><PortalIcon name={icon}/></span><strong>{tx(title)}</strong><span>{tx(description)}</span></button>)}
+        </section>
       </div>
 
+      <div className="home-family-extra" lang={locale}>
+        <button type="button" className="btn ghost sm" aria-expanded={showFamily} onClick={()=>setShowFamily(v=>!v)}>
+          {showFamily?tx(['Fechar a animação da família','Close the family animation','Cerrar la animación de la familia']):tx(['Ver a família da Lud brincar','Watch Lud’s family play','Ver jugar a la familia de Lud'])}
+        </button>
+        {showFamily&&<React.Suspense fallback={null}><LudFamilyScene/></React.Suspense>}
+      </div>
       <div className="lud-preview" lang={locale}><p>{tx(["Orientação parental · Portal das famílias · Psicologia, psicopedagogia e estudos","Parenting guidance · Family portal · Psychology, educational psychology and studies","Orientación parental · Portal de las familias · Psicología, psicopedagogía y estudios"])}</p>{previewNotice}{translationNotice&&<p>{translationNotice}</p>}</div>
-      <section className="secao home-panel home-discover" aria-labelledby="discover-title" lang={locale}>
-        <h2 id="discover-title"><span className="home-section-icon"><PortalIcon name="compass"/></span>{tx(['Explore o seu caminho','Explore your path','Explora tu camino'])}</h2>
-        <div className="grid discovery-grid">{([
-          ['aprender','book',['Aprender','Learn','Aprender'],['Explore a biblioteca e salve materiais.','Explore the library and save materials.','Explora la biblioteca y guarda materiales.']],
-          ['crianca','play',['Brincar juntos','Play together','Jugar juntos'],['Atividades, jogos e recursos visuais.','Activities, games and visual tools.','Actividades, juegos y recursos visuales.']],
-          ['familia','heart',['Vida em família','Family life','Vida en familia'],['Orientações para o cotidiano.','Guidance for everyday life.','Orientaciones para el día a día.']]
-        ] as const).map(([tab,icon,title,copy])=><button className="card" type="button" key={tab} onClick={()=>onNavigateTab(tab)}><span className="ico"><PortalIcon name={icon}/></span><h3>{tx(title)}</h3><p>{tx(copy)}</p></button>)}</div>
-      </section>
-      {/* Por onde começar? */}
       <section className="secao home-panel" aria-labelledby="comecar-titulo">
-        <h2 id="comecar-titulo" tabIndex={-1}><span className="home-section-icon"><PortalIcon name="compass"/></span><span lang={locale}>{tx(["Por onde começar?","Where to start?","¿Por dónde empezar?"])}</span></h2>
+        <h2 id="comecar-titulo" tabIndex={-1}><span className="home-section-icon"><PortalIcon name="compass"/></span><span lang={locale}>{tx(["Apoio para situações do dia a dia","Support for everyday situations","Apoyo para situaciones cotidianas"])}</span></h2>
         <p className="sub"><span lang={locale}>{tx(["Escolha o que mais combina com o momento da sua família.","Choose what best fits your family right now.","Elige lo que mejor se adapte al momento de tu familia."])}</span></p>
         <div className="grid caminhos">
           <button type="button" className="card" onClick={() => onOpenModalItem('artigo', 'crise')}>
@@ -345,7 +343,7 @@ export const HomePage: React.FC<HomePageProps> = ({
       {/* Estudos em destaque */}
       <section className="secao home-panel" aria-labelledby="estudos-titulo">
         <h2 id="estudos-titulo" tabIndex={-1}><span className="home-section-icon"><PortalIcon name="book"/></span><span lang={locale}>{tx(["Estudos e guias de referência","Studies and reference guides","Estudios y guías de referencia"])}</span></h2>
-        <p className="sub"><span lang={locale}>{tx(["Documentos técnicos de referência para as famílias. A IA ainda está em preparação.","Technical reference documents for families. The AI feature is not yet available.","Documentos técnicos de referencia para las familias. La función de IA aún no está disponible."])}</span></p>
+        <p className="sub"><span lang={locale}>{tx(["Documentos técnicos de referência para famílias e educadores.","Technical reference documents for families and educators.","Documentos técnicos de referencia para familias y educadores."])}</span></p>
         <div className="grid">
           {ESTUDOS_BASE.slice(0, 3).map((est) => {
             const ar = AREAS[est.area];

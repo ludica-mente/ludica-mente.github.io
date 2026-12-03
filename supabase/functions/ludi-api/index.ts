@@ -2,6 +2,7 @@
 import { Buffer } from "node:buffer";
 import {createLudiHandler} from "../../../backend/ludi-http.mjs";
 import {createSupabaseRuntime} from "../../../backend/supabase-rest-store.mjs";
+import {createYoutubeDiscovery} from "../../../backend/youtube-discovery.mjs";
 const env=(name:string)=>Deno.env.get(name)||"";
 const master=Buffer.from(env("LUDI_MASTER_KEY"),"base64");
 const url=env("SUPABASE_URL");
@@ -14,4 +15,5 @@ if(url.replace(/\/$/,"")!=="https://"+project+".supabase.co")issues.push("SUPABA
 if(master.length!==32)issues.push("LUDI_MASTER_KEY_INVALID_LENGTH");
 if(issues.length)throw Error("Ludicamente configuration: "+issues.join(", "));
 const runtime=createSupabaseRuntime({url,publicKey:env("LUDI_AUTH_PUBLIC_KEY")||env("SUPABASE_ANON_KEY"),serviceKey:env("LUDI_SERVER_KEY")||env("SUPABASE_SERVICE_ROLE_KEY"),masterKey:master});
-Deno.serve(createLudiHandler({...runtime,masterKey:master,origins:["https://ludica-mente.github.io"],enabled:env("LUDI_AI_ENABLED")==="true",uploadsEnabled:env("LUDI_UPLOAD_ENABLED")==="true",invitesEnabled:env("LUDI_INVITES_ENABLED")==="true",videosEnabled:env("LUDI_VIDEO_LIBRARY_ENABLED")==="true"}));
+const youtubeDiscovery=env("LUDI_YOUTUBE_DISCOVERY_ENABLED")==="true"?createYoutubeDiscovery({key:env("LUDI_YOUTUBE_DATA_KEY"),cursorSecret:master}):undefined;
+Deno.serve(createLudiHandler({...runtime,youtubeDiscovery,masterKey:master,origins:["https://ludica-mente.github.io"],enabled:env("LUDI_AI_ENABLED")==="true",uploadsEnabled:env("LUDI_UPLOAD_ENABLED")==="true",invitesEnabled:env("LUDI_INVITES_ENABLED")==="true",videosEnabled:env("LUDI_VIDEO_LIBRARY_ENABLED")==="true"}));

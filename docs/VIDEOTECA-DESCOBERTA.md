@@ -1,0 +1,9 @@
+# Descoberta editorial do YouTube — opcional
+Não há ativação ou chamada remota na entrega. Teste em banco de homologação dedicado: aplicar `backend/supabase-video-discovery-preparation.sql`, confirmar permissões e quotas, implantar a função, configurar a chave restrita à YouTube Data API em segredo server-side `LUDI_YOUTUBE_DATA_KEY` e então `LUDI_YOUTUBE_DISCOVERY_ENABLED=true`. Sem ambos, a busca manual continua. Confirme cotas reais do projeto no Google Cloud e políticas de uso adequadas ao público infantil antes de ativar.
+- Requer sessão autenticada com MFA e papel editorial ou administrativo. As tabelas e RPC não concedem acesso direto a anon/authenticated.
+- Busca usa tema oficial, tipo vídeo/playlist, até três páginas de vinte resultados; cursor assinado vinculado a tema, tipo e usuário, vence em vinte minutos. A cota preventiva é 30 chamadas/dia pelo dia do Pacífico, 10/editor/dia e intervalo de 4 s/editor. Falha upstream consome reserva, sem retentativa automática.
+- Busca deduplica rascunhos, aprovados, arquivados e exclusões persistentes pelo par tipo e ID canônico. Restaurar exclusão não publica nem cria cadastro. Os resultados da API são sugestões efêmeras, não aprovação ou licença; registro editorial e reprodução seguem a política existente.
+- A chave vai em cabeçalho do servidor, nunca no bundle/URL. Nenhum nome fornecido pelo editor é enviado; somente termos públicos da taxonomia.
+- Execute `node --test backend/youtube-discovery.test.mjs` para simular descoberta, filtro, cursor, exclusões e autorização. Nenhum dado de produção é necessário.
+- A API de vídeos públicos atual tem limite separado de 200 cadastros, incluindo arquivados. Não reduza gates editoriais nem amplie esse limite sem revisar catálogo, privacidade e capacidade.
+Fonte técnica: https://developers.google.com/youtube/data/reference/rest/v3/search/list

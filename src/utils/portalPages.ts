@@ -23,6 +23,7 @@ export interface LibraryDisplayItem {
   autor?: string;
   porQueLer?: string;
   keywords?: string;
+  cover?: string;
 }
 
 export interface FamilyRecommendationProfile {
@@ -178,7 +179,8 @@ export function buildAllLibraryItems(dynamic?: {
 
   for (const pdf of approvedPdfRecords(pdfs)) list.push({
     id: pdf.id, kind: 'pdf', area: pdf.area, titulo: pdf.title,
-    resumo: pdf.audience, meta: `PDF · ${pdf.pages} p. · ${pdf.version}`, autor: pdf.author,
+    resumo: pdf.audience, meta: `PDF · ${pdf.pages} p. · ${pdf.version}${pdf.bytes ? ` · ${(pdf.bytes / 1048576).toFixed(1).replace(".", ",")} MB` : ""}`, autor: pdf.author,
+    cover: pdf.cover === `capas/${pdf.id}.jpg` ? pdf.cover : undefined,
     keywords: `${pdf.source} ${pdf.language} ${pdf.tags.join(' ')}`, route: `pdf:${pdf.id}`,
   });
   return list;

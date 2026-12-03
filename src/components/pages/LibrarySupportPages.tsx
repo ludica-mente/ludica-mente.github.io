@@ -1,8 +1,9 @@
+import '../library-launch.css';
 import {IconText,SectionIcon,PortalIcon} from '../PortalIcon';
 import {filterText} from "../../utils/interfaceText";
 import {controlText} from "../../utils/controlLocale";
 import {useText,usePortal} from '../PortalPreferences';
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { readingTargetFromRoute, resolveReading } from '../../utils/readingMaterial';
 import { ReadingActions } from '../ReadingActions';
 import { PdfLibrary } from '../PdfLibrary';
@@ -61,7 +62,6 @@ export const LibrarySupportPages: React.FC<LibrarySupportPagesProps> = ({
   remoteArtigos,
   remoteEstudos,
   remoteCartilhas,
-  remoteVideos,
   eventos,
   remoteRedeApoio,
   onOpenRoute,
@@ -74,6 +74,7 @@ export const LibrarySupportPages: React.FC<LibrarySupportPagesProps> = ({
   const [libKind, setLibKind] = useState<LibraryDisplayItem['kind'] | 'todos'>('todos');
   const [libArea, setLibArea] = useState<AreaId | 'todos'>('todos');
   const [libQuery, setLibQuery] = useState('');
+  const librarySearch = useRef<HTMLInputElement>(null);
 
   // Formação familiar local enrollment
   const [enrolledIds, setEnrolledIds] = useState<string[]>(() => {
@@ -110,9 +111,8 @@ export const LibrarySupportPages: React.FC<LibrarySupportPagesProps> = ({
         artigos: remoteArtigos,
         estudos: remoteEstudos,
         cartilhas: remoteCartilhas,
-        videos: remoteVideos,
       }),
-    [remoteArtigos, remoteEstudos, remoteCartilhas, remoteVideos]
+    [remoteArtigos, remoteEstudos, remoteCartilhas]
   );
 
   const filteredLibrary = useMemo(
@@ -154,20 +154,27 @@ export const LibrarySupportPages: React.FC<LibrarySupportPagesProps> = ({
       ['estudo', '📄 Estudos'],
       ['cartilha', '📥 Cartilhas'],
       ['pdf', 'PDF'],
-      ['video', '🎬 Vídeos'],
     ];
 
     return (
       <div style={{ display: 'grid', gap: 16 }}>
         {libraryNav}
-        <PdfLibrary pdfId={pdfId} onClosePublished={() => onOpenRoute('pagina:biblioteca-digital')} />
-        <div className="filtros">
-          <input
+        {pdfId && <PdfLibrary pdfId={pdfId} onClosePublished={() => onOpenRoute('pagina:biblioteca-digital')} />}
+        <section className="filtros inner-panel" aria-labelledby="launch-library-search">
+          <h2 id="launch-library-search">{tx(['Encontre um material','Find a resource','Encuentra un material'])}</h2>
+          <label className="launch-collection-search">
+            <span>{tx(['Buscar no acervo','Search library materials','Buscar en el catálogo'])}</span>
+            <input
             type="search"
+            ref={librarySearch}
             value={libQuery}
             onChange={(e) => setLibQuery(e.target.value)}
-            lang={locale} aria-label={controlText(locale,"Buscar artigo, livro, estudo ou cartilha (ex.: autismo, telas, leitura, Siegel)...")} placeholder={controlText(locale,"Buscar artigo, livro, estudo ou cartilha (ex.: autismo, telas, leitura, Siegel)...")}
+            lang={locale} maxLength={160} placeholder={tx(['Ex.: autismo, telas ou leitura','E.g. autism, screens or reading','Ej.: autismo, pantallas o lectura'])}
           />
+          </label>
+          {(libQuery || libArea !== 'todos' || libKind !== 'todos') && <button type="button" className="btn ghost sm launch-collection-reset" onClick={() => {
+            setLibQuery(''); setLibArea('todos'); setLibKind('todos'); librarySearch.current?.focus();
+          }}>{tx(['Limpar busca e filtros','Clear search and filters','Limpiar búsqueda y filtros'])}</button>}
           <p className="rot"><span lang={locale}>{tx(["Tipo de material","Material type","Tipo de material"])}</span></p>
           <div className="chips">
             {kindLabels.map(([id, label]) => (
@@ -177,8 +184,7 @@ export const LibrarySupportPages: React.FC<LibrarySupportPagesProps> = ({
                 className="chip"
                 aria-pressed={libKind === id}
                 onClick={() => {
-                  if(id==='video'){setLibKind('todos');onOpenRoute('pagina:biblioteca-digital:videos');}
-                  else setLibKind(id);
+                  setLibKind(id);
                   onRecordInteraction('biblioteca-digital');
                 }}
               >
@@ -207,14 +213,20 @@ export const LibrarySupportPages: React.FC<LibrarySupportPagesProps> = ({
               </button>
             ))}
           </div>
-        </div>
+        </section>
 
-        <p className="contagem-ap tabular-nums">
+        {!pdfId && <button type="button" className="btn ghost sm launch-pdf-jump" onClick={() => {
+          const tools = document.getElementById('launch-pdf-tools');
+          tools?.focus();
+          tools?.scrollIntoView({ block: 'start', behavior: 'instant' });
+        }}><PortalIcon name="document"/> {tx(['Leitor de PDF','PDF reader','Lector de PDF'])}</button>}
+
+        <p className="contagem-ap tabular-nums" role="status">
           <span lang={locale}>{tx(["Mostrando","Showing","Mostrando"])}</span> {filteredLibrary.length} <span lang={locale}>{tx(["de","of","de"])}</span> {allLibraryItems.length} <span lang={locale}>{tx(["itens na biblioteca","items in the library","elementos en la biblioteca"])}</span></p>
 
-        <div className="grid">
+        <div className="grid launch-collection-grid">
           {filteredLibrary.length === 0 ? (
-            <div className="vazio"><span lang={locale}>{tx(["Nenhum item encontrado com esses filtros.","No items match these filters.","No se encontraron elementos con estos filtros."])}</span></div>
+            <div className="vazio"><span lang={locale}>{tx(["Nenhum material encontrado. Tente outro termo ou limpe os filtros.","No materials found. Try another term or clear the filters.","No se encontraron materiales. Prueba otro término o limpia los filtros."])}</span></div>
           ) : (
             filteredLibrary.map((item) => {
               const ar = AREAS[item.area] || AREAS.psicologia;
@@ -222,15 +234,16 @@ export const LibrarySupportPages: React.FC<LibrarySupportPagesProps> = ({
               const material = target ? resolveReading(target, remoteArtigos, remoteEstudos, remoteCartilhas) : null;
               return (
                 <div key={`${item.kind}-${item.id}`} className="card" style={{ background: 'var(--card)' }}>
+                  {item.cover && <img src={item.cover} alt="" loading="lazy" decoding="async" width={76} height={106} style={{objectFit:"contain", alignSelf:"start", borderRadius:8, marginBottom:8}}/>}
                   <div className="meta-inline" style={{ marginTop: 0, paddingTop: 0 }}>
-                    <span><SectionIcon symbol={ar.e}/> {ar.nome}</span>
+                    <span><SectionIcon symbol={ar.e}/> {tx(filterText[item.area] || filterText.todos)}</span>
                     <span aria-hidden="true">·</span>
                     <span>{item.meta}</span>
                   </div>
-                  <h3>{item.titulo}</h3>
+                  <h3 lang="pt-BR">{item.titulo}</h3>
                   {item.autor ? <p style={{ fontWeight: 700, color: 'var(--ink)' }}>{item.autor}</p> : null}
-                  <p>{item.resumo}</p>
-                  {item.porQueLer ? <p className="nota">{item.porQueLer}</p> : null}
+                  <p lang="pt-BR">{item.resumo}</p>
+                  {item.porQueLer ? <p className="nota" lang="pt-BR">{item.porQueLer}</p> : null}
                   <div className={material ? undefined : "btns"} style={{ marginTop: 'auto', paddingTop: material ? 0 : 8 }}>
                     {material && item.route ? (
                       <ReadingActions material={material} onOpen={() => onOpenRoute(item.route!)} />
@@ -250,16 +263,7 @@ export const LibrarySupportPages: React.FC<LibrarySupportPagesProps> = ({
                       >
                         <span lang={locale}>{tx(["Assistir vídeo ↗","Watch video ↗","Ver vídeo ↗"])}</span></a>
                     ) : (
-                      <button
-                        type="button"
-                        className="btn lav sm"
-                        disabled onClick={() =>
-                          onOpenAiChat(
-                            `Me faça um resumo prático para famílias sobre o livro "${item.titulo}" (${item.autor}).`
-                          )
-                        }
-                      >
-                        <span lang={locale}><IconText text={tx(["🤖 IA em preparação","🤖 AI in preparation","🤖 IA en preparación"])}/></span></button>
+                      <small>{tx(['Indicação de leitura. O livro completo não está disponível aqui.','Suggested reading. The full book is not available here.','Lectura recomendada. El libro completo no está disponible aquí.'])}</small>
                     )}
                   </div>
                 </div>
@@ -267,6 +271,7 @@ export const LibrarySupportPages: React.FC<LibrarySupportPagesProps> = ({
             })
           )}
         </div>
+        {!pdfId && <div id="launch-pdf-tools" tabIndex={-1}><PdfLibrary onClosePublished={() => onOpenRoute('pagina:biblioteca-digital')} /></div>}
       </div>
     );
   }
@@ -295,7 +300,7 @@ export const LibrarySupportPages: React.FC<LibrarySupportPagesProps> = ({
             const isEnrolled = enrolledIds.includes(of.id);
             return (
               <div key={of.id} className="widget" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                <div className="meta-inline" style={{ marginTop: 0, paddingTop: 0 }}>
+                  <div className="meta-inline" style={{ marginTop: 0, paddingTop: 0 }}>
                   <span>{of.formato}</span>
                   <span aria-hidden="true">·</span>
                   <span>{of.carga}</span>
@@ -422,7 +427,7 @@ export const LibrarySupportPages: React.FC<LibrarySupportPagesProps> = ({
                   gap: 8,
                 }}
               >
-                <div className="meta-inline" style={{ marginTop: 0, paddingTop: 0 }}>
+                  <div className="meta-inline" style={{ marginTop: 0, paddingTop: 0 }}>
                   <span className="tabular-nums">{at.duracao}</span>
                   <span aria-hidden="true">·</span>
                   <span><span lang={locale}>{at.idade==='todas'?controlText(locale,'Todas as idades'):tx([`${at.idade} anos`,`Ages ${at.idade}`,`${at.idade} años`])}</span></span>
@@ -502,7 +507,7 @@ export const LibrarySupportPages: React.FC<LibrarySupportPagesProps> = ({
           ) : (
             filteredRede.map((item) => (
               <div key={item.id} className="widget" style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                <div className="meta-inline" style={{ marginTop: 0, paddingTop: 0 }}>
+                  <div className="meta-inline" style={{ marginTop: 0, paddingTop: 0 }}>
                   <span><span lang={locale}>{controlText(locale,catNames[item.categoria])}</span></span>
                   <span aria-hidden="true">·</span>
                   <span>{item.cidade}</span>

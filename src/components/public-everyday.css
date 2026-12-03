@@ -1,0 +1,32 @@
+.ludi-everyday .ludi-everyday-banner {
+  background: linear-gradient(135deg, var(--pink-l), var(--mint-l));
+}
+.child-hub .ludi-everyday-banner {
+  background: linear-gradient(135deg, var(--mint-l), var(--pink-l));
+}
+.ludi-everyday .ludi-everyday-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+}
+.ludi-everyday .ludi-everyday-card {
+  background: var(--card);
+  border-color: var(--line);
+  gap: .5rem;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+.ludi-everyday .ludi-everyday-card .ico { background: var(--mint-l); }
+.ludi-everyday .ludi-everyday-card:nth-child(even) .ico { background: var(--pink-l); }
+.ludi-everyday .ludi-everyday-card h3 { color: var(--ink); }
+.ludi-about-layout { display: grid; gap: 1rem; min-width: 0; }
+.ludi-about-layout .ludi-about-details { display: grid; gap: .75rem; }
+.ludi-about-layout .ludi-about-actions { display:flex; flex-wrap:wrap; align-items:flex-start; gap:.5rem; }
+.ludi-about-layout .ludi-about-actions button {
+  color: var(--ink); text-align: left; white-space: normal; min-height: 44px;
+}
+.ludi-about-layout .ludi-about-contact { grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); }
+.ludi-about-layout .ludi-about-contact .card { min-width: 0; overflow-wrap: anywhere; }
+.ludi-about-layout .ludi-about-details > section { margin-block: 0; min-width: 0; }
+.ludi-about-layout [tabindex="-1"] { scroll-margin-top: var(--portal-scroll-offset, 1rem); }
+@media (forced-colors: active) {
+  .ludi-everyday .ludi-everyday-card { border-color: ButtonText; }
+}

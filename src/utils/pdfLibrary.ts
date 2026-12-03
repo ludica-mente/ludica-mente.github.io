@@ -14,6 +14,8 @@ export interface PdfCatalogRecord {
   status: 'draft' | 'review' | 'approved';
   rights: 'pending' | 'authorized';
   asset: string;
+  cover?: string;
+  bytes?: number;
 }
 export const MAX_PDF_BYTES = 25 * 1024 * 1024;
 // Only approved, explicitly authorized, same-origin static assets enter the public catalogue.

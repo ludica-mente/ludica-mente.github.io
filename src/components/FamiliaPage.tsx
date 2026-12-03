@@ -1,3 +1,4 @@
+import './public-everyday.css';
 import {journeyProgress} from '../utils/journey';
 import { IconText, PortalIcon, SectionIcon } from './PortalIcon';
 import {controlText} from "../utils/controlLocale";
@@ -220,41 +221,44 @@ export const FamiliaPage: React.FC<FamiliaPageProps> = ({
   };
 
   if (activeSec && ['agenda', 'mensagem', 'checklist', 'contato'].includes(activeSec)) {
-    return <section className="page"><button type="button" className="btn sm" onClick={() => onSelectSec(null)}><span lang={locale}>{tx(["← Para a família","← For families","← Para la familia"])}</span></button><div className="widget"><h3><span lang={locale}>{tx(["Recurso em preparação","Resource in preparation","Recurso en preparación"])}</span></h3><p lang={locale}>{controlText(locale,PREVIEW_MESSAGE)}</p><p><span lang={locale}>{tx(["Não informe dados pessoais ou informações de saúde nesta prévia.","Do not enter personal or health information in this preview.","No introduzcas datos personales ni información de salud en esta versión preliminar."])}</span></p></div></section>;
+    return <section className="page"><button type="button" className="btn sm" onClick={() => onSelectSec(null)}><span lang={locale}>{tx(["← Voltar para Vida em família","← Back to Family life","← Volver a Vida en familia"])}</span></button><div className="widget"><h3><span lang={locale}>{tx(["Recurso em preparação","Resource in preparation","Recurso en preparación"])}</span></h3><p lang={locale}>{controlText(locale,PREVIEW_MESSAGE)}</p><p><span lang={locale}>{tx(["Não informe dados pessoais ou informações de saúde nesta prévia.","Do not enter personal or health information in this preview.","No introduzcas datos personales ni información de salud en esta versión preliminar."])}</span></p></div></section>;
   }
 
   if (!activeSec) {
+    const sections = SECOES_FAM;
+    const planned = (id: string) => ['agenda', 'checklist', 'mensagem', 'contato'].includes(id);
     return (
-      <section className="page inner-hub family-hub" lang={locale} aria-label={tx(["Vida em família","Family life","Vida en familia"])}>
-        <div className="banner" style={{ background: 'linear-gradient(135deg, var(--pink-l), var(--sun-l))' }}>
+      <section className="page inner-hub family-hub ludi-everyday" lang={locale} aria-label={tx(["Vida em família","Family life","Vida en familia"])}>
+        <div className="banner ludi-everyday-banner">
           <div className="big"><PortalIcon name="heart"/></div>
           <div>
             <h1>{tx(["Vida em família","Family life","Vida en familia"])}</h1>
-            <p>{tx(["Apoio, direitos, agenda de atendimentos, trilhas e dúvidas respondidas com carinho.","Support, rights, appointments, learning paths and thoughtful answers.","Apoyo, derechos, citas, rutas de aprendizaje y respuestas cercanas."])}</p>
+            <p>{tx(["Encontre orientações, conheça seus direitos ou organize os próximos passos da família.","Find guidance, learn about your rights or plan your family's next steps.","Encuentra orientación, conoce tus derechos u organiza los próximos pasos de tu familia."])}</p>
           </div>
         </div>
-
         {([
-          {id: 'family-journey', title: ["Crescer em família", "Learn and grow", "Aprender y acompañar"] as const, ids: ["jornada", "trilhas", "quiz"]},
-          {id: 'family-support', title: ["Entender e defender direitos", "Guidance and rights", "Orientación y derechos"] as const, ids: ["direitos", "duvidas", "glossario"]},
-          {id: 'family-services', title: ["Rede de apoio e atendimento", "Services and contact", "Atención y contacto"] as const, ids: ["agenda", "checklist", "mensagem", "contato"]}
-        ]).map((group,index) => (
+          {id: "family-support", title: ["Tirar dúvidas e conhecer direitos","Find answers and learn your rights","Resolver dudas y conocer tus derechos"] as const, ids: ["duvidas", "direitos", "glossario"]},
+          {id: "family-journey", title: ["Acompanhar o dia a dia da família","Support your family day to day","Acompañar el día a día de tu familia"] as const, ids: ["jornada", "trilhas", "quiz"]},
+          {id: "family-services", title: ["Recursos em preparação","Resources in preparation","Recursos en preparación"] as const, ids: ["agenda", "checklist", "mensagem", "contato"]}
+        ]).map(group => (
           <section key={group.id} className="inner-panel" aria-labelledby={group.id}>
-            <h2 id={group.id}><span className="section-index" aria-hidden="true">{String(index+1).padStart(2,'0')}</span>{tx(group.title)}</h2>
-            <div className="fgrade">
-              {SECOES_FAM.filter(item=>group.ids.includes(item.id)).map((s) => (
-            <button
-              key={s.id}
-              type="button"
-              className="fcard"
-              style={{ background: `var(--${s.cor}-l)` }}
-              onClick={() => onSelectSec(s.id)}
-            >
-              <span className="ico"><SectionIcon symbol={s.e}/></span>
-              <h3>{tx(familyText[s.id].title)}</h3>
-              <p>{tx(familyText[s.id].description)}</p>
-            </button>
-              ))}
+            <h2 id={group.id}>{tx(group.title)}</h2>
+            <div className="fgrade ludi-everyday-grid">
+              {group.ids.map(id => {
+                const item = sections.find(entry => entry.id === id);
+                if (!item) return null;
+                const copy = familyText[item.id];
+                return (
+                  <button key={item.id} type="button" className="fcard ludi-everyday-card"
+                    onClick={() => onSelectSec(item.id)}>
+                    <span className="ico"><SectionIcon symbol={item.e}/></span>
+                    <h3>{tx(copy.title)}</h3>
+                    <p>{planned(item.id)
+                      ? tx(["Ainda não disponível nesta prévia.","Not yet available in this preview.","Todavía no está disponible en esta versión preliminar."])
+                      : tx(copy.description)}</p>
+                  </button>
+                );
+              })}
             </div>
           </section>
         ))}
@@ -268,7 +272,7 @@ export const FamiliaPage: React.FC<FamiliaPageProps> = ({
     <section className="page" aria-label={currentMeta?tx(familyText[currentMeta.id].title):tx(['Para a família','For families','Para la familia'])}>
       <div className="voltar-bar">
         <button type="button" className="btn sm" onClick={() => onSelectSec(null)}>
-          <span lang={locale}>{tx(["← Tudo de Para a família","← All family resources","← Todos los recursos familiares"])}</span></button>
+          <span lang={locale}>{tx(["← Voltar para Vida em família","← Back to Family life","← Volver a Vida en familia"])}</span></button>
         {currentMeta ? (
           <span className="tag" style={{ background: `var(--${currentMeta.cor}-l)`, color: 'var(--ink)' }}>
             <SectionIcon symbol={currentMeta.e}/> <span lang={locale}>{tx(familyText[currentMeta.id].title)}</span>

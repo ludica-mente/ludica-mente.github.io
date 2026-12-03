@@ -1,3 +1,4 @@
+import './public-everyday.css';
 import React from 'react';
 import {useText,usePortal} from './PortalPreferences';
 import { SOBRE_PADRAO } from '../data/portalData';
@@ -25,8 +26,14 @@ export const SobrePage: React.FC<SobrePageProps> = ({ config }) => {
   const icA = ['💗', '📚', '♾️', '👨‍👩‍👧', '🏫', '🌱'];
   const icL = ['🏥', '🌼', '📍', '📍'];
 
+  const jumpTo = (sectionId: string) => {
+    const heading = document.getElementById(sectionId);
+    heading?.focus({preventScroll:true});
+    heading?.scrollIntoView({block:'start',behavior:'instant'});
+  };
+
   return (
-    <section className="page inner-hub responsible-hub" aria-label={tx(["Nossa equipe","Our team","Nuestro equipo"])}>
+    <section className="page inner-hub responsible-hub ludi-about-layout" aria-label={tx(["Nossa equipe","Our team","Nuestro equipo"])}>
       <p className="sub"><span lang={locale}>{tx(["Prévia educativa. Confirme a disponibilidade antes de se deslocar.","Educational preview. Confirm availability before visiting.","Versión educativa preliminar. Confirma la disponibilidad antes de acudir."])}</span></p>
       <div className="perfil">
         <span className="blob" style={{ width: 200, height: 200, background: '#FFB938', right: -70, top: -80 }} />
@@ -38,7 +45,7 @@ export const SobrePage: React.FC<SobrePageProps> = ({ config }) => {
           <h1 style={{ marginTop: 8 }} lang={locale}>{tx(["Quem está por trás do Ludicamente","Meet the Ludicamente team","Quién está detrás de Ludicamente"])}</h1>
           <div style={{ fontWeight: 800, color: 'var(--muted)', margin: '4px 0 10px' }}>
             <span lang={locale}>{tx(["Orientação parental · Conteúdo educativo","Parenting guidance · Educational content","Orientación parental · Contenido educativo"])}</span></div>
-          <p style={{ margin: 0, whiteSpace: 'pre-line' }}>{getField('sobre')}</p>
+          <p lang="pt-BR" style={{ margin: 0, whiteSpace: 'pre-line' }}>{getField('sobre')}</p>
           <div className="selos">
             <span><span className="icon-label" lang={locale}><PortalIcon name="spark"/>{tx(["Desenvolvimento infantil", "Child development", "Desarrollo infantil"])}</span></span>
             <span><span className="icon-label" lang={locale}><PortalIcon name="puzzle"/>{tx(["Inclusão", "Inclusion", "Inclusión"])}</span></span>
@@ -47,8 +54,14 @@ export const SobrePage: React.FC<SobrePageProps> = ({ config }) => {
         </div>
       </div>
 
+      <div className="ludi-about-actions" role="group" lang={locale} aria-label={tx(["Nesta página","On this page","En esta página"])}>
+        <button className="btn ghost" type="button" onClick={() => jumpTo('team-heading')}>{tx(["Conhecer a equipe","Meet the team","Conocer al equipo"])}</button>
+        <button className="btn ghost" type="button" onClick={() => jumpTo('team-story-title')}>{tx(["Ler a história do projeto","Read the project's story","Leer la historia del proyecto"])}</button>
+        <button className="btn ghost" type="button" onClick={() => jumpTo('ludi-contact-heading')}>{tx(["Encontrar contatos e redes sociais","Find contact details and social media","Encontrar contactos y redes sociales"])}</button>
+      </div>
+
       <section className="inner-panel" lang={locale} aria-labelledby="team-heading">
-        <h2 id="team-heading">{tx(["Pessoas que fazem o Ludicamente","People behind Ludicamente","Personas detrás de Ludicamente"])}</h2>
+        <h2 id="team-heading" tabIndex={-1}>{tx(["Pessoas que fazem o Ludicamente","People behind Ludicamente","Personas detrás de Ludicamente"])}</h2>
         <p>{tx(["Duas trajetórias que se encontram na construção de uma plataforma mais acessível e acolhedora.","Two paths come together to build a more accessible and welcoming platform.","Dos trayectorias se encuentran para construir una plataforma más accesible y acogedora."])}</p>
         <div className="responsible-grid">
           <article className="card responsible-profile" aria-labelledby="psychologist-heading">
@@ -80,13 +93,14 @@ export const SobrePage: React.FC<SobrePageProps> = ({ config }) => {
           <p><strong>Thaynara Paula do Amaral · CRP 18/8538</strong></p>
         </article>
       </section>
+      <div className="ludi-about-details">
       <section className="inner-panel team-story" aria-labelledby="team-story-title">
-        <h2 id="team-story-title"><PortalIcon name="heart"/> {tx(["Como nasceu nossa parceria","How our partnership began","Cómo nació nuestra colaboración"])}</h2>
+        <h2 id="team-story-title" tabIndex={-1} lang={locale}><PortalIcon name="heart"/> {tx(["Como nasceu nossa parceria","How our partnership began","Cómo nació nuestra colaboración"])}</h2>
         <p lang="pt-BR">O Ludicamente ganhou forma a partir do convite de Thaynara para que Marcos desenvolvesse a plataforma. A colaboração reúne psicologia, educação e tecnologia, aproximando a experiência profissional da vivência com a neurodiversidade.</p>
         <p lang="pt-BR">Para o desenvolvedor, o projeto é uma oportunidade de unir sua formação, seus interesses e seu desejo de construir recursos digitais inclusivos para crianças e famílias.</p>
       </section>
       <section className="inner-panel team-testimonial" aria-labelledby="testimonial-title">
-        <h2 id="testimonial-title"><PortalIcon name="chat"/> {tx(["Meu encontro com o Ludicamente","My journey with Ludicamente","Mi encuentro con Ludicamente"])}</h2>
+        <h2 id="testimonial-title" lang={locale}><PortalIcon name="chat"/> {tx(["Meu encontro com o Ludicamente","My journey with Ludicamente","Mi encuentro con Ludicamente"])}</h2>
         <blockquote className="card" lang="pt-BR">
           <p>Conheci Thaynara em um momento desafiador da minha vida. Desde o primeiro encontro, encontrei um espaço de escuta, acolhimento e respeito à minha forma de pensar e sentir.</p>
           <p>Como adulto autista, com TDAH e altas habilidades, essa experiência também abriu espaço para uma parceria que reúne minha formação em Ciência da Computação, meu interesse por tecnologia e minha vivência com a neurodiversidade.</p>
@@ -95,6 +109,7 @@ export const SobrePage: React.FC<SobrePageProps> = ({ config }) => {
         </blockquote>
         <p lang="pt-BR" className="sub">Relato pessoal sobre a origem da parceria, não uma recomendação clínica nem promessa de resultados terapêuticos.</p>
       </section>
+      </div>
       <section className="inner-panel team-mission" aria-labelledby="mission-title">
         <h2 id="mission-title"><PortalIcon name="spark"/> {tx(["Nossa proposta educativa","Our educational approach","Nuestra propuesta educativa"])}</h2>
         <p lang="pt-BR"><strong>Cada criança tem seu universo. Nosso propósito é ajudar você a descobri-lo.</strong></p>
@@ -104,7 +119,7 @@ export const SobrePage: React.FC<SobrePageProps> = ({ config }) => {
         <div className="grid" lang="pt-BR"><article className="card"><span className="ico"><PortalIcon name="heart"/></span><h3>Acolher</h3><p>Respeitar as diferenças e compreender necessidades.</p></article><article className="card"><span className="ico"><PortalIcon name="book"/></span><h3>Desenvolver</h3><p>Aprender, brincar e construir autonomia.</p></article><article className="card"><span className="ico"><PortalIcon name="spark"/></span><h3>Transformar</h3><p>Unir ciência, afeto, educação e tecnologia.</p></article></div>
         <p lang="pt-BR"><strong>Porque aprender pode ser divertido, cuidar pode transformar e cada pequena conquista merece ser celebrada.</strong></p>
       </section>
-      <div className="secao two">
+      <div className="secao">
         <div className="widget">
           <h3><span className="icon-label" lang={locale}><PortalIcon name="shield"/>{tx(["Como o portal pode ajudar", "How the portal can help", "Cómo puede ayudar el portal"])}</span></h3>
           <ul className="lista-ic">
@@ -118,9 +133,11 @@ export const SobrePage: React.FC<SobrePageProps> = ({ config }) => {
         </div>
       </div>
 
-      <div className="secao two">
-        <div className="widget">
-          <h3><span className="icon-label" lang={locale}><PortalIcon name="pin"/>{tx(["Informações de atendimento", "Service information", "Información de atención"])}</span></h3>
+      <section className="inner-panel" aria-labelledby="ludi-contact-heading">
+        <h2 id="ludi-contact-heading" tabIndex={-1} lang={locale}>{tx(["Contatos e redes sociais","Contact and social media","Contactos y redes sociales"])}</h2>
+        <div className="grid ludi-about-contact">
+          <div className="card">
+            <h3><span className="icon-label" lang={locale}><PortalIcon name="pin"/>{tx(["Informações de atendimento", "Service information", "Información de atención"])}</span></h3>
           <ul className="lista-ic">
             {toLines('locais').map((line, idx) => (
               <li key={line}>
@@ -130,14 +147,15 @@ export const SobrePage: React.FC<SobrePageProps> = ({ config }) => {
             ))}
           </ul>
           <dl lang={locale} className="contact-reserved"><dt>{tx(["Endereço","Address","Dirección"])}</dt><dd>{config?.local || "Sala Multissensorial · Centro de Convivência Infantil · Nova Bandeirantes/MT"}</dd><dt>{tx(["Telefone","Phone","Teléfono"])}</dt><dd><a href="tel:+5593991419095">(093) 99141-9095</a></dd><dt>{tx(["E-mail","Email","Correo electrónico"])}</dt><dd><a href="mailto:psic.thaynara@outlook.com">psic.thaynara@outlook.com</a></dd><dt>{tx(["Horário","Hours","Horario"])}</dt><dd>{config?.horario || "Segunda a sexta, 07:00 às 17:00"}</dd></dl>
+          </div>
           <div className="card" lang="pt-BR"><h3 className="icon-label"><PortalIcon name="pin"/> Rede de apoio: CRAS</h3><p>Rua Mato Grosso do Sul, 1160, Centro, Nova Bandeirantes/MT, CEP 78565-000 (endereço informado; confirme antes de ir).</p><p>Telefone institucional informado: <a href="tel:+556635721704">(66) 3572-1704</a>. Não é contato pessoal da psicóloga.</p><a href="https://www.novabandeirantes.mt.gov.br/Secretarias/Assistencia-social/" target="_blank" rel="noopener noreferrer">Consultar canais oficiais da assistência social</a></div>
-          <div className="card" style={{marginTop:14}}>
+          <div className="card" lang={locale}>
             <h3 className="icon-label"><PortalIcon name="instagram"/> {tx(["Redes sociais","Social media","Redes sociales"])}</h3>
             <p>{tx(["Acompanhe as novidades e os conteúdos do Ludicamente no Instagram.","Follow Ludicamente updates and content on Instagram.","Sigue las novedades y los contenidos de Ludicamente en Instagram."])}</p>
             <a className="btn ghost" href="https://www.instagram.com/ludiicamente/" target="_blank" rel="noopener noreferrer"><PortalIcon name="instagram"/> {tx(["Instagram oficial","Official Instagram","Instagram oficial"])}: @ludiicamente</a>
           </div>
         </div>
-      </div>
+      </section>
     </section>
   );
 };
