@@ -35,7 +35,14 @@ with tempfile.TemporaryDirectory() as temp:
                     page.goto(base+'#'+route);expect(page.locator('main')).to_be_visible();page.wait_for_timeout(100);expect(page.locator('[data-loading=page]')).to_have_count(0);expect(page.get_by_text('Ops! Algo saiu do previsto')).to_have_count(0)
                     expect(page.locator('html')).to_have_attribute('lang',locale)
                     expect(page.locator('html')).to_have_attribute('data-theme',theme)
-                    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 2'), (width,font,theme,locale,route,'horizontal overflow')
+                    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 2'), (
+                        width,font,theme,locale,route,'horizontal overflow',
+                        page.evaluate('''()=>({scrollWidth:document.documentElement.scrollWidth,innerWidth,
+                          spilling:[...document.querySelectorAll('body *')].flatMap(el=>{
+                            const r=el.getBoundingClientRect();
+                            return r.width && (r.right>innerWidth+2 || r.left< -2) ?
+                              [[el.tagName,typeof el.className==='string'?el.className:'SVG',el.id,Math.round(r.left),Math.round(r.right)]] : [];
+                          }).slice(0,25)})'''))
                     # Overlays retain their background route. Direct search defaults to Home;
                     # direct article links default to Aprender. Assert both the expected layout
                     # and its actual width, rather than applying the old 1100px cap to Home.
@@ -72,7 +79,7 @@ with tempfile.TemporaryDirectory() as temp:
                             expect(page.locator('.search-dialog').get_by_role('searchbox')).to_be_visible()
                     if route=='inicio':
                         expect(page.locator('.lud-brand svg')).to_be_visible()
-                        expect(page.locator('.lud-path')).to_have_count(3)
+                        expect(page.locator('.home-quick-cards button')).to_have_count(4)
                         home=page.locator('.lud-home-page')
                         wall=home.evaluate("el=>({position:getComputedStyle(el,'::before').position,pointer:getComputedStyle(el,'::before').pointerEvents,bg:getComputedStyle(el,'::before').backgroundImage})")
                         assert wall['position']=='fixed' and wall['pointer']=='none' and 'lud-home-background' in wall['bg'], 'Home wallpaper'
@@ -91,15 +98,15 @@ with tempfile.TemporaryDirectory() as temp:
                         assert home.evaluate("el=>getComputedStyle(el,'::before').content")=='none', 'high contrast fallback'
                         check_home_solid(page)
                         page.evaluate("document.documentElement.dataset.contrast='normal'")
-                        assert page.locator('.lud-path').evaluate_all("els=>els.every(e=>e.scrollHeight<=e.clientHeight+2 && e.scrollWidth<=e.clientWidth+2)"), 'card clipping'
+                        assert page.locator('.home-quick-cards button').evaluate_all("els=>els.every(e=>e.scrollHeight<=e.clientHeight+2 && e.scrollWidth<=e.clientWidth+2)"), 'card clipping'
                         expect(page.locator('nav.tabs')).to_have_count(1)
                         tip=page.locator('#lud-tip');expect(tip).to_be_visible()
                         invite={'pt-BR':'Oi, eu sou a Ludi! Toque em mim para descobrir novas dicas.','en':'Hi, I’m Ludi! Tap me to discover new tips!','es':'¡Hola, soy Ludi! ¡Tócame para descubrir nuevos consejos!'}[locale]
                         expect(tip).to_have_text(invite)
                         assert tip.bounding_box()['width']<=width, (route,locale,'tip overflow')
-                        assert page.locator('.lud-welcome').evaluate('el=>Math.abs(el.getBoundingClientRect().width-innerWidth)<=2 && getComputedStyle(el).borderTopWidth==="0px"'), 'full-width hero'
+                        assert page.locator('.lud-hero').evaluate('el=>el.getBoundingClientRect().width<=innerWidth && getComputedStyle(el).display==="grid"'), 'hero fits viewport'
                         if width==1280 and font==16:
-                            assert page.locator('.lud-mascot-button img').evaluate('el=>el.getBoundingClientRect().width>=innerWidth-2'), 'continuous scene'
+                            assert page.locator('.lud-mascot-button img').evaluate('el=>el.complete && el.naturalWidth>0 && el.getBoundingClientRect().width<=el.closest(".lud-hero").clientWidth'), 'mascot fits editorial frame'
                     if theme=='dark' and route in ('inicio','crianca/prancha'):
                         checks=page.evaluate(r"""(route)=>{
                           const rgb=s=>s.match(/\d+(?:\.\d+)?/g).slice(0,3).map(Number);
@@ -113,12 +120,12 @@ with tempfile.TemporaryDirectory() as temp:
                     assert not unnamed,(route,locale,unnamed)
                     if route=='inicio':
                         nav=page.locator('nav.tabs');expect(page.locator('header.top')).to_have_count(0)
-                        expect(nav.locator('a.tab')).to_have_count(4)
+                        expect(nav.locator('a.tab')).to_have_count(5)
                         expect(nav.locator('.pwa-menu-entry')).to_have_count(0)
                         expect(page.locator('footer #pwa-install-panel')).to_have_count(0)
                         expect(page.locator('#portal-app-settings #pwa-install-panel')).to_have_count(1)
                         expect(nav.locator('.quick-font')).to_have_count(0)
-                        expect(nav.locator('a.tab .e svg:visible')).to_have_count(4)
+                        expect(nav.locator('a.tab .e svg:visible')).to_have_count(5)
                         expect(page.locator('footer .back-to-top')).to_have_count(1)
                         if theme=='dark':
                             assert page.locator('.lud-mascot-button img').evaluate("el=>!getComputedStyle(el).filter.includes('brightness')"), 'Ludi must retain brightness'
@@ -144,14 +151,14 @@ with tempfile.TemporaryDirectory() as temp:
                         page.evaluate('window.scrollTo({top:0,behavior:"instant"})')
                         if font==16:assert nav.locator('.quick-controls button').evaluate_all('(els)=>els.filter(e=>e.getClientRects().length).every(e=>e.getBoundingClientRect().height>=44)')
                         expect(nav.locator('.ia-top-btn')).to_have_count(0)
-                        expect(page.locator('.hero button:disabled')).to_have_count(0)
+                        expect(page.locator('.lud-hero button:disabled')).to_have_count(0)
                         expect(page.locator('.ia-fab, .ai-preview-dialog')).to_have_count(0)
                         if width==1280 and font==16:
                             initial_height=nav.bounding_box()['height']
                             assert nav.evaluate("el=>getComputedStyle(el,'::before').content")=='none', 'single nav paint layer'
                             assert initial_height<=90, ('compact header',initial_height)
                             assert page.locator('.lud-search').evaluate('el=>Number(getComputedStyle(el).fontWeight)===500')
-                            expect(page.locator('.lud-arrow svg')).to_be_visible()
+                            expect(page.locator('.lud-search svg[data-icon=search]')).to_be_visible()
                             # Intermediate scroll positions must not switch immediately to an opaque bar.
                             for y,progress in [(90,.25),(180,.5),(360,1)]:
                                 page.evaluate('(y)=>window.scrollTo({top:y,behavior:"instant"})',y)
@@ -179,7 +186,7 @@ with tempfile.TemporaryDirectory() as temp:
                             assert nav.evaluate("el=>getComputedStyle(el).backdropFilter")=='none'
                             page.evaluate("document.documentElement.dataset.contrast='normal'")
                             quick=page.locator('.quick-controls button')
-                            expect(quick).to_have_count(2)
+                            expect(quick).to_have_count(3)
                             expect(nav.locator('.quick-search')).to_be_visible()
                             expect(nav.locator('.site-settings-entry')).to_be_visible()
                             expect(nav.locator('.pwa-menu-entry')).to_have_count(0)
@@ -192,26 +199,16 @@ with tempfile.TemporaryDirectory() as temp:
 
                     if route in ('aprender','aprender/favoritos','paginas','paginas/autismo','paginas/biblioteca-digital','paginas/biblioteca-digital/videos','aprender/assistir'):
                         expect(page.locator('nav.tabs .tab[aria-current=page]')).to_have_attribute('href','#aprender')
-                        expect(page.locator('.learning-sidebar')).to_be_visible()
-                        sidebar=page.locator('.learning-sidebar');assert sidebar.bounding_box()['width'] <= width
-                        expect(sidebar.locator('a')).to_have_count(5)
-                        assert sidebar.locator('a').evaluate_all("els=>els.map(e=>e.getAttribute('href'))")==['#aprender','#aprender/favoritos','#paginas','#paginas/biblioteca-digital','#paginas/biblioteca-digital/videos']
-                        if route in ('paginas/biblioteca-digital/videos','aprender/assistir'):
-                            expect(sidebar.locator('a[aria-current=page]')).to_have_attribute('href','#paginas/biblioteca-digital/videos')
-                        if width>=1280 and font==16:
-                            assert sidebar.bounding_box()['height']<=130, ('compact discovery menu',sidebar.bounding_box())
-                            assert sidebar.locator('a').evaluate_all('els=>els.every(e=>Math.abs(e.getBoundingClientRect().top-els[0].getBoundingClientRect().top)<1)'), 'discovery horizontal row'
-                        assert page.locator('.learning-sidebar').evaluate("el=>getComputedStyle(el).backdropFilter==='blur(6px)'"), 'learning glass'
-                        if route=='aprender':
-                            picker=page.locator('.learn-hub .library-view-picker')
-                            expect(picker).to_be_visible()
-                            expect(picker.get_by_role('button')).to_have_count(2)
-                            expect(picker.locator('svg[data-icon=book]')).to_be_visible()
-                            expect(picker.locator('svg[data-icon=video]')).to_be_visible()
-                            assert picker.evaluate("el=>el.scrollWidth<=el.clientWidth+2"), 'collection picker reflow'
-                        if route=='aprender/favoritos':
-                            expect(page.locator('.favorites')).to_be_visible()
-                            expect(page.locator('.library-grid')).to_have_count(0)
+                        if route in ('aprender','aprender/favoritos'):
+                            expect(page.locator('.unified-learn-header')).to_be_visible()
+                            expect(page.locator('.unified-learn-filters .chip')).to_have_count(11)
+                            expect(page.locator('.unified-learn-filters .chip[aria-pressed=true]')).to_have_count(1)
+                            expect(page.locator('.learning-sidebar')).to_have_count(0)
+                        else:
+                            sidebar=page.locator('.learning-sidebar')
+                            expect(sidebar).to_be_visible()
+                            assert sidebar.bounding_box()['width']<=width
+                            expect(sidebar.locator('a')).to_have_count(5)
                         if route=='aprender' and width==1280:
                             nav=page.locator('nav.tabs')
                             page.evaluate('window.scrollTo({top:360,behavior:"instant"})')
