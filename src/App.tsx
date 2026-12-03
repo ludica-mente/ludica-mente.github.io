@@ -47,6 +47,7 @@ function PortalApp() {
   const { tab: activeTab, page: activePageId, tool: activeTool, section: activeFamSec, item: activeFamItem, filter: apTipo, modal: modalTarget } = route;
   const overlayOpener = useRef<HTMLElement|null>(null);
   const [apTema, setApTema] = useState('todos');
+  const [apQuery, setApQuery] = useState('');
   const navigate = useCallback((hash: string, replace = false) => {
     if (window.location.hash === hash) return;
     const current = parseHash(window.location.hash);
@@ -365,6 +366,9 @@ function PortalApp() {
           <AprenderPage
             tema={apTema}
             tipo={apTipo}
+            query={apQuery}
+            onQueryChange={setApQuery}
+            onOpenPdf={id=>handleOpenRoute(`pdf:${id}`)}
             onChangeTema={setApTema}
             onChangeTipo={(tipo) => navigate(tipo === 'assistir' ? '#paginas/biblioteca-digital/videos' : tipo === 'todos' ? '#aprender' : `#aprender/${tipo}`)}
             onOpenCollection={view=>navigate(view==='videos'?'#paginas/biblioteca-digital/videos':'#paginas/biblioteca-digital')}

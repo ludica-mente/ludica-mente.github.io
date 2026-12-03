@@ -3096,6 +3096,7 @@ export const TIPOS_AP: [string, string][] = [
   ["ler", "📝 Ler"],
   ["estudo", "📄 Estudos e docs"],
   ["assistir", "🎬 Assistir"],
+  ["pdf", "PDF"],
   ["baixar", "📥 Baixar"],
 ];
 
