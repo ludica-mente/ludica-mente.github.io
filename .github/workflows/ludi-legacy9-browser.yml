@@ -1,0 +1,105 @@
+name: Ludi - L9 duas horas continuas em VM historica
+on:
+  push:
+    branches: [desenvolvimento/ludi-webllm-laboratorio]
+    paths: ['lab/legacy9/**', '.github/workflows/ludi-legacy9-browser.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  matrix_vm:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 210
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        browser: [chromium53, firefox49, firefox50, firefox52]
+        ram: [512, 1024]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: oven-sh/setup-bun@v2
+      - name: Prepare verified browser and immutable public inputs
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/vm-input/browser" "$RUNNER_TEMP/vm-input/catalog" "$RUNNER_TEMP/vm-evidence"
+          python3 -m pip install Pillow==11.3.0
+          bun install --frozen-lockfile
+          bun run build
+          cp -a dist "$RUNNER_TEMP/vm-input/dist"
+          bun lab/legacy5/generate.ts "$RUNNER_TEMP/vm-input/catalog" "$RUNNER_TEMP/vm-evidence"
+          python3 lab/legacy7/acquire.py "${{ matrix.browser }}" "$RUNNER_TEMP/vm-input/browser" "$RUNNER_TEMP/vm-evidence"
+          printf '%s\n' "${{ matrix.browser }}" > "$RUNNER_TEMP/vm-input/browser-id"
+          printf '%s\n' "${{ matrix.ram }}" > "$RUNNER_TEMP/vm-input/ram-mib"
+          echo "ca4ff27a1135b4e0f5c928bdcb2d2e3170bae9359a8f46e131e81564e7acf21a  $RUNNER_TEMP/vm-evidence/catalog-manifest.json" | sha256sum -c -
+          cp "$RUNNER_TEMP/vm-evidence/catalog-manifest.json" "$RUNNER_TEMP/vm-input/"
+          cp lab/legacy9/catalog.py "$RUNNER_TEMP/vm-input/"
+      - name: Build historical guest from signed distribution packages
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y qemu-system-x86 e2fsprogs
+          docker pull ubuntu@sha256:1f1a2d56de1d604801a9671f301190704c25d604a416f59e03c04f5c6ffee0d6
+          docker tag ubuntu@sha256:1f1a2d56de1d604801a9671f301190704c25d604a416f59e03c04f5c6ffee0d6 ubuntu:16.04
+          docker image inspect ubuntu:16.04 > "$RUNNER_TEMP/vm-evidence/base-image.json"
+          docker build --pull=false -t ludi-xenial:vm -f lab/legacy7/Dockerfile lab/legacy7 2>&1 | tee "$RUNNER_TEMP/vm-evidence/image-build.log"
+          docker image inspect ludi-xenial:vm > "$RUNNER_TEMP/vm-evidence/guest-image.json"
+          mkdir -p "$RUNNER_TEMP/vm-root"
+          CID=$(docker create ludi-xenial:vm)
+          docker export "$CID" | sudo tar -xf - -C "$RUNNER_TEMP/vm-root"
+          docker rm "$CID"
+          sudo cp -a "$RUNNER_TEMP/vm-input" "$RUNNER_TEMP/vm-root/inputs"
+          sudo cp lab/legacy7/guest-init.sh "$RUNNER_TEMP/vm-root/ludi-init"
+          sudo chmod 755 "$RUNNER_TEMP/vm-root/ludi-init"
+          sudo chmod -R a+rX "$RUNNER_TEMP/vm-root/inputs"
+          K=$(find "$RUNNER_TEMP/vm-root/boot" -name 'vmlinuz-*' | sort | tail -1)
+          test -n "$K"
+          I="$RUNNER_TEMP/vm-root/boot/initrd.img-$(basename "$K" | cut -d- -f2-)"
+          sudo cp "$K" "$RUNNER_TEMP/vm-kernel"
+          sudo cp "$I" "$RUNNER_TEMP/vm-initrd"
+          sudo chmod a+r "$RUNNER_TEMP/vm-kernel" "$RUNNER_TEMP/vm-initrd"
+          sha256sum "$RUNNER_TEMP/vm-kernel" "$RUNNER_TEMP/vm-initrd" > "$RUNNER_TEMP/vm-evidence/kernel-sha.txt"
+          truncate -s 5G "$RUNNER_TEMP/vm-root.img"
+          sudo mkfs.ext4 -F -O ^metadata_csum,^64bit -d "$RUNNER_TEMP/vm-root" "$RUNNER_TEMP/vm-root.img"
+          truncate -s 512M "$RUNNER_TEMP/vm-output.img"
+          mkfs.ext4 -F -O ^metadata_csum,^64bit "$RUNNER_TEMP/vm-output.img"
+      - name: Boot historical kernel, no NIC or shared host filesystem
+        run: |
+          set -uo pipefail
+          qemu-system-x86_64 --version > "$RUNNER_TEMP/vm-evidence/qemu-version.txt"
+          ACCEL=tcg
+          lscpu > "$RUNNER_TEMP/vm-evidence/host-cpu.txt"
+          echo "$ACCEL" > "$RUNNER_TEMP/vm-evidence/acceleration.txt"
+          timeout 10800 qemu-system-x86_64 -accel "$ACCEL" -m ${{ matrix.ram }} -smp 2 -nic none -display none -monitor none -serial "file:$RUNNER_TEMP/vm-evidence/serial.log" -no-reboot -kernel "$RUNNER_TEMP/vm-kernel" -initrd "$RUNNER_TEMP/vm-initrd" -append 'root=/dev/vda rw console=ttyS0 init=/ludi-init' -drive "file=$RUNNER_TEMP/vm-root.img,format=raw,if=virtio" -drive "file=$RUNNER_TEMP/vm-output.img,format=raw,if=virtio" > "$RUNNER_TEMP/vm-evidence/qemu.log" 2>&1
+          RC=$?
+          echo "$RC" > "$RUNNER_TEMP/vm-evidence/qemu-exit.txt"
+          mkdir -p "$RUNNER_TEMP/vm-evidence/guest"
+          debugfs -R "rdump / $RUNNER_TEMP/vm-evidence/guest" "$RUNNER_TEMP/vm-output.img" > "$RUNNER_TEMP/vm-evidence/extract.log" 2>&1
+          python3 - "$RUNNER_TEMP/vm-evidence" <<'PY'
+          import json,pathlib,sys
+          p=pathlib.Path(sys.argv[1])/"guest"/"offline-result.json"
+          if not p.is_file():raise SystemExit("Guest result missing; inspect serial log")
+          j=json.loads(p.read_text())
+          print("LUDI_LEGACY9_VM "+json.dumps({k:v for k,v in j.items() if k not in ("passes","gets")}))
+          for r in j["passes"]:
+              print("LUDI_LEGACY9_PASS "+json.dumps({"label":r["label"],"phase":r["phase"],"checks":r["checks"],"complete":r["complete"],"atSec":r["atSec"],"durationSec":r["durationSec"],"homes":[{"allReadable":h.get("allReadable"),"searchMs":h.get("searchMs"),"verifyMs":h.get("verifyMs"),"layoutCases":len(h.get("layout",{}).get("cases",[])),"savedBefore":h.get("savedBefore")} for h in r["events"] if h.get("event")=="home"],"errors":[e for e in r["events"] if e.get("event")=="error"]}))
+          assert j["passed"] and j["offlineContinuousSec"]>=7200 and len(j["passes"])==27,"L9 endurance gate failed"
+          assert j["ramRequestedMiB"]==${{ matrix.ram }} and j["browserId"]=="${{ matrix.browser }}"
+          assert (p.parent/"browser-test-exit.txt").read_text().strip()=="0"
+          assert (p.parent/"oom.txt").read_text().strip()==""
+          assert len((p.parent/"swap.txt").read_text().splitlines())==1
+          assert (p.parent.parent/"qemu-exit.txt").read_text().strip()=="0"
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ludi-legacy9-${{ matrix.browser }}-${{ matrix.ram }}
+          path: ${{ runner.temp }}/vm-evidence/
+          if-no-files-found: warn
+          retention-days: 14
