@@ -6,6 +6,17 @@ const shell = new URL('index.html', root).href;
 const allowed = new Set(FILES.map(file => new URL(file, root).href));
 const policyCache='ludicamente-network-policy:'+root.pathname;
 const mediaCache='ludicamente-offline-pack:v1:'+root.pathname;
+const migrationKey=new URL('shell-network-first-migration',root);
+const isFingerprint = url => /\/assets\/[^/]+-[\w-]{6,}\.(?:js|css|webp|png|svg|woff2?|jpg|jpeg|mp3|ogg|wav)$/.test(new URL(url).pathname);
+async function cachedCore(input) {
+ const local=await caches.match(input,{cacheName});
+ if(local)return local;
+ for(const name of (await caches.keys()).reverse()){
+   if(name===cacheName||!name.startsWith(prefix))continue;
+   const saved=await caches.match(input,{cacheName:name});
+   if(saved)return saved;
+ }
+}
 async function updateAllowed(){
  const policy=await caches.open(policyCache);
  const mode=await policy.match(new URL('network-policy',root)).then(r=>r?.text());
@@ -22,8 +33,17 @@ self.addEventListener('install', event => {
     // subsequent updates must honor the stored policy, including unknown connection types.
     const hasPolicy=!!await (await caches.open(policyCache)).match(new URL('network-policy',root));
     const gated=existing&&hasPolicy;
+    const migrate=existing&&!await (await caches.open(policyCache)).match(migrationKey);
     const shellAllowed=()=>self.navigator.onLine!==false&&!self.navigator.connection?.saveData&&self.navigator.connection?.type!=='cellular'&&!['slow-2g','2g'].includes(self.navigator.connection?.effectiveType||'');
-    if(gated?!await updateAllowed():!shellAllowed())throw Error('Awaiting permitted network');
+    if (gated && !await updateAllowed()) {
+      // Move browsers off the cache-first worker without downloading a new
+      // offline bundle on a network the user has not authorized. Keep the
+      // last usable offline shell and its assets until a complete update.
+      if (!migrate || !await cachedCore(shell)) throw Error('Awaiting permitted network');
+      await self.skipWaiting();
+      return;
+    }
+    if (!gated && !shellAllowed()) throw Error('Awaiting permitted network');
     const cache = await caches.open(cacheName);
     const abort=new AbortController();
     const changed=()=>{void (gated?updateAllowed():Promise.resolve(shellAllowed())).then(ok=>{if(!ok)abort.abort();});};
@@ -43,15 +63,19 @@ self.addEventListener('install', event => {
       }
     }catch(error){await caches.delete(cacheName);throw error;}
     finally{self.navigator.connection?.removeEventListener('change',changed);}
+    if(migrate)await self.skipWaiting();
   })());
 });
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
-    for (const name of await caches.keys()) {
-      if (name.startsWith(prefix) && name !== cacheName) await caches.delete(name);
+    if (await caches.has(cacheName)) {
+      for (const name of await caches.keys()) {
+        if (name.startsWith(prefix) && name !== cacheName) await caches.delete(name);
+      }
     }
     const policy=await caches.open(policyCache);
     if(!await policy.match(new URL('network-policy',root)))await policy.put(new URL('network-policy',root),new Response('wifi'));
+    await policy.put(migrationKey,new Response('v1'));
     await self.clients.claim();
   })());
 });
@@ -63,7 +87,7 @@ self.addEventListener('fetch', event => {
     event.respondWith((async () => {
       // A normal visit or refresh must revalidate the public HTML. Keep the
       // previous complete offline release intact until the new worker installs.
-      const offlineShell = () => caches.match(shell,{cacheName});
+      const offlineShell = () => cachedCore(shell);
       if (self.navigator.onLine === false) return await offlineShell() || Response.error();
       const stop = new AbortController();
       const timeout = setTimeout(() => stop.abort(), 4000);
@@ -79,8 +103,8 @@ self.addEventListener('fetch', event => {
     })());
     return;
   }
-  if (!allowed.has(url.href)) return;
-  event.respondWith((async () => caches.match(request,{cacheName}).then(response => response || fetch(request)))());
+  if (!allowed.has(url.href) && !(url.pathname.startsWith(new URL('assets/',root).pathname) && isFingerprint(url.href))) return;
+  event.respondWith((async () => cachedCore(request).then(response => response || fetch(request)))());
 });
 
 // Activation is requested explicitly by the user; the entire core is already cached.

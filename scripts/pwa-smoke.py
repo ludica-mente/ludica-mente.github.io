@@ -194,6 +194,22 @@ with tempfile.TemporaryDirectory() as temp:
             page.reload(wait_until='domcontentloaded')
             expect(page.get_by_role('img',name='Ícone da nova versão')).to_be_visible()
             expect(page.locator('#root nav')).to_be_visible()
+            # Simulate a visitor still on the pre-migration offline bundle.
+            # Manual resource mode must not block updating the worker itself.
+            context.set_offline(False)
+            await_fixture = """async()=>{const p=await caches.open('ludicamente-network-policy:/ludicamente/');await p.delete(new URL('shell-network-first-migration',location.href));await p.delete(new URL('manual-update',location.href));await p.put(new URL('network-policy',location.href),new Response('manual'));}"""
+            page.evaluate(await_fixture)
+            html.write_text(html.read_text().replace('Ícone da nova versão','Ícone da migração automática'))
+            worker.write_text(worker.read_text().replace('upgrade-test','migration-test',1))
+            page.evaluate('navigator.serviceWorker.getRegistration().then(r=>r.update())')
+            page.wait_for_function("""async()=>{const p=await caches.open('ludicamente-network-policy:/ludicamente/');return !!await p.match(new URL('shell-network-first-migration',location.href));}""",timeout=30000)
+            page.reload(wait_until='domcontentloaded')
+            expect(page.get_by_role('img',name='Ícone da migração automática')).to_be_visible()
+            assert page.evaluate("""async()=>await caches.has('ludicamente-pwa:/ludicamente/:upgrade-test')&&!await caches.has('ludicamente-pwa:/ludicamente/:migration-test')&&await caches.has('ludicamente-offline-pack:v1:/ludicamente/')""")
+            context.set_offline(True)
+            page.reload(wait_until='domcontentloaded')
+            expect(page.get_by_role('img',name='Ícone da nova versão')).to_be_visible()
+            expect(page.locator('#root nav')).to_be_visible()
             browser.close()
             print('PWA: manifesto, elegibilidade Chromium, escopo, cache permitido e recarga offline OK.')
     finally:
