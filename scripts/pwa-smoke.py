@@ -168,20 +168,32 @@ with tempfile.TemporaryDirectory() as temp:
             before_upgrade=len(served_paths)
             worker=Path(temp)/'ludicamente'/'sw.js'
             html=Path(temp)/'ludicamente'/'index.html'
-            html.write_text(html.read_text().replace('</head>','<meta name="ludi-update-test" content="new-version"/></head>'))
+            marker = '<svg data-ludi-update-test role="img" aria-label="Ícone da nova versão" width="24" height="24" style="position:fixed;right:0;bottom:0;pointer-events:none"><circle cx="12" cy="12" r="9" fill="#087f8c"/></svg>'
+            html.write_text(html.read_text().replace('</body>',marker+'</body>'))
             worker.write_text(__import__('re').sub(r'const VERSION = "[^"]+";', 'const VERSION = "upgrade-test";', worker.read_text(), count=1))
+            # The same ordinary tab must see the new public shell on reload,
+            # even before explicit activation and without clearing saved data.
+            page.reload(wait_until='domcontentloaded')
+            expect(page.get_by_role('img',name='Ícone da nova versão')).to_be_visible()
             open_app(page)
             settings=page.locator('#portal-app-settings')
-            settings.get_by_role('button',name='Atualizar aplicativo agora',exact=True).click()
-            expect(page.locator('meta[name="ludi-update-test"]')).to_have_count(1,timeout=45000)
+            with page.expect_event('framenavigated',predicate=lambda frame:frame==page.main_frame,timeout=45000):
+                settings.get_by_role('button',name='Atualizar aplicativo agora',exact=True).click()
+            page.wait_for_load_state('domcontentloaded')
+            expect(page.get_by_role('img',name='Ícone da nova versão')).to_be_visible()
+            page.wait_for_function("""async()=>{const names=await caches.keys();const n='ludicamente-pwa:/ludicamente/:upgrade-test';return names.includes(n)&&!names.some(k=>k.startsWith('ludicamente-pwa:/ludicamente/:')&&k!==n);}""",timeout=45000)
             # Verify actual HTTP traffic at the origin, not just browser fetch events.
             assert not [path for path in served_paths[before_upgrade:] if re.search(r'/assets/[^/]+-[\w-]{6,}\.(js|css|webp|png|svg|woff2?|jpg|jpeg|mp3|ogg|wav)\Z',path)], served_paths[before_upgrade:]
             # All fingerprinted JS/CSS still available in the updated cache, including offline routes.
-            assert page.evaluate("""async()=>{const n=(await caches.keys()).find(n=>n==='ludicamente-pwa:/ludicamente/:upgrade-test');if(!n)return false;const keys=await (await caches.open(n)).keys();return keys.some(r=>/\\/assets\\/index-.*\\.js$/.test(r.url))&&keys.some(r=>/\\/assets\\/index-.*\\.css$/.test(r.url));}""")
+            page.wait_for_function("""async()=>{const n='ludicamente-pwa:/ludicamente/:upgrade-test';if(!(await caches.has(n)))return false;const keys=(await (await caches.open(n)).keys()).map(r=>new URL(r.url).pathname);return keys.some(p=>p.includes('/assets/index-')&&p.endsWith('.js'))&&keys.some(p=>p.includes('/assets/index-')&&p.endsWith('.css'));}""",timeout=15000)
             open_app(page)
             expect(page.locator('#portal-app-settings .offline-pack').get_by_role('switch',name='Usar Wi-Fi automaticamente')).to_be_checked()
             expect(page.locator('#portal-app-settings .offline-pack').get_by_role('switch',name='Permitir dados móveis')).not_to_be_checked()
             expect(page.locator('#portal-app-settings .offline-pack').get_by_role('button',name='Abrir offline',exact=True)).to_be_visible()
+            context.set_offline(True)
+            page.reload(wait_until='domcontentloaded')
+            expect(page.get_by_role('img',name='Ícone da nova versão')).to_be_visible()
+            expect(page.locator('#root nav')).to_be_visible()
             browser.close()
             print('PWA: manifesto, elegibilidade Chromium, escopo, cache permitido e recarga offline OK.')
     finally:

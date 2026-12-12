@@ -60,11 +60,27 @@ self.addEventListener('fetch', event => {
   const url = new URL(request.url);
   if (request.method !== 'GET' || url.origin !== root.origin || url.search || request.headers.has('authorization') || request.headers.has('range')) return;
   if (request.mode === 'navigate' && (url.pathname === root.pathname || url.href === shell)) {
-    event.respondWith((async () => (await caches.open(cacheName)).match(shell).then(response => response || fetch(request)))());
+    event.respondWith((async () => {
+      // A normal visit or refresh must revalidate the public HTML. Keep the
+      // previous complete offline release intact until the new worker installs.
+      const offlineShell = () => caches.match(shell,{cacheName});
+      if (self.navigator.onLine === false) return await offlineShell() || Response.error();
+      const stop = new AbortController();
+      const timeout = setTimeout(() => stop.abort(), 4000);
+      try {
+        const response = await fetch(request, {cache:'no-cache',signal:stop.signal});
+        if (response.ok || response.status < 500) return response;
+        return await offlineShell() || response;
+      } catch {
+        return await offlineShell() || Response.error();
+      } finally {
+        clearTimeout(timeout);
+      }
+    })());
     return;
   }
   if (!allowed.has(url.href)) return;
-  event.respondWith((async () => (await caches.open(cacheName)).match(request).then(response => response || fetch(request)))());
+  event.respondWith((async () => caches.match(request,{cacheName}).then(response => response || fetch(request)))());
 });
 
 // Activation is requested explicitly by the user; the entire core is already cached.
