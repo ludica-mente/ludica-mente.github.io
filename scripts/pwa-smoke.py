@@ -201,7 +201,10 @@ with tempfile.TemporaryDirectory() as temp:
             page.evaluate(await_fixture)
             html.write_text(html.read_text().replace('Ícone da nova versão','Ícone da migração automática'))
             worker.write_text(worker.read_text().replace('upgrade-test','migration-test',1))
-            page.evaluate('navigator.serviceWorker.getRegistration().then(r=>r.update())')
+            # Observe the app's automatic reload instead of racing it with F5.
+            with page.expect_event('framenavigated',predicate=lambda frame:frame==page.main_frame,timeout=30000):
+                page.evaluate("()=>{void navigator.serviceWorker.getRegistration().then(r=>r.update());}")
+            page.wait_for_load_state('domcontentloaded')
             page.wait_for_function("""async()=>{const p=await caches.open('ludicamente-network-policy:/ludicamente/');return !!await p.match(new URL('shell-network-first-migration',location.href));}""",timeout=30000)
             page.reload(wait_until='domcontentloaded')
             expect(page.get_by_role('img',name='Ícone da migração automática')).to_be_visible()
