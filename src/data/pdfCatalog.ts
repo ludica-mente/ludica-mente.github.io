@@ -694,5 +694,77 @@ export const PDF_CATALOG: readonly PdfCatalogRecord[] = [
     "asset": "materiais/toda-forma-de-comunicacao-vale.pdf",
     "cover": "capas/toda-forma-de-comunicacao-vale.jpg",
     "bytes": 3681911
+  },
+  {
+    "id": "altas-habilidades-superdotacao",
+    "title": "Altas habilidades e superdotação",
+    "author": "Equipe Ludicamente · assistência de IA",
+    "source": "Referências bibliográficas na apostila; arte do acervo visual Ludicamente (edição de material do Portal Acolher)",
+    "area": "neurodiversidade",
+    "audience": "Famílias, responsáveis e educadores",
+    "language": "pt-BR",
+    "version": "V1.0",
+    "pages": 4,
+    "tags": [
+      "altas habilidades",
+      "superdotação",
+      "AH/SD",
+      "enriquecimento",
+      "AEE"
+    ],
+    "status": "approved",
+    "rights": "authorized",
+    "asset": "materiais/altas-habilidades-superdotacao.pdf",
+    "cover": "capas/altas-habilidades-superdotacao.jpg",
+    "bytes": 1700742
+  },
+  {
+    "id": "dupla-excepcionalidade",
+    "title": "Dupla excepcionalidade",
+    "author": "Equipe Ludicamente · assistência de IA",
+    "source": "Referências bibliográficas na apostila; arte do acervo visual Ludicamente (edição de material do Portal Acolher)",
+    "area": "neurodiversidade",
+    "audience": "Famílias, responsáveis e educadores",
+    "language": "pt-BR",
+    "version": "V1.0",
+    "pages": 4,
+    "tags": [
+      "dupla excepcionalidade",
+      "2e",
+      "altas habilidades",
+      "superdotação",
+      "TDAH",
+      "autismo",
+      "dislexia"
+    ],
+    "status": "approved",
+    "rights": "authorized",
+    "asset": "materiais/dupla-excepcionalidade.pdf",
+    "cover": "capas/dupla-excepcionalidade.jpg",
+    "bytes": 1699539
+  },
+  {
+    "id": "integracao-sensorial",
+    "title": "Integração e processamento sensorial",
+    "author": "Equipe Ludicamente · assistência de IA",
+    "source": "Referências bibliográficas na apostila; arte do acervo visual Ludicamente (edição de material do Portal Acolher)",
+    "area": "neurodiversidade",
+    "audience": "Famílias, responsáveis e educadores",
+    "language": "pt-BR",
+    "version": "V1.0",
+    "pages": 4,
+    "tags": [
+      "integração sensorial",
+      "processamento sensorial",
+      "sobrecarga sensorial",
+      "sensibilidade sensorial",
+      "autismo",
+      "acessibilidade"
+    ],
+    "status": "approved",
+    "rights": "authorized",
+    "asset": "materiais/integracao-sensorial.pdf",
+    "cover": "capas/integracao-sensorial.jpg",
+    "bytes": 1699755
   }
 ];

@@ -43,6 +43,26 @@ test('only approved PDFs enter both indexes and exact reader routes',()=>{
   assert.equal(catalogRouteToHash('pdf:sem-direitos',records),null);
   assert.equal(parseHash('#paginas/biblioteca-digital/privado',records).pdfId,undefined);
   assert.equal(catalogRouteToHash('pdf:piloto:extra',records),null);
-  assert.equal(buildKnowledgeCatalog().filter(x=>x.kind==='pdf').length,33);
+  assert.equal(buildKnowledgeCatalog().filter(x=>x.kind==='pdf').length,36);
   assert.equal(catalogRouteToHash('pdf:telas-na-medida-certa-nota-de-atualizacao'),null);
+});
+
+import {localLibraryResults} from './ludiLibraryRouter';
+import {PDF_CATALOG} from '../data/pdfCatalog';
+test('three approved educational booklets are discoverable on local and library routes',()=>{
+  const catalog=buildKnowledgeCatalog();
+  for(const [query,id] of [
+    ['altas habilidades','altas-habilidades-superdotacao'],
+    ['dupla excepcionalidade','dupla-excepcionalidade'],
+    ['integração sensorial','integracao-sensorial']
+  ]){
+    const record=PDF_CATALOG.find(x=>x.id===id);
+    assert.ok(record&&canPublishPdf(record));
+    assert.equal(record.pages,4);
+    assert.ok(localLibraryResults(query,catalog,'pt-BR').some(x=>x.id===id));
+    assert.ok(buildAllLibraryItems().some(x=>x.id===id));
+    const route=catalogRouteToHash('pdf:'+id);
+    assert.ok(route);
+    assert.equal(parseHash(route).pdfId,id);
+  }
 });
