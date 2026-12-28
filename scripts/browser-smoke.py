@@ -21,10 +21,12 @@ with tempfile.TemporaryDirectory() as temp:
             browser=p.chromium.launch(headless=True, executable_path=__import__("os").environ.get("CHROMIUM_EXECUTABLE") or None)
             for viewport in [{'width':1280,'height':800},{'width':390,'height':844}]:
                 context=browser.new_context(viewport=viewport)
-                errors=[]; forbidden=[]; bad_status=[]
+                errors=[]; forbidden=[]; bad_status=[]; youtube_requests=[]
                 page=context.new_page()
                 def intercept(route):
                     req=route.request
+                    if req.url=='https://www.youtube-nocookie.com/embed/VdUScBtsk8M?autoplay=0':
+                        youtube_requests.append(req.url); return route.fulfill(status=200,content_type='text/html',body='<title>Presentation player fixture</title><p id=fixture-player>Player fixture</p>')
                     if req.url.startswith(base) and req.method in ('GET','HEAD') and '/api/' not in req.url:
                         route.continue_()
                     else:
@@ -42,6 +44,34 @@ with tempfile.TemporaryDirectory() as temp:
                     page.locator('#portal-settings .settings-close').click();expect(page.locator('#portal-settings')).not_to_be_visible()
                 for h in ['#inicio','#paginas','#aprender','#crianca','#familia','#sobre','#admin','#inexistente']:
                     go(h)
+                # About: no YouTube request or iframe until explicit consent, responsive player,
+                # original content retained, offline teardown, no automatic reload on reconnect.
+                go('#sobre')
+                video=page.locator('.ludi-story-video')
+                expect(video.get_by_role('heading',name='Conheça a história do Ludicamente')).to_be_visible()
+                expect(page.get_by_role('heading',name='Como nasceu nossa parceria')).to_be_visible()
+                expect(video.locator('iframe')).to_have_count(0)
+                assert not youtube_requests
+                expect(video.get_by_role('link',name='Abrir no YouTube')).to_have_attribute('href','https://www.youtube.com/watch?v=VdUScBtsk8M')
+                video.get_by_role('button',name='Carregar vídeo aqui').click()
+                frame=video.locator('iframe');expect(frame).to_be_visible()
+                expect(frame).to_have_attribute('src','https://www.youtube-nocookie.com/embed/VdUScBtsk8M?autoplay=0')
+                assert frame.get_attribute('allowfullscreen') is not None
+                box=frame.bounding_box(); assert abs(box['width']/box['height']-16/9)<.02 and box['width']>240,box
+                assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+2')
+                expect(video.get_by_role('button',name='Fechar vídeo')).to_be_focused()
+                page.wait_for_function("document.querySelector('.ludi-story-video iframe')?.contentWindow!==null")
+                expect(frame.content_frame.locator('#fixture-player')).to_have_text('Player fixture')
+                assert len(youtube_requests)==1,youtube_requests
+                video.get_by_role('button',name='Fechar vídeo').click();expect(frame).to_have_count(0)
+                video.get_by_role('button',name='Carregar vídeo aqui').click();expect(frame).to_be_visible()
+                context.set_offline(True)
+                expect(video.get_by_role('button',name='Carregar vídeo aqui')).to_be_disabled()
+                expect(video.get_by_role('status')).to_contain_text('offline')
+                expect(frame).to_have_count(0)
+                context.set_offline(False)
+                expect(video.get_by_role('button',name='Carregar vídeo aqui')).to_be_enabled()
+                expect(frame).to_have_count(0)
                 # Without public backend config, the gate must remain closed.
                 go('#admin')
                 expect(page.locator('.admin-login')).to_be_visible()
