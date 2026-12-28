@@ -53,7 +53,12 @@ with tempfile.TemporaryDirectory() as temp:
                 expect(video.locator('iframe')).to_have_count(0)
                 assert not youtube_requests
                 expect(video.get_by_role('link',name='Abrir no YouTube')).to_have_attribute('href','https://www.youtube.com/watch?v=VdUScBtsk8M')
-                video.get_by_role('button',name='Carregar vídeo aqui').click()
+                poster=video.get_by_role('button',name='Carregar vídeo aqui')
+                expect(poster).to_be_visible()
+                expect(poster).to_contain_text('Conheça a história do Ludicamente')
+                expect(poster).to_contain_text('Assistir ao vídeo')
+                poster_box=poster.bounding_box(); assert abs(poster_box['width']/poster_box['height']-16/9)<.02
+                poster.focus();poster.press('Enter')
                 frame=video.locator('iframe');expect(frame).to_be_visible()
                 expect(frame).to_have_attribute('src','https://www.youtube-nocookie.com/embed/VdUScBtsk8M?autoplay=0')
                 assert frame.get_attribute('allowfullscreen') is not None
@@ -64,6 +69,7 @@ with tempfile.TemporaryDirectory() as temp:
                 expect(frame.content_frame.locator('#fixture-player')).to_have_text('Player fixture')
                 assert len(youtube_requests)==1,youtube_requests
                 video.get_by_role('button',name='Fechar vídeo').click();expect(frame).to_have_count(0)
+                expect(poster).to_be_focused()
                 video.get_by_role('button',name='Carregar vídeo aqui').click();expect(frame).to_be_visible()
                 context.set_offline(True)
                 expect(video.get_by_role('button',name='Carregar vídeo aqui')).to_be_disabled()
