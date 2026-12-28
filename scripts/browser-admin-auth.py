@@ -123,33 +123,46 @@ with tempfile.TemporaryDirectory() as temp:
                 expect(page.locator('input[autocomplete=current-password]')).to_have_count(0)
                 menu=page.get_by_role('navigation',name='Menu administrativo')
                 expect(menu).to_be_visible()
-                expect(menu.get_by_role('heading',name='Administração',exact=True)).to_be_visible()
-                expect(menu.get_by_role('heading',name='Espaço de trabalho',exact=True)).to_be_visible()
+                if viewport['width']>=1024:
+                    expect(menu.get_by_role('heading',name='Administração',exact=True)).to_be_visible()
+                    expect(menu.get_by_role('heading',name='Espaço de trabalho',exact=True)).to_be_visible()
+                    assert page.locator('.admin-preview-layout').evaluate("e=>Math.abs(e.getBoundingClientRect().height-(innerHeight-168))<2")
+                    assert page.locator('.ludi-console-sidebar').evaluate("e=>Math.abs(e.getBoundingClientRect().width-228)<2")
+                    assert page.locator('.admin-preview-body').evaluate("e=>getComputedStyle(e).overflowY==='auto'")
+                else:
+                    assert menu.evaluate("e=>getComputedStyle(e).overflowX==='auto'")
+                assert page.locator('.ludi-console-topbar').evaluate("e=>getComputedStyle(e).position==='sticky'")
+                assert menu.locator('[data-admin-section]').count()==11
+                expect(menu.get_by_role('button',name='API e webhooks',exact=True)).to_have_count(0)
                 assert page.locator('.ludi-console').count()==1
                 assert page.locator('main.lud-admin-main').evaluate("e=>getComputedStyle(e).backgroundImage.includes('radial-gradient')")
                 if viewport['width']>1100:
-                    menu.get_by_role('button',name='Recolher menu').click()
+                    page.get_by_role('button',name='Recolher menu').click()
                     expect(page.locator('.admin-preview-layout')).to_have_attribute('data-collapsed','true')
-                    menu.get_by_role('button',name='Expandir menu').click()
+                    page.get_by_role('button',name='Expandir menu').click()
                     expect(page.locator('.admin-preview-layout')).to_have_attribute('data-collapsed','false')
                 menu.get_by_role('button',name='Visão geral',exact=True).click()
                 expect(page.locator('.ludi-console-chart')).to_be_visible()
-                assert page.locator('.ludi-console-chart').evaluate("e=>getComputedStyle(e).backgroundColor==='rgb(12, 29, 22)'&&getComputedStyle(e).backgroundImage==='none'")
+                assert page.locator('.ludi-console-chart').evaluate("e=>getComputedStyle(e).backgroundColor==='rgba(255, 255, 255, 0.035)'&&getComputedStyle(e).backgroundImage==='none'")
+                expect(page.locator('.ludi-console-reference-grid>article')).to_have_count(4)
+                assert page.locator('.admin-preview-layout').evaluate("e=>e.getBoundingClientRect().height>500")
+                assert page.locator('.ludi-console-chart').evaluate("e=>{const panel=e.closest('.admin-preview-layout').getBoundingClientRect(),card=e.getBoundingClientRect();return card.top>=panel.top&&card.bottom<=panel.bottom+1}")
+                assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+2')
                 expect(page.get_by_role('heading',name='Estado da administração')).to_be_visible()
                 # The overview uses local static counts only; no new API call.
                 assert 'providers' not in state['actions']
                 if os.environ.get('LUDI_ADMIN_SCREENSHOTS'):
-                    page.evaluate('window.scrollTo(0,0)')
+                    page.evaluate("window.scrollTo(0,0);document.querySelector('.admin-preview-menu').scrollTop=0;document.querySelector('.admin-preview-body').scrollTop=0")
                     page.screenshot(path=os.path.join(os.environ['LUDI_ADMIN_SCREENSHOTS'],f"admin-overview-{viewport['width']}.png"),full_page=True)
-                if not menu.is_visible(): page.get_by_role('button',name='Voltar aos módulos',exact=True).click()
-                menu.get_by_role('button',name='API e webhooks',exact=True).click()
+                menu.get_by_role('button',name='Ludi e integrações',exact=True).click()
+                page.get_by_role('button',name='API e webhooks',exact=True).click()
                 expect(page.locator('.admin-active-pane')).to_have_attribute('data-active-pane','api-webhooks')
                 expect(page.get_by_role('button',name='Cadastrar webhook',exact=True)).to_be_disabled()
                 expect(page.get_by_role('button',name='Emitir chave externa',exact=True)).to_be_disabled()
                 expect(page.get_by_text('Nenhum gerenciamento de webhooks está habilitado',exact=False)).to_be_visible()
                 assert 'providers' not in state['actions'],state['actions']
                 if os.environ.get('LUDI_ADMIN_SCREENSHOTS'):
-                    page.evaluate('window.scrollTo(0,0)')
+                    page.evaluate("window.scrollTo(0,0);document.querySelector('.admin-preview-menu').scrollTop=0;document.querySelector('.admin-preview-body').scrollTop=0")
                     page.screenshot(path=os.path.join(os.environ['LUDI_ADMIN_SCREENSHOTS'],f"admin-api-{viewport['width']}.png"),full_page=True)
                 page.get_by_role('searchbox',name='Buscar no painel').fill('diagnostico')
                 page.locator('.ludi-console-search-results').get_by_role('button',name='Diagnóstico e problemas').click()
@@ -159,14 +172,14 @@ with tempfile.TemporaryDirectory() as temp:
                 # On desktop the menu stays mounted; simulate the two rapid actions in one tick.
                 if viewport['width']>1100:
                     page.evaluate("""async()=>{const nav=document.querySelector('.admin-preview-menu');
-                      const input=nav.querySelector('input[type=search]');
+                      const input=document.querySelector('.ludi-console-search input[type=search]');
                       const button=nav.querySelector('[data-admin-section=\"10\"]');
                       button.focus();button.click();input.focus();
                       await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
                       if(document.activeElement!==input)throw Error('Navigation stole focus from search');}""")
-                menu.get_by_role('searchbox',name='Buscar uma área').fill('diagnostico')
-                expect(menu.get_by_role('button',name='Diagnóstico e problemas',exact=True)).to_be_visible()
-                search=menu.get_by_role('searchbox',name='Buscar uma área')
+                page.get_by_role('searchbox',name='Buscar no painel').fill('diagnostico')
+                expect(page.locator('.ludi-console-search-results').get_by_role('button',name='Diagnóstico e problemas',exact=True)).to_be_visible()
+                search=page.get_by_role('searchbox',name='Buscar no painel')
                 # Exercise real keyboard clearing across Chromium versions; an empty
                 # fill can leave React's controlled search value unchanged.
                 search.press('Control+a')
@@ -180,6 +193,10 @@ with tempfile.TemporaryDirectory() as temp:
                 expect(page.locator('.admin-connected')).to_have_count(0)
                 assert state['status_calls']==2, state['status_calls'] # login + MFA, no per-module status calls
                 assert 'providers' not in state['actions'], state['actions']
+                # Explicitly test the guide, accessible via overview action on mobile too.
+                menu.get_by_role('button',name='Visão geral',exact=True).click()
+                page.get_by_role('button',name='Abrir guia de uso').click()
+                expect(page.locator('.admin-active-pane')).to_have_attribute('data-active-pane','guide')
                 # Exercise all sections and each working pane on both viewport sizes.
                 titles=['Visão geral','Biblioteca e conteúdos','Brincar e vida em família','Equipe e atendimento','Ludi e integrações','Usuários e segurança','Indicadores e histórico','Projetos e parcerias','Formações e participantes','Atualizações e manutenção','Diagnóstico e problemas']
                 for idx,title in enumerate(titles):
