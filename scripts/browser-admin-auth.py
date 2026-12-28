@@ -17,7 +17,7 @@ with tempfile.TemporaryDirectory() as temp:
             browser=p.chromium.launch(headless=True)
             for viewport in [{'width':1280,'height':800},{'width':390,'height':844}]:
                 context=browser.new_context(viewport=viewport,service_workers='block')
-                state={'mode':'mfa','attempts':0,'enrolled':False,'pending':True,'deleted':0,'status_calls':0,'user_calls':0,'actions':[],'groups':[],'providers':[]}
+                state={'mode':'mfa','attempts':0,'enrolled':False,'pending':True,'deleted':0,'status_calls':0,'user_calls':0,'logout_calls':0,'actions':[],'groups':[],'providers':[]}
                 def intercept(route):
                     req=route.request
                     if req.url.startswith(base):
@@ -53,6 +53,7 @@ with tempfile.TemporaryDirectory() as temp:
                         state['pending']=False
                         data={'access_token':'fixture-mfa-token','expires_in':3600}
                     elif '/auth/v1/logout' in req.url:
+                        state['logout_calls']+=1
                         data={}
                     elif '/functions/v1/ludi-api' in req.url:
                         body=req.post_data_json or {}
@@ -86,6 +87,7 @@ with tempfile.TemporaryDirectory() as temp:
                     route.fulfill(status=200,headers=headers,json=data)
                 context.route('**/*',intercept)
                 page=context.new_page()
+                page.clock.install()
                 page.goto(base+'#admin')
                 gate=page.locator('.admin-login')
                 expect(gate).to_be_visible()
@@ -286,6 +288,39 @@ with tempfile.TemporaryDirectory() as temp:
                 gate.get_by_role('button',name='Entrar',exact=True).click()
                 expect(gate.get_by_role('status')).to_contain_text('não possui autorização administrativa')
                 closed()
+                # Common account stays signed in beyond 30 minutes; admin lease does not apply.
+                page.clock.fast_forward(1860000)
+                expect(gate.get_by_role('status')).to_contain_text('não possui autorização administrativa')
+                gate.get_by_role('button',name='Sair da sessão',exact=True).click()
+                expect(gate.get_by_role('button',name='Entrar',exact=True)).to_be_visible()
+                state['mode']='admin'
+                gate.locator('input[name=email]').first.fill('fixture@example.invalid')
+                gate.locator('input[name=password]').first.fill('fixture-only-password')
+                gate.get_by_role('button',name='Entrar',exact=True).click()
+                expect(page.locator('.ludi-console')).to_be_visible()
+                # An explicit new-version reload must warn of the required re-login.
+                if viewport['width']>=1024:
+                    prompts=[]
+                    def dismiss_update(dialog):
+                        prompts.append(dialog.message);dialog.dismiss()
+                    page.once('dialog',dismiss_update)
+                    page.get_by_role('button',name='Atualizar página',exact=True).click()
+                    assert prompts and 'entrar novamente' in prompts[0]
+                    expect(page.locator('.ludi-console')).to_be_visible()
+                page.clock.fast_forward(900000);page.keyboard.press('Shift')
+                page.clock.fast_forward(1798000);expect(page.locator('.ludi-console')).to_be_visible()
+                before=state['logout_calls'];page.clock.fast_forward(3000)
+                expect(gate.get_by_role('button',name='Entrar',exact=True)).to_be_visible();closed()
+                page.wait_for_timeout(100);assert state['logout_calls']==before+1
+                # Losing network must not preserve local access beyond the idle deadline.
+                gate.locator('input[name=email]').first.fill('fixture@example.invalid')
+                gate.locator('input[name=password]').first.fill('fixture-only-password')
+                gate.get_by_role('button',name='Entrar',exact=True).click()
+                expect(page.locator('.ludi-console')).to_be_visible()
+                context.set_offline(True)
+                page.clock.fast_forward(1801000)
+                expect(gate.get_by_role('button',name='Entrar',exact=True)).to_be_visible();closed()
+                context.set_offline(False)
                 page.reload()
                 expect(gate.get_by_role('button',name='Entrar',exact=True)).to_be_visible()
                 closed()
