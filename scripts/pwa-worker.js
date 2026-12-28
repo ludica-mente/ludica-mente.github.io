@@ -139,7 +139,9 @@ self.addEventListener('fetch', event => {
     event.respondWith((async () => {
       // A normal visit or refresh must revalidate the public HTML. Keep the
       // previous complete offline release intact until the new worker installs.
-      const offlineShell = () => cachedCore(shell,event.resultingClientId||event.clientId);
+      // Navigation creates a new document, so select a complete offline
+      // generation independently of the old document's subresource pin.
+      const offlineShell = () => cachedCore(shell);
       if (self.navigator.onLine === false) return await offlineShell() || Response.error();
       const stop = new AbortController();
       const timeout = setTimeout(() => stop.abort(), 10000);

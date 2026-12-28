@@ -70,6 +70,17 @@ with tempfile.TemporaryDirectory() as temp:
             import base64
             for svg,png in [('pwa-icon.svg','pwa-icon-512.png'),('pwa-icon-192.svg','pwa-icon-192.png'),('pwa-maskable.svg','pwa-maskable-512.png')]:
                 assert base64.b64encode((source/png).read_bytes()).decode() in (source/svg).read_text()
+            def wait_active_release(tab, version, core_ready=None):
+                # A version reply alone is not an activation/navigation barrier.
+                tab.wait_for_function('''async ({version,coreReady})=>{
+                    const c=navigator.serviceWorker.controller,r=await navigator.serviceWorker.getRegistration();
+                    if(!c||!r||r.active!==c||c.state!=='activated'||r.installing||r.waiting)return false;
+                    return new Promise(resolve=>{const ch=new MessageChannel();
+                        const t=setTimeout(()=>{ch.port1.close();resolve(false)},1000);
+                        ch.port1.onmessage=e=>{clearTimeout(t);ch.port1.close();resolve(e.data?.version===version&&(coreReady===null||e.data?.coreReady===coreReady))};
+                        c.postMessage({type:'LUDI_VERSION_REQUEST'},[ch.port2]);
+                    });
+                }''',arg={'version':version,'coreReady':core_ready},timeout=30000)
             def open_app(tab):
                 if not tab.locator('#portal-settings').is_visible():
                     tab.locator('.site-settings-entry').click()
@@ -204,6 +215,7 @@ with tempfile.TemporaryDirectory() as temp:
             settings=page.locator('#portal-app-settings')
             settings.get_by_role('button',name='Atualizar aplicativo agora',exact=True).click()
             page.wait_for_function("""async()=>{const n='ludicamente-pwa:/ludicamente/:upgrade-test'; return await caches.has(n)&&!!await (await caches.open(n)).match(new URL('__ludi-core-complete__',location.href));}""",timeout=45000)
+            wait_active_release(page,'upgrade-test',True)
             page.reload(wait_until='domcontentloaded')
             expect(page.get_by_role('img',name='Ícone da nova versão')).to_be_visible()
             page.wait_for_function("""async()=>{const names=await caches.keys();const n='ludicamente-pwa:/ludicamente/:upgrade-test';return names.includes(n)&&names.some(k=>k.startsWith('ludicamente-pwa:/ludicamente/:')&&k!==n);}""",timeout=45000)
@@ -238,6 +250,7 @@ with tempfile.TemporaryDirectory() as temp:
                 page.evaluate("()=>{void navigator.serviceWorker.getRegistration().then(r=>r.update());}")
             page.wait_for_load_state('domcontentloaded')
             page.wait_for_function("""async()=>{const p=await caches.open('ludicamente-network-policy:/ludicamente/');return !!await p.match(new URL('shell-network-first-migration',location.href));}""",timeout=30000)
+            wait_active_release(page,'migration-test',False)
             page.reload(wait_until='domcontentloaded')
             expect(page.get_by_role('img',name='Ícone da migração automática')).to_be_visible()
             assert page.evaluate("""async()=>await caches.has('ludicamente-pwa:/ludicamente/:upgrade-test')&&!await caches.has('ludicamente-pwa:/ludicamente/:migration-test')&&await caches.has('ludicamente-offline-pack:v1:/ludicamente/')""")
@@ -255,7 +268,7 @@ with tempfile.TemporaryDirectory() as temp:
             worker.write_text(worker.read_text().replace('migration-test','repeat-update',1))
             refresh_core_integrity()
             page.evaluate("async()=>{const p=await caches.open('ludicamente-network-policy:/ludicamente/');await p.put(new URL('network-policy',location.href),new Response('manual'));await p.delete(new URL('manual-update',location.href));await (await navigator.serviceWorker.getRegistration()).update();}")
-            page.wait_for_function('''async()=>{const c=navigator.serviceWorker.controller;if(!c)return false;return new Promise(resolve=>{const ch=new MessageChannel();const t=setTimeout(()=>resolve(false),1000);ch.port1.onmessage=e=>{clearTimeout(t);resolve(e.data?.version==='repeat-update')};c.postMessage({type:'LUDI_VERSION_REQUEST'},[ch.port2])})}''',timeout=30000)
+            wait_active_release(page,'repeat-update',False)
             assert page.evaluate("window.__draftPreserved==='unsaved fixture'")
             assert page.evaluate("async()=>!(await caches.has('ludicamente-pwa:/ludicamente/:repeat-update'))&&await caches.has('ludicamente-offline-pack:v1:/ludicamente/')")
             page.reload(wait_until='domcontentloaded')

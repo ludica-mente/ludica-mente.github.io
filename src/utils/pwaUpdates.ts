@@ -2,11 +2,21 @@ import {canAutoDownload,networkInfo,packMode,persistWorkerMode} from './offlineP
 import {RESOURCE_LIMITS,cooldown,firstShellPermitted,snapshot} from './resourcePolicy';
 export type UpdateState='idle'|'checking'|'downloading'|'ready'|'current'|'paused'|'error';
 let state:UpdateState='idle', busy=false, manualUntil=0,lastAutomatic=-Infinity;
-let interacted=false;
+let interacted=false,automaticReloading=false;
 const route=()=>location.hash.replace(/^#\/?/,'').split('/')[0]||'inicio';
 // Preserve drafts, even in non-admin routes. Do not store sensitive input to reload.
 // Once there is user interaction, keep the tab until the user chooses to reload.
-const reloadSafely=()=>{if(!interacted&&route()==='inicio'&&document.visibilityState==='visible'&&!document.querySelector('[role=dialog]:not([hidden])'))location.reload();};
+const reloadSafely=()=>{
+ const controller=navigator.serviceWorker.controller;
+ if(!controller)return;
+ const ready=()=>{if(!automaticReloading&&navigator.serviceWorker.controller===controller&&controller.state==='activated'&&!interacted&&route()==='inicio'&&document.visibilityState==='visible'&&!document.querySelector('[role=dialog]:not([hidden])')){automaticReloading=true;location.reload();}};
+ if(controller.state==='activated'){ready();return;}
+ // A controllerchange/version response can precede completion of activation.
+ // Never start automatic navigation while the successor is still activating.
+ const changed=()=>{if(controller.state==='activated'||controller.state==='redundant'){controller.removeEventListener('statechange',changed);ready();}};
+ controller.addEventListener('statechange',changed);
+ changed();
+};
 const announceRelease=()=>{const version=currentRelease();if(version)navigator.serviceWorker.controller?.postMessage({type:'LUDI_CLIENT_RELEASE',version});};
 export const currentRelease=()=>document.querySelector<HTMLMetaElement>('meta[name="ludi-release"]')?.content||'';
 type WorkerStatus={version:string;coreReady:boolean|null};
