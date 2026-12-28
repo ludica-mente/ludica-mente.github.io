@@ -12,7 +12,7 @@ const uuid=v=>typeof v==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f
 const integer=(v,min,max)=>Number.isSafeInteger(v)&&v>=min&&v<=max;
 const string=(v,max)=>typeof v==='string'&&v.trim().length>0&&v.length<=max;
 const families=new Set(AI_PRESETS.map(p=>p.id));
-const actions=new Set(['status','providers','test_provider_key','create_provider','edit_provider','rotate_provider','revoke_provider','monitor','content_list','content_save','content_archive','create_group','module_list','module_save','module_state','member_list','member_update','ask','gap_submit','gap_list','gap_review']);
+const actions=new Set(['status','session_touch','session_end','providers','test_provider_key','create_provider','edit_provider','rotate_provider','revoke_provider','monitor','content_list','content_save','content_archive','create_group','module_list','module_save','module_state','member_list','member_update','ask','gap_submit','gap_list','gap_review']);
 export function providerDraft(b){
  if(!b||!families.has(b.family)||!string(b.label,120)||!string(b.model,200)||!uuid(b.groupId)||!integer(b.maxOutputTokens,1,512)||!integer(b.priority,1,1000))return null;
  if(!['minuteRequests','minuteTokens','dailyRequests','dailyTokens','monthlyRequests','monthlyTokens','maxConcurrent'].every(k=>integer(b[k],1,k==='maxConcurrent'?20:100000000)))return null;
@@ -28,7 +28,7 @@ async function readJson(req){
  const reader=req.body.getReader();let n=0;const chunks=[];
  try{while(true){const {done,value}=await reader.read();if(done)break;n+=value.byteLength;if(n>32768){await reader.cancel();throw Error('size');}chunks.push(value);}return JSON.parse(Buffer.concat(chunks).toString('utf8'));}finally{reader.releaseLock();}
 }
-export function createLudiHandler({origins,authenticate,storeFor,masterKey,gatewayFor,enabled=false,uploadsEnabled=false,invitesEnabled=false,videosEnabled=false,publicVideoCatalog,youtubeDiscovery,providerKeyTester}){
+export function createLudiHandler({origins,authenticate,storeFor,masterKey,gatewayFor,enabled=false,uploadsEnabled=false,invitesEnabled=false,videosEnabled=false,publicVideoCatalog,youtubeDiscovery,providerKeyTester,adminSessionGate,adminSessionGateEnabled=false}){
  const allowed=new Set(origins);
  return async req=>{
   const origin=req.headers.get('origin')||'';
@@ -50,7 +50,10 @@ export function createLudiHandler({origins,authenticate,storeFor,masterKey,gatew
    if(!uuid(user?.id))return json(401,{error:'authentication',ref});
    const store=storeFor(user.id);
    const access=await store.access();
+   const privileged=user.aal==='aal2'&&(access?.admin===true||(access?.roles?.length??0)>0);
+   const gate=async(action)=>{if(!adminSessionGateEnabled)return true;if(!privileged||typeof adminSessionGate!=='function'||!uuid(user.sessionId)||!integer(user.issuedAt,1,Number.MAX_SAFE_INTEGER)||!integer(user.expiresAt,1,Number.MAX_SAFE_INTEGER))return false;try{return (await adminSessionGate(user,action))?.allowed===true;}catch{return false;}};
    if(req.headers.get('content-type')==='application/pdf'){
+    if(privileged&&!await gate('check'))return json(401,{error:'authentication',ref});
     if(!uploadsEnabled||!canOperate(access,user.aal,'file_prepare'))return json(403,{error:'forbidden',ref});
     const params=new URL(req.url).searchParams,id=params.get('material'),revision=Number(params.get('revision'));
     if(!uuid(id)||!integer(revision,1,2147483646))return json(400,{error:'invalid_material',ref});
@@ -63,7 +66,10 @@ export function createLudiHandler({origins,authenticate,storeFor,masterKey,gatew
    }
    const b=await readJson(req).catch(()=>null);
    if(!b||(!actions.has(b.action)&&!Object.hasOwn(operations,b.action)))return json(400,{error:'invalid_request',ref});
-   if(b.action==='status')return json(200,{admin:access?.admin===true&&user.aal==='aal2',roles:user.aal==='aal2'?(access?.roles??[]):[],mfaRequired:(access?.admin===true||(access?.roles?.length??0)>0)&&user.aal!=='aal2',eligible:access?.eligible===true,aiEnabled:enabled&&access?.eligible===true&&access?.generationEnabled===true});
+   if(b.action==='session_touch'||b.action==='session_end'){if(!adminSessionGateEnabled||!privileged||!await gate(b.action==='session_touch'?'touch':'end'))return json(401,{error:'authentication',ref});return json(200,{data:{ok:true}});}
+   const ordinaryAction=b.action==='ask'||(b.action==='gap_submit'&&access?.eligible===true);
+   if(privileged&&!ordinaryAction&&!await gate('check'))return json(401,{error:'authentication',ref});
+   if(b.action==='status')return json(200,{adminSessionGate:adminSessionGateEnabled&&privileged,admin:access?.admin===true&&user.aal==='aal2',roles:user.aal==='aal2'?(access?.roles??[]):[],mfaRequired:(access?.admin===true||(access?.roles?.length??0)>0)&&user.aal!=='aal2',eligible:access?.eligible===true,aiEnabled:enabled&&access?.eligible===true&&access?.generationEnabled===true});
    if(b.action==='gap_submit'){
     if(!(access?.eligible===true||access?.admin===true&&user.aal==='aal2')||b.consent!==true||!topicById(b.topic)||!['missing','claimed'].includes(b.reason)||b.reason==='missing'&&b.topic==='outro')return json(403,{error:'forbidden',ref});
     return json(200,{data:await store.gap('submit',{topic:b.topic,reason:b.reason})});
