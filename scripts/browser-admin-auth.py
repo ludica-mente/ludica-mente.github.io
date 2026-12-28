@@ -155,6 +155,15 @@ with tempfile.TemporaryDirectory() as temp:
                 page.locator('.ludi-console-search-results').get_by_role('button',name='Diagnóstico e problemas').click()
                 expect(page.locator('#admin-preview-section')).to_contain_text('Diagnóstico e problemas')
                 if not menu.is_visible(): page.get_by_role('button',name='Voltar aos módulos',exact=True).click()
+                # A pending navigation frame must not steal focus from the next interaction.
+                # On desktop the menu stays mounted; simulate the two rapid actions in one tick.
+                if viewport['width']>1100:
+                    page.evaluate("""async()=>{const nav=document.querySelector('.admin-preview-menu');
+                      const input=nav.querySelector('input[type=search]');
+                      const button=nav.querySelector('[data-admin-section=\"10\"]');
+                      button.focus();button.click();input.focus();
+                      await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+                      if(document.activeElement!==input)throw Error('Navigation stole focus from search');}""")
                 menu.get_by_role('searchbox',name='Buscar uma área').fill('diagnostico')
                 expect(menu.get_by_role('button',name='Diagnóstico e problemas',exact=True)).to_be_visible()
                 search=menu.get_by_role('searchbox',name='Buscar uma área')
