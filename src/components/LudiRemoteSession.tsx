@@ -1,24 +1,30 @@
 import React,{createContext,useContext,useEffect,useState} from 'react';
-import {requestRecovery,completeAuthCode,remoteConfigured,signedIn,signIn,logout,signOut,subscribeRemote,remoteStatus,listTotpFactors,enrollTotp,verifyTotp,type RemoteStatus} from '../utils/ludiRemote';
+import {requestRecovery,completeAuthCode,remoteConfigured,signedIn,signIn,logout,subscribeRemote,remoteStatus,listTotpFactors,enrollTotp,verifyTotp,adminTabPersistenceEnabled,restoreRemoteSession,recordRemoteActivity,enforceRemoteIdle,type RemoteStatus} from '../utils/ludiRemote';
 function useRemoteSessionState(){
- const [authenticated,setAuthenticated]=useState(signedIn);const [revision,setRevision]=useState(0);
+ const [authenticated,setAuthenticated]=useState(signedIn);const [revision,setRevision]=useState(0);const [restoring,setRestoring]=useState(adminTabPersistenceEnabled);
  const [access,setAccess]=useState<RemoteStatus|null>(null);
  const [error,setError]=useState(false);
  const refresh=()=>{setAccess(null);setError(false);setAuthenticated(signedIn());setRevision(n=>n+1);};
  useEffect(()=>subscribeRemote(refresh),[]);
+ useEffect(()=>{let mounted=true;if(adminTabPersistenceEnabled)void restoreRemoteSession().finally(()=>{if(mounted)setRestoring(false);});return()=>{mounted=false;};},[]);
  useEffect(()=>{let active=true;if(authenticated)void remoteStatus().then(a=>{if(active)setAccess(a);}).catch(()=>{if(active){setAccess(null);setError(true);}});return()=>{active=false;};},[authenticated,revision]);
- useEffect(()=>{if(!authenticated)return;const id=window.setInterval(()=>{if(!signedIn())signOut();},1000);return()=>window.clearInterval(id);},[authenticated]);
- return {authenticated:authenticated&&signedIn(),access,error,retry:refresh};
+ useEffect(()=>{if(!authenticated)return;const id=window.setInterval(enforceRemoteIdle,1000);
+ const activity=(event:Event)=>{if(event.isTrusted&&document.visibilityState==='visible'&&location.hash.split(/[/?]/)[0]==='#admin')recordRemoteActivity();};
+ const visibility=()=>{enforceRemoteIdle();if(document.visibilityState==='visible'&&signedIn())refresh();};
+ const kinds=['pointerdown','keydown','touchstart','wheel'];kinds.forEach(k=>window.addEventListener(k,activity,{passive:true}));document.addEventListener('visibilitychange',visibility);
+ return()=>{window.clearInterval(id);kinds.forEach(k=>window.removeEventListener(k,activity));document.removeEventListener('visibilitychange',visibility);};},[authenticated]);
+ return {authenticated:authenticated&&signedIn(),restoring,access,error,retry:refresh};
 }
 const RemoteSessionContext=createContext<ReturnType<typeof useRemoteSessionState>|null>(null);
 export function RemoteSessionProvider({children}:{children:React.ReactNode}){const session=useRemoteSessionState();return <RemoteSessionContext.Provider value={session}>{children}</RemoteSessionContext.Provider>;}
 export function useRemoteSession(){const session=useContext(RemoteSessionContext);if(!session)throw Error('Sessão indisponível.');return session;}
 export function LudiRemoteSession(){return <LudiRemoteSessionView session={useRemoteSession()}/>;}
 export function LudiRemoteSessionView({session,restricted=false}:{session:ReturnType<typeof useRemoteSession>;restricted?:boolean}){
- const {authenticated,access,error,retry}=session;const [busy,setBusy]=useState(false);const [message,setMessage]=useState('');
+ const {authenticated,restoring,access,error,retry}=session;const [busy,setBusy]=useState(false);const [message,setMessage]=useState('');
  if(!remoteConfigured)return <p role="status">Servidor ainda não configurado. Nenhuma credencial será solicitada.</p>;
+ if(restoring)return <p role="status" aria-busy="true">Validando a sessão desta aba…</p>;
  if(authenticated)return <div className="admin-session-state"><p role="status">{error?'Não foi possível verificar as permissões.':!access?'Verificando permissões…':restricted&&!access.admin&&!access.mfaRequired&&!access.roles?.length?'Esta conta não possui autorização administrativa.':'Sessão autenticada.'}</p>{error&&<button className="btn" type="button" onClick={retry}>Tentar novamente</button>}{access?.mfaRequired&&<TotpStep/>}<button className="btn ghost" type="button" onClick={()=>void logout()}>Sair da sessão</button></div>;
- return <><form className="ludi-remote-form" onSubmit={async e=>{e.preventDefault();const form=e.currentTarget;const data=new FormData(form);setBusy(true);setMessage('');try{await signIn(String(data.get('email')),String(data.get('password')),restricted);form.reset();}catch{setMessage('Não foi possível autenticar. Confira sua conta.');}finally{form.reset();setBusy(false);}}}><label>E-mail<input name="email" type="email" autoComplete="username" placeholder="nome@exemplo.com" required maxLength={254}/></label><label>Senha<input name="password" type="password" autoComplete="current-password" placeholder="Digite sua senha" required maxLength={256}/></label><button className="btn" disabled={busy} type="submit">{busy?'Entrando…':'Entrar'}</button><p role="status">{message}</p><small>Sessão apenas em memória; fechar ou recarregar exige novo acesso. Acesso por convite.</small></form><AuthCodeForm/></>;
+ return <><form className="ludi-remote-form" onSubmit={async e=>{e.preventDefault();const form=e.currentTarget;const data=new FormData(form);setBusy(true);setMessage('');try{await signIn(String(data.get('email')),String(data.get('password')),restricted);form.reset();}catch{setMessage('Não foi possível autenticar. Confira sua conta.');}finally{form.reset();setBusy(false);}}}><label>E-mail<input name="email" type="email" autoComplete="username" placeholder="nome@exemplo.com" required maxLength={254}/></label><label>Senha<input name="password" type="password" autoComplete="current-password" placeholder="Digite sua senha" required maxLength={256}/></label><button className="btn" disabled={busy} type="submit">{busy?'Entrando…':'Entrar'}</button><p role="status">{message}</p><small>{adminTabPersistenceEnabled?'Sessão administrativa nesta aba, se disponível, com bloqueio após 30 minutos de inatividade ou expiração do acesso. Sem renovação automática.':'Sessão apenas em memória; fechar ou recarregar exige novo acesso. Bloqueio após 30 minutos de inatividade.'} Acesso por convite.</small></form><AuthCodeForm/></>;
 }
 
 function TotpStep(){

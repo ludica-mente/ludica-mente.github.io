@@ -14,7 +14,7 @@ export function createSupabaseRuntime({url,publicKey,serviceKey,masterKey,fetche
   // Auth validates this exact token before its claims are read. Never trust user_metadata.
   const claims=JSON.parse(Buffer.from(token.split('.')[1],'base64url').toString('utf8'));
   if(claims.sub!==user.id||claims.role!=='authenticated'||!Number.isFinite(claims.exp)||claims.exp*1000<=Date.now())return null;
-  return {id:user.id,aal:claims.aal==='aal2'?'aal2':'aal1'};
+  return {id:user.id,aal:claims.aal==='aal2'?'aal2':'aal1',sessionId:claims.session_id,issuedAt:claims.iat,expiresAt:claims.exp};
  }catch{return null;}};
  const serverHeaders={apikey:serviceKey,...(serviceKey.startsWith('sb_secret_')?{}:{Authorization:'Bearer '+serviceKey})};
  const rpc=(action,actor,payload={})=>call('/rest/v1/rpc/ludi_server_rpc',{apikey:serviceKey,...(serviceKey.startsWith('sb_secret_')?{}:{Authorization:'Bearer '+serviceKey})},{p_action:action,p_actor:actor,p_data:payload});
@@ -49,6 +49,7 @@ export function createSupabaseRuntime({url,publicKey,serviceKey,masterKey,fetche
   };
  }
  const gatewayFor=store=>({store,retrieveApproved:q=>store.retrieve(q),estimateTokens:async({provider})=>provider.verifiedReservationTokens??0,openSecret:r=>store.openSecret(r),approvedEndpoints:[]});
+ const adminSessionGate=(user,action)=>call('/rest/v1/rpc/ludi_admin_session_gate',serverHeaders,{p_actor:user.id,p_session:user.sessionId,p_issued_at:user.issuedAt,p_expires_at:user.expiresAt,p_action:action});
  const publicVideoCatalog=()=>call('/rest/v1/rpc/ludi_video_catalog',serverHeaders,{});
- return {authenticate,storeFor,gatewayFor,publicVideoCatalog};
+ return {authenticate,storeFor,gatewayFor,publicVideoCatalog,adminSessionGate};
 }
