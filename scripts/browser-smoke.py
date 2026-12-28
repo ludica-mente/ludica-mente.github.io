@@ -25,7 +25,7 @@ with tempfile.TemporaryDirectory() as temp:
                 page=context.new_page()
                 def intercept(route):
                     req=route.request
-                    if req.url=='https://www.youtube-nocookie.com/embed/VdUScBtsk8M?autoplay=0':
+                    if req.url=='https://www.youtube-nocookie.com/embed/VdUScBtsk8M?autoplay=1':
                         youtube_requests.append(req.url); return route.fulfill(status=200,content_type='text/html',body='<title>Presentation player fixture</title><p id=fixture-player>Player fixture</p>')
                     if req.url.startswith(base) and req.method in ('GET','HEAD') and '/api/' not in req.url:
                         route.continue_()
@@ -60,8 +60,9 @@ with tempfile.TemporaryDirectory() as temp:
                 poster_box=poster.bounding_box(); assert abs(poster_box['width']/poster_box['height']-16/9)<.02
                 poster.focus();poster.press('Enter')
                 frame=video.locator('iframe');expect(frame).to_be_visible()
-                expect(frame).to_have_attribute('src','https://www.youtube-nocookie.com/embed/VdUScBtsk8M?autoplay=0')
+                expect(frame).to_have_attribute('src','https://www.youtube-nocookie.com/embed/VdUScBtsk8M?autoplay=1')
                 assert frame.get_attribute('allowfullscreen') is not None
+                assert 'autoplay' in frame.get_attribute('allow').split('; ')
                 box=frame.bounding_box(); assert abs(box['width']/box['height']-16/9)<.02 and box['width']>240,box
                 assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+2')
                 expect(video.get_by_role('button',name='Fechar vídeo')).to_be_focused()
