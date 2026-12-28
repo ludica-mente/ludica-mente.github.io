@@ -6,6 +6,7 @@ import { SOBRE_PADRAO } from '../data/portalData';
 import { SiteConfigData } from '../services/preview';
 import { BrotinhoMascot } from './BrotinhoMascot';
 import { PortalIcon, SectionIcon } from './PortalIcon';
+import { PublicVideoFrame } from './PublicVideoFrame';
 
 interface SobrePageProps {
   config: SiteConfigData | null;
@@ -13,6 +14,9 @@ interface SobrePageProps {
 
 export const SobrePage: React.FC<SobrePageProps> = ({ config }) => {
   const tx=useText();const {locale}=usePortal();
+  const [videoOpen,setVideoOpen]=React.useState(false);
+  const [online,setOnline]=React.useState(()=>navigator.onLine);
+  React.useEffect(()=>{const sync=()=>{const available=navigator.onLine;setOnline(available);if(!available)setVideoOpen(false);};window.addEventListener('online',sync);window.addEventListener('offline',sync);return()=>{window.removeEventListener('online',sync);window.removeEventListener('offline',sync);};},[]);
   const getField = (k: keyof typeof SOBRE_PADRAO) => {
     const val = config?.[k];
     return val && val.trim() ? val.trim() : SOBRE_PADRAO[k];
@@ -50,10 +54,25 @@ export const SobrePage: React.FC<SobrePageProps> = ({ config }) => {
       </div>
 
       <PageGuide steps={[
+        {id:"ludi-story-video-title",icon:"video",label:["Assistir à história do projeto","Watch the project story","Ver la historia del proyecto"]},
         {id:"team-heading",icon:"people",label:["Conhecer a equipe","Meet the team","Conocer al equipo"]},
         {id:"team-story-title",icon:"book",label:["Ler a história do projeto","Read the project's story","Leer la historia del proyecto"]},
         {id:"ludi-contact-heading",icon:"chat",label:["Encontrar contatos e redes sociais","Find contact details and social media","Encontrar contactos y redes sociales"]},
       ]}/>
+
+      <section className="inner-panel ludi-story-video" lang={locale} aria-labelledby="ludi-story-video-title">
+        <h2 id="ludi-story-video-title" tabIndex={-1}><PortalIcon name="video"/> {tx(["Conheça a história do Ludicamente","Discover Ludicamente's story","Conoce la historia de Ludicamente"])}</h2>
+        <p>{tx(["Vídeo narrado de apresentação do projeto, publicado pela Prefeitura Municipal de Nova Bandeirantes.","Narrated project introduction published by the Municipality of Nova Bandeirantes.","Video narrado de presentación del proyecto, publicado por la Municipalidad de Nova Bandeirantes."])}</p>
+        <p id="ludi-story-video-notice" className="sub" role="status">{online?tx(["O player é carregado do YouTube somente quando você autoriza. Para assistir, é necessária conexão com a internet.","The YouTube player loads only when you authorize it. Internet access is required to watch.","El reproductor de YouTube se carga solo cuando lo autorizas. Se necesita internet para verlo."]):tx(["Você está offline. O vídeo não está disponível sem internet, mas os textos desta página continuam acessíveis.","You are offline. The video needs internet; this page's text remains available.","Estás sin conexión. El video necesita internet, pero los textos de esta página siguen accesibles."])}</p>
+        <div className="ludi-story-video-actions">
+          <button type="button" className="btn" aria-expanded={videoOpen&&online} aria-controls="ludi-story-video-player" aria-describedby="ludi-story-video-notice" disabled={!online} onClick={()=>setVideoOpen(v=>!v)}><PortalIcon name={videoOpen?'close':'video'}/>{videoOpen?tx(["Fechar vídeo","Close video","Cerrar video"]):tx(["Carregar vídeo aqui","Load video here","Cargar video aquí"])}</button>
+          <a className="btn ghost" href="https://www.youtube.com/watch?v=VdUScBtsk8M" target="_blank" rel="noopener noreferrer">{tx(["Abrir no YouTube","Open on YouTube","Abrir en YouTube"])} <span aria-hidden="true">↗</span></a>
+        </div>
+        <div id="ludi-story-video-player" className="ludi-story-video-stage">
+          {videoOpen&&online?<PublicVideoFrame url="https://www.youtube-nocookie.com/embed/VdUScBtsk8M?autoplay=0" title={tx(["Apresentação narrada do Ludicamente","Narrated introduction to Ludicamente","Presentación narrada de Ludicamente"])}/>:<div className="ludi-story-video-placeholder"><img src={`${import.meta.env.BASE_URL}ludi-face.webp`} alt="" width={100} height={100} loading="lazy"/><strong>{tx(["Orientação parental digital","Digital parenting guidance","Orientación parental digital"])}</strong><span>{tx(["Uma história de acolhimento e inclusão","A story of care and inclusion","Una historia de acogida e inclusión"])}</span></div>}
+        </div>
+        <p className="sub">{tx(["Use os controles do player para reproduzir, pausar ou abrir em tela cheia.","Use the player's controls to play, pause or switch to full screen.","Usa los controles del reproductor para reproducir, pausar o abrir en pantalla completa."])}</p>
+      </section>
 
       <section className="inner-panel" lang={locale} aria-labelledby="team-heading">
         <h2 id="team-heading" tabIndex={-1}>{tx(["Pessoas que fazem o Ludicamente","People behind Ludicamente","Personas detrás de Ludicamente"])}</h2>
