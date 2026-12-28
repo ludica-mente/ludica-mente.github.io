@@ -62,9 +62,14 @@ export function AdminWorkspace(){
  const [active,setActive]=useState(0),[selected,setSelected]=useState(''),[detailOpen,setDetailOpen]=useState(false),[query,setQuery]=useState(''),[collapsed,setCollapsed]=useState(false);
  const sectionHeading=useRef<HTMLHeadingElement>(null),menuHeading=useRef<HTMLHeadingElement>(null),menuRef=useRef<HTMLElement>(null),paneHeading=useRef<HTMLDivElement>(null);
  const available=panesFor(active).filter(permitted),current=available.find(p=>p.id===selected)||available[0];
- const openSection=(i:number,pane='')=>{if(!panesFor(i).some(permitted))return;setActive(i);setSelected(pane);setDetailOpen(true);setQuery('');requestAnimationFrame(()=>revealAdminView(sectionHeading.current));};
- const backToMenu=()=>{setDetailOpen(false);requestAnimationFrame(()=>revealAdminView(menuRef.current?.querySelector<HTMLElement>('[data-admin-section="'+active+'"]')||menuHeading.current));};
- const openPane=(id:string)=>{setSelected(id);requestAnimationFrame(()=>revealAdminView(paneHeading.current));};
+ // Move focus after the view commits, but never steal focus from an interaction
+ // that occurred while the animation frame was pending (including search typing).
+ const revealFrame=useRef<number|null>(null);
+ useEffect(()=>()=>{if(revealFrame.current!==null)cancelAnimationFrame(revealFrame.current);},[]);
+ const scheduleReveal=(target:()=>HTMLElement|null)=>{const previous=document.activeElement;if(revealFrame.current!==null)cancelAnimationFrame(revealFrame.current);revealFrame.current=requestAnimationFrame(()=>{revealFrame.current=null;const focused=document.activeElement;if(focused&&focused!==previous&&focused!==document.body&&focused!==document.documentElement)return;revealAdminView(target());});};
+ const openSection=(i:number,pane='')=>{if(!panesFor(i).some(permitted))return;setActive(i);setSelected(pane);setDetailOpen(true);setQuery('');scheduleReveal(()=>sectionHeading.current);};
+ const backToMenu=()=>{setDetailOpen(false);scheduleReveal(()=>menuRef.current?.querySelector<HTMLElement>('[data-admin-section="'+active+'"]')||menuHeading.current);};
+ const openPane=(id:string)=>{setSelected(id);scheduleReveal(()=>paneHeading.current);};
  const [catalogQuery,setCatalogQuery]=useState(''),[catalogKind,setCatalogKind]=useState('todos');
  const catalog=useMemo(()=>buildKnowledgeCatalog(),[]);
  const visibleCatalog=catalog.filter(d=>(catalogKind==='todos'||d.kind===catalogKind)&&normalize([d.title,d.area,d.kind].join(' ')).includes(normalize(catalogQuery)));
