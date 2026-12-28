@@ -1,5 +1,7 @@
 # Ludicamente – Orientação Parental | V0.6.0
 
+**Licença do software:** [AGPL-3.0-only](LICENSE). Consulte [escopo, direitos de terceiros e orientações para contribuições](LICENSING.md).
+
 **Prévia técnica de desenvolvimento, não homologada para produção.** Base: ZIP V0.0, preservado separadamente. Referência de desenvolvimento: Relatório Mestre RM 1.0 e Kanban Ludicamente. A identidade visual definitiva e as funcionalidades faltantes serão implementadas nas próximas versões.
 
 ## Executar em ambiente de desenvolvimento
