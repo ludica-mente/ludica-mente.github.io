@@ -1,6 +1,6 @@
 // Public build configuration only. Never accept a service-role or secret key.
 import {totpQrImage} from './totpQr';
-import {browserTabVault,purgeBrowserTabSession,boundedTokenExpiry,idleValid,sessionClaimId,validAdminTabSession,type AdminTabSession} from './adminTabSession';
+import {browserTabVault,purgeBrowserTabSession,boundedTokenExpiry,activeRemoteSession,sessionClaimId,validAdminTabSession,type AdminTabSession} from './adminTabSession';
 type Session=AdminTabSession;
 export type RemoteStatus={admin:boolean;eligible:boolean;aiEnabled:boolean;mfaRequired:boolean;roles?:string[];adminSessionGate?:boolean};
 const url=String(import.meta.env.VITE_LUDI_SUPABASE_URL||'').replace(/\/$/,'');
@@ -9,13 +9,13 @@ export const remoteConfigured=/^https:\/\/[a-z0-9]+\.supabase\.co$/.test(url)&&/
 export const adminTabPersistenceEnabled=remoteConfigured&&String(import.meta.env.VITE_LUDI_ADMIN_TAB_SESSION||'')==='true';
 const vault=adminTabPersistenceEnabled?browserTabVault(url):null;
 if(remoteConfigured&&!adminTabPersistenceEnabled)purgeBrowserTabSession(url);
-let persistAuthorized=false,gateVerified=false,lastSaved=0,lastTouch=0;
+let persistAuthorized=false,gateVerified=false,idleRequired=false,lastSaved=0,lastTouch=0;
 let session:Session|null=null;
 let sessionVersion=0;
 let sessionRequests=new AbortController();
 function changeSession(next:Session|null,restored=false){
  const previous=sessionRequests;
- sessionVersion++;sessionRequests=new AbortController();session=next;primedFactors=null;persistAuthorized=restored;gateVerified=restored;lastSaved=0;lastTouch=0;
+ sessionVersion++;sessionRequests=new AbortController();session=next;primedFactors=null;persistAuthorized=restored;gateVerified=restored;idleRequired=restored;lastSaved=0;lastTouch=0;
  if(!restored)vault?.clear();
  previous.abort();notify();
 }
@@ -26,17 +26,17 @@ let primedFactors:{token:string;expires:number;promise:Promise<TotpFactor[]>}|nu
 const listeners=new Set<()=>void>();
 const notify=()=>listeners.forEach(fn=>fn());
 export const subscribeRemote=(fn:()=>void)=>{listeners.add(fn);return()=>{listeners.delete(fn);};};
-export const signedIn=()=>!!session&&idleValid(session);
+export const signedIn=()=>activeRemoteSession(session,idleRequired);
 const broadcast=typeof window!=='undefined'&&typeof BroadcastChannel!=='undefined'?new BroadcastChannel('ludi-session-revoke:'+url):null;
 if(broadcast)broadcast.onmessage=e=>{const id=session?sessionClaimId(session.token):null;if(id&&e.data?.type==='logout'&&e.data?.id===id)changeSession(null);};
 export function signOut(){const id=session?sessionClaimId(session.token):null;changeSession(null);if(id)broadcast?.postMessage({type:'logout',id});}
 function touchServer(version:number){if(version!==sessionVersion||!gateVerified||!signedIn())return;lastTouch=Date.now();void remoteAction('session_touch').catch(()=>{/* 401 clears access; other failures never extend server deadline. */});}
-export function recordRemoteActivity(){if(!session)return;if(!signedIn()){void logout();return;}session.lastActivity=Date.now();
+export function recordRemoteActivity(){if(!session||!idleRequired)return;if(!signedIn()){void logout();return;}session.lastActivity=Date.now();
  if(persistAuthorized&&vault&&session.lastActivity-lastSaved>=1000){lastSaved=session.lastActivity;void vault.save(session);}
  if(gateVerified&&session.lastActivity-lastTouch>=5000)touchServer(sessionVersion);
 }
 export function enforceRemoteIdle(){if(session&&!signedIn())void logout();}
-function freshSession(token:string,expiresIn:number):Session{const now=Date.now();return {token,expires:boundedTokenExpiry(token,expiresIn,now),lastActivity:now};}
+function freshSession(token:string,expiresIn:number):Session{const now=Date.now();return {token,expires:now+Math.min(expiresIn,3600)*1000,lastActivity:now};}
 async function request(path:string,body:unknown,token?:string,method='POST',signal?:AbortSignal){
  if(!remoteConfigured)throw Error('Serviço não configurado.');
  const bound=!!token&&session?.token===token;
@@ -71,6 +71,9 @@ export async function remoteStatus(){
  try{
   const r=await remoteAction<RemoteStatus>('status');requireCurrent(version);
   gateVerified=r?.adminSessionGate===true&&r.mfaRequired===false&&(r.admin===true||(r.roles?.length??0)>0);
+  // Only a confirmed, enabled server gate changes the legacy session policy.
+  idleRequired=gateVerified;
+  if(session&&idleRequired){session.expires=Math.min(session.expires,boundedTokenExpiry(session.token,3600));if(!signedIn()){void logout();throw Error('Sessão expirada.');}}
   if(session&&vault){
    if(gateVerified&&r.admin===true&&validAdminTabSession(session)){
     persistAuthorized=true;lastSaved=session.lastActivity;

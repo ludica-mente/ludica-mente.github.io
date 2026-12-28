@@ -67,7 +67,8 @@ export function createLudiHandler({origins,authenticate,storeFor,masterKey,gatew
    const b=await readJson(req).catch(()=>null);
    if(!b||(!actions.has(b.action)&&!Object.hasOwn(operations,b.action)))return json(400,{error:'invalid_request',ref});
    if(b.action==='session_touch'||b.action==='session_end'){if(!adminSessionGateEnabled||!privileged||!await gate(b.action==='session_touch'?'touch':'end'))return json(401,{error:'authentication',ref});return json(200,{data:{ok:true}});}
-   if(privileged&&!await gate('check'))return json(401,{error:'authentication',ref});
+   const ordinaryAction=b.action==='ask'||(b.action==='gap_submit'&&access?.eligible===true);
+   if(privileged&&!ordinaryAction&&!await gate('check'))return json(401,{error:'authentication',ref});
    if(b.action==='status')return json(200,{adminSessionGate:adminSessionGateEnabled&&privileged,admin:access?.admin===true&&user.aal==='aal2',roles:user.aal==='aal2'?(access?.roles??[]):[],mfaRequired:(access?.admin===true||(access?.roles?.length??0)>0)&&user.aal!=='aal2',eligible:access?.eligible===true,aiEnabled:enabled&&access?.eligible===true&&access?.generationEnabled===true});
    if(b.action==='gap_submit'){
     if(!(access?.eligible===true||access?.admin===true&&user.aal==='aal2')||b.consent!==true||!topicById(b.topic)||!['missing','claimed'].includes(b.reason)||b.reason==='missing'&&b.topic==='outro')return json(403,{error:'forbidden',ref});

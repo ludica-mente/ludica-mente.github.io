@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {ADMIN_IDLE_MS,boundedTokenExpiry,createTabSessionVault,idleValid,validAdminTabSession,type TabKeyStore} from './adminTabSession';
+import {ADMIN_IDLE_MS,boundedTokenExpiry,activeRemoteSession,createTabSessionVault,idleValid,validAdminTabSession,type TabKeyStore} from './adminTabSession';
 const start=1_800_000_000_000;
 function jwt(aal='aal2',exp=(start/1000)+3600){return btoa('{"alg":"HS256"}').replace(/=+$/,'')+'.'+btoa(JSON.stringify({aal,exp,iat:start/1000,role:'authenticated',sub:'11111111-1111-4111-8111-111111111111',session_id:'22222222-2222-4222-8222-222222222222'})).replace(/=+$/,'')+'.syntheticSignature';}
 const session={token:jwt(),expires:start+3600000,lastActivity:start};
@@ -36,4 +36,16 @@ test('logout while encryption is in-flight cannot recreate saved token',async()=
  const f=fixture();let release!:()=>void;const gate=new Promise<void>(r=>release=r);
  const vault=createTabSessionVault({namespace:'race',storage:f.storage,keys:{...f.keys,put:async r=>{await gate;await f.keys.put(r);}},cryptoApi:crypto,clock:()=>start});
  const pending=vault.save(session);await new Promise(r=>setTimeout(r,10));vault.clear();release();assert.equal(await pending,false);assert.equal(f.data.size,0);assert.equal(f.records.size,0);
+});
+
+test('ordinary and flag-off sessions keep their existing lifetime; only verified admin gate enforces idle',()=>{
+ const common={...session,token:jwt('aal1')};
+ assert.equal(activeRemoteSession(common,false,start+ADMIN_IDLE_MS+1000),true);
+ assert.equal(activeRemoteSession(common,false,start+3600000-1),true);
+ assert.equal(activeRemoteSession(common,false,start+3600000),false);
+ assert.equal(activeRemoteSession(session,false,start+ADMIN_IDLE_MS),true);
+ assert.equal(activeRemoteSession(session,true,start+ADMIN_IDLE_MS-1000),true);
+ assert.equal(activeRemoteSession(session,true,start+ADMIN_IDLE_MS),false);
+ assert.equal(activeRemoteSession({...session,lastActivity:start+1500000},true,start+ADMIN_IDLE_MS+1000),true);
+ assert.equal(activeRemoteSession(null,true,start),false);
 });

@@ -17,7 +17,7 @@ with tempfile.TemporaryDirectory() as temp:
    browser=p.chromium.launch(headless=True,executable_path=os.environ.get('CHROMIUM_EXECUTABLE') or None,args=['--no-sandbox'])
    for viewport in [{'width':1280,'height':800},{'width':390,'height':844}]:
     context=browser.new_context(viewport=viewport,service_workers='block')
-    state={'gate':True,'valid':True,'login_calls':0,'touch':0,'end':0,'logout':0,'token':None}
+    state={'gate':True,'admin':True,'valid':True,'login_calls':0,'touch':0,'end':0,'logout':0,'token':None}
     def intercept(route):
      req=route.request
      if req.url.startswith(base):route.continue_();return
@@ -33,7 +33,7 @@ with tempfile.TemporaryDirectory() as temp:
       body=req.post_data_json or {};a=body.get('action')
       if not state['valid']:
        route.fulfill(status=401,headers=headers,json={'error':'authentication'});return
-      if a=='status':data={'admin':True,'mfaRequired':False,'adminSessionGate':state['gate'],'roles':[],'eligible':False,'aiEnabled':False}
+      if a=='status':data={'admin':state['admin'],'mfaRequired':False,'adminSessionGate':state['gate'] and state['admin'],'roles':[],'eligible':not state['admin'],'aiEnabled':False}
       elif a=='session_touch':state['touch']+=1;data={'data':{'ok':True}}
       elif a=='session_end':state['end']+=1;data={'data':{'ok':True}}
       elif a=='providers':data={'data':{'providers':[],'groups':[]}}
@@ -71,8 +71,13 @@ with tempfile.TemporaryDirectory() as temp:
     state['valid']=True;login();assert has_envelope()
     page.get_by_role('button',name='Sair da sessão',exact=True).click();expect(gate.locator('input[name=email]').first).to_be_visible(timeout=10000);assert not has_envelope()
     page.reload();expect(gate.locator('input[name=email]').first).to_be_visible(timeout=10000)
-    state['gate']=False;login();assert not has_envelope();page.reload();expect(gate.locator('input[name=email]').first).to_be_visible(timeout=10000)
-    print(json.dumps({'viewport':viewport,'reload_deploy':True,'idle':True,'invalid':True,'logout':True,'gate_disabled_memory_only':True,'touch_calls':state['touch'],'end_calls':state['end'],'logout_calls':state['logout'],'real_api_calls':0}),flush=True)
+    state['gate']=False;login();assert not has_envelope();page.clock.install();page.clock.fast_forward(1860000);expect(gate).to_have_count(0);assert not has_envelope();page.reload();expect(gate.locator('input[name=email]').first).to_be_visible(timeout=10000)
+    # An ordinary account is not admitted to admin, but its authenticated session keeps its legacy expiry.
+    context.close();context=browser.new_context(viewport=viewport,service_workers='block');context.route('**/*',intercept);page=context.new_page();page.goto(base+'#admin');gate=page.locator('.admin-login');state['admin']=False;state['gate']=True
+    gate.locator('input[name=email]').first.fill('ordinary@example.invalid');gate.locator('input[name=password]').first.fill('fixture-only-password');gate.get_by_role('button',name='Entrar',exact=True).click()
+    expect(page.get_by_role('button',name='Sair da sessão',exact=True)).to_be_visible(timeout=10000);assert not has_envelope();before=state['touch'];page.clock.install();page.clock.fast_forward(1860000);expect(page.get_by_role('button',name='Sair da sessão',exact=True)).to_be_visible();assert state['touch']==before;assert not has_envelope()
+    page.get_by_role('button',name='Sair da sessão',exact=True).click();expect(gate.locator('input[name=email]').first).to_be_visible(timeout=10000)
+    print(json.dumps({'viewport':viewport,'reload_deploy':True,'idle':True,'invalid':True,'logout':True,'gate_disabled_memory_only':True,'ordinary_31min':True,'touch_calls':state['touch'],'end_calls':state['end'],'logout_calls':state['logout'],'real_api_calls':0}),flush=True)
     context.close()
    browser.close()
  finally:server.shutdown()

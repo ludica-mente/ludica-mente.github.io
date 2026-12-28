@@ -16,6 +16,11 @@ export const sessionClaimId=(jwt:string)=>{const c=claim(jwt);return uuid(c?.ses
 export function idleValid(s:{expires:number;lastActivity:number},now=Date.now()){
  return Number.isSafeInteger(now)&&Number.isSafeInteger(s?.expires)&&Number.isSafeInteger(s?.lastActivity)&&s.lastActivity<=now&&s.expires>now&&now-s.lastActivity<ADMIN_IDLE_MS;
 }
+// Ordinary users retain the existing absolute access-token lifetime. The 30-minute
+// administrative idle policy is opt-in solely after server verification.
+export function activeRemoteSession(s:AdminTabSession|null,administrativeIdle:boolean,now=Date.now()){
+ return !!s&&(administrativeIdle?idleValid(s,now):now<s.expires);
+}
 // Client reads claims only to RESTRICT persistence. The server separately
 // validates signatures, account membership, permissions and MFA on every request.
 export function validAdminTabSession(s:AdminTabSession,now=Date.now()){
