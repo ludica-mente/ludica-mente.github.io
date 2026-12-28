@@ -157,7 +157,13 @@ with tempfile.TemporaryDirectory() as temp:
                 if not menu.is_visible(): page.get_by_role('button',name='Voltar aos módulos',exact=True).click()
                 menu.get_by_role('searchbox',name='Buscar uma área').fill('diagnostico')
                 expect(menu.get_by_role('button',name='Diagnóstico e problemas',exact=True)).to_be_visible()
-                menu.get_by_role('searchbox',name='Buscar uma área').fill('')
+                search=menu.get_by_role('searchbox',name='Buscar uma área')
+                # Exercise real keyboard clearing across Chromium versions; an empty
+                # fill can leave React's controlled search value unchanged.
+                search.press('Control+a')
+                search.press('Backspace')
+                expect(search).to_have_value('')
+                expect(menu.get_by_role('button',name='Biblioteca e conteúdos',exact=True)).to_be_visible()
                 menu.get_by_role('button',name='Biblioteca e conteúdos',exact=True).click()
                 expect(page.locator('#admin-preview-section')).to_have_text('Biblioteca e conteúdos')
                 expect(page.locator('.admin-module-folders')).to_be_visible()
