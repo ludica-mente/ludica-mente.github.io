@@ -1,4 +1,4 @@
-import React,{useMemo,useRef,useState} from 'react';
+import React,{useEffect,useMemo,useRef,useState} from 'react';
 import {PortalIcon,type PortalIconName} from './PortalIcon';
 import {revealAdminView} from './admin/navigation';
 import {ModuleScreen} from './admin/ModuleScreen';
@@ -17,6 +17,7 @@ import {FERRAMENTAS,SECOES_FAM,ARTIGOS,ESTUDOS_BASE,CARTILHAS} from '../data/por
 import {OFFLINE_MEDIA,approvedOfflineMedia} from '../data/offlineMedia';
 import {loadPack,savedPack,packMode} from '../utils/offlinePack';
 import {approvedPdfRecords} from '../utils/pdfLibrary';
+import {subscribeUpdates,updateState,currentRelease} from '../utils/pwaUpdates';
 import {PDF_CATALOG} from '../data/pdfCatalog';
 const sections: {title:string;icon:PortalIconName;description:string;items:string[]}[] = [
  {title:'Visão geral',icon:'dashboard',description:'Acompanhe a plataforma, o acervo e os serviços.',items:['Acervo educativo','Estado das integrações','Publicações e revisão','Ações rápidas']},
@@ -53,6 +54,7 @@ function panesFor(section:number):Pane[]{
 const normalize=(s:string)=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
 export function AdminWorkspace(){
  const {access}=useRemoteSession();
+ const [update,setUpdate]=useState(updateState);useEffect(()=>subscribeUpdates(setUpdate),[]);
  const permitted=(p:Pane)=>p.role==='any'||access?.admin===true||(access?.roles||[]).includes(p.role);
  const allowedSections=sections.map((s,i)=>({s,i})).filter(({i})=>panesFor(i).some(permitted));
  const [active,setActive]=useState(0),[selected,setSelected]=useState(''),[detailOpen,setDetailOpen]=useState(false),[query,setQuery]=useState('');
@@ -70,23 +72,24 @@ export function AdminWorkspace(){
  const matchedSections=allowedSections.filter(({s,i})=>normalize([s.title,...s.items,...panesFor(i).filter(permitted).map(p=>p.title)].join(' ')).includes(normalize(query)));
 
  return <section className="admin-preview inner-hub" lang="pt-BR" aria-labelledby="admin-preview-title">
-  <div className="inner-panel admin-preview-head"><img src={`${import.meta.env.BASE_URL}${import.meta.env.DEV ? "ludi-face.webp" : "pwa-icon-192.png"}`} alt="" width={64} height={64}/><div><span className="admin-kicker">PAINEL DE GESTÃO</span><h1 id="admin-preview-title">Administração do Ludicamente</h1><p role="status">Acesso autorizado · segundo fator confirmado</p></div><button className="btn ghost admin-logout" type="button" onClick={()=>void logout()}>Sair da sessão</button></div>
+  <div className="inner-panel admin-preview-head"><img src={`${import.meta.env.BASE_URL}${import.meta.env.DEV ? "ludi-face.webp" : "pwa-icon-192.png"}`} alt="" width={64} height={64}/><div><span className="admin-kicker">LUDICAMENTE · PAINEL DE GESTÃO{currentRelease()?' · versão '+currentRelease().slice(0,8):''}</span><h1 id="admin-preview-title">Administração do Ludicamente</h1><p role="status" className="admin-session-status"><PortalIcon name="shield"/> Acesso autorizado · segundo fator confirmado</p></div><div className="admin-header-actions"><button className="btn ghost admin-refresh" type="button" onClick={()=>{if(window.confirm('Atualizar a página? Salve antes qualquer alteração em andamento.'))location.reload();}}><PortalIcon name="reset"/> Atualizar página</button><button className="btn ghost admin-logout" type="button" onClick={()=>void logout()}>Sair da sessão</button></div></div>
+  {update==='ready'&&<div className="admin-update-notice" role="status"><PortalIcon name="reset"/><span><strong>Nova versão disponível</strong><br/>Salve suas alterações e use Atualizar página quando estiver pronta.</span></div>}
   <div className="admin-preview-layout" data-detail-open={detailOpen}>
-   <nav ref={menuRef} className="inner-panel admin-preview-menu" aria-label="Menu administrativo"><h2 ref={menuHeading} tabIndex={-1} className="admin-nav-title">Módulos administrativos</h2><p className="admin-nav-intro">Escolha a área que deseja gerenciar.</p><label><span className="admin-search-label"><PortalIcon name="search"/>Buscar módulos</span><input type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Nome ou recurso"/></label><p className="admin-results-count" role="status">{matchedSections.length===1?"1 módulo encontrado":matchedSections.length+" módulos encontrados"}</p>
-   {matchedSections.map(({s,i})=><button key={s.title} data-admin-section={i} type="button" aria-pressed={active===i} className="btn ghost admin-nav-item" onClick={()=>openSection(i)}><span className="admin-icon-tile"><PortalIcon name={s.icon}/></span><span className="admin-nav-label">{s.title}</span><span className="admin-nav-arrow" aria-hidden="true"><PortalIcon name="chevronRight"/></span></button>)}
-   {!matchedSections.length&&<p>Nenhum módulo encontrado.</p>}
+   <nav ref={menuRef} className="inner-panel admin-preview-menu" aria-label="Menu administrativo"><h2 ref={menuHeading} tabIndex={-1} className="admin-nav-title">Áreas de trabalho</h2><p className="admin-nav-intro">Escolha o que deseja fazer.</p><label><span className="admin-search-label"><PortalIcon name="search"/>Buscar uma área</span><input type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Ex.: cartilhas ou vídeos"/></label><p className="admin-results-count" role="status">{matchedSections.length===1?"1 área encontrada":matchedSections.length+" áreas encontradas"}</p>
+   {matchedSections.map(({s,i})=><button key={s.title} data-admin-section={i} type="button" aria-pressed={active===i} aria-label={s.title} className="btn ghost admin-nav-item" onClick={()=>openSection(i)}><span className="admin-icon-tile"><PortalIcon name={s.icon}/></span><span className="admin-nav-copy"><span className="admin-nav-label">{s.title}</span><small>{s.description}</small></span><span className="admin-nav-arrow" aria-hidden="true"><PortalIcon name="chevronRight"/></span></button>)}
+   {!matchedSections.length&&<p>Nenhum área encontrada.</p>}
    </nav>
    <section className="inner-panel admin-preview-body" aria-labelledby="admin-preview-section">
     <div className="admin-section-heading"><button className="btn ghost admin-back-modules" type="button" onClick={backToMenu}><PortalIcon name="arrowLeft"/> Voltar aos módulos</button><div className="admin-breadcrumb">Administração <PortalIcon name="chevronRight"/> {section.title}</div><h2 ref={sectionHeading} tabIndex={-1} id="admin-preview-section"><span className="admin-icon-tile"><PortalIcon name={section.icon}/></span>{section.title}</h2><p>{section.description}</p></div>
-    {available.length>1&&<nav className="admin-module-folders admin-pane-selector" aria-label="Recursos da área">{available.map(p=><button className="btn ghost" type="button" key={p.id} aria-pressed={current?.id===p.id} data-admin-pane={p.id} onClick={()=>openPane(p.id)}>{p.title}</button>)}</nav>}
+    {available.length>1&&<nav className="admin-module-folders admin-pane-selector" aria-label="Recursos da área">{available.map(p=><button className="btn ghost admin-pane-card" type="button" key={p.id} aria-label={p.title} aria-pressed={current?.id===p.id} data-admin-pane={p.id} onClick={()=>openPane(p.id)}><span className="admin-pane-copy"><strong>{p.title}</strong><small>{p.description}</small></span><PortalIcon name="chevronRight"/></button>)}</nav>}
     <div ref={paneHeading} tabIndex={-1} className="admin-active-pane" data-active-pane={current?.id||''}>
     {current&&current.id!=='overview'&&<p className="admin-pane-intro">{current.description}</p>}
     {!current&&<p role="status">Não há recursos autorizados para esta conta.</p>}
     {record&&<ModuleScreen key={record.id} module={record}/>}
     {current?.id==='overview'&&<>
-     <section className="admin-dash-welcome"><h3>O que você quer fazer hoje?</h3><p>O conteúdo chega ao público só depois de passar pela revisão e pela etapa de publicação.</p><div className="btns">
-      {[1,3,6,10].filter(i=>panesFor(i).some(permitted)).map(i=><button className="btn ghost" key={i} type="button" onClick={()=>openSection(i)}><PortalIcon name={sections[i].icon}/>{sections[i].title}</button>)}
-      <button className="btn ghost" type="button" onClick={()=>openPane('guide')}>Abrir guia de uso</button>
+     <section className="admin-dash-welcome"><h3>O que você quer fazer hoje?</h3><p>O conteúdo chega ao público só depois de passar pela revisão e pela etapa de publicação.</p><div className="admin-quick-actions">
+      {[1,3,6,10].filter(i=>panesFor(i).some(permitted)).map(i=><button className="btn ghost admin-task-card" key={i} type="button" aria-label={sections[i].title} onClick={()=>openSection(i)}><span className="admin-icon-tile"><PortalIcon name={sections[i].icon}/></span><span><strong>{sections[i].title}</strong><small>{sections[i].description}</small></span><PortalIcon name="chevronRight"/></button>)}
+      <button className="btn ghost admin-task-card admin-help-card" type="button" aria-label="Abrir guia de uso" onClick={()=>openPane('guide')}><span className="admin-icon-tile"><PortalIcon name="folder"/></span><span><strong>Precisa de ajuda?</strong><small>Veja como usar cada área do painel.</small></span><PortalIcon name="chevronRight"/></button>
      </div></section>
      <section className="admin-dash-data" aria-label="Inventário incorporado ao site">
       <h3>Acervo incorporado ao site</h3><p>Contagem desta versão do portal. Não inclui rascunhos, cadastros privados ou acessos de visitantes.</p>

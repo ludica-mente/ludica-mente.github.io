@@ -18,6 +18,25 @@ with tempfile.TemporaryDirectory() as temp:
     fixture.write_bytes(payload)
     pack=Path(temp)/'ludicamente'/'offline-pack.json'
     pack.write_text(json.dumps({'version':1,'entries':[{'path':'materiais/offline-test.pdf','title':'PDF de teste offline','kind':'pdf','bytes':len(payload),'sha256':hashlib.sha256(payload).hexdigest(),'mime':'application/pdf'}]}))
+    root=Path(temp)/'ludicamente'
+    worker=root/'sw.js'
+    html=root/'index.html'
+    def refresh_core_integrity():
+        text=worker.read_text()
+        files=json.loads(re.search(r'const FILES = (\[[^\n]+\]);',text).group(1))
+        digests={file:{'bytes':(root/file).stat().st_size,'sha256':hashlib.sha256((root/file).read_bytes()).hexdigest()} for file in files}
+        text=re.sub(r'const FILE_DIGESTS = [^\n]+;',lambda _: 'const FILE_DIGESTS = '+json.dumps(digests,separators=(',',':'))+';',text,count=1)
+        worker.write_text(text)
+    def rotate_fixture_asset(old,new):
+        text=worker.read_text();files=json.loads(re.search(r'const FILES = (\[[^\n]+\]);',text).group(1))
+        if old: files.remove(old)
+        (root/new).write_text('// release-only synthetic resource: '+new)
+        files.append(new)
+        worker.write_text(re.sub(r'const FILES = [^\n]+;',lambda _: 'const FILES = '+json.dumps(files)+';',text,count=1))
+        refresh_core_integrity()
+    fixture_old='assets/fixture-old1234.js'
+    fixture_new='assets/fixture-new1234.js'
+    rotate_fixture_asset(None,fixture_old)
     served_paths=[]
     class RecordingHandler(SimpleHTTPRequestHandler):
         def do_GET(self):
@@ -137,7 +156,7 @@ with tempfile.TemporaryDirectory() as temp:
                 return (await (await caches.open(name)).keys()).map(r => r.url);
             }''')
             assert any(url.endswith('/index.html') for url in cached)
-            assert all(url.startswith(base) and ('/assets/' in url or url.rsplit('/', 1)[-1] in {'index.html','manifest.webmanifest','ludi-face.webp','pwa-icon.svg','pwa-icon-192.svg','pwa-maskable.svg','pwa-icon-192.png','pwa-icon-512.png','pwa-maskable-512.png','offline-pack.json','dino.svg','equipe-marcos.webp','equipe-thaynara.webp'}) for url in cached)
+            assert all(url.startswith(base) and ('/assets/' in url or url.rsplit('/', 1)[-1] in {'index.html','manifest.webmanifest','ludi-face.webp','pwa-icon.svg','pwa-icon-192.svg','pwa-maskable.svg','pwa-icon-192.png','pwa-icon-512.png','pwa-maskable-512.png','offline-pack.json','dino.svg','equipe-marcos.webp','equipe-thaynara.webp','__ludi-core-complete__','__ludi-core-staging__'}) for url in cached)
             assert not any('/api/' in url or '.pdf' in url for url in cached)
             assert not any(url.endswith(('/pwa-icon.svg','/pwa-icon-192.svg','/pwa-maskable.svg')) for url in cached), 'Duplicate icon aliases must not consume offline cache'
             page.evaluate("fetch('./private-test?secret=fixture').catch(() => {})")
@@ -165,25 +184,37 @@ with tempfile.TemporaryDirectory() as temp:
             # Upgrade a cached release in place, without uninstalling or closing the app.
             context.set_offline(False)
             # An unchanged content-hashed asset must be reused on an upgrade, not requested twice.
+            old_tab=context.new_page()
+            old_tab.goto(base+'#familia/jornada',wait_until='domcontentloaded')
+            old_tab.wait_for_function('!!navigator.serviceWorker.controller')
+            old_tab.get_by_role('textbox',name='Nova meta').fill('Rascunho sintético sem dados pessoais')
+            old_tab.evaluate("window.__draftPreserved='old release draft'")
             before_upgrade=len(served_paths)
             worker=Path(temp)/'ludicamente'/'sw.js'
             html=Path(temp)/'ludicamente'/'index.html'
             marker = '<svg data-ludi-update-test role="img" aria-label="Ícone da nova versão" width="24" height="24" style="position:fixed;right:0;bottom:0;pointer-events:none"><circle cx="12" cy="12" r="9" fill="#087f8c"/></svg>'
-            html.write_text(html.read_text().replace('</body>',marker+'</body>'))
+            html.write_text(re.sub(r'(name="ludi-release" content=")[^"]+(")',r'\g<1>upgrade-test\2',html.read_text().replace('</body>',marker+'</body>')))
             worker.write_text(__import__('re').sub(r'const VERSION = "[^"]+";', 'const VERSION = "upgrade-test";', worker.read_text(), count=1))
+            rotate_fixture_asset(fixture_old,fixture_new)
             # The same ordinary tab must see the new public shell on reload,
             # even before explicit activation and without clearing saved data.
             page.reload(wait_until='domcontentloaded')
             expect(page.get_by_role('img',name='Ícone da nova versão')).to_be_visible()
             open_app(page)
             settings=page.locator('#portal-app-settings')
-            with page.expect_event('framenavigated',predicate=lambda frame:frame==page.main_frame,timeout=45000):
-                settings.get_by_role('button',name='Atualizar aplicativo agora',exact=True).click()
-            page.wait_for_load_state('domcontentloaded')
+            settings.get_by_role('button',name='Atualizar aplicativo agora',exact=True).click()
+            page.wait_for_function("""async()=>{const n='ludicamente-pwa:/ludicamente/:upgrade-test'; return await caches.has(n)&&!!await (await caches.open(n)).match(new URL('__ludi-core-complete__',location.href));}""",timeout=45000)
+            page.reload(wait_until='domcontentloaded')
             expect(page.get_by_role('img',name='Ícone da nova versão')).to_be_visible()
-            page.wait_for_function("""async()=>{const names=await caches.keys();const n='ludicamente-pwa:/ludicamente/:upgrade-test';return names.includes(n)&&!names.some(k=>k.startsWith('ludicamente-pwa:/ludicamente/:')&&k!==n);}""",timeout=45000)
+            page.wait_for_function("""async()=>{const names=await caches.keys();const n='ludicamente-pwa:/ludicamente/:upgrade-test';return names.includes(n)&&names.some(k=>k.startsWith('ludicamente-pwa:/ludicamente/:')&&k!==n);}""",timeout=45000)
             # Verify actual HTTP traffic at the origin, not just browser fetch events.
-            assert not [path for path in served_paths[before_upgrade:] if re.search(r'/assets/[^/]+-[\w-]{6,}\.(js|css|webp|png|svg|woff2?|jpg|jpeg|mp3|ogg|wav)\Z',path)], served_paths[before_upgrade:]
+            assert not [path for path in served_paths[before_upgrade:] if re.search(r'/assets/[^/]+-[\w-]{6,}\.(js|css|webp|png|svg|woff2?|jpg|jpeg|mp3|ogg|wav)\Z',path) and not path.endswith(fixture_new)], served_paths[before_upgrade:]
+            assert old_tab.evaluate("window.__draftPreserved==='old release draft'")
+            expect(old_tab.get_by_role('textbox',name='Nova meta')).to_have_value('Rascunho sintético sem dados pessoais')
+            context.set_offline(True)
+            assert old_tab.evaluate("async path=>(await (await fetch('./'+path)).text()).includes(path)",fixture_old)
+            context.set_offline(False)
+            old_tab.close()
             # All fingerprinted JS/CSS still available in the updated cache, including offline routes.
             page.wait_for_function("""async()=>{const n='ludicamente-pwa:/ludicamente/:upgrade-test';if(!(await caches.has(n)))return false;const keys=(await (await caches.open(n)).keys()).map(r=>new URL(r.url).pathname);return keys.some(p=>p.includes('/assets/index-')&&p.endsWith('.js'))&&keys.some(p=>p.includes('/assets/index-')&&p.endsWith('.css'));}""",timeout=15000)
             open_app(page)
@@ -199,8 +230,9 @@ with tempfile.TemporaryDirectory() as temp:
             context.set_offline(False)
             await_fixture = """async()=>{const p=await caches.open('ludicamente-network-policy:/ludicamente/');await p.delete(new URL('shell-network-first-migration',location.href));await p.delete(new URL('manual-update',location.href));await p.put(new URL('network-policy',location.href),new Response('manual'));}"""
             page.evaluate(await_fixture)
-            html.write_text(html.read_text().replace('Ícone da nova versão','Ícone da migração automática'))
+            html.write_text(html.read_text().replace('Ícone da nova versão','Ícone da migração automática').replace('content="upgrade-test"','content="migration-test"'))
             worker.write_text(worker.read_text().replace('upgrade-test','migration-test',1))
+            refresh_core_integrity()
             # Observe the app's automatic reload instead of racing it with F5.
             with page.expect_event('framenavigated',predicate=lambda frame:frame==page.main_frame,timeout=30000):
                 page.evaluate("()=>{void navigator.serviceWorker.getRegistration().then(r=>r.update());}")
@@ -213,6 +245,28 @@ with tempfile.TemporaryDirectory() as temp:
             page.reload(wait_until='domcontentloaded')
             expect(page.get_by_role('img',name='Ícone da nova versão')).to_be_visible()
             expect(page.locator('#root nav')).to_be_visible()
+            # Repeat an upgrade with the migration marker already present.
+            # On the admin route a draft must not be lost to an automatic reload.
+            context.set_offline(False)
+            page.evaluate("localStorage.setItem('ludicamente.offline.mode','manual')")
+            page.goto(base+'#admin',wait_until='domcontentloaded')
+            page.evaluate("window.__draftPreserved='unsaved fixture'")
+            html.write_text(html.read_text().replace('Ícone da migração automática','Ícone da segunda atualização').replace('content="migration-test"','content="repeat-update"'))
+            worker.write_text(worker.read_text().replace('migration-test','repeat-update',1))
+            refresh_core_integrity()
+            page.evaluate("async()=>{const p=await caches.open('ludicamente-network-policy:/ludicamente/');await p.put(new URL('network-policy',location.href),new Response('manual'));await p.delete(new URL('manual-update',location.href));await (await navigator.serviceWorker.getRegistration()).update();}")
+            page.wait_for_function('''async()=>{const c=navigator.serviceWorker.controller;if(!c)return false;return new Promise(resolve=>{const ch=new MessageChannel();const t=setTimeout(()=>resolve(false),1000);ch.port1.onmessage=e=>{clearTimeout(t);resolve(e.data?.version==='repeat-update')};c.postMessage({type:'LUDI_VERSION_REQUEST'},[ch.port2])})}''',timeout=30000)
+            assert page.evaluate("window.__draftPreserved==='unsaved fixture'")
+            assert page.evaluate("async()=>!(await caches.has('ludicamente-pwa:/ludicamente/:repeat-update'))&&await caches.has('ludicamente-offline-pack:v1:/ludicamente/')")
+            page.reload(wait_until='domcontentloaded')
+            expect(page.get_by_role('img',name='Ícone da segunda atualização')).to_be_visible()
+            # Explicitly permitted network completes the new offline bundle in-place.
+            result=page.evaluate('''async()=>{const p=await caches.open('ludicamente-network-policy:/ludicamente/');await p.put(new URL('network-policy',location.href),new Response('any'));return new Promise(resolve=>{const c=new MessageChannel();c.port1.onmessage=e=>resolve(e.data.status);navigator.serviceWorker.controller.postMessage({type:'LUDI_COMPLETE_OFFLINE_UPDATE'},[c.port2])})}''')
+            assert result=='updated',result
+            context.set_offline(True)
+            page.reload(wait_until='domcontentloaded')
+            expect(page.get_by_role('img',name='Ícone da segunda atualização')).to_be_visible()
+            assert page.evaluate("async()=>await caches.has('ludicamente-offline-pack:v1:/ludicamente/')")
             browser.close()
             print('PWA: manifesto, elegibilidade Chromium, escopo, cache permitido e recarga offline OK.')
     finally:

@@ -29,7 +29,13 @@ const report={initialJS,initialCSS,gzipTotal,coreBytes:sum,largest:sizes.sort((a
 console.log('LUDI_RESOURCE_BUDGET '+JSON.stringify(report));
 if(initialJS>350*1024||initialCSS>40*1024||gzipTotal>680*1024||sum>3*1024*1024||sizes.some(x=>x.bytes>1024*1024))throw Error('Orçamento obrigatório de recursos excedido. Otimize antes de publicar.');
 const worker = readFileSync(new URL('./pwa-worker.js', import.meta.url), 'utf8');
+const entryPath=join(dist,'index.html');
+const html=readFileSync(entryPath,'utf8').replace(/<meta name="ludi-release" content="[^"]*">/g,'');
 const hash = createHash('sha256').update(worker);
-for (const file of files) hash.update(file).update(readFileSync(join(dist, file)));
-writeFileSync(join(dist, 'sw.js'), `const VERSION = ${JSON.stringify(hash.digest('hex').slice(0, 20))};\nconst FILES = ${JSON.stringify(files)};\n${worker}`);
+for (const file of files) hash.update(file).update(file==='index.html'?html:readFileSync(join(dist,file)));
+const version=hash.digest('hex').slice(0,20);
+if(!html.includes('</head>'))throw Error('HTML sem cabeçalho de release');
+writeFileSync(entryPath,html.replace('</head>',`<meta name="ludi-release" content="${version}"></head>`));
+const digests=Object.fromEntries(files.map(file=>{const bytes=readFileSync(join(dist,file));return [file,{bytes:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex')}];}));
+writeFileSync(join(dist, 'sw.js'), `const VERSION = ${JSON.stringify(version)};\nconst FILES = ${JSON.stringify(files)};\nconst FILE_DIGESTS = ${JSON.stringify(digests)};\n${worker}`);
 console.log(`PWA: ${files.length} arquivos públicos preparados para cache.`);
