@@ -60,7 +60,7 @@ with tempfile.TemporaryDirectory() as temp:
                         state['actions'].append(action)
                         if action=='status':
                             state['status_calls']+=1
-                            data={'admin':state['mode']=='admin','mfaRequired':state['mode']=='mfa','roles':[],'eligible':False,'aiEnabled':False}
+                            data={'admin':state['mode']=='admin','mfaRequired':state['mode']=='mfa','roles':['editorial'] if state['mode']=='delegated' else [],'eligible':False,'aiEnabled':False}
                         elif action=='providers':
                             data={'data':{'providers':state['providers'],'groups':state['groups']}}
                         elif action=='test_provider_key':
@@ -123,6 +123,38 @@ with tempfile.TemporaryDirectory() as temp:
                 expect(page.locator('input[autocomplete=current-password]')).to_have_count(0)
                 menu=page.get_by_role('navigation',name='Menu administrativo')
                 expect(menu).to_be_visible()
+                expect(menu.get_by_role('heading',name='Administração',exact=True)).to_be_visible()
+                expect(menu.get_by_role('heading',name='Espaço de trabalho',exact=True)).to_be_visible()
+                assert page.locator('.ludi-console').count()==1
+                assert page.locator('main.lud-admin-main').evaluate("e=>getComputedStyle(e).backgroundImage.includes('radial-gradient')")
+                if viewport['width']>1100:
+                    menu.get_by_role('button',name='Recolher menu').click()
+                    expect(page.locator('.admin-preview-layout')).to_have_attribute('data-collapsed','true')
+                    menu.get_by_role('button',name='Expandir menu').click()
+                    expect(page.locator('.admin-preview-layout')).to_have_attribute('data-collapsed','false')
+                menu.get_by_role('button',name='Visão geral',exact=True).click()
+                expect(page.locator('.ludi-console-chart')).to_be_visible()
+                assert page.locator('.ludi-console-chart').evaluate("e=>getComputedStyle(e).backgroundColor==='rgb(12, 29, 22)'&&getComputedStyle(e).backgroundImage==='none'")
+                expect(page.get_by_role('heading',name='Estado da administração')).to_be_visible()
+                # The overview uses local static counts only; no new API call.
+                assert 'providers' not in state['actions']
+                if os.environ.get('LUDI_ADMIN_SCREENSHOTS'):
+                    page.evaluate('window.scrollTo(0,0)')
+                    page.screenshot(path=os.path.join(os.environ['LUDI_ADMIN_SCREENSHOTS'],f"admin-overview-{viewport['width']}.png"),full_page=True)
+                if not menu.is_visible(): page.get_by_role('button',name='Voltar aos módulos',exact=True).click()
+                menu.get_by_role('button',name='API e webhooks',exact=True).click()
+                expect(page.locator('.admin-active-pane')).to_have_attribute('data-active-pane','api-webhooks')
+                expect(page.get_by_role('button',name='Cadastrar webhook',exact=True)).to_be_disabled()
+                expect(page.get_by_role('button',name='Emitir chave externa',exact=True)).to_be_disabled()
+                expect(page.get_by_text('Nenhum gerenciamento de webhooks está habilitado',exact=False)).to_be_visible()
+                assert 'providers' not in state['actions'],state['actions']
+                if os.environ.get('LUDI_ADMIN_SCREENSHOTS'):
+                    page.evaluate('window.scrollTo(0,0)')
+                    page.screenshot(path=os.path.join(os.environ['LUDI_ADMIN_SCREENSHOTS'],f"admin-api-{viewport['width']}.png"),full_page=True)
+                page.get_by_role('searchbox',name='Buscar no painel').fill('diagnostico')
+                page.locator('.ludi-console-search-results').get_by_role('button',name='Diagnóstico e problemas').click()
+                expect(page.locator('#admin-preview-section')).to_contain_text('Diagnóstico e problemas')
+                if not menu.is_visible(): page.get_by_role('button',name='Voltar aos módulos',exact=True).click()
                 menu.get_by_role('searchbox',name='Buscar uma área').fill('diagnostico')
                 expect(menu.get_by_role('button',name='Diagnóstico e problemas',exact=True)).to_be_visible()
                 menu.get_by_role('searchbox',name='Buscar uma área').fill('')
@@ -199,6 +231,20 @@ with tempfile.TemporaryDirectory() as temp:
                         elif target=='texts':
                             expect(pane.get_by_role('button',name='Salvar para revisão')).to_be_enabled()
                 assert state['status_calls']==2,state['status_calls']
+                page.get_by_role('button',name='Sair da sessão',exact=True).click()
+                expect(gate).to_be_visible()
+                closed()
+                # Delegated editorial account must not expose the new API pane
+                # or owner-only controls, even in the redesigned navigation.
+                state['mode']='delegated'
+                gate.locator('input[name=email]').first.fill('fixture@example.invalid')
+                gate.locator('input[name=password]').first.fill('fixture-only-password')
+                gate.get_by_role('button',name='Entrar',exact=True).click()
+                expect(page.locator('.ludi-console')).to_be_visible()
+                expect(page.get_by_role('navigation',name='Menu administrativo').get_by_role('button',name='Biblioteca e conteúdos',exact=True)).to_be_visible()
+                expect(page.get_by_role('button',name='API e webhooks',exact=True)).to_have_count(0)
+                expect(page.locator('[data-admin-section="4"]')).to_have_count(0)
+                expect(page.locator('.admin-connected')).to_have_count(0)
                 page.get_by_role('button',name='Sair da sessão',exact=True).click()
                 expect(gate).to_be_visible()
                 closed()
