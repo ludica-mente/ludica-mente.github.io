@@ -8,14 +8,44 @@ const policyCache='ludicamente-network-policy:'+root.pathname;
 const mediaCache='ludicamente-offline-pack:v1:'+root.pathname;
 const migrationKey=new URL('shell-network-first-migration',root);
 const isFingerprint = url => /\/assets\/[^/]+-[\w-]{6,}\.(?:js|css|webp|png|svg|woff2?|jpg|jpeg|mp3|ogg|wav)$/.test(new URL(url).pathname);
-async function cachedCore(input) {
- const local=await caches.match(input,{cacheName});
- if(local)return local;
- for(const name of (await caches.keys()).reverse()){
-   if(name===cacheName||!name.startsWith(prefix))continue;
-   const saved=await caches.match(input,{cacheName:name});
-   if(saved)return saved;
- }
+const completionKey=new URL('__ludi-core-complete__',root).href;
+const stagingKey=new URL('__ludi-core-staging__',root).href;
+const clientVersions=new Map();
+const fixedPaths=FILES.filter(file=>!isFingerprint(new URL(file,root)));
+function validGenerationPaths(paths){return Array.isArray(paths)&&paths.length>0&&paths.length<=256&&paths.includes('index.html')&&paths.every(file=>typeof file==='string'&&!file.includes('..')&&new URL(file,root).href.startsWith(root.href));}
+async function generationComplete(name){
+ if(!(await caches.keys()).includes(name))return false;
+ const cache=await caches.open(name), response=await cache.match(shell);
+ if(!response)return false;
+ const marker=await cache.match(completionKey);
+ if(marker){try{const record=await marker.json();if(record.version!==name.slice(prefix.length)||!validGenerationPaths(record.files)||(name===cacheName&&JSON.stringify(record.files)!==JSON.stringify(FILES)))return false;for(const file of record.files)if(!await cache.match(new URL(file,root)))return false;return true;}catch{return false;}}
+ // Legacy caches have no completion marker. Never promote a new unmarked cache.
+ // Keep a conservative fallback only if the older shell and its entry assets exist.
+ if(name===cacheName||await cache.match(stagingKey))return false;
+ try{const html=await response.text();const refs=[...html.matchAll(/(?:src|href)=["']([^"']+)["']/g)].map(x=>new URL(x[1],root));const assets=refs.filter(x=>x.href.startsWith(root.href)&&isFingerprint(x));if(!assets.some(x=>x.pathname.endsWith('.js'))||!assets.some(x=>x.pathname.endsWith('.css')))return false;for(const url of [...fixedPaths.map(x=>new URL(x,root)),...assets])if(!await cache.match(url))return false;return true;}catch{return false;}
+}
+async function coreComplete(){return generationComplete(cacheName);}
+async function selectedGeneration(clientId){
+ const names=(await caches.keys()).filter(n=>n.startsWith(prefix)).reverse();
+ const pinned=clientVersions.get(clientId);
+ if(pinned&&names.includes(prefix+pinned)&&await generationComplete(prefix+pinned))return prefix+pinned;
+ if(await coreComplete())return cacheName;
+ for(const name of names)if(name!==cacheName&&await generationComplete(name))return name;
+}
+async function cachedCore(input,clientId){
+ const generation=await selectedGeneration(clientId);
+ if(generation){const local=await caches.match(input,{cacheName:generation});if(local)return local;}
+ // Fingerprinted assets are immutable by pathname and can safely serve older clients.
+ // Fixed URLs never fall back to a different generation.
+ const url=typeof input==='string'?input:input.url||input.href;
+ if(isFingerprint(url))for(const name of (await caches.keys()).reverse())if(name!==generation&&name.startsWith(prefix)&&await generationComplete(name)){const saved=await caches.match(input,{cacheName:name});if(saved)return saved;}
+}
+async function responseMatches(response,url){
+ const file=new URL(url).href.slice(root.href.length), expected=FILE_DIGESTS[file];
+ if(!expected||response?.status!==200||!self.crypto?.subtle&&!crypto?.subtle)return false;
+ const data=await response.clone().arrayBuffer();if(data.byteLength!==expected.bytes)return false;
+ const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)),b=>b.toString(16).padStart(2,'0')).join('');
+ return digest===expected.sha256;
 }
 async function updateAllowed(){
  const policy=await caches.open(policyCache);
@@ -25,12 +55,56 @@ async function updateAllowed(){
  return self.navigator.onLine!==false&&!conn?.saveData&&!['slow-2g','2g'].includes(conn?.effectiveType||'')&&(mode==='any'||(mode==='wifi'&&['wifi','ethernet'].includes(conn?.type))||(Date.now()<confirmedUntil&&conn?.type!=='cellular'));
 }
 
+let filling;
+async function fillCore(previous,gated,shellAllowed){
+ if(filling)return filling;
+ filling=(async()=>{
+    if(await coreComplete())return;
+    await caches.delete(cacheName);
+    const cache = await caches.open(cacheName);
+    await cache.put(stagingKey,new Response(VERSION));
+    const abort=new AbortController();
+    const changed=()=>{void (gated?updateAllowed():Promise.resolve(shellAllowed())).then(ok=>{if(!ok)abort.abort();});};
+    self.navigator.connection?.addEventListener('change',changed);
+    try{
+      for(const url of [...allowed].filter(u=>u!==shell).concat(shell)){
+        if(gated?!await updateAllowed():!shellAllowed())throw Error('Awaiting permitted network');
+        // Reuse immutable Vite fingerprinted assets only; fixed paths must revalidate.
+        let reused=false;
+        if(/\/assets\/[^/]+-[\w-]{6,}\.(?:js|css|webp|png|svg|woff2?|jpg|jpeg|mp3|ogg|wav)$/.test(new URL(url).pathname)){
+          for(const name of previous){const old=await (await caches.open(name)).match(url);if(old?.status===200&&await responseMatches(old,url)){await cache.put(url,old);reused=true;break;}}
+        }
+        if(reused)continue;
+        const response=await fetch(url,{cache:'no-store',credentials:'omit',redirect:'error',signal:abort.signal});
+        if(!response.ok||!await responseMatches(response,url))throw Error('Incomplete or mismatched core');
+        if(url===shell&&!(await response.clone().text()).includes('name="ludi-release" content="'+VERSION+'"'))throw Error('Release still propagating');
+        await cache.put(url,response);
+      }
+      await cache.put(completionKey,new Response(JSON.stringify({version:VERSION,files:FILES})));
+    }catch(error){await caches.delete(cacheName);throw error;}
+    finally{self.navigator.connection?.removeEventListener('change',changed);}
+ })();
+ try{return await filling;}finally{filling=undefined;}
+}
+async function pruneOldCore(){
+ if(!await coreComplete())return;
+ const names=(await caches.keys()).filter(n=>n.startsWith(prefix)).reverse(), windows=await self.clients.matchAll({type:'window',includeUncontrolled:true});
+ // No deletion while the release of any open client is unknown. Keep current,
+ // its previous complete generation, and every version still held by a tab.
+ if(windows.some(client=>!clientVersions.has(client.id)))return;
+ const keep=new Set([cacheName,...windows.map(client=>prefix+clientVersions.get(client.id))]);
+ for(const name of names.slice(names.indexOf(cacheName)+1))if(await generationComplete(name)){keep.add(name);break;}
+ // Never remove a newer generation or an in-progress installation owned by
+ // another worker. Only older complete generations are eligible for pruning.
+ const older=names.slice(names.indexOf(cacheName)+1);
+ for(const name of older)if(!keep.has(name)&&await generationComplete(name))await caches.delete(name);
+}
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const previous=(await caches.keys()).filter(n=>n.startsWith(prefix)&&n!==cacheName);
     const existing=previous.length>0;
-    // Older installed versions did not store a network policy. Allow their one-time migration;
-    // subsequent updates must honor the stored policy, including unknown connection types.
+    // The worker can update independently from the offline bundle.
+    // Bulk offline downloads still require the user's network policy.
     const hasPolicy=!!await (await caches.open(policyCache)).match(new URL('network-policy',root));
     const gated=existing&&hasPolicy;
     const migrate=existing&&!await (await caches.open(policyCache)).match(migrationKey);
@@ -39,40 +113,18 @@ self.addEventListener('install', event => {
       // Move browsers off the cache-first worker without downloading a new
       // offline bundle on a network the user has not authorized. Keep the
       // last usable offline shell and its assets until a complete update.
-      if (!migrate || !await cachedCore(shell)) throw Error('Awaiting permitted network');
+      if (!await cachedCore(shell)) throw Error('Awaiting permitted network');
       await self.skipWaiting();
       return;
     }
     if (!gated && !shellAllowed()) throw Error('Awaiting permitted network');
-    const cache = await caches.open(cacheName);
-    const abort=new AbortController();
-    const changed=()=>{void (gated?updateAllowed():Promise.resolve(shellAllowed())).then(ok=>{if(!ok)abort.abort();});};
-    self.navigator.connection?.addEventListener('change',changed);
-    try{
-      for(const url of allowed){
-        if(gated?!await updateAllowed():!shellAllowed())throw Error('Awaiting permitted network');
-        // Reuse immutable Vite fingerprinted assets only; fixed paths must revalidate.
-        let reused=false;
-        if(/\/assets\/[^/]+-[\w-]{6,}\.(?:js|css|webp|png|svg|woff2?|jpg|jpeg|mp3|ogg|wav)$/.test(new URL(url).pathname)){
-          for(const name of previous){const old=await (await caches.open(name)).match(url);if(old?.status===200){await cache.put(url,old);reused=true;break;}}
-        }
-        if(reused)continue;
-        const response=await fetch(url,{cache:'no-cache',credentials:'omit',redirect:'error',signal:abort.signal});
-        if(!response.ok||response.status!==200)throw Error('Incomplete core');
-        await cache.put(url,response);
-      }
-    }catch(error){await caches.delete(cacheName);throw error;}
-    finally{self.navigator.connection?.removeEventListener('change',changed);}
+    await fillCore(previous,gated,shellAllowed);
     if(migrate)await self.skipWaiting();
   })());
 });
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
-    if (await caches.has(cacheName)) {
-      for (const name of await caches.keys()) {
-        if (name.startsWith(prefix) && name !== cacheName) await caches.delete(name);
-      }
-    }
+    await pruneOldCore();
     const policy=await caches.open(policyCache);
     if(!await policy.match(new URL('network-policy',root)))await policy.put(new URL('network-policy',root),new Response('wifi'));
     await policy.put(migrationKey,new Response('v1'));
@@ -87,12 +139,12 @@ self.addEventListener('fetch', event => {
     event.respondWith((async () => {
       // A normal visit or refresh must revalidate the public HTML. Keep the
       // previous complete offline release intact until the new worker installs.
-      const offlineShell = () => cachedCore(shell);
+      const offlineShell = () => cachedCore(shell,event.resultingClientId||event.clientId);
       if (self.navigator.onLine === false) return await offlineShell() || Response.error();
       const stop = new AbortController();
-      const timeout = setTimeout(() => stop.abort(), 4000);
+      const timeout = setTimeout(() => stop.abort(), 10000);
       try {
-        const response = await fetch(request, {cache:'no-cache',signal:stop.signal});
+        const response = await fetch(request, {cache:'no-store',signal:stop.signal});
         if (response.ok || response.status < 500) return response;
         return await offlineShell() || response;
       } catch {
@@ -104,11 +156,30 @@ self.addEventListener('fetch', event => {
     return;
   }
   if (!allowed.has(url.href) && !(url.pathname.startsWith(new URL('assets/',root).pathname) && isFingerprint(url.href))) return;
-  event.respondWith((async () => cachedCore(request).then(response => response || fetch(request)))());
+  event.respondWith((async () => {
+    if(isFingerprint(url.href))return await cachedCore(request,event.clientId) || fetch(request);
+    // Fixed filenames may change between releases. Never prefer an old online copy.
+    if(self.navigator.onLine!==false){try{const fresh=await fetch(request,{cache:'no-store'});if(fresh.ok)return fresh;}catch{}}
+    return await cachedCore(request,event.clientId) || Response.error();
+  })());
 });
 
 // Activation is requested explicitly by the user; the entire core is already cached.
-self.addEventListener('message', event => {if(event.data?.type==='LUDI_ACTIVATE_UPDATE')event.waitUntil((async()=>{if(await updateAllowed())await self.skipWaiting();})());});
+self.addEventListener('message', event => {
+ if(event.data?.type==='LUDI_CLIENT_RELEASE'&&event.source?.id&&typeof event.data.version==='string'&&/^[a-z0-9-]{1,64}$/.test(event.data.version)){clientVersions.set(event.source.id,event.data.version);event.waitUntil(pruneOldCore());}
+ if(event.data?.type==='LUDI_VERSION_REQUEST')event.waitUntil((async()=>event.ports[0]?.postMessage({version:VERSION,coreReady:await coreComplete()}))());
+ if(event.data?.type==='LUDI_ACTIVATE_UPDATE')event.waitUntil((async()=>{if(await updateAllowed())await self.skipWaiting();})());
+ if(event.data?.type==='LUDI_COMPLETE_OFFLINE_UPDATE')event.waitUntil((async()=>{
+   const port=event.ports[0];
+   try{
+    if(!await updateAllowed()){port?.postMessage({status:'paused'});return;}
+    if(!await coreComplete()){
+      const previous=(await caches.keys()).filter(n=>n.startsWith(prefix)&&n!==cacheName);
+      await fillCore(previous,true,()=>true);await pruneOldCore();port?.postMessage({status:'updated'});
+    }else port?.postMessage({status:'current'});
+   }catch{port?.postMessage({status:'error'});}
+ })());
+});
 
 async function backgroundAllowed(){
  const mode=await (await caches.open(policyCache)).match(new URL('network-policy',root)).then(r=>r?.text());
@@ -117,6 +188,7 @@ async function backgroundAllowed(){
 }
 async function syncPack(){
  if(!await backgroundAllowed())return;
+ if(!await coreComplete())return;
  const manifest=await (await caches.open(cacheName)).match(new URL('offline-pack.json',root)).then(r=>r?.json());
  if(manifest?.version!==1||!Array.isArray(manifest.entries))return;
  const cache=await caches.open(mediaCache);

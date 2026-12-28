@@ -2,7 +2,7 @@
 from functools import partial
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from pathlib import Path
-import os, subprocess, tempfile, threading
+import os, subprocess, tempfile, threading, json
 from playwright.sync_api import sync_playwright, expect
 
 with tempfile.TemporaryDirectory() as temp:
@@ -17,7 +17,7 @@ with tempfile.TemporaryDirectory() as temp:
             browser=p.chromium.launch(headless=True)
             for viewport in [{'width':1280,'height':800},{'width':390,'height':844}]:
                 context=browser.new_context(viewport=viewport,service_workers='block')
-                state={'mode':'mfa','attempts':0,'enrolled':False,'pending':True,'deleted':0,'status_calls':0,'user_calls':0,'actions':[]}
+                state={'mode':'mfa','attempts':0,'enrolled':False,'pending':True,'deleted':0,'status_calls':0,'user_calls':0,'actions':[],'groups':[],'providers':[]}
                 def intercept(route):
                     req=route.request
                     if req.url.startswith(base):
@@ -62,7 +62,20 @@ with tempfile.TemporaryDirectory() as temp:
                             state['status_calls']+=1
                             data={'admin':state['mode']=='admin','mfaRequired':state['mode']=='mfa','roles':[],'eligible':False,'aiEnabled':False}
                         elif action=='providers':
-                            data={'data':{'providers':[],'groups':[]}}
+                            data={'data':{'providers':state['providers'],'groups':state['groups']}}
+                        elif action=='test_provider_key':
+                            assert body['family']=='groq' and body['model']=='openai/gpt-oss-20b' and body['secret']=='gsk_fixture-key-not-real'
+                            data={'data':{'status':'valid','keyValid':True,'modelAvailable':True,'zeroChargeVerified':False,'activationAllowed':False}}
+                        elif action=='create_group':
+                            assert body['label']=='Fixture group'
+                            group={'id':'22222222-2222-2222-2222-222222222222','label':body['label'],'caps':body['caps'],'enabled':False}
+                            state['groups'].append(group);data={'data':{'id':group['id']}}
+                        elif action=='create_provider':
+                            assert body['secret']=='fixture-import-key'
+                            assert body['provider']['groupId']==state['groups'][0]['id']
+                            assert 'enabled' not in body['provider']
+                            provider={'id':'33333333-3333-3333-3333-333333333333','provider':body['provider'],'revision':1,'enabled':False,'revoked':False,'credentialStored':True}
+                            state['providers'].append(provider);data={'data':{'id':provider['id']}}
                         elif action=='monitor':
                             data={'data':{}}
                         else:
@@ -110,9 +123,9 @@ with tempfile.TemporaryDirectory() as temp:
                 expect(page.locator('input[autocomplete=current-password]')).to_have_count(0)
                 menu=page.get_by_role('navigation',name='Menu administrativo')
                 expect(menu).to_be_visible()
-                menu.get_by_role('searchbox',name='Buscar módulos').fill('diagnostico')
+                menu.get_by_role('searchbox',name='Buscar uma área').fill('diagnostico')
                 expect(menu.get_by_role('button',name='Diagnóstico e problemas',exact=True)).to_be_visible()
-                menu.get_by_role('searchbox',name='Buscar módulos').fill('')
+                menu.get_by_role('searchbox',name='Buscar uma área').fill('')
                 menu.get_by_role('button',name='Biblioteca e conteúdos',exact=True).click()
                 expect(page.locator('#admin-preview-section')).to_have_text('Biblioteca e conteúdos')
                 expect(page.locator('.admin-module-folders')).to_be_visible()
@@ -156,6 +169,30 @@ with tempfile.TemporaryDirectory() as temp:
                             expect(pane.locator('input[name=model]')).to_have_value('openai/gpt-oss-20b')
                             expect(pane.locator('input[name=secret]')).to_have_value('')
                             assert 'create_group' not in state['actions'] and 'create_provider' not in state['actions']
+                            quick=pane.locator('.admin-preset-card').first
+                            expect(quick.get_by_text('openai/gpt-oss-20b',exact=True)).to_be_visible()
+                            quick.locator('input[type=password]').fill('gsk_fixture-key-not-real')
+                            quick.get_by_role('button',name='Testar chave').click()
+                            expect(quick.get_by_text('Chave reconhecida e modelo disponível.',exact=False)).to_be_visible()
+                            assert 'create_group' not in state['actions'] and 'create_provider' not in state['actions']
+                            assert 'gsk_fixture-key-not-real' not in quick.inner_text()
+                            quick.locator('input[type=password]').fill('')
+                            upload=pane.locator('input[type=file]').first
+                            payload={'schema':'alfa-omega.ai-provider-import','version':1,'providers':[{'family':'groq','label':'Fixture provider','model':'fixture-model','group':'Fixture group','caps':{'minuteRequests':1,'minuteTokens':8000,'dailyRequests':10,'dailyTokens':80000,'monthlyRequests':100,'monthlyTokens':800000},'maxConcurrent':1,'maxOutputTokens':512,'priority':100,'apiKey':'fixture-import-key'}]}
+                            upload.set_input_files({'name':'providers.json','mimeType':'application/json','buffer':json.dumps(payload).encode()})
+                            expect(pane.get_by_text('Chave preenchida',exact=True)).to_be_visible()
+                            assert 'fixture-import-key' not in pane.inner_text()
+                            assert 'create_group' not in state['actions']
+                            page.once('dialog',lambda d:d.accept())
+                            pane.get_by_role('button',name='Cadastrar rascunhos selecionados').click()
+                            expect(pane.get_by_text('1 cadastrada(s), 0 já existente(s), 0 falha(s).',exact=False)).to_be_visible()
+                            assert len(state['groups'])==1 and len(state['providers'])==1
+                            upload.set_input_files({'name':'providers.json','mimeType':'application/json','buffer':json.dumps(payload).encode()})
+                            page.once('dialog',lambda d:d.accept())
+                            pane.get_by_role('button',name='Cadastrar rascunhos selecionados').click()
+                            expect(pane.get_by_text('0 cadastrada(s), 1 já existente(s), 0 falha(s).',exact=False)).to_be_visible()
+                            assert len(state['groups'])==1 and len(state['providers'])==1
+
                         elif target=='content-gaps':
                             expect(pane.get_by_role('heading',name='Lacunas e solicitações de conteúdo')).to_be_visible()
                             expect(pane.get_by_role('button',name='Atualizar fila')).to_be_enabled()
